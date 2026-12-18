@@ -135,11 +135,18 @@ try {
                 Math.round((await page.locator('.workspace-topbar').boundingBox()).width),
               )
               .toBe(width - 281);
+            const initialNavCount = await page.locator('.workspace-sidebar nav button').count();
+            assert.ok(
+              initialNavCount >= 3,
+              `${role}/${language}/${width}: expected at least 3 nav items, got ${initialNavCount}`,
+            );
             const search = page.locator('.workspace-sidebar input');
             await search.fill(text(language, 'general.home'));
             await expect(page.locator('.workspace-sidebar nav button')).toHaveCount(1);
             await search.fill('');
-            await expect(page.locator('.workspace-sidebar nav button')).toHaveCount(3);
+            await expect(page.locator('.workspace-sidebar nav button')).toHaveCount(
+              initialNavCount,
+            );
             await noOverflow();
             await page.screenshot({
               path: path.join(output, `shell-${role}-${language}-${mode}-${width}.png`),

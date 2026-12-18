@@ -33,7 +33,7 @@ contracts; remaining external release gates cannot change business meaning.
 | 7 | System error logs and settings | web-next/src/platform/error-logs/pages/ErrorLogsPage.tsx; ErrorLogSettingsPage.tsx | Grid/Cards/details/copy/export/settings with separate exact grants | Closed client; managed reports Active successor |
 | 8 | System UI texts | web-next/src/app/(main)/super-admin/(platform)/ui-texts/page.tsx | Follow actual redirect to administration settings system-ui-texts; shared SQL resource editor | Closed (S4-A5) |
 | 9 | Advanced operational tools | web-next/src/platform/advanced-tools/ | Health, embedded Swagger and Hangfire with existing protected transports and grants | Closed (S4-A5) |
-| 10 | Comprehensive final review | Every completed owner/route above | Field/action/permission/view matrix, EN/AR RTL compact/wide keyboard, real APIs where authorized, scoped review and full quality gates | Active (S4-A6) |
+| 10 | Comprehensive final review | Every completed owner/route above | Field/action/permission/view matrix, EN/AR RTL compact/wide keyboard, real APIs where authorized, scoped review and full quality gates | Closed (S4-A6, D52; hosted gates open) |
 
 ## Task method and acceptance
 
@@ -48,7 +48,7 @@ browser cases,8Import/24Shell regressions and actual hosted reads pass. See
 angular-states-workspace/STATES_WORKSPACE_2026-11-06.md and its portable receipt.
 - [x] Compose all five States views and Country dependency; run full Angular check and same-viewport source comparisons.
 - [x] Reconcile docs/evidence and close States before activating Districts; repeat per workflow.
-- [ ] Execute final complete audit after all workflows, repair verified differences, rerun gates and report unresolved hosted/release constraints precisely.
+- [x] Execute final complete audit after all workflows, repair verified differences, rerun gates and report unresolved hosted/release constraints precisely.
 
 No feature is accepted because its menu entry, DTOs or generic shell exists. The
 reference's actual data-entry, editing, viewing, list/filter and mock-data journeys

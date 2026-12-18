@@ -346,7 +346,9 @@ try {
             .getByRole('button', { name: text['messages.discardChanges'], exact: true })
             .click();
         };
-        const heading = await page.locator('erp-page-header h1').boundingBox();
+        const heading = await page
+          .locator(width < 600 ? '[data-testid="workspace-page-title"]' : 'erp-page-header h1')
+          .boundingBox();
         assert.ok(
           heading && heading.height < 65,
           'Collection title must not collapse into individual letters',

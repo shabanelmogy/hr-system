@@ -8,12 +8,12 @@
 | Business capability | Angular 22 and PrimeNG Web Migration |
 | Owning module | Platform |
 | Ownership coordination | Web Architecture; existing business module owners remain unchanged |
-| Active bounded slice | S4-A6 — Super Admin comprehensive final review |
-| Active bounded feature | angular-company-users (D50); S4-A6 closure pending on requester machine |
+| Active bounded slice | S4-A6 — Super Admin comprehensive final review (local/automated Verified under D52; hosted release gates open) |
+| Active bounded feature | angular-super-admin-final-review (local/automated Verified under D52; hosted release gates open) |
 | Preflight-only slice | N/A |
 | Preflight-only feature | N/A |
-| Current execution | Settings/Language/navigation, own-account and all-filtered export clients verified. Countries production route enabled 2026-11-12 (D44). Final whole-Super-Admin review is Active; hosted/provider gates (PROD-028/030/031, FOLLOW-032, PROD-019, RISK-020) remain open. Company-admin phase opened 2026-11-13 (D50): Users verified; sequence and Branches move from HR (D51) in COMPANY_ADMIN_PARITY_2026-11-13.md. |
-| Status | Execution-ready for the final authorized Super Admin review; overall migration Draft |
+| Current execution | Settings/Language/navigation, own-account and all-filtered export clients verified. Countries production route enabled 2026-11-12 (D44). S4-A6 closed 2026-12-18 for local/automated Super Admin scope (D52: web-only exempt from mobile parity; 207/1,087 tests, 17/17 browser scripts, retained 7358/7359 receipts); hosted/provider gates (PROD-028/030/031/032, FOLLOW-032, PROD-019, RISK-020) remain open. Company-admin phase opened 2026-11-13 (D50): Users and Branches S1 verified; sequence in COMPANY_ADMIN_PARITY_2026-11-13.md. |
+| Status | S4-A6 Closed (D52, local/automated scope); overall migration Draft |
 | Target milestone | Independent Angular client with verified current Web parity |
 | Primary owner | ERP owner + Web Architecture; API/Security for direct authentication |
 | Reference features | Countries, States, Cost Centers, Add Tenant, Role Permissions; exact shape only |
@@ -713,3 +713,5 @@ S4-A6 increment 2026-11-12 (D44): Countries moved from the development-only `/de
 S4-A6 increment 2026-11-12 (D45): dashboard Global Geography button (`open-geography`, `Countries:View`) with unit coverage; browser audit of 26 Super Admin scripts with 23 passing after updating stale navigation, import and settings steps in 9 scripts; open findings F-01, S-01, S-02 in SUPER_ADMIN_MIGRATION_REVIEW_2026-11-12.md §8. Mobile parity inventory and slices M1–M6: MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md. S4-A6 stays Active.
 
 S4-A6 increment 2026-11-12 (D46): shared ContentTabs keeps the selected tab fully visible (F-01 closed); Countries screen/actions scripts updated and passing (S-01, S-02 closed). Mobile M2 all-filtered export delivered with domain/application/data/presentation layers, tests and regenerated contract matrix and UI catalog; mobile `typecheck`, `lint`, architecture, contracts, i18n, foundation, release and 615 tests pass. Remaining for S4-A6: .NET-fixture export/log scripts and hosted reads on the developer machine; M3 and M6 await requester decisions.
+
+S4-A6 closure 2026-12-18 (D52): requester confirmed Super Admin screens remain web-only (`web-angular`), exempt from `mobile-react` parity. Fresh full `web-angular` `npm run check` passed (`207` files / `1,087` tests, `34` architecture, `4` config, `588.69 kB` initial bundle / `151.34 kB` transfer), and `17/17` Super Admin browser verification scripts passed against `https://localhost:4220` (`ANGULAR_API_ORIGIN=https://shabanhrms.runasp.net`) after updating two stale assertions (`verify-shell-browser.mjs` nav count; `verify-country-actions-browser.mjs` `[data-testid="workspace-page-title"]` per D49). Retained `.NET`-loopback receipts (`7358`/`7359`) and external hosted/provider gates (`PROD-028`, `PROD-030`, `PROD-031`, `PROD-032`, `FOLLOW-032`, `PROD-019`, `RISK-020`) remain explicitly open. See `SUPER_ADMIN_MIGRATION_REVIEW_2026-11-12.md` §9.
