@@ -46,8 +46,16 @@ export class TranslationEditorState {
   readonly target = computed(() => (this.active() ? this.context() : null));
   readonly feedback = signal<'error' | 'conflict' | 'uncertain' | 'forbidden' | ''>('');
   readonly resetPending = signal(false);
-  readonly canEdit = computed(() => this.allowed('SystemUiTexts:Edit'));
-  readonly canReset = computed(() => this.allowed('SystemUiTexts:Reset'));
+  readonly canEdit = computed(() =>
+    this.allowed(
+      this.reads.target === 'company' ? 'CompanyLocalizations:Edit' : 'SystemUiTexts:Edit',
+    ),
+  );
+  readonly canReset = computed(() =>
+    this.allowed(
+      this.reads.target === 'company' ? 'CompanyLocalizations:Reset' : 'SystemUiTexts:Reset',
+    ),
+  );
   readonly active = computed(() => {
     const context = this.context();
     return !!context && context.actor === this.auth.readIdentity() && this.reads.canRead();
@@ -148,13 +156,16 @@ export class TranslationEditorState {
     try {
       await firstValueFrom(
         this.service
-          .update({
-            source: target.source,
-            language: target.language,
-            key: target.row.key,
-            value: draft.value,
-            expectedRevision: target.revision,
-          })
+          .update(
+            {
+              source: target.source,
+              language: target.language,
+              key: target.row.key,
+              value: draft.value,
+              expectedRevision: target.revision,
+            },
+            this.reads.target,
+          )
           .pipe(take(1), takeUntil(this.cancelled), throwIfEmpty()),
       );
       if (this.current(target)) this.saved();
@@ -184,12 +195,15 @@ export class TranslationEditorState {
     try {
       await firstValueFrom(
         this.service
-          .reset({
-            source: target.source,
-            language: target.language,
-            key: target.row.key,
-            expectedRevision: target.revision,
-          })
+          .reset(
+            {
+              source: target.source,
+              language: target.language,
+              key: target.row.key,
+              expectedRevision: target.revision,
+            },
+            this.reads.target,
+          )
           .pipe(take(1), takeUntil(this.cancelled), throwIfEmpty()),
       );
       if (this.current(target)) this.saved();
@@ -245,7 +259,10 @@ export class TranslationEditorState {
   private saved(): void {
     this.invalidate();
     this.reads.refresh();
-    this.notices.success('systemUiTexts.saved', 'platform-auth');
+    this.notices.success(
+      this.reads.target === 'company' ? 'companyLocalizations.saved' : 'systemUiTexts.saved',
+      'platform-auth',
+    );
   }
   private invalidate(): void {
     this.cancelled.next();

@@ -1,2 +1,6 @@
 @use '../../../../shared/ui/layout/collection-page';
 @include collection-page.shell;
+
+.company-preferences {
+  padding: 12px 16px;
+}

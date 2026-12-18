@@ -4,7 +4,7 @@ import { tap } from 'rxjs';
 import { AuthSession } from '../../auth/session.public-api';
 import { createScopedRead } from '../../../shared/data/public-api';
 import { SystemAuditService } from '../services/system-audit-service';
-import { systemAuditAllowed } from '../system-audit-access';
+import { injectAuditAccess } from '../system-audit-access';
 import { AuditReadState } from './audit-read-state';
 
 @Injectable()
@@ -13,7 +13,7 @@ export class AuditFilterState {
   private readonly auth = inject(AuthSession);
   private readonly reads = inject(AuditReadState);
   private readonly scope = computed(() => (this.reads.canRead() ? this.auth.readIdentity() : null));
-  private readonly read = createScopedRead(this.scope, systemAuditAllowed, (actor) =>
+  private readonly read = createScopedRead(this.scope, injectAuditAccess(), (actor) =>
     this.service.filters().pipe(
       tap({
         error: (error: unknown) => {

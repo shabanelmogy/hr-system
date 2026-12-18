@@ -1,0 +1,66 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="text('title')"
+    [total]="source().result?.total ?? 0"
+    [filterVisible]="toolbar()"
+    [primaryAction]="
+      workspace.allowed('create') && source().kind === 'ready'
+        ? { label: ('actions.add' | uiText), icon: 'add' }
+        : null
+    "
+    (primaryActivated)="workspace.open('create')"
+    (filterToggle)="toolbar.set(!toolbar())"
+    (refresh)="workspace.read.refresh()"
+  />
+  <erp-data-table
+    class="workspace"
+    data-testid="company-roles"
+    appearance="reference"
+    [source]="source()"
+    [label]="text('title')"
+    [rowId]="id"
+    [rowLabel]="name"
+    [columns]="columns()"
+    [pageSizes]="pageSizes"
+    [sort]="collection.sort()"
+    [contextActions]="actions"
+    [stickyActions]="true"
+    [toolbarVisible]="toolbar()"
+    [search]="{ value: search(), placeholder: text('name'), maxLength: 100 }"
+    (searchChange)="changeSearch($event)"
+    (pageChange)="collection.changePage($event)"
+    (sortChange)="collection.changeSort($event)"
+    (rowAction)="act($event.row, $event.action)"
+    (retry)="workspace.read.refresh()"
+  >
+    <ng-template [erpCollectionCell]="columns() | collectionColumn: 'status'" let-row>
+      <erp-status-badge
+        [label]="status(row)"
+        [accent]="row.isDeleted ? 'var(--warning)' : 'var(--success)'"
+      />
+    </ng-template>
+  </erp-data-table>
+</main>
+<erp-role-editor />
+@if (toggleEntry(); as target) {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="toggleLabel(target.row) | uiText"
+    [description]="target.row.name"
+    [confirmLabel]="toggleLabel(target.row) | uiText"
+    [cancelLabel]="'actions.cancel' | uiText"
+    [severity]="target.row.isDeleted ? 'success' : 'danger'"
+    [pending]="workspace.pending()"
+    (confirmed)="workspace.toggle()"
+    (cancelled)="workspace.close()"
+  >
+    @if (workspace.feedback(); as key) {
+      <erp-feedback-state
+        kind="error"
+        layout="inline"
+        [title]="key | uiText: (workspace.uncertain() ? 'platform-auth' : 'core')"
+      />
+    }
+  </erp-confirmation-dialog>
+}

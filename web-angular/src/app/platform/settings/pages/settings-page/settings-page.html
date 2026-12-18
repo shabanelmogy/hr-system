@@ -4,11 +4,31 @@
     [title]="'menu.settings' | uiText"
     [subtitle]="'settingsWorkspace.description' | uiText"
   />
-  <erp-content-tabs [tabs]="tabs()" [(selected)]="selected" [content]="tabContent" />
+  <erp-content-tabs
+    [tabs]="tabs()"
+    [fill]="true"
+    contentPadding="compact"
+    [selected]="selected()"
+    [content]="tabContent"
+    commitMode="external"
+    (selectionRequested)="choose($event)"
+  />
   <ng-template #tabContent let-id>
     @switch (id) {
       @case ('system') {
-        <erp-error-log-settings-page />
+        <erp-error-log-settings-page [embedded]="true" />
+      }
+      @case ('company-localizations') {
+        <erp-company-ui-texts-settings />
+      }
+      @case ('offline-operations') {
+        <erp-offline-policy-settings />
+      }
+      @case ('company-geography') {
+        <erp-company-geography-settings />
+      }
+      @case ('localization-messages') {
+        <erp-localization-messages />
       }
       @case ('appearance') {
         <section class="appearance-panel">

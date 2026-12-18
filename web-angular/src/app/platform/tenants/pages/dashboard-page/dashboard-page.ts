@@ -44,6 +44,13 @@ export class DashboardPage {
   manageTenants(): void {
     if (this.canManage()) void this.router.navigateByUrl('/super-admin/tenants');
   }
+  /** Same exact grant as the Countries entry of Global Geography (requester 2026-11-12). */
+  readonly canViewGeography = computed(
+    () => this.auth.readIdentity()?.permissions.includes('Countries:View') ?? false,
+  );
+  openGeography(): void {
+    if (this.canViewGeography()) void this.router.navigateByUrl('/super-admin/geography/countries');
+  }
   readonly dashboard = inject(DashboardState);
   readonly locale = inject(LocalizationRuntime);
   private readonly theme = inject(ThemeService);

@@ -5,20 +5,47 @@ import { AuthSession } from '../../auth/session.public-api';
 import { ModuleCatalogService } from '../services/module-catalog-service';
 import { knownModules } from '../presentation/module-registry';
 import { tenantWorkspaceAllowed } from '../presentation/module-access';
+import { administrationModule } from '../presentation/administration-module';
+import { LocalizationRuntime } from '../../localization/public-api';
 @Injectable()
 export class ModuleCatalogState {
   private readonly service = inject(ModuleCatalogService);
+  private readonly auth = inject(AuthSession);
+  private readonly locale = inject(LocalizationRuntime);
   private loadedAt = 0;
-  private readonly read = createScopedRead(
-    inject(AuthSession).readIdentity,
-    tenantWorkspaceAllowed,
-    () => this.service.accessible().pipe(tap(() => (this.loadedAt = Date.now()))),
+  private readonly read = createScopedRead(this.auth.readIdentity, tenantWorkspaceAllowed, () =>
+    this.service.accessible().pipe(tap(() => (this.loadedAt = Date.now()))),
   );
   readonly state = computed(() => {
     const state = this.read.state();
     return state.kind === 'ready'
-      ? { kind: 'ready' as const, modules: knownModules(state.data) }
+      ? {
+          kind: 'ready' as const,
+          modules: [
+            ...knownModules(state.data),
+            ...[
+              administrationModule(
+                this.auth.readIdentity(),
+                (key) => this.locale.translate(key),
+                this.branchesVisible(),
+              ),
+            ].filter((module) => module !== null),
+          ],
+        }
       : state;
+  });
+  readonly branchesVisible = computed(() => {
+    const actor = this.auth.readIdentity();
+    const state = this.read.state();
+    return (
+      !!actor &&
+      actor.permissions.includes('OrganizationalStructure:View') &&
+      state.kind === 'ready' &&
+      state.data.some(
+        (module) =>
+          module.code === 'hr' && module.submodules.some((area) => area.code === 'basic-data'),
+      )
+    );
   });
   retry(): void {
     this.read.retry();

@@ -312,7 +312,10 @@ try {
               await expect(editor).toBeVisible();
               assert.equal(writes.length, 1);
               release();
-              await expect(editor).toHaveCount(0);
+              // A created Tenant continues on its edit page, Administrators tab (2026-11-08).
+              await expect(page).toHaveURL(
+                /\/super-admin\/tenants\/created-tenant\/edit\?tab=administrators$/,
+              );
             } else if (scenario === 'mutation-forbidden') {
               await expect(editor).toContainText(text['authorization.forbidden.title']);
               await expect(save).toHaveCount(0);

@@ -4,6 +4,16 @@
     [title]="'superAdminDashboard.title' | uiText: 'platform-tenants'"
     [subtitle]="'superAdminDashboard.subtitle' | uiText: 'platform-tenants'"
   >
+    @if (canViewGeography()) {
+      <erp-button
+        data-testid="open-geography"
+        variant="outlined"
+        [compactOnSmallScreens]="true"
+        [label]="'menu.globalGeography' | uiText"
+        (activated)="openGeography()"
+        ><erp-icon buttonIcon name="globe"
+      /></erp-button>
+    }
     @if (canManage()) {
       <erp-button
         data-testid="manage-tenants"

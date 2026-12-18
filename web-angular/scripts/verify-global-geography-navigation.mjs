@@ -237,49 +237,52 @@ try {
                   ? [labels.countries]
                   : [];
         await assertGeographyTree(nav, labels, expected);
-        const tenantGroup = nav.getByRole('button', {
-          name: core[language]['modules.tenantAdministration'],
+        // Tenant Management is a direct Basic Data destination; Tenant Administrators live
+        // inside the Tenant editor since 2026-11-08 and have no sidebar entry.
+        const tenantEntry = nav.getByRole('button', {
+          name: core[language]['menu.tenantManagement'],
           exact: true,
         });
-        await expect(tenantGroup).toBeVisible();
-        await tenantGroup.click();
-        const tenantChildren = tenantGroup.locator('xpath=../following-sibling::div[1]');
-        for (const key of ['menu.tenantAdminManagement', 'menu.tenantManagement']) {
-          const child = tenantChildren.getByRole('button', {
-            name: core[language][key],
+        await expect(tenantEntry).toHaveCount(1);
+        await expect(
+          nav.getByRole('button', {
+            name: core[language]['menu.tenantAdminManagement'],
             exact: true,
-          });
-          await expect(child).toBeVisible();
-          await expect(
-            nav.getByRole('button', { name: core[language][key], exact: true }),
-          ).toHaveCount(1);
-          assert.ok(
-            await child.evaluate((button) => {
-              let depth = 0;
-              for (let parent = button.parentElement; parent; parent = parent.parentElement)
-                if (parent.tagName === 'ERP-NAVIGATION-LIST') depth++;
-              return depth >= 3;
-            }),
-            'Tenant destination must remain below Basic Data and Tenant administration',
-          );
-        }
+          }),
+        ).toHaveCount(0);
+        assert.ok(
+          await tenantEntry.evaluate((button) => {
+            let depth = 0;
+            for (let parent = button.parentElement; parent; parent = parent.parentElement)
+              if (parent.tagName === 'ERP-NAVIGATION-LIST') depth++;
+            return depth >= 2;
+          }),
+          'Tenant Management must remain below Basic Data',
+        );
         await expect(nav.getByRole('button', { name: labels.reports, exact: true })).toHaveCount(0);
         await expect(nav.getByRole('button', { name: labels.templates, exact: true })).toHaveCount(
           name === 'templates' ? 1 : 0,
         );
 
-        if (name === 'states' || name === 'districts') {
+        if (name === 'all' || name === 'states' || name === 'districts') {
           const route =
-            name === 'states'
-              ? '/super-admin/geography/states'
-              : '/super-admin/geography/districts';
+            name === 'all'
+              ? '/super-admin/geography/countries'
+              : name === 'states'
+                ? '/super-admin/geography/states'
+                : '/super-admin/geography/districts';
           await pageRef.goto(origin + route, { waitUntil: 'domcontentloaded', timeout: 10_000 });
           await expect(pageRef).toHaveURL(origin + route);
           const directNav = await navigationScope(pageRef, width);
           await assertGeographyTree(directNav, labels, expected);
           await expect(
             directNav.getByRole('button', {
-              name: name === 'states' ? labels.states : labels.districts,
+              name:
+                name === 'all'
+                  ? labels.countries
+                  : name === 'states'
+                    ? labels.states
+                    : labels.districts,
               exact: true,
             }),
           ).toHaveAttribute('aria-pressed', 'true');

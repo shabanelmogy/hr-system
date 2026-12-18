@@ -4,6 +4,7 @@ import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { utils, write } from 'xlsx';
 import { sessionFixture } from '../src/app/platform/auth/auth.fixture.ts';
+import { serveAngularFixtureBuild } from './angular-build-browser-fixture.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const origin = process.env.ANGULAR_PREVIEW_ORIGIN ?? 'https://localhost:4220';
@@ -50,6 +51,7 @@ try {
           acceptDownloads: true,
           permissions: ['clipboard-read', 'clipboard-write'],
         });
+        await serveAngularFixtureBuild(context, root, origin);
         await context.addCookies(
           Object.entries({ i18next: language, currentMode: mode, themePalette: 'green' }).map(
             ([name, value]) => ({ name, value, url: origin }),
@@ -158,11 +160,7 @@ try {
         });
         await expect(grid.locator('tbody [data-collection-row]')).toHaveCount(25);
         const debuggerOutput = page.locator('erp-viewport-debugger output');
-        await expect(debuggerOutput).toContainText(`${width} × 1050`);
-        await page.setViewportSize({ width: width + 1, height: 1050 });
-        await expect(debuggerOutput).toContainText(`${width + 1} × 1050`);
-        await page.setViewportSize({ width, height: 1050 });
-        await expect(debuggerOutput).toContainText(`${width} × 1050`);
+        await expect(debuggerOutput).toHaveCount(0);
         const gridGeometry = await grid.evaluate((element) => ({
           width: element.getBoundingClientRect().width,
           availableWidth: element.parentElement.getBoundingClientRect().width,
@@ -197,12 +195,19 @@ try {
             exact: true,
           }),
         ).toBeVisible();
+        // Error log settings live in Administration → Settings (System tab) since S4-A5.
+        await expect(
+          administration.getByRole('button', {
+            name: core[language]['menu.settings'],
+            exact: true,
+          }),
+        ).toBeVisible();
         await expect(
           administration.getByRole('button', {
             name: captions[language]['errorLogSettings.title'],
             exact: true,
           }),
-        ).toBeVisible();
+        ).toHaveCount(0);
         await expect(
           administration.getByRole('button', {
             name: core[language]['menu.globalGeography'],

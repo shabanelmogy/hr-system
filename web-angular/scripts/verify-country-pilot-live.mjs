@@ -92,7 +92,7 @@ async function login() {
   await page.goto(origin + '/login');
   await page.locator('.demo-superadmin button').click();
   await expect(page).toHaveURL(origin + '/home', { timeout: 45000 });
-  await page.goto(origin + '/dev/countries');
+  await page.goto(origin + '/super-admin/geography/countries');
   await expect(page.getByTestId('countries')).toHaveAttribute('data-kind', 'ready', {
     timeout: 45000,
   });

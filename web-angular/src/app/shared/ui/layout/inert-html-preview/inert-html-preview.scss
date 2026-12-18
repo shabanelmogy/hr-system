@@ -1,0 +1,8 @@
+iframe {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 16rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: white;
+}

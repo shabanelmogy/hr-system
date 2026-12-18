@@ -2,17 +2,32 @@ import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 
 /** Activate the same authorized command in either shared Grid presentation. */
-export async function gridRowCommand(page, row, label, menuLabel) {
+export async function activateGridRowAction(page, row, label, menuLabel) {
   const inline = row.getByRole('button', { name: label, exact: true });
   const menu = row.getByRole('button', { name: menuLabel, exact: true });
-  await expect(inline.or(menu).first()).toBeVisible();
-  if (await inline.isVisible()) return inline;
-  await menu.click();
-  return page.getByRole('menuitem', { name: label, exact: true });
-}
-
-export async function activateGridRowAction(page, row, label, menuLabel) {
-  await (await gridRowCommand(page, row, label, menuLabel)).click();
+  const available = inline.or(menu).first();
+  await expect(available).toBeVisible();
+  // The grid may switch from its initial compact layout while Playwright waits for stability.
+  const activatedLabel = await available.evaluateHandle((button) => {
+    const result = { openedMenu: false };
+    button.closest('.action-cell')?.addEventListener(
+      'click',
+      (event) => {
+        result.openedMenu =
+          event.target instanceof Element &&
+          event.target.closest('button')?.getAttribute('aria-haspopup') === 'menu';
+      },
+      { capture: true, once: true },
+    );
+    return result;
+  });
+  try {
+    await available.click();
+    if ((await activatedLabel.jsonValue()).openedMenu)
+      await page.getByRole('menuitem', { name: label, exact: true }).click();
+  } finally {
+    await activatedLabel.dispose();
+  }
 }
 
 /** Exercise native width observation and actual command dispatch, without ng/debug APIs. */

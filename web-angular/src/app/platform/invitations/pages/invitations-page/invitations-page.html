@@ -1,0 +1,78 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="'invitations.title' | uiText: 'platform-auth'"
+    [total]="source().result?.total ?? 0"
+    [filterVisible]="toolbar()"
+    [primaryAction]="
+      workspace.canCreate() && source().kind === 'ready'
+        ? { label: text('sendInvitation'), icon: 'add' }
+        : null
+    "
+    (primaryActivated)="workspace.openCreate()"
+    (filterToggle)="toolbar.set(!toolbar())"
+    (refresh)="workspace.read.refresh()"
+  />
+  <erp-data-table
+    class="workspace"
+    data-testid="company-invitations"
+    appearance="reference"
+    [source]="source()"
+    [label]="'invitations.title' | uiText: 'platform-auth'"
+    [rowId]="id"
+    [rowLabel]="name"
+    [columns]="columns()"
+    [pageSizes]="pageSizes"
+    [sort]="collection.sort()"
+    [stickyActions]="true"
+    [contextActions]="actions()"
+    [toolbarVisible]="toolbar()"
+    [search]="{
+      value: search(),
+      placeholder: ('invitations.search' | uiText: 'platform-auth'),
+      maxLength: 120,
+    }"
+    (searchChange)="changeSearch($event)"
+    (sortChange)="collection.changeSort($event)"
+    (pageChange)="collection.changePage($event)"
+    (rowAction)="workspace.openCommand($event.action, $event.row.id)"
+    (retry)="workspace.read.refresh()"
+  >
+    @if (!search().trim()) {
+      <ng-template erpCollectionEmpty>
+        <erp-feedback-state kind="empty" [title]="text('noPendingInvitations')" />
+      </ng-template>
+    }
+    <ng-template [erpCollectionCell]="columns() | collectionColumn: 'status'" let-row>
+      <erp-status-badge
+        [label]="status(row)"
+        [accent]="row.status === 'expired' ? 'var(--destructive)' : 'var(--warning)'"
+      />
+    </ng-template>
+  </erp-data-table>
+</main>
+<erp-invitation-editor />
+@if (workspace.confirmation(); as target) {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="text(target.action === 'resend' ? 'resendInvitation' : 'revokeInvitation')"
+    [description]="target.row.email"
+    [confirmLabel]="text(target.action === 'resend' ? 'resendInvitation' : 'revokeInvitation')"
+    [cancelLabel]="'actions.cancel' | uiText"
+    [severity]="target.action === 'revoke' ? 'danger' : 'secondary'"
+    [pending]="workspace.pending()"
+    (cancelled)="workspace.close()"
+    (confirmed)="workspace.confirm()"
+  >
+    @if (workspace.errorKey(); as key) {
+      <erp-feedback-state
+        kind="error"
+        layout="inline"
+        [title]="
+          workspace.serverMessage() ||
+          (key | uiText: (workspace.uncertain() ? 'platform-auth' : 'core'))
+        "
+      />
+    }
+  </erp-confirmation-dialog>
+}

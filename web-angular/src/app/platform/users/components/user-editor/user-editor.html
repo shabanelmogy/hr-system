@@ -1,0 +1,165 @@
+<erp-dialog-panel
+  [open]="editor.active()"
+  [title]="title()"
+  [description]="subtitle()"
+  [closeLabel]="'actions.close' | uiText"
+  [pending]="editor.pending()"
+  [showFooter]="false"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (editor.active()) {
+    @switch (editor.choices.state()) {
+      @case ('error') {
+        <erp-feedback-state
+          kind="error"
+          [title]="'common.error' | uiText"
+          [actionLabel]="'actions.retry' | uiText"
+          (action)="editor.choices.load()"
+        />
+      }
+      @case ('ready') {
+        <erp-form
+          data-testid="user-form"
+          [form]="editor.form"
+          [title]="title()"
+          [submitLabel]="'actions.save' | uiText"
+          appearance="dialog"
+          [hideHeader]="true"
+          [pending]="editor.pending()"
+          [readOnly]="editor.locked()"
+          [showSubmit]="!editor.viewing()"
+          [feedback]="feedback()"
+        >
+          <div class="user-fields">
+            <erp-text-field
+              [formField]="editor.form.firstName"
+              [label]="captions.text('firstName')"
+              [placeholder]="captions.text('firstNamePlaceholder')"
+              [messages]="captions.messages()"
+              [readOnly]="editor.locked()"
+            />
+            <erp-text-field
+              [formField]="editor.form.lastName"
+              [label]="captions.text('lastName')"
+              [placeholder]="captions.text('lastNamePlaceholder')"
+              [messages]="captions.messages()"
+              [readOnly]="editor.locked()"
+            />
+            <erp-text-field
+              [formField]="editor.form.userName"
+              [label]="captions.text('userName')"
+              [placeholder]="captions.text('userNamePlaceholder')"
+              [messages]="captions.messages()"
+              [readOnly]="editor.locked()"
+              textDirection="ltr"
+            />
+            <erp-text-field
+              type="email"
+              [formField]="editor.form.email"
+              [label]="captions.text('email')"
+              [placeholder]="captions.text('emailPlaceholder')"
+              [messages]="captions.messages()"
+              [readOnly]="editor.locked()"
+              textDirection="ltr"
+            />
+            <erp-multi-reference-field
+              class="wide"
+              [formField]="editor.form.roles"
+              [options]="roleOptions()"
+              [label]="captions.text('roles')"
+              [placeholder]="captions.text('rolesPlaceholder')"
+              [messages]="captions.messages()"
+              [readOnly]="editor.locked()"
+            />
+          </div>
+          <h3 class="section-title">{{ captions.text('companyAccessSection') }}</h3>
+          <div class="user-fields">
+            <erp-multi-reference-field
+              [formField]="editor.form.companyIds"
+              [options]="companyOptions()"
+              [label]="captions.text('companies')"
+              [placeholder]="captions.text('companiesPlaceholder')"
+              [help]="captions.text('companyAccessHint')"
+              [messages]="captions.messages()"
+              [readOnly]="editor.locked()"
+              (valueChange)="editor.companiesChanged($event)"
+            />
+            <erp-reference-field
+              [formField]="editor.form.defaultCompanyId"
+              [source]="defaults()"
+              [searchable]="false"
+              [clearable]="false"
+              [label]="captions.text('defaultCompany')"
+              [placeholder]="captions.text('defaultCompanyPlaceholder')"
+              [messages]="captions.messages()"
+              [readOnly]="editor.locked()"
+            />
+          </div>
+          @if (editor.mode() !== 'view') {
+            <div class="password-heading">
+              <h3 class="section-title">{{ captions.text('passwordSection') }}</h3>
+              @if (editor.mode() === 'edit' && editor.canChangePassword()) {
+                <erp-button
+                  data-testid="toggle-password"
+                  variant="outlined"
+                  [label]="
+                    captions.text(
+                      editor.passwordVisible() ? 'hidePasswordFields' : 'changePassword'
+                    )
+                  "
+                  [disabled]="editor.locked()"
+                  (activated)="editor.togglePassword()"
+                />
+              }
+            </div>
+            @if (editor.mode() === 'edit' && !editor.passwordVisible()) {
+              <p class="hint">{{ captions.text('passwordChangeNote') }}</p>
+            }
+            @if (showPassword()) {
+              <div class="user-fields">
+                <erp-text-field
+                  type="password"
+                  autocomplete="new-password"
+                  [formField]="editor.form.password"
+                  [label]="captions.text('password')"
+                  [placeholder]="captions.text('passwordPlaceholder')"
+                  [help]="captions.core('validation.invalidPassword')"
+                  [messages]="captions.messages()"
+                  [readOnly]="editor.locked()"
+                />
+                <erp-text-field
+                  type="password"
+                  autocomplete="new-password"
+                  [formField]="editor.form.confirmPassword"
+                  [label]="captions.text('confirmPassword')"
+                  [placeholder]="captions.text('confirmPasswordPlaceholder')"
+                  [messages]="captions.messages()"
+                  [readOnly]="editor.locked()"
+                />
+              </div>
+            }
+          }
+          <erp-icon formSubmitIcon name="check" />
+          <erp-button
+            formActions
+            [label]="(editor.viewing() ? 'actions.close' : 'actions.cancel') | uiText"
+            variant="outlined"
+            [disabled]="editor.pending()"
+            (activated)="guard().requestClose()"
+          />
+        </erp-form>
+      }
+      @default {
+        <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+      }
+    }
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="editor.identity()"
+  [revision]="editor.revision()"
+  [active]="editor.active()"
+  [unsaved]="editor.unsaved()"
+  [pending]="editor.pending()"
+  (closed)="editor.close($event)"
+/>

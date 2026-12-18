@@ -11,18 +11,56 @@ import {
   errorLogSettingsGuard,
   systemErrorLogsAllowed,
   systemErrorLogsGuard,
+  companyErrorLogsAllowed,
+  companyErrorLogsGuard,
+  ERROR_LOG_SCOPE,
 } from '../../platform/system-error-logs/policy.public-api';
 import {
   systemAuditAllowed,
   systemAuditGuard,
+  companyAuditAllowed,
+  companyAuditGuard,
+  AUDIT_SCOPE,
 } from '../../platform/system-audit/policy.public-api';
 import { tenantAdminsGuard } from '../../platform/tenant-admins/policy.public-api';
+import { usersGuard, usersReadAllowed } from '../../platform/users/policy.public-api';
+import { branchesGuard } from '../../modules/hr/branches/policy.public-api';
+import {
+  fileManagerAllowed,
+  fileManagerGuard,
+} from '../../platform/file-manager/policy.public-api';
+import {
+  addressTypesAllowed,
+  addressTypesGuard,
+} from '../../modules/reference-data/geographical-information/address-types/policy.public-api';
+import {
+  companyAuthorizationGuard,
+  roleGrants,
+  rolesAllowed,
+  rolesGuard,
+} from '../../platform/roles/policy.public-api';
+import {
+  invitationsGuard,
+  invitationsReadAllowed,
+} from '../../platform/invitations/policy.public-api';
+import {
+  emailTemplateAllowed,
+  emailTemplatesGuard,
+} from '../../platform/email-templates/policy.public-api';
+import {
+  messageLogsAllowed,
+  messageLogsGuard,
+} from '../../platform/message-logs/policy.public-api';
 import {
   tenantReadAllowed,
   tenantRouteGuard,
   tenantCreateRouteGuard,
 } from '../../platform/tenants/management/policy.public-api';
-import { globalCountryReadAllowed, globalGeographyEntries } from './global-geography-navigation';
+import { globalGeographyEntries } from './global-geography-navigation';
+import {
+  countryReadAllowed,
+  countryRouteGuard,
+} from '../../modules/reference-data/geographical-information/countries/policy.public-api';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { NavigationEnd } from '@angular/router';
@@ -41,7 +79,11 @@ import {
   GlobalReportView,
   globalReportAllowed,
 } from '../../modules/reporting/public-api';
-import { SYSTEM_ERROR_LOG_REPORT } from '../../platform/system-error-logs/public-api';
+import {
+  SYSTEM_ERROR_LOG_REPORT,
+  SystemErrorLogService,
+} from '../../platform/system-error-logs/public-api';
+import { SystemAuditService } from '../../platform/system-audit/public-api';
 import { AuthSession } from '../../platform/auth/session.public-api';
 import { Router } from '@angular/router';
 import { Component, computed, inject, isDevMode } from '@angular/core';
@@ -76,6 +118,7 @@ import {
         auth: AuthSession,
         locale: LocalizationRuntime,
         router: Router,
+        modules: ModuleCatalogState,
       ): ShellNavigationContribution => {
         void locale.loadNamespace('reporting');
         void locale.loadNamespace('platform-advanced-tools');
@@ -92,16 +135,25 @@ import {
               auth.readIdentity(),
               (key) => locale.translate(key),
               currentPath(),
-              isDevMode(),
             ),
             ...tenantAdministrationEntries(
               auth.readIdentity(),
               (key) => locale.translate(key),
               currentPath(),
             ),
+            ...(addressTypesAllowed(auth.readIdentity())
+              ? [
+                  {
+                    id: 'address-types',
+                    label: locale.translate('menu.addressTypes'),
+                    icon: 'location' as const,
+                    selected: currentPath() === '/basic-data/address-types',
+                  },
+                ]
+              : []),
           ]),
-          entries: computed(() =>
-            groupAdministrationNavigation(
+          entries: computed(() => [
+            ...groupAdministrationNavigation(
               [
                 ...(systemErrorLogsAllowed(auth.readIdentity())
                   ? [
@@ -110,6 +162,88 @@ import {
                         label: locale.translate('menu.systemErrorLogs'),
                         icon: 'assessment' as const,
                         selected: currentPath() === '/super-admin/error-logs',
+                      },
+                    ]
+                  : []),
+                ...(usersReadAllowed(auth.readIdentity())
+                  ? [
+                      {
+                        id: 'users',
+                        label: locale.translate('menu.users'),
+                        icon: 'team' as const,
+                        selected: currentPath() === '/administration/users',
+                      },
+                    ]
+                  : []),
+                ...(invitationsReadAllowed(auth.readIdentity())
+                  ? [
+                      {
+                        id: 'invitations',
+                        label: locale.translate('menu.invitationsManagement'),
+                        icon: 'forward' as const,
+                        selected: currentPath() === '/administration/invitations',
+                      },
+                    ]
+                  : []),
+                ...(rolesAllowed(auth.readIdentity())
+                  ? [
+                      {
+                        id: 'roles',
+                        label: locale.translate('menu.roles'),
+                        icon: 'admin' as const,
+                        selected:
+                          currentPath() === '/administration/roles' ||
+                          currentPath().startsWith('/administration/manage-role-permissions/'),
+                      },
+                    ]
+                  : []),
+                ...(emailTemplateAllowed(auth.readIdentity())
+                  ? [
+                      {
+                        id: 'email-templates',
+                        label: locale.translate('menu.emailTemplates'),
+                        icon: 'forward' as const,
+                        selected: currentPath() === '/administration/email-templates',
+                      },
+                    ]
+                  : []),
+                ...(companyAuditAllowed(auth.readIdentity())
+                  ? [
+                      {
+                        id: 'company-audit',
+                        label: locale.translate('menu.auditTrail'),
+                        icon: 'history' as const,
+                        selected: currentPath() === '/advanced-tools/audit-trail',
+                      },
+                    ]
+                  : []),
+                ...(companyErrorLogsAllowed(auth.readIdentity())
+                  ? [
+                      {
+                        id: 'company-error-logs',
+                        label: locale.translate('menu.errorLogs'),
+                        icon: 'category' as const,
+                        selected: currentPath() === '/advanced-tools/error-logs',
+                      },
+                    ]
+                  : []),
+                ...(messageLogsAllowed(auth.readIdentity())
+                  ? [
+                      {
+                        id: 'message-logs',
+                        label: locale.translate('menu.messageLogs'),
+                        icon: 'forward' as const,
+                        selected: currentPath() === '/administration/message-logs',
+                      },
+                    ]
+                  : []),
+                ...(modules.branchesVisible()
+                  ? [
+                      {
+                        id: 'branches',
+                        label: locale.translate('organizationalStructure.resources.branches'),
+                        icon: 'building' as const,
+                        selected: currentPath() === '/administration/branches',
                       },
                     ]
                   : []),
@@ -181,10 +315,63 @@ import {
               ],
               locale.translate('menu.administration'),
             ),
-          ),
+            ...(fileManagerAllowed(auth.readIdentity())
+              ? [
+                  {
+                    id: 'company-extras',
+                    label: locale.translate('menu.extras'),
+                    icon: 'settings' as const,
+                    children: [
+                      {
+                        id: 'company-file-manager',
+                        label: locale.translate('menu.filemanager'),
+                        icon: 'download' as const,
+                        selected: currentPath() === '/files',
+                      },
+                    ],
+                  },
+                ]
+              : []),
+          ]),
           activate: (id) => {
+            if (id === 'company-file-manager' && fileManagerAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/files');
+              return true;
+            }
             if (id === 'system-error-logs' && systemErrorLogsAllowed(auth.readIdentity())) {
               void router.navigateByUrl('/super-admin/error-logs');
+              return true;
+            }
+            if (id === 'users' && usersReadAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/administration/users');
+              return true;
+            }
+            if (id === 'invitations' && invitationsReadAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/administration/invitations');
+              return true;
+            }
+            if (id === 'roles' && rolesAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/administration/roles');
+              return true;
+            }
+            if (id === 'branches' && modules.branchesVisible()) {
+              void router.navigateByUrl('/administration/branches');
+              return true;
+            }
+            if (id === 'email-templates' && emailTemplateAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/administration/email-templates');
+              return true;
+            }
+            if (id === 'message-logs' && messageLogsAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/administration/message-logs');
+              return true;
+            }
+            if (id === 'company-audit' && companyAuditAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/advanced-tools/audit-trail');
+              return true;
+            }
+            if (id === 'company-error-logs' && companyErrorLogsAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/advanced-tools/error-logs');
               return true;
             }
             if (id === 'settings') {
@@ -215,8 +402,12 @@ import {
               void router.navigateByUrl('/super-admin/tenants');
               return true;
             }
-            if (id === 'countries' && globalCountryReadAllowed(auth.readIdentity(), isDevMode())) {
-              void router.navigateByUrl('/dev/countries');
+            if (id === 'countries' && countryReadAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/super-admin/geography/countries');
+              return true;
+            }
+            if (id === 'address-types' && addressTypesAllowed(auth.readIdentity())) {
+              void router.navigateByUrl('/basic-data/address-types');
               return true;
             }
             if (id === 'districts' && districtReadAllowed(auth.readIdentity())) {
@@ -237,7 +428,7 @@ import {
           },
         };
       },
-      deps: [AuthSession, LocalizationRuntime, Router],
+      deps: [AuthSession, LocalizationRuntime, Router, ModuleCatalogState],
     },
     FiscalContextState,
     ModuleCatalogState,
@@ -328,6 +519,89 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
         ),
     },
     {
+      path: 'administration/users',
+      canActivate: [usersGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../platform/users/public-api').then((module) => module.UsersPage),
+    },
+    {
+      path: 'administration/invitations',
+      canActivate: [invitationsGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../platform/invitations/public-api').then((module) => module.InvitationsPage),
+    },
+    {
+      path: 'administration/roles',
+      canActivate: [rolesGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../platform/roles/public-api').then((module) => module.RolesPage),
+    },
+    {
+      path: 'administration/manage-role-permissions/:id',
+      canActivate: [companyAuthorizationGuard(roleGrants.viewPermissions)],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill', permissionKind: 'role' },
+      loadComponent: () =>
+        import('../../platform/roles/public-api').then((module) => module.PermissionsPage),
+    },
+    {
+      path: 'administration/manage-user-permissions/:id',
+      canActivate: [companyAuthorizationGuard(roleGrants.viewUserPermissions)],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill', permissionKind: 'user' },
+      loadComponent: () =>
+        import('../../platform/roles/public-api').then((module) => module.PermissionsPage),
+    },
+    {
+      path: 'files',
+      canActivate: [fileManagerGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../platform/file-manager/public-api').then((module) => module.FileManagerPage),
+    },
+    {
+      path: 'basic-data/address-types',
+      canActivate: [addressTypesGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/reference-data/geographical-information/address-types/public-api').then(
+          (module) => module.AddressTypesPage,
+        ),
+    },
+    {
+      path: 'administration/branches',
+      canActivate: [branchesGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/branches/public-api').then((module) => module.BranchesPage),
+    },
+    {
+      path: 'administration/email-templates',
+      canActivate: [emailTemplatesGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../platform/email-templates/public-api').then(
+          (module) => module.EmailTemplatesPage,
+        ),
+    },
+    {
+      path: 'administration/message-logs',
+      canActivate: [messageLogsGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../platform/message-logs/public-api').then((module) => module.MessageLogsPage),
+    },
+    {
       path: 'administration/settings',
       data: { workspaceLayout: 'fill' },
       loadComponent: () =>
@@ -346,6 +620,24 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
         import('../../platform/language-translation/public-api').then(
           (module) => module.LanguageTranslationPage,
         ),
+    },
+    {
+      path: 'advanced-tools/error-logs',
+      providers: [{ provide: ERROR_LOG_SCOPE, useValue: 'company' }, SystemErrorLogService],
+      data: { workspaceLayout: 'fill' },
+      canActivate: [companyErrorLogsGuard],
+      loadComponent: () =>
+        import('../../platform/system-error-logs/public-api').then(
+          (module) => module.SystemErrorLogsPage,
+        ),
+    },
+    {
+      path: 'advanced-tools/audit-trail',
+      providers: [{ provide: AUDIT_SCOPE, useValue: 'company' }, SystemAuditService],
+      data: { workspaceLayout: 'fill' },
+      canActivate: [companyAuditGuard],
+      loadComponent: () =>
+        import('../../platform/system-audit/public-api').then((module) => module.SystemAuditPage),
     },
     {
       path: 'super-admin/error-logs',
@@ -429,6 +721,15 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
         import('../../platform/system-audit/public-api').then((module) => module.SystemAuditPage),
     },
     {
+      path: 'super-admin/geography/countries',
+      data: { workspaceLayout: 'fill' },
+      canActivate: [countryRouteGuard],
+      loadComponent: () =>
+        import('../../modules/reference-data/public-api').then(
+          (module) => module.CountriesReadPage,
+        ),
+    },
+    {
       path: 'super-admin/geography/districts',
       data: { workspaceLayout: 'fill' },
       canActivate: [districtRouteGuard],
@@ -464,10 +765,8 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
       ? [
           {
             path: 'dev/countries',
-            loadComponent: () =>
-              import('../../modules/reference-data/public-api').then(
-                (module) => module.CountriesReadPage,
-              ),
+            pathMatch: 'full' as const,
+            redirectTo: '/super-admin/geography/countries',
           },
         ]
       : []),

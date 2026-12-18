@@ -1,0 +1,54 @@
+:host {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+erp-data-table,
+erp-card-list {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  --avatar-size: 28px;
+}
+.name-cell > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.card-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  span {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+}
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card-line {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

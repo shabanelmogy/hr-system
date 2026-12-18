@@ -44,14 +44,14 @@
         @for (group of groups(); track group.id) {
           <erp-record-summary [title]="group.title" [fields]="group.fields" />
         }
-        @if (detail.diagnostics.length) {
+        @if (captions.audience === 'system' && detail.diagnostics.length) {
           <erp-text-panel
             [label]="captions.text('diagnostics')"
             [text]="detail.diagnostics.join('\n')"
             direction="ltr"
             [monospace]="true"
           />
-        } @else {
+        } @else if (captions.audience === 'system') {
           <erp-feedback-state kind="empty" [title]="captions.text('diagnosticsEmpty')" />
         }
       }

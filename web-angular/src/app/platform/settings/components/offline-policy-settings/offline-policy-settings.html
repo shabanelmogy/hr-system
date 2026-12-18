@@ -1,0 +1,64 @@
+<erp-scroll-viewport [label]="text('title')">
+  @if (policy(); as result) {
+    <erp-form
+      [form]="form"
+      [title]="text('title')"
+      [submitLabel]="'actions.save' | uiText"
+      [contentScroll]="false"
+      [showSubmit]="authorized()"
+      [pending]="pending()"
+      [readOnly]="!compatible() || needsReload()"
+      [feedback]="error() ? text(error()) : ''"
+    >
+      <p>{{ text(compatible() ? 'serverAuthorityNotice' : 'incompatiblePolicy') }}</p>
+      @for (capability of result.capabilities; track capability.id) {
+        <erp-option-select
+          [label]="label(capability.id)"
+          [options]="options(capability.id)"
+          [value]="modes().modes[capability.id] ?? ''"
+          [disabled]="!editable(capability.id)"
+          (valueChange)="change(capability.id, $event)"
+        />
+      }
+      @if (authorized()) {
+        <erp-button
+          formActions
+          variant="outlined"
+          [label]="text('reset')"
+          [disabled]="pending() || needsReload()"
+          (activated)="confirming.set(true)"
+        />
+      }
+      @if (needsReload()) {
+        <erp-button
+          formActions
+          variant="outlined"
+          [label]="'actions.refresh' | uiText"
+          (activated)="reload()"
+        />
+      }
+    </erp-form>
+  } @else if (read.state().kind === 'error') {
+    <erp-feedback-state
+      kind="error"
+      [title]="text('loadFailed')"
+      [actionLabel]="'actions.retry' | uiText"
+      (action)="read.retry()"
+    />
+  } @else if (read.state().kind === 'forbidden') {
+    <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
+  } @else {
+    <erp-feedback-state kind="loading" [title]="text('loading')" />
+  }
+</erp-scroll-viewport>
+@if (confirming()) {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="text('resetConfirmTitle')"
+    [description]="text('resetConfirmDescription')"
+    [confirmLabel]="text('reset')"
+    [cancelLabel]="'actions.cancel' | uiText"
+    (confirmed)="save(true)"
+    (cancelled)="confirming.set(false)"
+  />
+}

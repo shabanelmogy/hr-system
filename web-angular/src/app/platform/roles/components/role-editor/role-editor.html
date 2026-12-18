@@ -1,0 +1,48 @@
+<erp-dialog-panel
+  [open]="workspace.editorOpen()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [pending]="workspace.pending()"
+  [showFooter]="false"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (workspace.editorOpen()) {
+    <erp-form
+      [form]="workspace.form"
+      [title]="title()"
+      [hideHeader]="true"
+      appearance="dialog"
+      [submitLabel]="'actions.save' | uiText"
+      [showSubmit]="!viewing()"
+      [pending]="workspace.pending()"
+      [readOnly]="viewing() || workspace.uncertain()"
+      [feedback]="
+        workspace.feedback()
+          ? (workspace.feedback() | uiText: (workspace.uncertain() ? 'platform-auth' : 'core'))
+          : ''
+      "
+    >
+      <erp-text-field
+        [formField]="workspace.form.name"
+        [label]="'roles.name' | uiText: 'platform-auth'"
+        [readOnly]="viewing() || workspace.pending() || workspace.uncertain()"
+        [messages]="messages()"
+      />
+      <erp-button
+        formActions
+        variant="outlined"
+        [label]="(viewing() ? 'actions.close' : 'actions.cancel') | uiText"
+        [disabled]="workspace.pending()"
+        (activated)="guard().requestClose()"
+      />
+    </erp-form>
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="workspace.identity()"
+  [revision]="workspace.revision()"
+  [active]="workspace.editorOpen()"
+  [unsaved]="workspace.unsaved()"
+  [pending]="workspace.pending()"
+  (closed)="workspace.close($event)"
+/>

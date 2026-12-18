@@ -1,0 +1,39 @@
+erp-rich-text-field {
+  display: block;
+  min-inline-size: 0;
+
+  .rich-field {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .rich-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .rich-editor {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .rich-editor:focus-within {
+    outline: 2px solid var(--primary);
+  }
+
+  .rich-editor.invalid {
+    border-color: var(--destructive);
+  }
+
+  .rich-error {
+    color: var(--destructive);
+  }
+
+  .rich-editor :where(.tiptap) {
+    min-block-size: 8rem;
+    outline: none;
+  }
+}

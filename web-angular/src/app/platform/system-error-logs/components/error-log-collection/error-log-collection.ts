@@ -141,28 +141,30 @@ export class ErrorLogCollection {
         value: () => (this.detail.canOpen() ? this.captions.text('view') : ''),
       },
     ];
-    return columns.map((column) => {
-      const definition = errorLogColumnDefinitions.find((filter) => filter.field === column.key);
-      if (!definition) return column;
-      if (column.key === 'source' || column.key === 'severity') {
-        const values =
-          column.key === 'source' ? ['api', 'job', 'web', 'mobile'] : ['error', 'warning'];
-        return {
-          ...column,
-          filter: {
-            ...definition,
-            modes: ['equals', 'notEquals'] as const,
-            choices: values.map((value) => ({
-              value,
-              label: this.captions.text(
-                (column.key === 'source' ? 'sources.' : 'severities.') + value,
-              ),
-            })),
-          },
-        };
-      }
-      return { ...column, filter: definition };
-    });
+    return columns
+      .filter((column) => this.reads.audience === 'system' || column.key !== 'ipAddress')
+      .map((column) => {
+        const definition = errorLogColumnDefinitions.find((filter) => filter.field === column.key);
+        if (!definition) return column;
+        if (column.key === 'source' || column.key === 'severity') {
+          const values =
+            column.key === 'source' ? ['api', 'job', 'web', 'mobile'] : ['error', 'warning'];
+          return {
+            ...column,
+            filter: {
+              ...definition,
+              modes: ['equals', 'notEquals'] as const,
+              choices: values.map((value) => ({
+                value,
+                label: this.captions.text(
+                  (column.key === 'source' ? 'sources.' : 'severities.') + value,
+                ),
+              })),
+            },
+          };
+        }
+        return { ...column, filter: definition };
+      });
   });
   cardFields(row: ErrorLogRow): readonly RecordSummaryField[] {
     const value = (text: string | null) => text ?? this.captions.text('notAvailable');

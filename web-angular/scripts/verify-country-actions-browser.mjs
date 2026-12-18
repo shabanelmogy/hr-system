@@ -4,6 +4,7 @@ import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { sessionFixture } from '../src/app/platform/auth/auth.fixture.ts';
 import { dashboardFixture } from '../src/app/platform/tenants/dashboard.fixture.ts';
+import { activateGridRowAction } from './support/grid-row-actions.mjs';
 
 // All business writes are intercepted fixtures. No host credentials or SQL writes.
 const root = path.resolve(import.meta.dirname, '..'),
@@ -228,17 +229,9 @@ try {
           country = captions[language],
           region = page.getByTestId('countries');
         await page.goto(origin + '/home');
-        await page.getByTestId('open-data').getByRole('button').click();
-        await page
-          .getByRole('complementary')
-          .getByRole('button', { name: text['menu.countries'], exact: true })
-          .click();
+        // Dashboard Global Geography shortcut opens Countries directly (2026-11-12).
+        await page.getByTestId('open-geography').getByRole('button').click();
         await expect(region).toHaveAttribute('data-kind', 'ready');
-        if (width === 1440)
-          await page
-            .locator('.drawer-header')
-            .getByRole('button', { name: text['menu.closeSidebar'], exact: true })
-            .click();
         await expect(page.locator('th.action-cell')).toHaveText(text['actions.buttons']);
         const tableScroll = region.locator('.p-datatable-table-container');
         const alignment = async () =>
@@ -306,6 +299,9 @@ try {
           .last()
           .click();
         await expect(detail).not.toBeVisible();
+        // Search controls open from the page-header filter toggle.
+        if (!(await region.locator('.search-controls').count()))
+          await page.locator('erp-page-header .filter button').click();
         const search = region.locator('erp-collection-frame .search-controls erp-text-field input');
         await search.click();
         await expect(search).toBeFocused();
@@ -454,6 +450,29 @@ try {
           fullPage: true,
           animations: 'disabled',
         });
+        if (width === 390) {
+          // Below 600px the shared grid shows row commands in a menu (responsive
+          // actionDisplay). Verify that command path here; the inline-action
+          // lifecycle journeys below run at 1440.
+          await activateGridRowAction(
+            page,
+            record(13),
+            text['actions.edit'],
+            text['collections.rowActions'],
+          );
+          const menuEdit = page.getByRole('dialog', {
+            name: country['countries.edit'],
+            exact: true,
+          });
+          await expect(fieldInput(menuEdit, 'nameEn')).toHaveValue('New Country');
+          await menuEdit.getByRole('button', { name: text['actions.cancel'], exact: true }).click();
+          await expect(menuEdit).not.toBeVisible();
+          assert.deepEqual(errors, []);
+          results.push({ mode, language, width, create: true, menuCommands: true, passed: true });
+          await context.close();
+          console.log(`Countries actions passed ${mode}/${language}/${width} (menu commands)`);
+          continue;
+        }
         await region
           .locator('[data-row-action=edit][data-action-row="13"]')
           .getByRole('button')

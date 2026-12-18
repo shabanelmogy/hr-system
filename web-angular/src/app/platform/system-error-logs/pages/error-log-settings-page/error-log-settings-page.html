@@ -1,9 +1,11 @@
 <main>
-  <erp-page-header
-    appearance="card"
-    [title]="captions.text('title')"
-    [subtitle]="captions.text('subtitle')"
-  />
+  @if (!embedded()) {
+    <erp-page-header
+      appearance="card"
+      [title]="captions.text('title')"
+      [subtitle]="captions.text('subtitle')"
+    />
+  }
   <erp-scroll-viewport [label]="captions.text('title')">
     @switch (reads.view().kind) {
       @case ('loading') {

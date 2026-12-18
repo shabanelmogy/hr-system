@@ -179,13 +179,13 @@ try {
               'states.import.countryLookup.' + (scenario === 'parent-error' ? 'error' : 'forbidden')
             ],
           );
-          await view.locator('input[type=file]').setInputFiles({
+          await header.locator('input[type=file]').setInputFiles({
             name: 'states.xlsx',
             mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             buffer: workbook,
           });
           await expect(view.locator('tbody tr')).toHaveCount(1);
-          await expect(view.getByTestId('import-submit').getByRole('button')).toBeDisabled();
+          await expect(header.getByTestId('import-submit').getByRole('button')).toBeDisabled();
           await expect(view.locator('tbody tr')).not.toContainText(
             captions['states.import.unknownCountry'],
           );

@@ -52,6 +52,7 @@ describe('Application context navigation', () => {
           { path: 'apps', component: Destination },
           { path: 'apps/:moduleCode', component: Destination },
           { path: 'apps/:moduleCode/:area', component: Destination },
+          { path: 'administration/invitations', component: Destination },
         ]),
         { provide: ERP_API_ORIGIN, useValue: 'https://localhost:7037' },
         ModuleCatalogState,
@@ -101,6 +102,13 @@ describe('Application context navigation', () => {
     expect(state.value()).toBe('');
     await state.select('hr');
     expect(router.url).toBe('/apps/hr');
+  });
+  it('selects Administration on a company screen linked from its launcher', async () => {
+    user.set({ ...sessionFixture, permissions: ['UserInvitations:View'] });
+    TestBed.tick();
+    http.expectOne(url).flush(modules);
+    await router.navigateByUrl('/administration/invitations');
+    expect(state.value()).toBe('administration');
   });
   it('keeps the committed selection on canceled/rejected navigation and exposes dismissible feedback', async () => {
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(false);

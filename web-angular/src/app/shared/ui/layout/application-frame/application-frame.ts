@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -10,6 +10,7 @@ import { AppIcon } from '../../icons/app-icon/app-icon';
 import { IdentityAvatar } from '../identity-avatar/identity-avatar';
 import { NavigationList, type NavigationEntry } from '../navigation-list/navigation-list';
 import { ScrollViewport } from '../scroll-viewport/scroll-viewport';
+import { WorkspacePageTitle } from '../workspace-page-title';
 
 @Component({
   selector: 'erp-application-frame',
@@ -31,6 +32,7 @@ import { ScrollViewport } from '../scroll-viewport/scroll-viewport';
     '[class.sidebarless]': '!navigationVisible()',
     '[class.filled]': 'fillContent()',
     '[class.compact-workspace]': "contentSpacing()==='compact'",
+    '[class.has-page-title]': "pageTitle() !== ''",
   },
 })
 export class ApplicationFrame {
@@ -56,7 +58,11 @@ export class ApplicationFrame {
   readonly navigationVisible = input(true);
   readonly fillContent = input(false);
   readonly contentSpacing = input<'standard' | 'compact'>('standard');
+  private readonly workspaceTitle = inject(WorkspacePageTitle);
+  /** Title of the current page, shown in the top bar below 600px instead of the product name. */
+  readonly pageTitle = this.workspaceTitle.title;
   constructor() {
+    inject(DestroyRef).onDestroy(this.workspaceTitle.attachFrame());
     effect(() => {
       this.desktop();
       this.navigationVisible();

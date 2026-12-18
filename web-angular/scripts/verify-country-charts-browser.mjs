@@ -246,7 +246,7 @@ try {
               }),
             );
           if (layoutOnly) {
-            await page.goto(origin + '/dev/countries');
+            await page.goto(origin + '/super-admin/geography/countries');
             await expect(region).toHaveAttribute('data-kind', 'ready');
             await pickView('chart');
             await expect(region.locator('canvas')).toHaveCount(4);
@@ -358,7 +358,7 @@ try {
             await context.close();
             continue;
           }
-          await page.goto(origin + '/dev/countries');
+          await page.goto(origin + '/super-admin/geography/countries');
           await expect(region).toHaveAttribute('data-kind', 'ready');
           const navigationToggle = page.locator('.drawer-toggle button');
           if (width >= 900 && (await navigationToggle.getAttribute('aria-expanded')) === 'true')

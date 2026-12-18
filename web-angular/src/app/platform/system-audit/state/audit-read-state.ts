@@ -29,7 +29,7 @@ import {
   type AuditItem,
   type AuditPage,
 } from '../types/audit-trail';
-import { systemAuditAllowed } from '../system-audit-access';
+import { AUDIT_SCOPE, injectAuditAccess } from '../system-audit-access';
 import { parseAuditColumnFilters, auditColumnFilterJson } from '../types/audit-column-filters';
 
 interface AuditScope {
@@ -51,6 +51,8 @@ interface AuditRequest {
 /** Cursor chains belong to one actor and one applied criteria snapshot. */
 @Injectable()
 export class AuditReadState {
+  private readonly audience = inject(AUDIT_SCOPE);
+  private readonly allowed = injectAuditAccess();
   private readonly appliedColumnFilters = signal('[]');
   readonly columnFilters = computed(() =>
     parseAuditColumnFilters(JSON.parse(this.appliedColumnFilters())),
@@ -70,7 +72,7 @@ export class AuditReadState {
     culture: 'en' | 'ar',
   ): TabularExportSource | null {
     const scope = this.scope();
-    if (!scope || !columns.length) return null;
+    if (this.audience === 'company' || !scope || !columns.length) return null;
     const criteriaKey = JSON.stringify(scope.criteria);
     return {
       actor: scope.actor,
@@ -138,7 +140,7 @@ export class AuditReadState {
   });
   readonly canRead = computed(() => {
     const actor = this.auth.readIdentity();
-    return systemAuditAllowed(actor) && actor !== this.denied();
+    return this.allowed(actor) && actor !== this.denied();
   });
   private readonly scope = computed<AuditScope | null>(() => {
     const actor = this.auth.readIdentity(),
@@ -168,7 +170,7 @@ export class AuditReadState {
     const current = scope && snapshot?.scope === scope ? snapshot : null;
     const page = current?.pages[current.index];
     const query = {
-      scopeKey: 'system-audit:' + (actor ? this.actors.get(actor) : 'anonymous'),
+      scopeKey: this.audience + '-audit:' + (actor ? this.actors.get(actor) : 'anonymous'),
       criteriaKey: JSON.stringify([this.criteria(), this.appliedColumnFilters()]),
       pageIndex: current?.index ?? 0,
       pageSize: auditPageSize,

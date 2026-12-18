@@ -13,7 +13,10 @@
     [navigationVisible]="path() !== '/apps'"
     [fillContent]="
       workspacePresentation().fill ||
-      (global() && (path() === '/home' || path() === '/super-admin' || path() === '/dev/countries'))
+      (global() &&
+        (path() === '/home' ||
+          path() === '/super-admin' ||
+          path() === '/super-admin/geography/countries'))
     "
     [contentSpacing]="workspacePresentation().compact ? 'compact' : 'standard'"
     [openLabel]="'menu.openSidebar' | uiText"

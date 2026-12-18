@@ -1,0 +1,62 @@
+<erp-data-table
+  appearance="reference"
+  [source]="source()"
+  [columns]="columns()"
+  [rowId]="id"
+  [rowLabel]="id"
+  [label]="'localizationApi.title' | uiText: 'platform-advanced-tools'"
+  [pageSizes]="pageSizes"
+  [contextActions]="actions()"
+  [sort]="collection.sort()"
+  [stickyActions]="true"
+  [search]="{ value: search(), placeholder: ('general.search' | uiText), maxLength: 160 }"
+  (searchChange)="changeSearch($event)"
+  (pageChange)="collection.changePage($event)"
+  (sortChange)="collection.changeSort($event)"
+  (retry)="read.retry()"
+  (rowAction)="edit($event.row.key)"
+/>
+<erp-dialog-panel
+  [open]="active() !== null"
+  [title]="'actions.edit' | uiText"
+  [description]="active()?.key ?? ''"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (active()) {
+    <erp-form
+      appearance="dialog"
+      [form]="form"
+      [title]="'actions.edit' | uiText"
+      [hideHeader]="true"
+      [submitLabel]="'actions.save' | uiText"
+      [pending]="pending()"
+      [readOnly]="uncertain()"
+      [feedback]="error() ? ('common.error' | uiText) : ''"
+    >
+      <erp-text-field
+        [formField]="form.value"
+        [label]="'general.value' | uiText"
+        [multiline]="true"
+        [readOnly]="pending() || uncertain()"
+      />
+      <erp-button
+        formActions
+        variant="outlined"
+        [label]="'actions.cancel' | uiText"
+        [disabled]="pending()"
+        (activated)="guard().requestClose()"
+      />
+    </erp-form>
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="identity()"
+  [revision]="revision()"
+  [active]="active() !== null"
+  [unsaved]="form().dirty()"
+  [pending]="pending()"
+  (closed)="close($event)"
+/>

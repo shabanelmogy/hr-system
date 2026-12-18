@@ -1,0 +1,26 @@
+.target {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 12px;
+  min-width: 0;
+  span {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+}
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block-end: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  font-size: 0.8125rem;
+  small {
+    color: var(--muted-foreground);
+  }
+}

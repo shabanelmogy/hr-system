@@ -1,0 +1,190 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="'menu.filemanager' | uiText"
+    [views]="views()"
+    [view]="view()"
+    [total]="source().result?.total ?? null"
+    [filterVisible]="filters()"
+    [primaryAction]="
+      state.writable() && source().kind === 'ready'
+        ? { label: text('uploadFiles'), icon: 'upload' }
+        : null
+    "
+    (primaryActivated)="state.uploadOpen.set(true)"
+    (viewChange)="choose($event)"
+    (filterToggle)="toggleFilters()"
+    (refresh)="state.read.refresh()"
+  />
+  @if (state.downloadError()) {
+    <erp-feedback-state kind="error" layout="inline" [title]="text('downloadError')" />
+  }
+  <div class="workspace" data-testid="files-workspace">
+    @let searchSpec =
+      filters() ? { value: term(), placeholder: text('searchAll'), maxLength: 200 } : undefined;
+    @if (view() === 'grid') {
+      <erp-data-table
+        appearance="reference"
+        [source]="source()"
+        [columns]="columns()"
+        [label]="'menu.filemanager' | uiText"
+        [rowId]="key"
+        [rowLabel]="label"
+        [search]="searchSpec"
+        [toolbarVisible]="filters()"
+        [sort]="collection.sort() ?? null"
+        [contextActions]="actions"
+        [stickyActions]="true"
+        [recordNavigation]="true"
+        (pageChange)="collection.changePage($event)"
+        (sortChange)="collection.changeSort($event)"
+        (searchChange)="search($event)"
+        (retry)="state.read.refresh()"
+        (rowAction)="act($event.row, $event.action)"
+      />
+    } @else {
+      <erp-card-list
+        appearance="entity"
+        layout="responsive"
+        [source]="source()"
+        [label]="text('groupView')"
+        [rowId]="key"
+        [rowLabel]="label"
+        [search]="searchSpec"
+        [toolbarVisible]="true"
+        (searchChange)="search($event)"
+        (pageChange)="collection.changePage($event)"
+        (retry)="state.read.refresh()"
+      >
+        <div toolbarFilters>
+          <erp-option-select
+            [label]="text('groupView')"
+            [value]="group()"
+            [options]="groups()"
+            (valueChange)="group.set($event)"
+          />
+        </div>
+        <ng-template [erpCollectionCard]="source()" let-row>
+          <strong
+            ><bdi>{{ row.fileName }}</bdi></strong
+          >
+          <p>{{ row.fileExtension }} · {{ date(row) }}</p>
+        </ng-template>
+        <ng-template [erpCollectionCardFooter]="source()" let-row>
+          <erp-row-actions [actions]="actions()" [rowKey]="row.id" (activated)="act(row, $event)" />
+        </ng-template>
+      </erp-card-list>
+    }
+  </div>
+</main>
+<erp-dialog-panel
+  [open]="state.uploadOpen()"
+  [title]="text('uploadFiles')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="state.pending()"
+  (closeRequested)="state.closeUpload()"
+>
+  @if (state.uploadOpen()) {
+    <erp-file-field
+      #picker
+      [label]="text('selectFiles')"
+      [chooseLabel]="text('selectFiles')"
+      [clearLabel]="'general.clear' | uiText"
+      [acceptTypes]="accepted"
+      [dropzone]="true"
+      [dropLabel]="text('dragAndDropFiles')"
+      [disabled]="state.pending() || state.queue().length === maxFiles || state.uploadUncertain()"
+      (valueChange)="queueFile($event, picker)"
+    />
+    @if (state.queue().length) {
+      <ul>
+        @for (file of state.queue(); track file) {
+          <li>
+            <bdi>{{ file.name }}</bdi>
+            <erp-button
+              variant="text"
+              [label]="text('removeFiles')"
+              [accessibleLabel]="text('removeFiles') + ' ' + file.name"
+              [disabled]="state.pending() || state.uploadUncertain()"
+              (activated)="state.remove(file)"
+            />
+          </li>
+        }
+      </ul>
+    }
+    @if (uploadMessage(); as message) {
+      <erp-feedback-state kind="error" layout="inline" [title]="message" />
+    }
+    <erp-button
+      [label]="text('upload')"
+      [busy]="state.pending()"
+      [disabled]="state.uploadUncertain()"
+      (activated)="state.upload()"
+    />
+  }
+</erp-dialog-panel>
+@if (state.deleteTarget(); as file) {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="text('delete')"
+    [description]="file.fileName"
+    [confirmLabel]="text('delete')"
+    [cancelLabel]="'actions.cancel' | uiText"
+    severity="danger"
+    [pending]="state.pending()"
+    (confirmed)="state.delete()"
+    (cancelled)="state.deleteTarget.set(null)"
+  >
+    @if (state.deleteError()) {
+      <erp-feedback-state
+        kind="error"
+        layout="inline"
+        [title]="
+          state.deleteUncertain() ? ('imports.submissionUncertain' | uiText) : text('deleteError')
+        "
+      />
+    }
+  </erp-confirmation-dialog>
+}
+@if (state.previewTarget(); as file) {
+  <erp-dialog-panel
+    [open]="true"
+    [title]="file.fileName"
+    [closeLabel]="'actions.close' | uiText"
+    [showFooter]="false"
+    (closeRequested)="state.closePreview()"
+  >
+    @if (state.previewLoading()) {
+      <erp-feedback-state kind="loading" [title]="text('loadingFile')" />
+    } @else if (state.preview(); as preview) {
+      @switch (preview.kind) {
+        @case ('pdf') {
+          <erp-pdf-viewer
+            [document]="preview.document"
+            [title]="file.fileName"
+            [downloadName]="file.fileName"
+          />
+        }
+        @case ('image') {
+          <img [src]="preview.url" [alt]="file.fileName" />
+        }
+        @case ('audio') {
+          <audio controls [src]="preview.url" [attr.aria-label]="file.fileName"></audio>
+        }
+        @case ('video') {
+          <video controls [src]="preview.url" [attr.aria-label]="file.fileName"></video>
+        }
+        @case ('text') {
+          <erp-scroll-viewport [label]="file.fileName">
+            <pre>{{ preview.text }}</pre>
+          </erp-scroll-viewport>
+        }
+        @default {
+          <erp-feedback-state kind="empty" [title]="text('previewNotAvailable')" />
+        }
+      }
+      <erp-button [label]="text('download')" (activated)="state.download(file)" />
+    }
+  </erp-dialog-panel>
+}

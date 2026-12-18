@@ -5,11 +5,12 @@ import { AuthSession, type Session } from '../../auth/session.public-api';
 import { createScopedRead } from '../../../shared/data/public-api';
 import { SystemAuditService } from '../services/system-audit-service';
 import { auditKey, type AuditItem } from '../types/audit-trail';
-import { systemAuditAllowed } from '../system-audit-access';
+import { injectAuditAccess } from '../system-audit-access';
 import { AuditReadState } from './audit-read-state';
 
 @Injectable()
 export class AuditDetailState {
+  private readonly allowed = injectAuditAccess();
   private readonly auth = inject(AuthSession);
   private readonly reads = inject(AuditReadState);
   private readonly service = inject(SystemAuditService);
@@ -24,7 +25,7 @@ export class AuditDetailState {
     return (
       !!entry &&
       entry.actor === actor &&
-      systemAuditAllowed(actor) &&
+      this.allowed(actor) &&
       (this.forbiddenActor() === actor ||
         (this.reads.canRead() &&
           this.reads.source().result?.rows.some((row) => auditKey(row) === auditKey(entry.item)) ===
@@ -41,7 +42,7 @@ export class AuditDetailState {
   );
   private readonly read = createScopedRead(
     this.scope,
-    (entry) => systemAuditAllowed(entry.actor),
+    (entry) => this.allowed(entry.actor),
     (entry) =>
       this.service.detail({ moduleCode: entry.item.moduleCode, id: entry.item.id }).pipe(
         tap({
@@ -70,7 +71,7 @@ export class AuditDetailState {
   }
   open(item: AuditItem): void {
     const actor = this.auth.readIdentity();
-    if (!actor || !systemAuditAllowed(actor) || this.active() || !this.reads.canRead()) return;
+    if (!actor || !this.allowed(actor) || this.active() || !this.reads.canRead()) return;
     const current = this.reads
       .source()
       .result?.rows.find((row) => auditKey(row) === auditKey(item));

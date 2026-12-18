@@ -73,7 +73,7 @@ export class ModuleBrowser {
         return {
           id: area.code,
           label: this.label('modules.submodules.' + this.moduleCode() + '.' + area.code, area.name),
-          href: areaPath(this.moduleCode(), area.code),
+          href: area.entryPath ?? areaPath(this.moduleCode(), area.code),
           icon: presentation?.icon ?? definition.icon,
           accent,
           contrast: this.contrast(accent),

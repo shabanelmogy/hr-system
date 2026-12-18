@@ -1,0 +1,63 @@
+<erp-dialog-panel
+  [open]="workspace.editorOpen()"
+  [title]="title() | uiText: 'reference-address-types'"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="workspace.pending()"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (workspace.editorOpen()) {
+    @if (ready()) {
+      <erp-form
+        appearance="dialog"
+        [form]="workspace.form"
+        [title]="title() | uiText: 'reference-address-types'"
+        [hideHeader]="true"
+        [submitLabel]="'actions.save' | uiText"
+        [showSubmit]="!viewing()"
+        [readOnly]="locked()"
+        [pending]="workspace.pending()"
+        [feedback]="
+          workspace.error()
+            | uiText
+              : (workspace.error().startsWith('addressTypes.') ? 'reference-address-types' : 'core')
+        "
+      >
+        @for (field of fields; track field) {
+          <erp-text-field
+            [formField]="workspace.form[field]"
+            [label]="'general.' + field | uiText"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+        }
+        <erp-button
+          formActions
+          variant="outlined"
+          [label]="(viewing() ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="workspace.pending()"
+          (activated)="guard().requestClose()"
+        />
+      </erp-form>
+    } @else if (
+      workspace.detail.state().kind === 'error' || workspace.detail.state().kind === 'forbidden'
+    ) {
+      <erp-feedback-state
+        [kind]="workspace.detail.state().kind === 'forbidden' ? 'forbidden' : 'error'"
+        [title]="'addressTypes.fetchError' | uiText: 'reference-address-types'"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="workspace.detail.retry()"
+      />
+    } @else {
+      <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+    }
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="workspace.entry()?.token ?? ''"
+  [revision]="workspace.revision()"
+  [active]="workspace.editorOpen()"
+  [unsaved]="workspace.unsaved()"
+  [pending]="workspace.pending()"
+  (closed)="workspace.close($event)"
+/>

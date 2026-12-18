@@ -1,0 +1,134 @@
+<main>
+  <erp-page-header
+    [title]="title()"
+    [backLabel]="'actions.back' | uiText"
+    [backDisabled]="workspace.pending()"
+    (backRequested)="back()"
+  />
+  <erp-scroll-viewport [label]="title()" [fillContent]="true" class="workspace">
+    @if (workspace.material(); as material) {
+      @if (kind === 'user') {
+        <p>
+          {{ text('userPermissions.scope', { user: material.name, company: material.company }) }}
+        </p>
+        <p>{{ text('userPermissions.additiveHint') }}</p>
+      } @else {
+        <p>
+          {{
+            text(
+              workspace.writable()
+                ? 'roles.permissionsSubtitle'
+                : material.readOnly
+                  ? 'roles.systemRoleReadOnly'
+                  : 'roles.permissionsReadOnly'
+            )
+          }}
+        </p>
+      }
+      <div class="filters">
+        <erp-text-field
+          [label]="text('roles.searchPermissions')"
+          [value]="search()"
+          (valueChange)="search.set($event)"
+        />
+        <erp-option-select
+          [label]="text('roles.filterByModule')"
+          [value]="module()"
+          [options]="modules()"
+          (valueChange)="module.set($event)"
+        />
+        <erp-boolean-field
+          [label]="text('roles.showOnlySelected')"
+          [value]="selectedOnly()"
+          (valueChange)="selectedOnly.set($event)"
+        />
+      </div>
+      <erp-form
+        [form]="workspace.form"
+        [title]="title()"
+        [contentScroll]="false"
+        [hideHeader]="true"
+        [showSubmit]="workspace.writable()"
+        [submitLabel]="'actions.save' | uiText"
+        [pending]="workspace.pending()"
+        [readOnly]="!workspace.writable() || workspace.needsReload()"
+        [feedback]="workspace.failure() ? text(workspace.failure()) : ''"
+      >
+        @for (group of groups(); track group.screen) {
+          <section class="permission-group">
+            <div class="group-heading">
+              <h2>{{ group.screen }}</h2>
+              @if (workspace.writable() && !workspace.needsReload()) {
+                <erp-button
+                  variant="text"
+                  [label]="text('roles.selectGroup')"
+                  [disabled]="workspace.pending()"
+                  (activated)="workspace.setChoices(group.choices, true)"
+                />
+                <erp-button
+                  variant="text"
+                  [label]="text('roles.clearGroup')"
+                  [disabled]="workspace.pending()"
+                  (activated)="workspace.setChoices(group.choices, false)"
+                />
+              }
+            </div>
+            <div class="permissions">
+              @for (choice of group.choices; track choice.key) {
+                <erp-boolean-field
+                  [label]="permissionLabel(choice)"
+                  [help]="inherited(choice)"
+                  [value]="workspace.selection().has(choice.key)"
+                  [readOnly]="
+                    !workspace.writable() || workspace.pending() || workspace.needsReload()
+                  "
+                  [disabled]="!choice.canGrant"
+                  (valueChange)="workspace.setChoices([choice], $event)"
+                />
+              }
+            </div>
+          </section>
+        } @empty {
+          <erp-feedback-state kind="empty" [title]="text('userPermissions.noMatches')" />
+        }
+        <erp-button
+          formActions
+          variant="outlined"
+          [label]="text('userPermissions.reload')"
+          [disabled]="workspace.pending()"
+          (activated)="reload()"
+        />
+      </erp-form>
+    } @else {
+      @switch (workspace.read.state().kind) {
+        @case ('forbidden') {
+          <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
+        }
+        @case ('error') {
+          <erp-feedback-state
+            kind="error"
+            [title]="
+              text(kind === 'user' ? 'userPermissions.loadFailed' : 'roles.permissionsLoadFailed')
+            "
+            [actionLabel]="'actions.retry' | uiText"
+            (action)="workspace.read.retry()"
+          />
+        }
+        @default {
+          <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+        }
+      }
+    }
+  </erp-scroll-viewport>
+</main>
+@if (confirmReload()) {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="text('userPermissions.reload')"
+    [description]="'messages.unsavedChangesConfirm' | uiText"
+    [confirmLabel]="text('userPermissions.reload')"
+    [cancelLabel]="'actions.cancel' | uiText"
+    (confirmed)="confirm()"
+    (cancelled)="confirmReload.set(false)"
+  />
+}

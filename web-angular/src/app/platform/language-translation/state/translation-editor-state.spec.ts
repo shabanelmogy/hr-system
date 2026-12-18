@@ -40,6 +40,7 @@ describe('System text editor lifecycle', () => {
       reset: vi.fn(() => command.asObservable()),
     };
     const reads = {
+      target: 'system',
       canRead: () => !!identity()?.permissions.includes('SystemUiTexts:View'),
       textsView: view,
       pending: () => false,
@@ -74,13 +75,16 @@ describe('System text editor lifecycle', () => {
     editor.form.value().value.set('الجديد {{code}}');
     const save = editor.save();
     void editor.save();
-    expect(service.update).toHaveBeenCalledExactlyOnceWith({
-      source: 'reference-countries',
-      language: 'ar',
-      key: row.key,
-      value: 'الجديد {{code}}',
-      expectedRevision: 3,
-    });
+    expect(service.update).toHaveBeenCalledExactlyOnceWith(
+      {
+        source: 'reference-countries',
+        language: 'ar',
+        key: row.key,
+        value: 'الجديد {{code}}',
+        expectedRevision: 3,
+      },
+      'system',
+    );
     command.next();
     await save;
     expect(editor.active()).toBe(false);
@@ -125,12 +129,15 @@ describe('System text editor lifecycle', () => {
     const { editor, command, service } = setup();
     editor.open(row, true);
     const reset = editor.confirmReset();
-    expect(service.reset).toHaveBeenCalledExactlyOnceWith({
-      source: 'reference-countries',
-      language: 'ar',
-      key: row.key,
-      expectedRevision: 3,
-    });
+    expect(service.reset).toHaveBeenCalledExactlyOnceWith(
+      {
+        source: 'reference-countries',
+        language: 'ar',
+        key: row.key,
+        expectedRevision: 3,
+      },
+      'system',
+    );
     command.next();
     await reset;
     expect(editor.active()).toBe(false);

@@ -122,6 +122,8 @@ export function inspectSource(relative, source) {
       violations.add('cross-app runtime dependency');
     if (name.startsWith('chart.js') && !test && !shared)
       violations.add('shared chart engine bypass');
+    if (name.startsWith('@tiptap/') && !test && !shared)
+      violations.add('shared rich-text engine bypass');
     if (
       name.startsWith('primeng/') &&
       !name.startsWith('primeng/types/') &&
@@ -134,7 +136,7 @@ export function inspectSource(relative, source) {
       !test &&
       !shared &&
       /shared\/ui\//.test(name) &&
-      !/shared\/ui\/(?:public-api|charts\/public-api|feedback\/notifications\.public-api|diagnostics\/state\.public-api)$/.test(
+      !/shared\/ui\/(?:public-api|charts\/public-api|forms\/rich-text\.public-api|feedback\/notifications\.public-api|diagnostics\/state\.public-api)$/.test(
         name,
       )
     )

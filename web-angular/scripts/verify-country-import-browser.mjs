@@ -177,7 +177,7 @@ async function setup({
     errors.push('Native dialog ' + d.type());
     await d.dismiss();
   });
-  await p.goto(origin + '/dev/countries');
+  await p.goto(origin + '/super-admin/geography/countries');
   await expect(p.getByTestId('countries')).toHaveAttribute('data-kind', 'ready', {
     timeout: 60000,
   });

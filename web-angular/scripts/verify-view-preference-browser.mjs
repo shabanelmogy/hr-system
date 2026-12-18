@@ -54,7 +54,11 @@ const district = {
 };
 const screens = [
   { path: '/super-admin/tenants', owner: 'erp-tenant-management-page', key: 'tenants-view-layout' },
-  { path: '/dev/countries', owner: 'erp-countries-read-page', key: 'countries-view-layout' },
+  {
+    path: '/super-admin/geography/countries',
+    owner: 'erp-countries-read-page',
+    key: 'countries-view-layout',
+  },
   { path: '/super-admin/geography/states', owner: 'erp-states-page', key: 'states-view-layout' },
   {
     path: '/super-admin/geography/districts',
@@ -171,13 +175,18 @@ try {
             await root.locator('erp-page-header .primary-action button').click();
             await expect(page.locator('erp-tenant-editor-page')).toBeVisible();
           } else {
-            await page
-              .locator('.workspace-sidebar erp-navigation-list')
-              .getByRole('button', {
-                name: captions[language]['menu.tenantManagement'],
-                exact: true,
-              })
-              .click();
+            // Tenant Management is a direct child of the Basic Data group in the sidebar.
+            const sidebar = page.locator('.workspace-sidebar erp-navigation-list');
+            const tenantEntry = sidebar.getByRole('button', {
+              name: captions[language]['menu.tenantManagement'],
+              exact: true,
+            });
+            if (!(await tenantEntry.isVisible()))
+              await sidebar
+                .getByRole('button', { name: captions[language]['menu.basicData'], exact: true })
+                .first()
+                .click();
+            await tenantEntry.click();
             await expect(page.locator('erp-tenant-management-page')).toBeVisible();
           }
           await page.goBack();

@@ -276,7 +276,7 @@ try {
           };
           const ready = () => expect(header.locator('a[download]')).toBeVisible();
           const enter = async () => {
-            await page.goto(origin + '/dev/countries');
+            await page.goto(origin + '/super-admin/geography/countries');
             await expect(page.getByTestId('countries')).toHaveAttribute('data-kind', 'ready');
             const navigation = page.locator('.drawer-toggle button');
             if (width >= 900 && (await navigation.getAttribute('aria-expanded')) === 'true')

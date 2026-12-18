@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { PageHeader, FeedbackState, ScrollViewport } from '../../../../shared/ui/public-api';
 import { ErrorLogSettingsState } from '../../state/error-log-settings-state';
 import { RetentionEditorState } from '../../state/retention-editor-state';
@@ -14,6 +14,7 @@ import { RetentionEditor } from '../../components/retention-editor/retention-edi
   styleUrl: './error-log-settings-page.scss',
 })
 export class ErrorLogSettingsPage {
+  readonly embedded = input(false);
   readonly reads = inject(ErrorLogSettingsState);
   readonly captions = inject(RetentionPresentation);
   constructor() {

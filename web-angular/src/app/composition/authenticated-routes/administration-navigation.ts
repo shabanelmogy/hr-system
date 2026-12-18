@@ -13,6 +13,10 @@ export function groupAdministrationNavigation(
     'system-error-logs',
     'settings',
     'language-translation',
+    'users',
+    'invitations',
+    'roles',
+    'branches',
   ];
   const children = order.flatMap((id) => entries.filter((entry) => entry.id === id));
   if (!children.length) return entries;

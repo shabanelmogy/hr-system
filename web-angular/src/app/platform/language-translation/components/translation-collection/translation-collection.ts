@@ -38,7 +38,10 @@ export class TranslationCollection {
     },
     {
       key: 'targetValue',
-      header: this.locale.translate('systemUiTexts.targetValue', 'platform-auth'),
+      header:
+        this.reads.target === 'company'
+          ? this.text('targetValue')
+          : this.locale.translate('systemUiTexts.targetValue', 'platform-auth'),
       minWidth: 220,
       flex: 1,
       value: (row) => row.targetValue,

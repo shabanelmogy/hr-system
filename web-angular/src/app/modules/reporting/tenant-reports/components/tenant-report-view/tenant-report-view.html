@@ -1,0 +1,57 @@
+<erp-report-workspace
+  appearance="reference"
+  [label]="'reports.reportViewer' | uiText"
+  [criteriaLabel]="'general.search' | uiText"
+  [criteriaVisible]="showFilterBar() && options().length > 0"
+  [(selectedTab)]="tab"
+>
+  <div reportCriteria class="criteria">
+    <erp-option-select
+      [label]="'reports.reportViewer' | uiText"
+      [options]="options()"
+      [value]="selectedId()"
+      (valueChange)="selectedId.set($event)"
+    />
+    @for (field of filters(); track field.key) {
+      <erp-text-field
+        [label]="field.label"
+        [value]="draft()[field.key] ?? ''"
+        (valueChange)="change(field.key, $event)"
+      />
+    }
+    <erp-button [label]="'general.search' | uiText" (activated)="render()" />
+    <erp-button variant="outlined" [label]="'general.reset' | uiText" (activated)="reset()" />
+  </div>
+  <div reportDocument class="document">
+    @let catalogState = catalog.state();
+    @let pdfState = document.state();
+    @if (catalogState.kind === 'loading' || pdfState.kind === 'loading') {
+      <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+    } @else if (catalogState.kind === 'forbidden' || pdfState.kind === 'forbidden') {
+      <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
+    } @else if (catalogState.kind === 'error' || !options().length) {
+      <erp-feedback-state
+        [kind]="catalogState.kind === 'error' ? 'error' : 'empty'"
+        [title]="catalogState.kind === 'error' ? catalogError() : unavailable()"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="catalog.refresh()"
+      />
+    } @else if (pdfState.kind === 'error') {
+      <erp-feedback-state
+        kind="error"
+        [title]="'common.error' | uiText"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="document.refresh()"
+      />
+    } @else if (pdfState.kind === 'ready') {
+      <erp-pdf-viewer
+        [document]="pdfState.data"
+        [title]="'reports.reportViewer' | uiText"
+        downloadName="report.pdf"
+        [fill]="true"
+        [showActions]="false"
+        actionsLayout="toolbar"
+      />
+    }
+  </div>
+</erp-report-workspace>

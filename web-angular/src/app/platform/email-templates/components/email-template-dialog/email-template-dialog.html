@@ -1,0 +1,124 @@
+@if (dialog(); as target) {
+  <erp-dialog-panel
+    [open]="true"
+    [title]="target.row.language === 'ar' ? target.row.nameAr : target.row.nameEn"
+    [description]="text(target.row.isCustomized ? 'customized' : 'default')"
+    [closeLabel]="'actions.close' | uiText"
+    [showFooter]="false"
+    [pending]="editor.pending()"
+    (closeRequested)="guard().requestClose()"
+  >
+    <erp-form
+      appearance="dialog"
+      [form]="editor.form"
+      [title]="text('title')"
+      [hideHeader]="true"
+      [submitLabel]="'actions.save' | uiText"
+      [showSubmit]="target.intent === 'edit'"
+      [pending]="editor.pending()"
+      [readOnly]="!editor.editable()"
+      [feedback]="
+        editor.feedback() === 'forbidden'
+          ? text('forbidden')
+          : editor.feedback()
+            ? text('operationFailed')
+            : ''
+      "
+    >
+      <p class="preview-hint">{{ text('securityHint') }}</p>
+      @if (editor.reloadRequired()) {
+        <erp-button
+          [label]="text('reload')"
+          variant="outlined"
+          (activated)="guard().requestClose()"
+        />
+      }
+      <erp-text-field
+        [formField]="editor.form.subject"
+        [label]="text('subject')"
+        [textDirection]="target.row.language === 'ar' ? 'rtl' : 'ltr'"
+        [readOnly]="!editor.editable() || editor.pending()"
+        [messages]="{ subject: text('subjectValidation'), maxLength: text('subjectValidation') }"
+      />
+      @if (editor.editable()) {
+        <div class="actions">
+          @for (item of subjectVariables(); track item.token) {
+            <erp-button
+              [label]="'emailTemplates.insertSubject' | uiText: 'core' : { token: item.token }"
+              variant="outlined"
+              [disabled]="editor.pending()"
+              (activated)="addToSubject(item.token)"
+            />
+          }
+        </div>
+      }
+      @if (editor.editable()) {
+        <erp-button
+          formTools
+          [label]="'actions.generateMockData' | uiText"
+          variant="text"
+          [disabled]="editor.pending()"
+          (activated)="sampleSubject()"
+        />
+      }
+      <erp-rich-text-field
+        [formField]="editor.form.body"
+        [label]="text('body')"
+        [help]="'richText.hint' | uiText"
+        [direction]="target.row.language === 'ar' ? 'rtl' : 'ltr'"
+        [insertions]="insertions()"
+        [readOnly]="!editor.editable() || editor.pending()"
+        [messages]="{ body: text('bodyValidation'), action: text('actionValidation') }"
+      />
+      <dl class="variables">
+        <dt>{{ text('variables') }}</dt>
+        @for (item of target.row.variables; track item.token) {
+          <dd>
+            <bdi>{{ item.token }}</bdi> ·
+            {{ target.row.language === 'ar' ? item.nameAr : item.nameEn }} ·
+            <bdi>{{ item.sample }}</bdi>
+          </dd>
+        }
+      </dl>
+      <erp-button
+        [label]="text(editor.previewing() ? 'previewing' : 'preview')"
+        variant="outlined"
+        [busy]="editor.previewing()"
+        [disabled]="
+          editor.pending() || editor.feedback() === 'forbidden' || editor.reloadRequired()
+        "
+        (activated)="preparePreview()"
+      />
+      <p class="preview-hint">{{ text('previewHint') }}</p>
+      @if (preview(); as rendered) {
+        <section #previewRegion tabindex="-1" [attr.aria-label]="text('preview')">
+          <h3>
+            <bdi>{{ rendered.subject }}</bdi>
+          </h3>
+          <erp-inert-html-preview
+            [title]="text('preview')"
+            [html]="rendered.html"
+            [direction]="target.row.language === 'ar' ? 'rtl' : 'ltr'"
+          />
+        </section>
+      } @else if (editor.snapshot()) {
+        <p role="status">{{ text('previewOutdated') }}</p>
+      }
+      <erp-button
+        formActions
+        [label]="(target.intent === 'edit' ? 'actions.cancel' : 'actions.close') | uiText"
+        variant="outlined"
+        [disabled]="editor.pending()"
+        (activated)="guard().requestClose()"
+      />
+    </erp-form>
+  </erp-dialog-panel>
+}
+<erp-form-close-guard
+  [identity]="editor.identity()"
+  [revision]="editor.revision()"
+  [active]="dialog() !== null"
+  [unsaved]="editor.unsaved()"
+  [pending]="editor.pending()"
+  (closed)="editor.close($event)"
+/>

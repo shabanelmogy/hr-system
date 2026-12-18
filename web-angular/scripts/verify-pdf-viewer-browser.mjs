@@ -116,17 +116,8 @@ for (const channel of ['chrome', 'msedge']) {
           page.on('pageerror', (error) => errors.push(error.message));
           if (embedded) {
             await page.goto(origin + '/home');
-            await page.getByTestId('open-data').getByRole('button').click();
-            await page
-              .getByRole('complementary')
-              .getByRole('button', { name: text[language]['menu.countries'], exact: true })
-              .click();
+            await page.getByTestId('open-geography').getByRole('button').click();
             await page.locator('[data-testid="countries"][data-kind="ready"]').waitFor();
-            if (width >= 1024)
-              await page
-                .locator('.drawer-header')
-                .getByRole('button', { name: text[language]['menu.closeSidebar'], exact: true })
-                .click();
             const header = page.locator('erp-countries-read-page erp-page-header');
             const direct = header.locator('[data-view="report"] button');
             if (await direct.isVisible()) await direct.click();

@@ -22,7 +22,7 @@ import { ErrorLogExportState } from '../../state/error-log-export-state';
 import { ErrorLogPresentation } from '../../presentation/error-log-presentation';
 import { ErrorLogCollection } from '../../components/error-log-collection/error-log-collection';
 import { ErrorLogDetails } from '../../components/error-log-details/error-log-details';
-import { errorLogSettingsAllowed } from '../../system-error-log-access';
+import { ERROR_LOG_SCOPE, errorLogSettingsAllowed } from '../../system-error-log-access';
 
 @Component({
   providers: [
@@ -47,10 +47,13 @@ import { errorLogSettingsAllowed } from '../../system-error-log-access';
   templateUrl: './system-error-logs-page.html',
 })
 export class SystemErrorLogsPage {
+  readonly audience = inject(ERROR_LOG_SCOPE);
   readonly reads = inject(ErrorLogReadState);
   private readonly collection = viewChild(ErrorLogCollection);
   private readonly fileWriter = inject(TABULAR_FILE_WRITER, { optional: true });
-  readonly generalExport = computed(() => this.fileWriter?.allowed() ?? false);
+  readonly generalExport = computed(
+    () => this.audience === 'system' && (this.fileWriter?.allowed() ?? false),
+  );
   readonly exportSource = computed(() =>
     this.reads.exportSource(
       [
@@ -78,7 +81,9 @@ export class SystemErrorLogsPage {
       : null,
   );
   readonly reportAllowed = computed(
-    () => this.reportAdapter?.allowed(this.auth.readIdentity()) ?? false,
+    () =>
+      this.audience === 'system' &&
+      (this.reportAdapter?.allowed(this.auth.readIdentity()) ?? false),
   );
   readonly reportCriteria = computed(() => {
     const { page, pageSize, ...criteria } = this.reads.criteria() ?? { page: 1, pageSize: 25 };
@@ -93,7 +98,7 @@ export class SystemErrorLogsPage {
     externalCriteria: this.reportCriteria(),
   }));
   readonly preference = createViewPreference<'grid' | 'cards' | 'report'>({
-    storageKey: 'erp-angular:views:error-logs-system-view',
+    storageKey: 'erp-angular:views:error-logs-' + this.audience + '-view',
     defaultValue: 'grid',
     allowedValues: () =>
       this.reads.canRead()
@@ -102,7 +107,9 @@ export class SystemErrorLogsPage {
     canSynchronize: () => !this.drafts.busy() && !this.drafts.dirty(),
   });
   readonly view = this.preference.value;
-  readonly canOpenSettings = computed(() => errorLogSettingsAllowed(this.auth.readIdentity()));
+  readonly canOpenSettings = computed(
+    () => this.audience === 'system' && errorLogSettingsAllowed(this.auth.readIdentity()),
+  );
   readonly views = computed<readonly PageViewOption<'grid' | 'cards' | 'report'>[]>(() => [
     { id: 'grid', label: this.captions.core('views.grid'), icon: 'grid' as const },
     { id: 'cards', label: this.captions.core('views.cards'), icon: 'cards' as const },

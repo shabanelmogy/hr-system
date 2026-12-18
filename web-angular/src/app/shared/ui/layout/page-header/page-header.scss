@@ -370,3 +370,8 @@ p {
     }
   }
 }
+
+// The compact workspace top bar shows this title as the page heading instead.
+h1.topbar-title-source {
+  display: none;
+}

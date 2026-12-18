@@ -58,8 +58,16 @@
 />
 <erp-confirmation-dialog
   [open]="editor.active() && !!editor.target()?.reset"
-  [title]="'systemUiTexts.resetTitle' | uiText: 'platform-auth'"
-  [description]="'systemUiTexts.resetDescription' | uiText: 'platform-auth'"
+  [title]="
+    (target === 'company' ? 'companyLocalizations.resetTitle' : 'systemUiTexts.resetTitle')
+      | uiText: 'platform-auth'
+  "
+  [description]="
+    (target === 'company'
+      ? 'companyLocalizations.resetDescription'
+      : 'systemUiTexts.resetDescription'
+    ) | uiText: 'platform-auth'
+  "
   [confirmLabel]="text('reset')"
   [cancelLabel]="'actions.cancel' | uiText"
   [pending]="editor.pending()"

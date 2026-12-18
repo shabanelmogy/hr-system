@@ -63,9 +63,47 @@ describe('Independent dashboard namespace and readable accents', () => {
     expect(manage).not.toBeNull();
     manage?.click();
     expect(navigate).toHaveBeenCalledWith('/super-admin/tenants');
+    expect(root.querySelector('[data-testid=open-geography]')).toBeNull();
     expect(fixtureItem(f.componentInstance.metrics(), 2).accent).toBe(
       TestBed.inject(ThemeService).theme().colors.brand2,
     );
+  });
+  it('opens Global Geography Countries only with the exact Countries grant', async () => {
+    TestBed.configureTestingModule({
+      imports: [DashboardPage],
+      providers: [
+        provideAppTheme(),
+        {
+          provide: AuthSession,
+          useValue: {
+            readIdentity: signal({
+              ...sessionFixture,
+              roles: ['super_admin'],
+              permissions: ['Countries:View'],
+            }),
+          },
+        },
+      ],
+    });
+    TestBed.overrideComponent(DashboardPage, {
+      set: {
+        providers: [
+          {
+            provide: DashboardState,
+            useValue: { state: signal({ kind: 'ready', data: dashboardFixture }), retry: vi.fn() },
+          },
+        ],
+      },
+    });
+    const f = TestBed.createComponent(DashboardPage);
+    const root = f.nativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      f.detectChanges();
+      expect(root.querySelector('[data-testid=open-geography] button')).not.toBeNull();
+    });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    root.querySelector<HTMLButtonElement>('[data-testid=open-geography] button')?.click();
+    expect(navigate).toHaveBeenCalledWith('/super-admin/geography/countries');
   });
   it('does not show a Basic Data shortcut even when shell navigation is available', async () => {
     const available = signal(true),

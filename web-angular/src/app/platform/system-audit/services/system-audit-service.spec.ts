@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ERP_API_ORIGIN } from '../../../config/api-origin';
 import { SystemAuditService } from './system-audit-service';
 import { BrowserMutationSecurity } from '../../auth/session.public-api';
+import { AUDIT_SCOPE } from '../system-audit-access';
 
 const origin = 'https://localhost:7037';
 describe('System audit read-only transport', () => {
@@ -108,5 +109,35 @@ describe('System audit read-only transport', () => {
       .expectOne(origin + '/api/v1/system-audit-trail/filters')
       .flush({ title: 'PRIVATE_DIAGNOSTIC' }, { status: 403, statusText: 'Forbidden' });
     await reject;
+  });
+});
+
+describe('Company audit transport', () => {
+  it('resolves a company-local service and keeps the cursor and filters on the company GET endpoint', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ERP_API_ORIGIN, useValue: origin },
+        { provide: AUDIT_SCOPE, useValue: 'company' },
+        { provide: BrowserMutationSecurity, useValue: { csrf: vi.fn() } },
+      ],
+    });
+    const service = TestBed.inject(SystemAuditService);
+    const http = TestBed.inject(HttpTestingController);
+    try {
+      const read = firstValueFrom(service.page({ entityKey: '42' }, 'company-cursor'));
+      const request = http.expectOne((request) => request.url === origin + '/api/v1/audit-trail');
+      expect(request.request.method).toBe('GET');
+      expect(request.request.params.get('cursor')).toBe('company-cursor');
+      expect(request.request.params.get('entityKey')).toBe('42');
+      expect(request.request.params.has('tenantId')).toBe(false);
+      expect(request.request.withCredentials).toBe(true);
+      request.flush({ items: [], nextCursor: null });
+      expect((await read).items).toEqual([]);
+      http.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
   });
 });

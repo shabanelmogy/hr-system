@@ -58,6 +58,9 @@
   font-size: 16px;
   line-height: 1.3;
 }
+.page-title {
+  display: none;
+}
 .toolbar-spacer {
   flex: 1;
   min-width: 0;
@@ -165,6 +168,24 @@
   .brand strong {
     display: none;
   }
+  .page-title {
+    display: block;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin-inline-start: 2px;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :host(.has-page-title) .toolbar-spacer {
+    flex: 0 0 0;
+  }
+  :host(.has-page-title) .brand {
+    display: none;
+  }
   .brand {
     gap: 8px;
   }
@@ -191,13 +212,13 @@
 @media (max-width: 599px) {
   .workspace-toolbar {
     height: 56px;
-    padding-inline: 16px;
+    padding-inline: 8px;
   }
   .workspace-main {
     padding: 68px 12px 12px;
   }
   .drawer-toggle {
-    margin-inline-end: 8px;
+    margin-inline-end: 2px;
   }
   .workspace-actions {
     gap: 4px;

@@ -29,7 +29,14 @@ export const translationPageSchema = z.object({
     }),
   ),
 });
-export type TranslationSettings = z.infer<typeof translationSettingsSchema>;
+export const companySettingsSchema = z.extend(translationSettingsSchema, {
+  tenantId: z.string().check(z.minLength(1)),
+  companyId: z.int().check(z.positive()),
+  defaultLanguage: language,
+});
+export type TranslationSettings = z.infer<typeof translationSettingsSchema> & {
+  defaultLanguage?: UiLanguage;
+};
 export type TranslationPage = z.infer<typeof translationPageSchema>;
 export type LanguageTranslationRow = TranslationPage['items'][number];
 export type TranslationStatus = 'all' | 'missing' | 'customized';

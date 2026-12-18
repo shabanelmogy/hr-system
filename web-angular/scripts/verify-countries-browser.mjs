@@ -325,7 +325,7 @@ try {
             });
             await expect.poll(() => state.sessions).toBe(count + 1);
           };
-          await page.goto(origin + '/dev/countries');
+          await page.goto(origin + '/super-admin/geography/countries');
           await ready();
           if (sortOnly) {
             await verifyCollectionSortCycle(

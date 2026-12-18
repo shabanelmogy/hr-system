@@ -1,0 +1,41 @@
+@if (open()) {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="copy().title"
+    [description]="copy().description"
+    [confirmLabel]="copy().confirm"
+    [cancelLabel]="'actions.cancel' | uiText"
+    [severity]="copy().severity"
+    [pending]="commands.pending()"
+    (confirmed)="commands.confirm()"
+    (cancelled)="commands.close()"
+  >
+    <p class="target" data-testid="user-command-target">
+      <strong>{{ name() }}</strong>
+      @if (commands.user(); as user) {
+        <span>{{ user.email }}</span>
+      }
+    </p>
+    @if (commands.command() === 'revoke') {
+      <div class="notice" role="note">
+        <strong>{{ text('revokeNoticeTitle') }}</strong>
+        <span>{{ text('revokeNoticeDetails') }}</span>
+        <small>{{ text('revokeNoticeSafe') }}</small>
+      </div>
+    }
+    @if (commands.command() === 'archive') {
+      <erp-text-field
+        data-testid="archive-reason"
+        [formField]="commands.reason.reason"
+        [label]="text('archiveReason')"
+        [multiline]="true"
+        [rows]="3"
+        [messages]="messages()"
+        [readOnly]="commands.pending()"
+      />
+    }
+    @if (feedback()) {
+      <erp-feedback-state kind="error" layout="inline" [title]="feedback()" />
+    }
+  </erp-confirmation-dialog>
+}

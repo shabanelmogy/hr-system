@@ -1,7 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   booleanAttribute,
   Component,
+  ElementRef,
   computed,
   DestroyRef,
   inject,
@@ -42,6 +44,7 @@ export class ContentTabs {
   readonly selectionRequested = output<string>();
   private readonly widget = viewChild(Tabs);
   private readonly destroy = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Preserve mounted forms and controls while another panel is selected. */
   readonly keepAlive = input(false, { transform: booleanAttribute });
   // A tab-owned border follows RTL, translated labels and late font loading
@@ -53,6 +56,48 @@ export class ContentTabs {
   readonly active = computed(
     () => this.tabs().find((tab) => tab.id === this.selected())?.id ?? this.tabs()[0]?.id ?? '',
   );
+  constructor() {
+    // Keep the committed tab fully inside an overflowing tab strip. Browser focus
+    // scrolling and late layout changes (fonts, a heading moving to the top bar) can
+    // leave it a few pixels clipped, notably in RTL narrow layouts. Physical scrollLeft
+    // deltas work in both directions without moving ancestors. Follow-up corrections
+    // are limited to a short window so a user can still scroll the strip freely.
+    afterRenderEffect((onCleanup) => {
+      this.active();
+      const tab = this.host.nativeElement.querySelector<HTMLElement>(
+        '[role="tab"][aria-selected="true"]',
+      );
+      const strip = tab?.closest<HTMLElement>('.p-tablist-content');
+      if (!tab || !strip) return;
+      const settleUntil = performance.now() + 800;
+      const reveal = () => {
+        if (strip.scrollWidth <= strip.clientWidth + 1) return;
+        const item = tab.getBoundingClientRect();
+        const view = strip.getBoundingClientRect();
+        const delta =
+          item.left < view.left
+            ? item.left - view.left
+            : item.right > view.right
+              ? item.right - view.right
+              : 0;
+        // The strip scrolls smoothly by default; settle immediately for a stable layout.
+        if (Math.abs(delta) > 0.5) strip.scrollBy({ left: delta, behavior: 'instant' });
+      };
+      const settle = () => {
+        if (performance.now() <= settleUntil) reveal();
+      };
+      reveal();
+      strip.addEventListener('scrollend', settle);
+      const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(settle);
+      resize?.observe(strip);
+      const timer = setTimeout(settle, 400);
+      onCleanup(() => {
+        clearTimeout(timer);
+        strip.removeEventListener('scrollend', settle);
+        resize?.disconnect();
+      });
+    });
+  }
   select(value: string | number | undefined): void {
     if (
       typeof value !== 'string' ||

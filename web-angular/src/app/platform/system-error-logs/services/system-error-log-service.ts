@@ -13,6 +13,7 @@ import {
 import { ERP_API_ORIGIN } from '../../../config/api-origin';
 import { BrowserMutationSecurity } from '../../auth/session.public-api';
 import { classifyCommandFailure } from '../../../shared/data/public-api';
+import { ERROR_LOG_SCOPE } from '../system-error-log-access';
 import {
   errorLogParameters,
   parseErrorLogCriteria,
@@ -33,7 +34,10 @@ export class SystemErrorLogService {
   private readonly http = inject(HttpClient);
   private readonly origin = inject(ERP_API_ORIGIN);
   private readonly security = inject(BrowserMutationSecurity);
-  private readonly endpoint = this.origin + '/api/v1/system-error-logs';
+  private readonly scope = inject(ERROR_LOG_SCOPE);
+  private readonly systemEndpoint = this.origin + '/api/v1/system-error-logs';
+  private readonly endpoint =
+    this.scope === 'system' ? this.systemEndpoint : this.origin + '/api/v1/error-logs';
   constructor() {
     const url = new URL(this.origin);
     if (url.protocol !== 'https:' || url.origin !== this.origin)
@@ -42,28 +46,31 @@ export class SystemErrorLogService {
   list(criteria: ErrorLogCriteria): Observable<ErrorLogPage> {
     return defer(() => {
       const parsed = parseErrorLogCriteria(criteria);
-      const read = parsed.columnFilters
-        ? from(this.security.csrf()).pipe(
-            switchMap((token) =>
-              this.http.post<unknown>(this.endpoint + '/query', parsed, {
-                withCredentials: true,
-                headers: { 'X-ERP-XSRF': token },
-                observe: 'response',
+      const read =
+        this.scope === 'system' && parsed.columnFilters
+          ? from(this.security.csrf()).pipe(
+              switchMap((token) =>
+                this.http.post<unknown>(this.endpoint + '/query', parsed, {
+                  withCredentials: true,
+                  headers: { 'X-ERP-XSRF': token },
+                  observe: 'response',
+                }),
+              ),
+              timeout(10000),
+              map((response) => {
+                if (response.status !== 200) throw Error('Invalid system error log query response');
+                return response.body;
               }),
-            ),
-            timeout(10000),
-            map((response) => {
-              if (response.status !== 200) throw Error('Invalid system error log query response');
-              return response.body;
-            }),
-          )
-        : this.read(this.endpoint, errorLogParameters(parsed));
+            )
+          : this.read(this.endpoint, errorLogParameters(parsed));
       return read.pipe(
         map((body) => {
           const page = parseErrorLogPage(body);
           if (page.page !== parsed.page || page.pageSize !== parsed.pageSize)
             throw new Error('Mismatched system error log page');
-          return page;
+          return this.scope === 'company'
+            ? { ...page, items: page.items.map((row) => ({ ...row, ipAddress: null })) }
+            : page;
         }),
       );
     });
@@ -72,12 +79,17 @@ export class SystemErrorLogService {
     return defer(() => {
       const parsedId = parseErrorLogId(id);
       return this.read(this.endpoint + '/' + encodeURIComponent(parsedId)).pipe(
-        map((body) => parseErrorLogDetail(body, parsedId)),
+        map((body) => {
+          const detail = parseErrorLogDetail(body, parsedId);
+          return this.scope === 'company'
+            ? { ...detail, entry: { ...detail.entry, ipAddress: null }, diagnostics: [] }
+            : detail;
+        }),
       );
     });
   }
   settings(): Observable<ErrorLogSettings> {
-    return this.read(this.endpoint + '/settings').pipe(map(parseErrorLogSettings));
+    return this.read(this.systemEndpoint + '/settings').pipe(map(parseErrorLogSettings));
   }
   saveSettings(retentionDays: number, expectedRevision: number): Observable<ErrorLogSettings> {
     return defer(() => {
@@ -88,7 +100,7 @@ export class SystemErrorLogService {
         switchMap((token) => {
           dispatched = true;
           return this.http.put<unknown>(
-            this.endpoint + '/settings',
+            this.systemEndpoint + '/settings',
             { retentionDays: retention, expectedRevision: revision },
             { withCredentials: true, observe: 'response', headers: { 'X-ERP-XSRF': token } },
           );
@@ -110,23 +122,24 @@ export class SystemErrorLogService {
   exportXlsx(criteria: ErrorLogCriteria): Observable<ErrorLogExport> {
     return defer(() => {
       const parsed = parseErrorLogCriteria(criteria);
-      const response = parsed.columnFilters
-        ? from(this.security.csrf()).pipe(
-            switchMap((token) =>
-              this.http.post(this.endpoint + '/export/query', parsed, {
-                withCredentials: true,
-                headers: { 'X-ERP-XSRF': token },
-                observe: 'response',
-                responseType: 'blob',
-              }),
-            ),
-          )
-        : this.http.get(this.endpoint + '/export', {
-            withCredentials: true,
-            observe: 'response',
-            params: errorLogParameters(parsed),
-            responseType: 'blob' as const,
-          });
+      const response =
+        this.scope === 'system' && parsed.columnFilters
+          ? from(this.security.csrf()).pipe(
+              switchMap((token) =>
+                this.http.post(this.endpoint + '/export/query', parsed, {
+                  withCredentials: true,
+                  headers: { 'X-ERP-XSRF': token },
+                  observe: 'response',
+                  responseType: 'blob',
+                }),
+              ),
+            )
+          : this.http.get(this.endpoint + '/export', {
+              withCredentials: true,
+              observe: 'response',
+              params: errorLogParameters(parsed),
+              responseType: 'blob' as const,
+            });
       return response.pipe(
         timeout(10000),
         map((response) => {

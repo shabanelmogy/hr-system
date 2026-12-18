@@ -1,7 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { LocalizationRuntime } from '../../localization/public-api';
+import { ERROR_LOG_SCOPE } from '../system-error-log-access';
 @Injectable()
 export class ErrorLogPresentation {
+  readonly audience = inject(ERROR_LOG_SCOPE);
   readonly locale = inject(LocalizationRuntime);
   constructor() {
     void this.locale.loadNamespace('core');
@@ -11,7 +13,9 @@ export class ErrorLogPresentation {
     return this.locale.translate('errorLogs.' + key, 'platform-advanced-tools');
   }
   systemTitle(): string {
-    return this.locale.translate('systemErrorLogs.title', 'platform-advanced-tools');
+    return this.audience === 'company'
+      ? this.text('title')
+      : this.locale.translate('systemErrorLogs.title', 'platform-advanced-tools');
   }
   settingsText(key: string): string {
     return this.locale.translate('errorLogSettings.' + key, 'platform-advanced-tools');

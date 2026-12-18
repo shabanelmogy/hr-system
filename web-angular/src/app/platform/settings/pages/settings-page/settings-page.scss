@@ -7,6 +7,13 @@ erp-content-tabs {
   flex: 1;
   min-block-size: 0;
 }
+erp-company-ui-texts-settings,
+erp-offline-policy-settings,
+erp-company-geography-settings {
+  display: block;
+  block-size: 100%;
+  min-block-size: 0;
+}
 .appearance-panel {
   padding: 16px;
 }

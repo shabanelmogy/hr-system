@@ -1,0 +1,108 @@
+<erp-dialog-panel
+  [open]="workspace.createOpen()"
+  [title]="captions.text('sendInvitation')"
+  [description]="captions.text('inviteSubtitle')"
+  [closeLabel]="'actions.close' | uiText"
+  [pending]="workspace.pending()"
+  [showFooter]="false"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (workspace.createOpen()) {
+    @switch (workspace.choices.state()) {
+      @case ('ready') {
+        <erp-form
+          [form]="workspace.form"
+          [title]="captions.text('sendInvitation')"
+          [submitLabel]="captions.text('sendInvitation')"
+          appearance="dialog"
+          [hideHeader]="true"
+          [pending]="workspace.pending()"
+          [readOnly]="locked()"
+          [feedback]="feedback()"
+        >
+          <div class="fields">
+            <erp-text-field
+              [formField]="workspace.form.firstName"
+              [label]="captions.text('firstName')"
+              [messages]="captions.messages()"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.lastName"
+              [label]="captions.text('lastName')"
+              [messages]="captions.messages()"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.userName"
+              [label]="captions.text('userName')"
+              [messages]="captions.messages()"
+              [readOnly]="locked()"
+              textDirection="ltr"
+            />
+            <erp-text-field
+              type="email"
+              [formField]="workspace.form.email"
+              [label]="captions.text('email')"
+              [messages]="captions.messages()"
+              [readOnly]="locked()"
+              textDirection="ltr"
+            />
+            <erp-multi-reference-field
+              class="wide"
+              [formField]="workspace.form.roles"
+              [options]="roleOptions()"
+              [label]="captions.text('roles')"
+              [messages]="captions.messages()"
+              [readOnly]="locked()"
+            />
+            <erp-multi-reference-field
+              [formField]="workspace.form.companyIds"
+              [options]="companyOptions()"
+              [label]="captions.text('companies')"
+              [messages]="captions.messages()"
+              [readOnly]="locked()"
+              (valueChange)="workspace.companiesChanged()"
+            />
+            <erp-reference-field
+              [formField]="workspace.form.defaultCompanyId"
+              [source]="defaults()"
+              [label]="captions.text('defaultCompany')"
+              [searchable]="false"
+              [clearable]="false"
+              [messages]="captions.messages()"
+              [readOnly]="locked()"
+            />
+          </div>
+          <erp-icon formSubmitIcon name="forward" />
+          <erp-button
+            formActions
+            variant="outlined"
+            [label]="'actions.cancel' | uiText"
+            [disabled]="workspace.pending()"
+            (activated)="guard().requestClose()"
+          />
+        </erp-form>
+      }
+      @case ('error') {
+        <erp-feedback-state
+          kind="error"
+          [title]="'common.error' | uiText"
+          [actionLabel]="'actions.retry' | uiText"
+          (action)="workspace.choices.load()"
+        />
+      }
+      @default {
+        <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+      }
+    }
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="workspace.identity()"
+  [revision]="workspace.revision()"
+  [active]="workspace.createOpen()"
+  [unsaved]="workspace.unsaved()"
+  [pending]="workspace.pending()"
+  (closed)="workspace.close($event)"
+/>

@@ -1,4 +1,13 @@
-import { booleanAttribute, Component, computed, inject, input, output } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../../../../theme/public-api';
@@ -8,6 +17,7 @@ import { UiTextPipe } from '../../../localization/public-api';
 import { StatusBadge } from '../../feedback/status-badge/status-badge';
 import { CollectionExportMenu } from '../../collections/collection-export-menu/collection-export-menu';
 import type { TabularExportSource } from '../../../data/public-api';
+import { WorkspacePageTitle } from '../workspace-page-title';
 
 export interface PageViewOption<T extends string = string> {
   readonly id: T;
@@ -30,6 +40,7 @@ const compactExportQuery = '(max-width:1199px)';
     '[class.compact-header]': 'compact()',
     '[class.stacked-actions]': "actionsLayout() === 'stacked'",
     '[class.inline-actions]': "actionsLayout() === 'inline'",
+    '[class.title-in-topbar]': 'titleInTopbar()',
   },
   templateUrl: './page-header.html',
   styleUrl: './page-header.scss',
@@ -72,6 +83,20 @@ export class PageHeader {
   readonly primaryAction = input<PageHeaderAction | null>(null);
   readonly exportSource = input<TabularExportSource | null>(null);
   readonly primaryActivated = output<void>();
+  private readonly workspaceTitle = inject(WorkspacePageTitle);
+  private readonly titleRegistration = this.workspaceTitle.register();
+  /** Below 600px the workspace top bar shows this title as the page heading, so the inline heading is hidden. */
+  readonly titleInTopbar = computed(
+    () =>
+      this.breakpoint().breakpoints['(max-width:599px)'] === true &&
+      this.workspaceTitle.displayed() &&
+      this.workspaceTitle.title() !== '' &&
+      this.titleRegistration.current(),
+  );
+  constructor() {
+    effect(() => this.titleRegistration.set(this.title()));
+    inject(DestroyRef).onDestroy(() => this.titleRegistration.release());
+  }
   readonly compactAction = computed(
     () =>
       this.breakpoint().breakpoints['(max-width:599px)'] === true ||

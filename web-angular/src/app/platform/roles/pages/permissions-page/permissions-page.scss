@@ -1,0 +1,36 @@
+@use '../../../../shared/ui/layout/collection-page';
+@include collection-page.shell;
+
+.workspace {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.filters,
+.permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: center;
+  gap: 12px;
+}
+
+.filters {
+  margin-block: 16px;
+}
+
+.group-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.group-heading h2 {
+  font-size: 1rem;
+}
+
+.permission-group {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--border);
+}

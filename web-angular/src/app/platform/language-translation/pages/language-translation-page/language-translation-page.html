@@ -1,17 +1,38 @@
 <main>
-  <erp-page-header
-    appearance="card"
-    [title]="'systemUiTexts.title' | uiText: 'platform-auth'"
-    [subtitle]="'systemUiTexts.scope' | uiText: 'platform-auth'"
-  >
-    <erp-button
-      [label]="'companyLocalizations.reload' | uiText: 'platform-auth'"
-      variant="outlined"
-      [busy]="state.pending()"
-      [disabled]="editor.active() || !state.canRead()"
-      (activated)="state.refresh()"
-    />
-  </erp-page-header>
+  @if (!embedded()) {
+    <erp-page-header
+      appearance="card"
+      [title]="title() | uiText: 'platform-auth'"
+      [subtitle]="'systemUiTexts.scope' | uiText: 'platform-auth'"
+    >
+      <erp-button
+        [label]="'companyLocalizations.reload' | uiText: 'platform-auth'"
+        variant="outlined"
+        [busy]="state.pending()"
+        [disabled]="editor.active() || !state.canRead()"
+        (activated)="state.refresh()"
+      />
+    </erp-page-header>
+  }
+  @if (state.settings()?.defaultLanguage; as current) {
+    <div class="company-preferences">
+      <erp-option-select
+        [label]="'companyLocalizations.defaultLanguage' | uiText: 'platform-auth'"
+        [value]="current"
+        [options]="defaultLanguages()"
+        commitMode="external"
+        [disabled]="!canSetDefault() || defaultPending() || editor.active()"
+        (valueChange)="changeDefault($event)"
+      />
+    </div>
+    @if (defaultFailed()) {
+      <erp-feedback-state
+        kind="error"
+        layout="inline"
+        [title]="'companyLocalizations.saveFailed' | uiText: 'platform-auth'"
+      />
+    }
+  }
   <erp-translation-collection />
   <erp-translation-editor />
 </main>

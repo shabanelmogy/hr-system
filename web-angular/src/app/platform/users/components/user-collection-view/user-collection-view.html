@@ -1,0 +1,110 @@
+@if (kind() === 'grid') {
+  <erp-data-table
+    appearance="reference"
+    toolbarLayout="adaptive"
+    [stickyActions]="true"
+    [recordNavigation]="true"
+    [recordRequest]="records.request()"
+    [source]="reads.source()"
+    [rowId]="id"
+    [rowLabel]="label"
+    [label]="'users.title' | uiText: 'platform-auth'"
+    [columns]="columns()"
+    [search]="search()"
+    [sort]="reads.sort()"
+    [toolbarVisible]="toolbarVisible()"
+    [display]="{ resizableColumns: 'fit', reorderableColumns: true, columnManagement: true }"
+    [contextActions]="actions"
+    (rowAction)="act($event)"
+    (pageChange)="reads.changePage($event)"
+    (searchChange)="reads.changeSearch($event)"
+    (sortChange)="reads.changeSort($event)"
+    (retry)="reads.refresh()"
+  >
+    <div toolbarFilters><erp-user-list-criteria /></div>
+    <ng-template [erpCollectionCell]="columns() | collectionColumn: 'name'" let-row
+      ><span class="name-cell"
+        ><erp-identity-avatar [name]="fullName(row) || row.userName" /><span>{{
+          fullName(row)
+        }}</span></span
+      ></ng-template
+    >
+    <ng-template [erpCollectionCell]="columns() | collectionColumn: 'isDisabled'" let-row
+      ><erp-status-badge
+        [label]="text(row.isDisabled ? 'common.inactive' : 'common.active')"
+        [accent]="row.isDisabled ? 'var(--muted-foreground)' : 'var(--success)'"
+    /></ng-template>
+    <ng-template [erpCollectionCell]="columns() | collectionColumn: 'isLocked'" let-row>
+      @if (row.isLocked) {
+        <erp-status-badge [label]="text('users.locked')" accent="var(--danger)" />
+      }
+    </ng-template>
+    <ng-template [erpCollectionCell]="columns() | collectionColumn: 'lifecycleStatus'" let-row
+      ><erp-status-badge
+        [label]="
+          text(row.lifecycleStatus === 'archived' ? 'users.archivedStatus' : 'users.activeStatus')
+        "
+        [accent]="row.lifecycleStatus === 'archived' ? 'var(--warning)' : 'var(--success)'"
+    /></ng-template>
+    <ng-template erpCollectionEmpty
+      ><erp-feedback-state kind="empty" [title]="'users.list' | uiText: 'platform-auth'"
+    /></ng-template>
+  </erp-data-table>
+} @else {
+  <erp-card-list
+    appearance="entity"
+    layout="responsive"
+    scrollbar="hidden"
+    toolbarLayout="adaptive"
+    [recordNavigation]="true"
+    [recordRequest]="records.request()"
+    [source]="reads.source()"
+    [rowId]="id"
+    [rowLabel]="label"
+    [label]="'users.title' | uiText: 'platform-auth'"
+    [search]="search()"
+    [toolbarVisible]="toolbarVisible()"
+    (pageChange)="reads.changePage($event)"
+    (searchChange)="reads.changeSearch($event)"
+    (retry)="reads.refresh()"
+  >
+    <div toolbarFilters><erp-user-list-criteria /></div>
+    <ng-template [erpCollectionCardHeader]="reads.source()" let-row
+      ><div class="card-header">
+        <erp-identity-avatar [name]="fullName(row) || row.userName" />
+        <div class="card-identity">
+          <strong>{{ fullName(row) || row.userName }}</strong>
+          <span>{{ row.email }}</span>
+        </div>
+      </div></ng-template
+    >
+    <ng-template [erpCollectionCard]="reads.source()" let-row
+      ><div class="card-content">
+        <span class="card-line">{{ row.userName }}</span>
+        @if (row.roles.length) {
+          <span class="card-line">{{ row.roles.join(', ') }}</span>
+        }
+        <div class="card-badges">
+          <erp-status-badge
+            [label]="text(row.isDisabled ? 'common.inactive' : 'common.active')"
+            [accent]="row.isDisabled ? 'var(--muted-foreground)' : 'var(--success)'"
+          />
+          @if (row.isLocked) {
+            <erp-status-badge [label]="text('users.locked')" accent="var(--danger)" />
+          }
+          @if (row.lifecycleStatus === 'archived') {
+            <erp-status-badge [label]="text('users.archivedStatus')" accent="var(--warning)" />
+          }
+        </div></div
+    ></ng-template>
+    <ng-template [erpCollectionCardFooter]="reads.source()" let-row
+      ><erp-row-actions
+        [actions]="actions(row)"
+        [rowKey]="row.id"
+        (activated)="act({ row: row, action: $event })"
+    /></ng-template>
+    <ng-template erpCollectionEmpty
+      ><erp-feedback-state kind="empty" [title]="'users.list' | uiText: 'platform-auth'"
+    /></ng-template>
+  </erp-card-list>
+}

@@ -1,0 +1,190 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="text('title')"
+    [total]="workspace.source().result?.total ?? 0"
+    [views]="views()"
+    [view]="view()"
+    [filterVisible]="filtersOpen()"
+    (viewChange)="changeView($event)"
+    (filterToggle)="filtersOpen.set(!filtersOpen())"
+    (refresh)="workspace.read.refresh()"
+  >
+    @if (workspace.canExport()) {
+      <erp-button
+        [label]="text('export')"
+        [busy]="workspace.exportState() === 'pending'"
+        [disabled]="workspace.invalidRange()"
+        variant="outlined"
+        (activated)="workspace.export()"
+      />
+    }
+  </erp-page-header>
+  @if (workspace.invalidRange()) {
+    <erp-feedback-state kind="error" layout="inline" [title]="text('invalidRange')" />
+  }
+  @if (workspace.exportState() === 'error') {
+    <erp-feedback-state kind="error" layout="inline" [title]="text('exportFailed')" />
+  }
+  <div class="workspace" data-testid="company-message-logs">
+    @if (view() === 'grid') {
+      <erp-data-table
+        appearance="reference"
+        [source]="workspace.source()"
+        [label]="text('title')"
+        [rowId]="id"
+        [rowLabel]="name"
+        [columns]="columns()"
+        [pageSizes]="workspace.pageSizes"
+        [recordNavigation]="true"
+        [stickyActions]="true"
+        [contextActions]="actions"
+        [toolbarVisible]="filtersOpen()"
+        [search]="search()"
+        (rowActivated)="workspace.open($event)"
+        (rowAction)="workspace.open($event.row)"
+        (searchChange)="workspace.changeSearch($event)"
+        (pageChange)="workspace.changePage($event)"
+        (retry)="workspace.read.retry()"
+      >
+        <ng-container toolbarFilters [ngTemplateOutlet]="criteria" />
+        <ng-container toolbarContent [ngTemplateOutlet]="reset" />
+        <ng-template [erpCollectionCell]="columns() | collectionColumn: 'status'" let-row>
+          <erp-status-badge [label]="status(row)" />
+        </ng-template>
+        <ng-template erpCollectionEmpty>
+          <erp-feedback-state kind="empty" [title]="text('empty')" />
+        </ng-template>
+      </erp-data-table>
+    } @else {
+      <erp-card-list
+        appearance="entity"
+        layout="fit"
+        [source]="workspace.source()"
+        [label]="text('title')"
+        [rowId]="id"
+        [rowLabel]="name"
+        [pageSizes]="workspace.pageSizes"
+        [recordNavigation]="true"
+        [toolbarVisible]="filtersOpen()"
+        [search]="search()"
+        (searchChange)="workspace.changeSearch($event)"
+        (pageChange)="workspace.changePage($event)"
+        (retry)="workspace.read.retry()"
+      >
+        <ng-container toolbarFilters [ngTemplateOutlet]="criteria" />
+        <ng-container toolbarContent [ngTemplateOutlet]="reset" />
+        <ng-template [erpCollectionCardHeader]="workspace.source()" let-row>
+          <erp-record-summary
+            [title]="name(row)"
+            [description]="date(row.startedOnUtc)"
+            density="compact"
+          />
+        </ng-template>
+        <ng-template [erpCollectionCard]="workspace.source()" let-row>
+          <erp-status-badge [label]="status(row)" />
+          <erp-record-summary title="" density="compact" [fields]="cardFields(row)" />
+        </ng-template>
+        <ng-template [erpCollectionCardFooter]="workspace.source()" let-row>
+          <erp-button [label]="text('details')" variant="text" (activated)="workspace.open(row)" />
+        </ng-template>
+        <ng-template erpCollectionEmpty>
+          <erp-feedback-state kind="empty" [title]="text('empty')" />
+        </ng-template>
+      </erp-card-list>
+    }
+  </div>
+</main>
+<ng-template #criteria>
+  <erp-date-field
+    [label]="text('fromUtc')"
+    [value]="workspace.filters().from"
+    (valueChange)="workspace.patch({ from: $event })"
+  />
+  <erp-date-field
+    [label]="text('toUtc')"
+    [value]="workspace.filters().to"
+    (valueChange)="workspace.patch({ to: $event })"
+  />
+  <erp-option-select
+    [label]="text('status')"
+    [value]="workspace.filters().status"
+    [options]="statuses()"
+    (valueChange)="changeStatus($event)"
+  />
+  <erp-option-select
+    [label]="text('template')"
+    [value]="workspace.filters().template"
+    [options]="templates()"
+    (valueChange)="changeTemplate($event)"
+  />
+  <erp-text-field
+    [label]="text('recipient')"
+    [value]="workspace.filters().recipient"
+    [maxLength]="254"
+    (valueChange)="workspace.patch({ recipient: $event })"
+  />
+</ng-template>
+<ng-template #reset>
+  <erp-button [label]="'general.reset' | uiText" variant="text" (activated)="workspace.reset()" />
+</ng-template>
+@if (workspace.selected(); as row) {
+  <erp-dialog-panel
+    [open]="true"
+    [title]="text('detailTitle')"
+    [description]="row.id"
+    [closeLabel]="'actions.close' | uiText"
+    size="wide"
+    (closeRequested)="workspace.selected.set(null)"
+  >
+    @if (workspace.detail.state().kind === 'ready') {
+      <erp-copy-button dialogActions [content]="copyDetails" [label]="text('copyDetails')" />
+    }
+    @let detail = workspace.detail.state();
+    @switch (detail.kind) {
+      @case ('loading') {
+        <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+      }
+      @case ('error') {
+        <erp-feedback-state
+          kind="error"
+          [title]="text('loadFailed')"
+          [actionLabel]="text('retry')"
+          (action)="workspace.detail.retry()"
+        />
+      }
+      @case ('forbidden') {
+        <erp-feedback-state kind="forbidden" [title]="text('forbidden')" />
+      }
+      @case ('ready') {
+        <div class="detail">
+          <p>{{ text('acceptanceHint') }}</p>
+          <erp-record-summary
+            [title]="text('detailTitle')"
+            [fields]="detailFields(detail.data.entry)"
+          />
+          <h3>{{ text('snapshot') }}</h3>
+          <p>{{ text('snapshotHint') }}</p>
+          @if (detail.data.entry.snapshotTruncated) {
+            <p role="status">{{ text('truncated') }}</p>
+          }
+          @if (detail.data.snapshotHtml; as snapshot) {
+            <erp-inert-html-preview
+              [html]="snapshot"
+              [title]="text('snapshot')"
+              [direction]="detail.data.entry.language === 'ar' ? 'rtl' : 'ltr'"
+            />
+          } @else {
+            <erp-feedback-state kind="empty" [title]="text('noSnapshot')" />
+          }
+        </div>
+      }
+    }
+    <erp-button
+      dialogActions
+      [label]="'actions.close' | uiText"
+      variant="text"
+      (activated)="workspace.selected.set(null)"
+    />
+  </erp-dialog-panel>
+}

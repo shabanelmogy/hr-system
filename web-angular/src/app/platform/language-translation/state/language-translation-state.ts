@@ -10,7 +10,7 @@ import type {
   CollectionSource,
 } from '../../../shared/ui/public-api';
 import { LanguageTranslationService } from '../services/language-translation-service';
-import { translationAllowed } from '../language-translation-access';
+import { canReadTranslations, TRANSLATION_TARGET } from '../translation-target';
 import {
   resolveTranslationSource,
   type LanguageTranslationRow,
@@ -28,6 +28,7 @@ const initialQuery: TranslationQuery = {
 };
 @Injectable()
 export class LanguageTranslationState {
+  readonly target = inject(TRANSLATION_TARGET);
   private readonly auth = inject(AuthSession);
   private readonly service = inject(LanguageTranslationService);
   private readonly denied = signal<Session | null>(null);
@@ -37,11 +38,17 @@ export class LanguageTranslationState {
   readonly query = this.criteria.asReadonly();
   readonly canRead = computed(
     () =>
-      translationAllowed(this.auth.readIdentity()) && this.auth.readIdentity() !== this.denied(),
+      canReadTranslations(this.auth.readIdentity(), this.target) &&
+      this.auth.readIdentity() !== this.denied(),
   );
   private readonly actor = computed(() => (this.canRead() ? this.auth.readIdentity() : null));
-  private readonly settingsRead = createScopedRead(this.actor, translationAllowed, (actor) =>
-    this.service.settings().pipe(tap({ error: (error: unknown) => this.readFailed(actor, error) })),
+  private readonly settingsRead = createScopedRead(
+    this.actor,
+    (actor) => canReadTranslations(actor, this.target),
+    (actor) =>
+      (this.target === 'company' ? this.service.settings(actor) : this.service.settings()).pipe(
+        tap({ error: (error: unknown) => this.readFailed(actor, error) }),
+      ),
   );
   readonly settingsView = this.settingsRead.state;
   readonly settings = computed<TranslationSettings | null>(() => {
@@ -59,17 +66,22 @@ export class LanguageTranslationState {
   });
   private readonly textRead = createScopedRead(
     this.scope,
-    (scope) => translationAllowed(scope.actor) && scope.actor !== this.denied(),
+    (scope) => canReadTranslations(scope.actor, this.target) && scope.actor !== this.denied(),
     (scope) =>
       this.service
-        .list(scope.query)
+        .list(scope.query, this.target)
         .pipe(tap({ error: (error: unknown) => this.readFailed(scope.actor, error) })),
   );
   readonly textsView = this.textRead.state;
   readonly pending = computed(() => this.settingsRead.pending() || this.textRead.pending());
   readonly source = computed<CollectionSource<LanguageTranslationRow>>(() => {
     const query = {
-      scopeKey: 'system-translations:' + (this.actor()?.userId ?? 'anonymous'),
+      scopeKey:
+        this.target +
+        '-translations:' +
+        (this.actor()?.userId ?? 'anonymous') +
+        ':' +
+        (this.actor()?.companyId ?? 0),
       criteriaKey: JSON.stringify({ ...this.query(), source: this.sourceId() }),
       pageIndex: this.query().page - 1,
       pageSize: this.query().pageSize,

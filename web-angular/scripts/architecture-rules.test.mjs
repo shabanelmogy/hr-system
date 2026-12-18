@@ -360,6 +360,20 @@ test('chart capability uses its lazy public entry and keeps native engines insid
     [],
   );
 });
+test('rich text uses its isolated public entry and keeps Tiptap inside Shared', () => {
+  assert.deepEqual(
+    inspectSource(
+      'src/app/platform/example.ts',
+      'import { RichTextField } from "../../shared/ui/forms/rich-text.public-api";',
+    ),
+    [],
+  );
+  assert.ok(
+    inspectSource('src/app/platform/example.ts', 'import { Editor } from "@tiptap/core";').includes(
+      'shared rich-text engine bypass',
+    ),
+  );
+});
 test('composition can use the lightweight feedback public entry without importing native hosts', () => {
   assert.deepEqual(
     inspectSource(

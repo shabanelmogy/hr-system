@@ -5,12 +5,13 @@ import { downloadBlob } from '../../../shared/data/public-api';
 import { FeedbackNotifications } from '../../../shared/ui/public-api';
 import { AuthSession, type Session } from '../../auth/session.public-api';
 import { SystemErrorLogService } from '../services/system-error-log-service';
-import { systemErrorLogExportAllowed } from '../system-error-log-access';
+import { injectErrorLogAccess } from '../system-error-log-access';
 import type { ErrorLogCriteria } from '../types/error-log';
 import { ErrorLogReadState } from './error-log-read-state';
 
 @Injectable()
 export class ErrorLogExportState {
+  private readonly canExport = injectErrorLogAccess().export;
   private readonly auth = inject(AuthSession);
   private readonly reads = inject(ErrorLogReadState);
   private readonly service = inject(SystemErrorLogService);
@@ -30,7 +31,7 @@ export class ErrorLogExportState {
   readonly allowed = computed(
     () =>
       this.reads.canRead() &&
-      systemErrorLogExportAllowed(this.auth.readIdentity()) &&
+      this.canExport(this.auth.readIdentity()) &&
       this.denied() !== this.auth.readIdentity(),
   );
   readonly pending = this.busy.asReadonly();

@@ -4,7 +4,7 @@ import { tap } from 'rxjs';
 import { AuthSession, type Session } from '../../auth/session.public-api';
 import { createScopedRead, type ReadState } from '../../../shared/data/public-api';
 import { SystemErrorLogService } from '../services/system-error-log-service';
-import { systemErrorLogDetailsAllowed } from '../system-error-log-access';
+import { injectErrorLogAccess } from '../system-error-log-access';
 import type { ErrorLogDetail, ErrorLogRow } from '../types/error-log';
 import { ErrorLogReadState } from './error-log-read-state';
 
@@ -15,6 +15,7 @@ interface DetailScope {
 
 @Injectable()
 export class ErrorLogDetailState {
+  private readonly allowed = injectErrorLogAccess().detail;
   private readonly auth = inject(AuthSession);
   private readonly reads = inject(ErrorLogReadState);
   private readonly service = inject(SystemErrorLogService);
@@ -27,20 +28,20 @@ export class ErrorLogDetailState {
       !!selected &&
       selected.actor === actor &&
       this.reads.canRead() &&
-      systemErrorLogDetailsAllowed(actor) &&
+      this.allowed(actor) &&
       this.reads.source().result?.rows.some((row) => row.id === selected.row.id) === true
     );
   });
   readonly canOpen = computed(
     () =>
       this.reads.canRead() &&
-      systemErrorLogDetailsAllowed(this.auth.readIdentity()) &&
+      this.allowed(this.auth.readIdentity()) &&
       this.denied() !== this.auth.readIdentity(),
   );
   private readonly scope = computed(() => (this.active() ? this.selected() : null));
   private readonly read = createScopedRead<DetailScope, ErrorLogDetail>(
     this.scope,
-    (scope) => systemErrorLogDetailsAllowed(scope.actor),
+    (scope) => this.allowed(scope.actor),
     (scope) =>
       this.service.detail(scope.row.id).pipe(
         tap({

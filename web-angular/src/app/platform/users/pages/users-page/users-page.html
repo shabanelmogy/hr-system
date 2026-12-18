@@ -1,0 +1,27 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="text('title')"
+    [views]="views()"
+    [view]="view()"
+    [total]="reads.total()"
+    [filterVisible]="toolbar()"
+    [primaryAction]="editor.canCreate() ? { label: text('add'), icon: 'add' } : null"
+    (primaryActivated)="create()"
+    (viewChange)="choose($event)"
+    (refresh)="refresh()"
+    (filterToggle)="toolbar.set(!toolbar())"
+  />
+  @if (reads.view().kind === 'forbidden') {
+    <erp-feedback-state
+      kind="forbidden"
+      layout="inline"
+      [title]="'authorization.forbidden.title' | uiText"
+    />
+  }
+  <div class="workspace" data-testid="users" [attr.data-kind]="reads.source().kind">
+    <erp-user-collection-view [kind]="view()" [toolbarVisible]="toolbar()" />
+  </div>
+</main>
+<erp-user-editor />
+<erp-user-command-dialogs />

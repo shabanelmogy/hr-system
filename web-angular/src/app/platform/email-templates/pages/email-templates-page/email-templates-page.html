@@ -1,0 +1,66 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="text('title')"
+    [subtitle]="text('description')"
+    [total]="list.source().result?.total ?? 0"
+    [filterVisible]="filters()"
+    (filterToggle)="filters.set(!filters())"
+    (refresh)="list.read.refresh()"
+  />
+  <erp-data-table
+    class="workspace"
+    data-testid="company-email-templates"
+    appearance="reference"
+    [source]="list.source()"
+    [label]="text('title')"
+    [columns]="columns()"
+    [rowId]="id"
+    [rowLabel]="name"
+    [contextActions]="actions"
+    [stickyActions]="true"
+    [pageSizes]="list.pageSizes"
+    [toolbarVisible]="filters()"
+    [search]="{ value: list.search(), placeholder: text('search'), maxLength: 200 }"
+    (rowActivated)="editor.open($event, 'view')"
+    (rowAction)="editor.open($event.row, $event.action)"
+    (searchChange)="list.changeSearch($event)"
+    (pageChange)="list.changePage($event)"
+    (retry)="list.read.retry()"
+  >
+    <ng-container toolbarFilters>
+      <erp-option-select
+        [label]="text('language')"
+        [value]="list.criteria().language"
+        [options]="languages()"
+        (valueChange)="list.changeLanguage($event)"
+      />
+      <erp-option-select
+        [label]="text('status')"
+        [value]="list.criteria().status"
+        [options]="statuses()"
+        (valueChange)="list.changeStatus($event)"
+      />
+    </ng-container>
+    <ng-template [erpCollectionCell]="columns() | collectionColumn: 'status'" let-row>
+      <erp-status-badge [label]="status(row)" />
+    </ng-template>
+  </erp-data-table>
+</main>
+<erp-email-template-dialog />
+@if (editor.active()?.intent === 'reset') {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="text('reset')"
+    [description]="text('resetConfirm')"
+    [confirmLabel]="editor.reloadRequired() ? text('reload') : text('reset')"
+    [cancelLabel]="'actions.cancel' | uiText"
+    [pending]="editor.pending()"
+    (cancelled)="editor.close()"
+    (confirmed)="editor.reloadRequired() ? editor.close() : editor.resetTemplate()"
+  >
+    @if (editor.feedback()) {
+      <erp-feedback-state kind="error" layout="inline" [title]="text('operationFailed')" />
+    }
+  </erp-confirmation-dialog>
+}

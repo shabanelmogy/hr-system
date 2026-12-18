@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 import { AuthSession } from '../../auth/session.public-api';
 import { tenantWorkspaceAllowed } from '../presentation/module-access';
 import { modulePath } from '../presentation/module-registry';
+import { administrationModuleCode } from '../presentation/administration-module';
 import { ModuleCatalogState } from './module-catalog-state';
 
 export const overviewApplication = '__overview';
@@ -44,7 +45,15 @@ export class ModuleContextState {
     if (state.kind !== 'ready') return '';
     const segments =
       this.router.parseUrl(this.path()).root.children[PRIMARY_OUTLET]?.segments ?? [];
-    if (segments[0]?.path !== 'apps') return '';
+    if (segments[0]?.path !== 'apps') {
+      const path = '/' + segments.map((segment) => segment.path).join('/');
+      const administration = state.modules.find(
+        (module) => module.code === administrationModuleCode,
+      );
+      return administration?.submodules.some((item) => item.entryPath === path)
+        ? administrationModuleCode
+        : '';
+    }
     if (segments.length === 1) return overviewApplication;
     const code = segments[1]?.path.toLowerCase() ?? '';
     return state.modules.some((module) => module.code === code) ? code : '';

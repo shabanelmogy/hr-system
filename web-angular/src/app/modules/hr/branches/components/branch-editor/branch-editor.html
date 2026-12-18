@@ -1,0 +1,79 @@
+<erp-dialog-panel
+  [open]="workspace.editorOpen()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="workspace.pending()"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (workspace.editorOpen()) {
+    @if (ready()) {
+      <erp-form
+        appearance="dialog"
+        [form]="workspace.form"
+        [title]="title()"
+        [hideHeader]="true"
+        [submitLabel]="'actions.save' | uiText"
+        [showSubmit]="!viewing()"
+        [readOnly]="locked()"
+        [pending]="workspace.pending()"
+        [feedback]="workspace.error() ? text(workspace.error()) : ''"
+      >
+        <div class="fields">
+          @for (field of textFields; track field.key) {
+            <erp-text-field
+              [type]="field.type"
+              [formField]="workspace.form[field.key]"
+              [label]="text('fields.' + field.label)"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+          }
+          <erp-date-field
+            [formField]="workspace.form.openedOn"
+            [label]="text('fields.openedOn')"
+            [readOnly]="locked()"
+          />
+          <erp-boolean-field
+            [formField]="workspace.form.isHeadquarters"
+            [label]="text('fields.headquarters')"
+            [readOnly]="locked()"
+          />
+          @if (viewing() && workspace.row()?.closedOn; as closedOn) {
+            <erp-date-field
+              [value]="closedOn"
+              [label]="text('fields.closedOn')"
+              [readOnly]="true"
+            />
+          }
+        </div>
+        <erp-button
+          formActions
+          variant="outlined"
+          [label]="(viewing() ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="workspace.pending()"
+          (activated)="guard().requestClose()"
+        />
+      </erp-form>
+    } @else if (
+      workspace.detail.state().kind === 'error' || workspace.detail.state().kind === 'forbidden'
+    ) {
+      <erp-feedback-state
+        [kind]="workspace.detail.state().kind === 'forbidden' ? 'forbidden' : 'error'"
+        [title]="text('fetchError')"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="workspace.detail.retry()"
+      />
+    } @else {
+      <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+    }
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="workspace.entry()?.token ?? ''"
+  [revision]="workspace.revision()"
+  [active]="workspace.editorOpen()"
+  [unsaved]="workspace.unsaved()"
+  [pending]="workspace.pending()"
+  (closed)="workspace.close($event)"
+/>

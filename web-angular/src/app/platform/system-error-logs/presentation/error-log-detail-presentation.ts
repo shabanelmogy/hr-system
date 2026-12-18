@@ -47,7 +47,9 @@ export function errorLogDetailGroups(
       title: captions.text('userInformation'),
       fields: [
         field('user', 'user', entry.userName),
-        field('ip', 'ipAddress', entry.ipAddress, 'ltr'),
+        ...(captions.audience === 'system'
+          ? [field('ip', 'ipAddress', entry.ipAddress, 'ltr')]
+          : []),
         field('client', 'client', entry.client),
         field('browser', 'browser', entry.browser, 'auto', true),
       ],
@@ -73,12 +75,13 @@ export function formatErrorLogDetail(
     lines.push('', group.title);
     for (const field of group.fields) lines.push(`${field.label}: ${field.value}`);
   }
-  lines.push(
-    '',
-    captions.text('diagnostics'),
-    ...(detail.diagnostics.length
-      ? detail.diagnostics
-      : [captions.text('diagnosticsEmpty'), captions.text('diagnosticsEmptyHint')]),
-  );
+  if (captions.audience === 'system')
+    lines.push(
+      '',
+      captions.text('diagnostics'),
+      ...(detail.diagnostics.length
+        ? detail.diagnostics
+        : [captions.text('diagnosticsEmpty'), captions.text('diagnosticsEmptyHint')]),
+    );
   return lines.join('\n');
 }

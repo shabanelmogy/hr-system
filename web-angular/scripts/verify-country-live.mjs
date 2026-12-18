@@ -74,7 +74,7 @@ try {
   authenticated = true;
   stage = 'countries-read';
   const before = performance.now();
-  await page.goto(origin + '/dev/countries');
+  await page.goto(origin + '/super-admin/geography/countries');
   const region = page.getByTestId('countries');
   await expect(region).toHaveAttribute('data-kind', 'ready', { timeout: 45000 });
   const initialReadyMs = Math.round(performance.now() - before);
@@ -165,7 +165,7 @@ try {
   await expect(page).toHaveURL(origin + '/apps', { timeout: 45000 });
   authenticated = true;
   const beforeDenied = statuses.filter((x) => x.path === '/api/v1/countries').length;
-  await page.goto(origin + '/dev/countries');
+  await page.goto(origin + '/super-admin/geography/countries');
   await expect(region).toHaveAttribute('data-kind', 'forbidden', { timeout: 45000 });
   assert.equal(statuses.filter((x) => x.path === '/api/v1/countries').length, beforeDenied);
   const denied = await page.evaluate(

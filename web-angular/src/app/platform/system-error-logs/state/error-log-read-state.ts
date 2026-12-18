@@ -6,7 +6,7 @@ import {
   type TabularColumn,
   type TabularExportSource,
 } from '../../../shared/data/public-api';
-import { systemErrorLogExportAllowed } from '../system-error-log-access';
+import { ERROR_LOG_SCOPE, injectErrorLogAccess } from '../system-error-log-access';
 import {
   parseErrorLogColumnFilters,
   errorLogColumnFilterJson,
@@ -22,7 +22,6 @@ import type {
   CollectionSource,
 } from '../../../shared/ui/public-api';
 import { SystemErrorLogService } from '../services/system-error-log-service';
-import { systemErrorLogsAllowed } from '../system-error-log-access';
 import {
   emptyErrorLogFilters,
   resolveErrorLogCriteria,
@@ -37,6 +36,8 @@ interface ErrorLogScope {
 
 @Injectable()
 export class ErrorLogReadState {
+  readonly audience = inject(ERROR_LOG_SCOPE);
+  private readonly access = injectErrorLogAccess();
   exportSource(
     columns: readonly TabularColumn<ErrorLogRow>[],
     culture: 'en' | 'ar',
@@ -46,7 +47,8 @@ export class ErrorLogReadState {
     if (
       !actor ||
       !this.canRead() ||
-      !systemErrorLogExportAllowed(actor) ||
+      this.audience === 'company' ||
+      !this.access.export(actor) ||
       !criteria ||
       !columns.length
     )
@@ -65,7 +67,7 @@ export class ErrorLogReadState {
       isCurrent: () =>
         this.auth.readIdentity() === actor &&
         this.canRead() &&
-        systemErrorLogExportAllowed(actor) &&
+        this.access.export(actor) &&
         criterion() === criteriaKey,
       read: async (page, signal) => {
         const result = await exportRead(
@@ -130,7 +132,7 @@ export class ErrorLogReadState {
   });
   readonly canRead = computed(() => {
     const actor = this.auth.readIdentity();
-    return systemErrorLogsAllowed(actor) && actor !== this.denied();
+    return this.access.read(actor) && actor !== this.denied();
   });
   private readonly scope = computed<ErrorLogScope | null>(() => {
     const actor = this.auth.readIdentity(),
@@ -139,7 +141,7 @@ export class ErrorLogReadState {
   });
   private readonly read = createScopedRead<ErrorLogScope, ErrorLogPage>(
     this.scope,
-    (scope) => systemErrorLogsAllowed(scope.actor),
+    (scope) => this.access.read(scope.actor),
     (scope) =>
       this.service.list(scope.criteria).pipe(
         tap({
@@ -163,7 +165,7 @@ export class ErrorLogReadState {
     if (actor && !this.actorKeys.has(actor)) this.actorKeys.set(actor, ++this.actorSerial);
     const criteria = this.criteria();
     const query = {
-      scopeKey: 'system-error-logs:' + (actor ? this.actorKeys.get(actor) : 'anonymous'),
+      scopeKey: this.audience + '-error-logs:' + (actor ? this.actorKeys.get(actor) : 'anonymous'),
       criteriaKey: JSON.stringify(criteria),
       pageIndex: this.page() - 1,
       pageSize: this.pageSize(),

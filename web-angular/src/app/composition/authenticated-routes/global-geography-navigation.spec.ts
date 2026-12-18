@@ -9,7 +9,6 @@ describe('Global Geography sidebar composition', () => {
       { ...actor, permissions: ['Countries:View', 'States:View', 'Districts:View'] },
       text,
       '/super-admin/geography/states',
-      true,
     );
     expect(entries).toHaveLength(1);
     expect(entries[0]?.id).toBe('global-geography');
@@ -25,19 +24,18 @@ describe('Global Geography sidebar composition', () => {
       { ...actor, permissions: ['Districts:View'] },
       text,
       '/super-admin/geography/districts',
-      true,
     );
     expect(entries[0]?.children?.map((entry) => entry.id)).toEqual(['districts']);
     expect(entries[0]?.children?.[0]?.selected).toBe(true);
   });
-  it('does not expose the development-only Countries pilot in a production build', () => {
+  it('exposes Countries on its canonical production route and marks it selected', () => {
     const entries = globalGeographyEntries(
       { ...actor, permissions: ['Countries:View', 'States:View'] },
       text,
-      '',
-      false,
+      '/super-admin/geography/countries',
     );
-    expect(entries[0]?.children?.map((entry) => entry.id)).toEqual(['states']);
+    expect(entries[0]?.children?.map((entry) => entry.id)).toEqual(['countries', 'states']);
+    expect(entries[0]?.children?.[0]?.selected).toBe(true);
   });
   it('omits empty or unauthorized geography groups', () => {
     for (const user of [
@@ -45,6 +43,6 @@ describe('Global Geography sidebar composition', () => {
       { ...actor, permissions: [] },
       { ...actor, roles: ['tenant_admin'], permissions: ['States:View', 'Districts:View'] },
     ])
-      expect(globalGeographyEntries(user, text, '', true)).toEqual([]);
+      expect(globalGeographyEntries(user, text, '')).toEqual([]);
   });
 });

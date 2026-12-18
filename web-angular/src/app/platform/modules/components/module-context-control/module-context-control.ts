@@ -47,7 +47,9 @@ export class ModuleContextControl {
         ? 'common.loading'
         : kind === 'error'
           ? 'common.error'
-          : 'authorization.forbidden.title',
+          : kind === 'forbidden'
+            ? 'authorization.forbidden.title'
+            : 'modules.overview',
     );
   });
 }

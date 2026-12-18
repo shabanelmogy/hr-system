@@ -1,6 +1,11 @@
 <erp-data-table
   [source]="reads.source()"
-  [label]="locale.translate('systemUiTexts.title', 'platform-auth')"
+  [label]="
+    locale.translate(
+      reads.target === 'system' ? 'systemUiTexts.title' : 'companyLocalizations.title',
+      'platform-auth'
+    )
+  "
   [columns]="columns()"
   [rowId]="reads.id"
   [rowLabel]="reads.id"

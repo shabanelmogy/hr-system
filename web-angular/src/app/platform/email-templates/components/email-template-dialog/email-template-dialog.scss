@@ -1,0 +1,15 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.variables,
+.preview-hint {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.variables dd {
+  margin-inline-start: 0;
+}

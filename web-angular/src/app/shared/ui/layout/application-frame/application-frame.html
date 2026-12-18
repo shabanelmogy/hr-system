@@ -15,6 +15,11 @@
     <a class="brand" [routerLink]="homePath()" [attr.aria-label]="title()"
       ><erp-icon name="team" /><strong>{{ title() }}</strong></a
     >
+    @if (pageTitle()) {
+      <span class="page-title" data-testid="workspace-page-title" role="heading" aria-level="1">{{
+        pageTitle()
+      }}</span>
+    }
     <div class="toolbar-spacer"></div>
     <ng-content select="[workspaceContext]" />
     <div class="toolbar-spacer"></div>

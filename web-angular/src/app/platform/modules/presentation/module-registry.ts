@@ -50,6 +50,21 @@ export const moduleDefinitions: readonly Definition[] = [
     icon: 'chart',
     areas: [{ code: 'analytics', icon: 'assessment', tone: 'info' }],
   },
+  {
+    code: 'administration',
+    color: 'referenceData',
+    icon: 'admin',
+    areas: [
+      { code: 'users', icon: 'team', tone: 'primary' },
+      { code: 'invitations', icon: 'forward', tone: 'info' },
+      { code: 'email-templates', icon: 'forward', tone: 'info' },
+      { code: 'message-logs', icon: 'forward', tone: 'info' },
+      { code: 'company-audit', icon: 'history', tone: 'info' },
+      { code: 'company-error-logs', icon: 'category', tone: 'info' },
+      { code: 'roles', icon: 'admin', tone: 'secondary' },
+      { code: 'branches', icon: 'building', tone: 'info' },
+    ],
+  },
 ];
 export function knownModules(
   serverModules: readonly AccessibleModule[],

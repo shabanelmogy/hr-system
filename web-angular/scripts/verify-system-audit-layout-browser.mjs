@@ -350,7 +350,7 @@ try {
             detail.locator('erp-audit-changes erp-collection-footer'),
           );
           assert.ok(knownFooter.countText.includes('26') || knownFooter.countText.includes('٢٦'));
-          await page.goto(origin + '/dev/countries');
+          await page.goto(origin + '/super-admin/geography/countries');
           const countries = page.getByTestId('countries');
           await expect(countries).toHaveAttribute('data-kind', 'ready');
           await page.locator('erp-page-header .filter button').click();

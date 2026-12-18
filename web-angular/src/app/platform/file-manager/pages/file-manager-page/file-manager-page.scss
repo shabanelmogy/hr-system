@@ -1,0 +1,28 @@
+@use '../../../../shared/ui/layout/collection-page';
+@include collection-page.shell;
+
+.workspace {
+  flex: 1;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+img,
+audio,
+video {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 55dvh;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}

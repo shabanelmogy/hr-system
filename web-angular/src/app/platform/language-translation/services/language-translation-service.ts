@@ -16,6 +16,7 @@ import { LocalizationService, type TextReset, type TextWrite } from '../../local
 import { classifyCommandFailure } from '../../../shared/data/public-api';
 import {
   translationPageSchema,
+  companySettingsSchema,
   translationSettingsSchema,
   type TranslationQuery,
 } from '../types/language-translation';
@@ -26,19 +27,35 @@ export class LanguageTranslationService {
   private readonly origin = inject(ERP_API_ORIGIN);
   private readonly security = inject(BrowserMutationSecurity);
   private readonly runtime = inject(LocalizationService);
-  private readonly endpoint = this.origin + '/api/v1/system-ui-localizations';
+  private endpoint(target: 'system' | 'company'): string {
+    return (
+      this.origin +
+      '/api/v1/' +
+      (target === 'system' ? 'system-ui-localizations' : 'company-localizations')
+    );
+  }
   constructor() {
     const url = new URL(this.origin);
     if (url.protocol !== 'https:' || url.origin !== this.origin)
       throw new Error('An exact HTTPS API origin is required');
   }
-  settings() {
-    return this.http.get<unknown>(this.endpoint + '/settings', { withCredentials: true }).pipe(
-      timeout(10000),
-      map((value) => translationSettingsSchema.parse(value)),
-    );
+  settings(actor?: { tenantId: string; companyId: number }) {
+    return this.http
+      .get<unknown>(this.endpoint(actor ? 'company' : 'system') + '/settings', {
+        withCredentials: true,
+      })
+      .pipe(
+        timeout(10000),
+        map((value) => {
+          if (!actor) return translationSettingsSchema.parse(value);
+          const settings = companySettingsSchema.parse(value);
+          if (settings.tenantId !== actor.tenantId || settings.companyId !== actor.companyId)
+            throw Error('Unexpected company localization scope');
+          return settings;
+        }),
+      );
   }
-  list(query: TranslationQuery) {
+  list(query: TranslationQuery, target: 'system' | 'company' = 'system') {
     return defer(() => {
       if (
         !query.source ||
@@ -52,7 +69,10 @@ export class LanguageTranslationService {
       )
         throw Error('Invalid translation query');
       return this.http
-        .get<unknown>(this.endpoint + '/texts', { withCredentials: true, params: { ...query } })
+        .get<unknown>(this.endpoint(target) + '/texts', {
+          withCredentials: true,
+          params: { ...query },
+        })
         .pipe(
           timeout(10000),
           map((body) => {
@@ -70,11 +90,16 @@ export class LanguageTranslationService {
         );
     });
   }
-  update(request: TextWrite) {
-    return this.write((token) => this.runtime.setText('system', request, token));
+  update(request: TextWrite, target: 'system' | 'company' = 'system') {
+    return this.write((token) => this.runtime.setText(target, request, token));
   }
-  reset(request: TextReset) {
-    return this.write((token) => this.runtime.resetText('system', request, token));
+  reset(request: TextReset, target: 'system' | 'company' = 'system') {
+    return this.write((token) => this.runtime.resetText(target, request, token));
+  }
+  setDefault(language: 'en' | 'ar', expectedRevision: number) {
+    return this.write((token) =>
+      this.runtime.setCompanyDefault({ language, expectedRevision }, token),
+    );
   }
   private write(operation: (token: string) => Observable<void>) {
     return defer(() => {

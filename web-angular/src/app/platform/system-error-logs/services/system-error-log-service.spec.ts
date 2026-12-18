@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ERP_API_ORIGIN } from '../../../config/api-origin';
 import { BrowserMutationSecurity } from '../../auth/session.public-api';
 import { SystemErrorLogService } from './system-error-log-service';
+import { ERROR_LOG_SCOPE } from '../system-error-log-access';
 
 const origin = 'https://localhost:7037';
 const row = {
@@ -177,5 +178,51 @@ describe('System error log transport', () => {
       },
     );
     await expect(exported).resolves.toMatchObject({ fileName: 'error-logs.xlsx' });
+  });
+});
+
+describe('Company error log transport', () => {
+  it('uses the scoped GET list and backend filtered export endpoints', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ERP_API_ORIGIN, useValue: origin },
+        { provide: ERROR_LOG_SCOPE, useValue: 'company' },
+        { provide: BrowserMutationSecurity, useValue: { csrf: vi.fn() } },
+      ],
+    });
+    const service = TestBed.inject(SystemErrorLogService);
+    const http = TestBed.inject(HttpTestingController);
+    try {
+      const read = firstValueFrom(service.list({ page: 1, pageSize: 25, source: 'web' }));
+      const list = http.expectOne((request) => request.url === origin + '/api/v1/error-logs');
+      expect(list.request.method).toBe('GET');
+      expect(list.request.params.get('source')).toBe('web');
+      expect(list.request.params.has('companyId')).toBe(false);
+      list.flush({ items: [{ ...row, ipAddress: null }], totalCount: 1, page: 1, pageSize: 25 });
+      expect((await read).items[0]?.ipAddress).toBeNull();
+      const detailRead = firstValueFrom(service.detail(row.id));
+      const detail = http.expectOne(origin + '/api/v1/error-logs/' + row.id);
+      detail.flush({ entry: row, diagnostics: ['system-only data'] });
+      expect(await detailRead).toEqual({ entry: { ...row, ipAddress: null }, diagnostics: [] });
+      const exportRead = firstValueFrom(
+        service.exportXlsx({ page: 1, pageSize: 25, search: 'failure' }),
+      );
+      const exportRequest = http.expectOne(
+        (request) => request.url === origin + '/api/v1/error-logs/export',
+      );
+      expect(exportRequest.request.method).toBe('GET');
+      expect(exportRequest.request.params.get('search')).toBe('failure');
+      exportRequest.flush(new Blob(['fixture']), {
+        headers: {
+          'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        },
+      });
+      expect((await exportRead).blob.size).toBeGreaterThan(0);
+      http.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
   });
 });

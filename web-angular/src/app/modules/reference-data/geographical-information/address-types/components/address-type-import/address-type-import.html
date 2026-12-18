@@ -1,0 +1,32 @@
+<erp-spreadsheet-import-panel
+  [externalActions]="true"
+  [headers]="state.policy.headers.join(', ')"
+  [fileName]="state.file()"
+  [rowCount]="state.rows().length"
+  [busy]="state.busy()"
+  [locked]="state.locked()"
+  [canSubmit]="state.canSubmit()"
+  [failed]="state.failed() || (state.message() !== '' && state.rows().length === 0)"
+  [counts]="counts()"
+  [message]="text(state.message())"
+  (fileSelected)="state.select($event)"
+  (submitted)="state.submit()"
+  (cleared)="state.clear()"
+  (downloadTemplate)="download()"
+  (reviewed)="review.emit()"
+>
+  @if (state.rows().length) {
+    <erp-data-table
+      [source]="source()"
+      [columns]="columns()"
+      [label]="'imports.status' | uiText"
+      [rowId]="id"
+      [rowLabel]="label"
+      [selectionEnabled]="false"
+      [toolbarVisible]="false"
+      (pageChange)="page.set($event)"
+    />
+  } @else if (!state.busy()) {
+    <erp-feedback-state kind="empty" [title]="'imports.startExcelUpload' | uiText" />
+  }
+</erp-spreadsheet-import-panel>

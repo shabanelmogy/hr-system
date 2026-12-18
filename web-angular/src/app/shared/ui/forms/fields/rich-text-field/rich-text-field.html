@@ -1,0 +1,43 @@
+<div class="rich-field">
+  <label [for]="id">{{ label() }}</label>
+  @if (!locked()) {
+    <div class="rich-toolbar" role="group" [attr.aria-label]="'richText.formatting' | uiText">
+      @for (format of formats; track format) {
+        <erp-button
+          [label]="'richText.' + format | uiText"
+          variant="text"
+          [pressed]="activeFormats().has(format)"
+          [disabled]="!ready()"
+          (activated)="toggle(format)"
+        />
+      }
+      <erp-button
+        [label]="'richText.undo' | uiText"
+        variant="text"
+        [disabled]="!canUndo()"
+        (activated)="history('undo')"
+      />
+      <erp-button
+        [label]="'richText.redo' | uiText"
+        variant="text"
+        [disabled]="!canRedo()"
+        (activated)="history('redo')"
+      />
+      @for (item of insertions(); track item.value) {
+        <erp-button
+          [label]="item.label"
+          variant="outlined"
+          [disabled]="!ready()"
+          (activated)="insert(item)"
+        />
+      }
+    </div>
+  }
+  <div #editorHost class="rich-editor" [class.invalid]="error()"></div>
+  @if (error(); as message) {
+    <small class="rich-error" [id]="id + '-error'">{{ message }}</small>
+  }
+  @if (help()) {
+    <small [id]="id + '-help'">{{ help() }}</small>
+  }
+</div>

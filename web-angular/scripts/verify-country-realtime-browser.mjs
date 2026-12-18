@@ -193,7 +193,7 @@ async function setup({
     errors.push('Native dialog ' + dialog.type());
     await dialog.dismiss();
   });
-  await page.goto(origin + '/dev/countries');
+  await page.goto(origin + '/super-admin/geography/countries');
   const region = page.getByTestId('countries'),
     text = core[language],
     local = countries[language];

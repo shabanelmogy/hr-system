@@ -114,7 +114,12 @@ const fixtures = {
   })),
 };
 const owners = [
-  { key: 'countries', route: '/dev/countries', count: 205, views: ['grid', 'cards'] },
+  {
+    key: 'countries',
+    route: '/super-admin/geography/countries',
+    count: 205,
+    views: ['grid', 'cards'],
+  },
   { key: 'states', route: '/super-admin/geography/states', count: 205, views: ['grid', 'cards'] },
   {
     key: 'districts',

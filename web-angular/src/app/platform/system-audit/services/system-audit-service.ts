@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { defer, from, map, switchMap, timeout } from 'rxjs';
 import { BrowserMutationSecurity } from '../../auth/session.public-api';
 import { ERP_API_ORIGIN } from '../../../config/api-origin';
+import { AUDIT_SCOPE } from '../system-audit-access';
 import {
   auditParameters,
   auditPageSize,
@@ -18,7 +19,9 @@ import {
 export class SystemAuditService {
   private readonly http = inject(HttpClient);
   private readonly origin = inject(ERP_API_ORIGIN);
-  private readonly endpoint = this.origin + '/api/v1/system-audit-trail';
+  private readonly scope = inject(AUDIT_SCOPE);
+  private readonly endpoint =
+    this.origin + (this.scope === 'company' ? '/api/v1/audit-trail' : '/api/v1/system-audit-trail');
   private readonly security = inject(BrowserMutationSecurity);
   constructor() {
     const url = new URL(this.origin);
@@ -29,7 +32,8 @@ export class SystemAuditService {
     return defer(() => {
       const params = auditParameters(criteria, cursor);
       if (includeTotalCount) params['includeTotalCount'] = 'true';
-      if (!criteria.columnFilters) return this.read(this.endpoint, params);
+      if (this.scope === 'company' || !criteria.columnFilters)
+        return this.read(this.endpoint, params);
       return from(this.security.csrf()).pipe(
         switchMap((token) =>
           this.http.post<unknown>(

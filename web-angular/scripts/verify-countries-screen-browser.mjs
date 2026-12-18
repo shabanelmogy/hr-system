@@ -7,6 +7,7 @@ import { dashboardFixture } from '../src/app/platform/tenants/dashboard.fixture.
 import { sessionFixture } from '../src/app/platform/auth/auth.fixture.ts';
 import { serveAngularFixtureBuild } from './angular-build-browser-fixture.mjs';
 import { verifyCountryGridLayout } from './country-grid-layout-assertions.mjs';
+import { activateGridRowAction } from './support/grid-row-actions.mjs';
 
 // Intercepted read acceptance (GET/POST query): no SQL/host business writes or real credentials.
 const app = path.resolve(import.meta.dirname, '..');
@@ -297,17 +298,12 @@ try {
             region = page.getByTestId('countries'),
             rows = page.locator('[data-collection-row]');
           if (paginationOnly) {
-            await page.goto(origin + '/dev/countries');
+            await page.goto(origin + '/super-admin/geography/countries');
           } else {
             await page.goto(origin + '/home');
-            await page.getByTestId('open-data').getByRole('button').click();
-            await expect(page.getByRole('complementary')).toContainText(
-              text['menu.globalGeography'],
-            );
-            await page
-              .getByRole('complementary')
-              .getByRole('button', { name: text['menu.countries'], exact: true })
-              .click();
+            // Dashboard Global Geography shortcut (requester 2026-11-12) opens Countries.
+            await page.getByTestId('open-geography').getByRole('button').click();
+            await expect(page).toHaveURL(origin + '/super-admin/geography/countries');
           }
           await expect(region).toHaveAttribute('data-kind', 'ready');
           await expect(rows).toHaveCount(10);
@@ -858,10 +854,14 @@ try {
             continue;
           }
           if (width === 1440) {
-            await page
+            // Reach the same collapsed-sidebar layout whether navigation left the
+            // drawer open or the docked sidebar expanded.
+            const close = page
               .locator('.drawer-header')
-              .getByRole('button', { name: text['menu.closeSidebar'], exact: true })
-              .click();
+              .getByRole('button', { name: text['menu.closeSidebar'], exact: true });
+            const toggle = page.locator('.drawer-toggle button');
+            if (await close.isVisible()) await close.click();
+            else if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click();
           }
           await expect(page.locator('erp-countries-read-page p-column-filter')).toHaveCount(11);
           if (contextOnly) {
@@ -1046,7 +1046,8 @@ try {
               documentWidth: document.documentElement.scrollWidth,
             };
           });
-          assert.equal(geometry.font, width === 390 ? '16px' : '18px');
+          // Collection headers below 35rem use the compact clamp(0.75rem, 2.6cqi, 0.875rem) title.
+          assert.equal(geometry.font, width === 390 ? '12px' : '18px');
           assert.equal(geometry.weight, '600');
           assert.ok(geometry.documentWidth <= width + 1);
           assert.ok(
@@ -1209,7 +1210,14 @@ try {
               report = element.querySelector('.record-count').getBoundingClientRect(),
               settings = element.querySelector('.size-settings').getBoundingClientRect();
             return {
-              centerOffset: Math.abs(report.x + report.width / 2 - box.x - box.width / 2),
+              // Since 2026-11-11 the footer grid is `auto 1fr auto`: the record count is
+              // centred in its own middle column, not across the whole footer.
+              centerOffset: Math.abs(
+                report.x +
+                  report.width / 2 -
+                  element.querySelector('.record-controls').getBoundingClientRect().x -
+                  element.querySelector('.record-controls').getBoundingClientRect().width / 2,
+              ),
               edgeOffset:
                 getComputedStyle(element).direction === 'rtl'
                   ? settings.x - box.x
@@ -1228,7 +1236,8 @@ try {
               const box = element.getBoundingClientRect();
               return { width: box.width, height: box.height };
             });
-          assert.equal(sizeGeometry.width, 80);
+          // Paging containers at or below 26rem use the compact 56px page-size control.
+          assert.equal(sizeGeometry.width, width === 390 ? 56 : 80);
           assert.equal(sizeGeometry.height, 32);
           await expect(pager.getByRole('combobox')).toHaveAccessibleName(
             text['pagination.rowsPerPage'],
@@ -1372,14 +1381,28 @@ try {
             };
           });
           assert.equal(toolbarGeometry.controls.length, 6);
+          // The toolbar never scrolls horizontally; controls sharing a row stay centre-aligned.
+          const toolbarRows = new Map();
+          for (const control of toolbarGeometry.controls) {
+            const key = Math.round(control.y);
+            toolbarRows.set(key, [...(toolbarRows.get(key) ?? []), control.center]);
+          }
+          // Structured search takes its own full row (`flex: 1 1 100%`); filters and
+          // actions follow on the next row at wide widths and may wrap again when narrow.
           assert.ok(
-            Math.max(...toolbarGeometry.controls.map((c) => c.center)) -
-              Math.min(...toolbarGeometry.controls.map((c) => c.center)) <=
-              1,
+            toolbarRows.size >= 2 && toolbarRows.size <= (width === 390 ? 3 : 2),
             JSON.stringify(toolbarGeometry),
           );
+          for (const centers of toolbarRows.values())
+            assert.ok(
+              Math.max(...centers) - Math.min(...centers) <= 1,
+              JSON.stringify(toolbarGeometry),
+            );
           assert.ok(toolbarGeometry.documentWidth <= width + 1);
-          if (width === 390) assert.ok(toolbarGeometry.scrollWidth > toolbarGeometry.width);
+          assert.ok(
+            toolbarGeometry.scrollWidth <= toolbarGeometry.width + 1,
+            JSON.stringify(toolbarGeometry),
+          );
           const options = page.getByRole('button', {
               name: text['actions.gridOptions'],
               exact: true,
@@ -1469,10 +1492,13 @@ try {
           await expect(dialog).not.toBeVisible();
           await expect(options).toBeFocused();
           assert.equal(reads.length, beforeOptions);
-          await region
-            .locator('[data-row-action="view"][data-action-row="12"]')
-            .getByRole('button')
-            .click();
+          // Row commands are inline from 600px and in a menu below (responsive grid).
+          await activateGridRowAction(
+            page,
+            region.locator(`[data-collection-row='${JSON.stringify(['number', 12])}']`),
+            text['actions.view'],
+            text['collections.rowActions'],
+          );
           const details = page.getByRole('dialog', {
             name: countries[language]['countries.view'],
             exact: true,

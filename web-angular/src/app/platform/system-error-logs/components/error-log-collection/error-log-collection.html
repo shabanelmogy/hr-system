@@ -25,7 +25,11 @@
     }
     @if (filtersVisible()) {
       <div toolbarContent>
-        <erp-button [label]="captions.text('reset')" variant="text" (activated)="reads.reset()" />
+        <erp-button
+          [label]="captions.core('general.reset')"
+          variant="text"
+          (activated)="reads.reset()"
+        />
         @if (settingsAllowed()) {
           <erp-button
             [label]="captions.settingsText('title')"
@@ -73,7 +77,11 @@
     }
     @if (filtersVisible()) {
       <div toolbarContent>
-        <erp-button [label]="captions.text('reset')" variant="text" (activated)="reads.reset()" />
+        <erp-button
+          [label]="captions.core('general.reset')"
+          variant="text"
+          (activated)="reads.reset()"
+        />
         @if (settingsAllowed()) {
           <erp-button
             [label]="captions.settingsText('title')"

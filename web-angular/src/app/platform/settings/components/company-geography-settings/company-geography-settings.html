@@ -1,0 +1,57 @@
+<erp-scroll-viewport [label]="text('title')">
+  @switch (read.state().kind) {
+    @case ('ready') {
+      <erp-form
+        [form]="form"
+        [title]="text('selectionSectionTitle')"
+        [submitLabel]="text('save')"
+        [contentScroll]="false"
+        [pending]="pending()"
+        [showSubmit]="writable()"
+        [readOnly]="!writable()"
+        [feedback]="failure() ? ('common.error' | uiText) : ''"
+      >
+        <erp-multi-reference-field
+          [formField]="form.countryIds"
+          [label]="text('operatingCountries')"
+          [placeholder]="text('selectCountries')"
+          [options]="options()"
+          [messages]="messages()"
+          [readOnly]="!writable() || pending()"
+          (valueChange)="changed()"
+        />
+        <erp-reference-field
+          [formField]="form.registrationCountryId"
+          [label]="text('registrationCountry')"
+          [help]="text('registrationCountryHelp')"
+          [placeholder]="text('selectRegistrationCountry')"
+          [source]="selected()"
+          [messages]="messages()"
+          [readOnly]="!writable() || pending()"
+        />
+        <erp-reference-field
+          [formField]="form.defaultCountryId"
+          [label]="text('defaultOperatingCountry')"
+          [placeholder]="text('selectDefaultCountry')"
+          [source]="selected()"
+          [messages]="messages()"
+          [readOnly]="!writable() || pending()"
+        />
+      </erp-form>
+    }
+    @case ('error') {
+      <erp-feedback-state
+        kind="error"
+        [title]="'common.error' | uiText"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="read.retry()"
+      />
+    }
+    @case ('forbidden') {
+      <erp-feedback-state kind="forbidden" [title]="text('permissionDenied')" />
+    }
+    @default {
+      <erp-feedback-state kind="loading" [title]="text('loading')" />
+    }
+  }
+</erp-scroll-viewport>
