@@ -367,6 +367,10 @@
   },
   "invitations": {
     "title": "Invitations",
+    "name": "Name",
+    "expiresOn": "Expires on",
+    "status": "Status",
+    "search": "Search by name, username, or email",
     "subTitle": "Invite users and manage pending account activation links."
   },
   "auth": {

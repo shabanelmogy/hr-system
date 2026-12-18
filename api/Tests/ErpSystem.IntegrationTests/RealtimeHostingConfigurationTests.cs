@@ -18,6 +18,10 @@ public sealed class RealtimeHostingConfigurationTests
         Assert.Empty(hub.Descendants("authentication"));
         Assert.Empty(hub.Descendants("authorization"));
         Assert.Empty(hub.Descendants("httpProtocol"));
+        var hubHandler = Assert.Single(hub.Descendants("add"), add => (string?)add.Attribute("name") == "aspNetCore");
+        Assert.Equal("AspNetCoreModuleV2", (string?)hubHandler.Attribute("modules"));
+        Assert.Equal("*", (string?)hubHandler.Attribute("path"));
+        Assert.Single(hub.Descendants("remove"), remove => (string?)remove.Attribute("name") == "aspNetCore");
         var application = Assert.Single(locations, location => (string?)location.Attribute("path") == ".");
         Assert.NotNull(application.Descendants("aspNetCore").SingleOrDefault());
     }

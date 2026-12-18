@@ -1,5 +1,13 @@
 {
   "files": {
+    "group": {
+      "images": "الصور",
+      "video": "الفيديو",
+      "audio": "الصوتيات",
+      "documents": "المستندات",
+      "archives": "الملفات المضغوطة",
+      "other": "ملفات أخرى"
+    },
     "download": "تحميل",
     "view": "عرض",
     "delete": "حذف",

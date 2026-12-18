@@ -1057,6 +1057,8 @@
     "devices": "Devices"
   },
   "settingsWorkspace": {
+    "tabs": { "appearance": "Appearance" },
+    "appearanceTitle": "Appearance preferences",
     "description": "Manage the settings available to your account.",
     "forbidden": "No settings are available with your current permissions."
   },

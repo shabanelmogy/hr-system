@@ -1,5 +1,13 @@
 {
   "files": {
+    "group": {
+      "images": "Images",
+      "video": "Videos",
+      "audio": "Audio",
+      "documents": "Documents",
+      "archives": "Archives",
+      "other": "Other files"
+    },
     "download": "Download",
     "view": "View",
     "delete": "Delete",
@@ -42,7 +50,7 @@
     "searchAll": "Search all files",
     "sortedBy": "Sort by",
     "fetchError": "Fetch Error",
-    "deleted": "تم الحذف",
+    "deleted": "File deleted",
     "deleteError": "Error During Delete",
     "uploaded": "File Uploaded successfuly",
     "uploadError": "Upload Error",

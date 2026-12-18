@@ -1065,6 +1065,8 @@
     "devices": "الأجهزة"
   },
   "settingsWorkspace": {
+    "tabs": { "appearance": "المظهر" },
+    "appearanceTitle": "تفضيلات المظهر",
     "description": "إدارة الإعدادات المتاحة لحسابك.",
     "forbidden": "لا توجد إعدادات متاحة بصلاحياتك الحالية."
   },

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "versions": {
-    "web": "9ba843bffcbdaaa377e79d2aa188917be8fb54daed780b8abf76bbe7689531d3",
-    "mobile": "509b1f3679ad0290fbffe08a8a971e06718fd568016abb7057817fa3617a357f"
+    "web": "d2fbac590d91bb3697077bb3b5f7e8bbc2795ad4d494b17ca2b94e1e61d4eba4",
+    "mobile": "335bc8ed65821be55c6cd4f551695c1a5175e2d18c486cbaa517cfc7b061cc3d"
   },
   "sources": [
     {
@@ -1033,6 +1033,15 @@
           ]
         },
         {
+          "key": "auditLog.changes",
+          "en": "Changed fields",
+          "ar": "الحقول المعدّلة",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
           "key": "auditLog.empty",
           "en": "—",
           "ar": "—",
@@ -1384,6 +1393,33 @@
           ]
         },
         {
+          "key": "auditLog.filterOptions",
+          "en": "Audit filters",
+          "ar": "فلاتر سجل العمليات",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
+          "key": "auditLog.filterOptionsDescription",
+          "en": "Choose the module, record type and action to show.",
+          "ar": "اختر الموديول ونوع السجل والإجراء المراد عرضه.",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
+          "key": "auditLog.filters",
+          "en": "Filters",
+          "ar": "الفلاتر",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
           "key": "auditLog.loadError",
           "en": "The audit trail could not be loaded.",
           "ar": "تعذر تحميل سجل العمليات.",
@@ -1519,9 +1555,27 @@
           ]
         },
         {
+          "key": "auditLog.occurredOn",
+          "en": "Date",
+          "ar": "التاريخ",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
           "key": "auditLog.oldValue",
           "en": "Before",
           "ar": "قبل",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
+          "key": "auditLog.record",
+          "en": "Record",
+          "ar": "السجل",
           "scope": "shared",
           "systemPermissions": [
             "SystemAuditTrail:View"
@@ -1546,6 +1600,15 @@
           ]
         },
         {
+          "key": "auditLog.search",
+          "en": "Search loaded entries",
+          "ar": "ابحث في السجلات المعروضة",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
           "key": "auditLog.system",
           "en": "System",
           "ar": "النظام",
@@ -1558,6 +1621,15 @@
           "key": "auditLog.title",
           "en": "Audit Trail",
           "ar": "سجل العمليات",
+          "scope": "shared",
+          "systemPermissions": [
+            "SystemAuditTrail:View"
+          ]
+        },
+        {
+          "key": "auditLog.user",
+          "en": "User",
+          "ar": "المستخدم",
           "scope": "shared",
           "systemPermissions": [
             "SystemAuditTrail:View"
@@ -3089,6 +3161,76 @@
           "systemPermissions": null
         },
         {
+          "key": "collectionExport.changed",
+          "en": "The data changed during export. Try again.",
+          "ar": "تغيّرت البيانات أثناء التصدير. حاول مرة أخرى.",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.completed",
+          "en": "The export file is ready.",
+          "ar": "ملف التصدير جاهز.",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.csv",
+          "en": "CSV (.csv)",
+          "ar": "CSV ‏(.csv)",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.description",
+          "en": "Export every record that matches the current search and filters.",
+          "ar": "تصدير كل السجلات المطابقة للبحث والفلاتر الحالية.",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.empty",
+          "en": "There are no records to export.",
+          "ar": "لا توجد سجلات للتصدير.",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.excel",
+          "en": "Excel (.xlsx)",
+          "ar": "Excel ‏(.xlsx)",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.failed",
+          "en": "The export could not be completed.",
+          "ar": "تعذّر إكمال التصدير.",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.invalid",
+          "en": "The export data is not valid.",
+          "ar": "بيانات التصدير غير صالحة.",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.limit",
+          "en": "Too many records to export. Narrow the filters and try again.",
+          "ar": "عدد السجلات أكبر من المسموح للتصدير. ضيّق الفلاتر وحاول مرة أخرى.",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "collectionExport.title",
+          "en": "Export",
+          "ar": "تصدير",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
           "key": "common.accessDenied",
           "en": "You do not have permission to view this screen.",
           "ar": "ليست لديك صلاحية لعرض هذه الشاشة.",
@@ -3668,6 +3810,27 @@
           "systemPermissions": [
             "SystemUiTexts:View"
           ]
+        },
+        {
+          "key": "companyLocalizations.filterOptions",
+          "en": "Text filters",
+          "ar": "فلاتر النصوص",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "companyLocalizations.filterOptionsDescription",
+          "en": "Choose the text source, languages and status to show.",
+          "ar": "اختر مصدر النصوص واللغات والحالة المراد عرضها.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "companyLocalizations.filters",
+          "en": "Filters",
+          "ar": "الفلاتر",
+          "scope": "company",
+          "systemPermissions": null
         },
         {
           "key": "companyLocalizations.key",
@@ -8837,6 +9000,461 @@
           "systemPermissions": []
         },
         {
+          "key": "messageLogs.acceptanceHint",
+          "en": "Accepted means the SMTP server accepted the message; inbox delivery is unverified. A pending or uncertain result must not trigger a resend.",
+          "ar": "القبول يعني أن خادم البريد قبل الرسالة؛ وصولها لصندوق المستلم غير مؤكد. لا تعِد الإرسال بناءً على نتيجة معلقة أو غير مؤكدة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.all",
+          "en": "All",
+          "ar": "الكل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.cause",
+          "en": "Failure reason",
+          "ar": "سبب الفشل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.authentication",
+          "en": "Mail server authentication failed",
+          "ar": "فشلت المصادقة مع خادم البريد",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.cancelled",
+          "en": "Attempt was cancelled",
+          "ar": "ألغيت المحاولة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.communication",
+          "en": "Connection lost during transfer",
+          "ar": "انقطع الاتصال أثناء نقل الرسالة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.configuration",
+          "en": "Mail configuration is invalid",
+          "ar": "إعدادات البريد غير صالحة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.connection",
+          "en": "Connection to mail server failed",
+          "ar": "تعذر الاتصال بخادم البريد",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.content",
+          "en": "Message preparation failed",
+          "ar": "تعذر تجهيز الرسالة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.disabled",
+          "en": "Mail sending is disabled",
+          "ar": "إرسال البريد غير مفعل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.rejected",
+          "en": "Mail server rejected the request",
+          "ar": "رفض خادم البريد الطلب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.causes.unknown",
+          "en": "Unclassified failure",
+          "ar": "فشل غير مصنف",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.completed",
+          "en": "Completion time",
+          "ar": "وقت الانتهاء",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.copyDetails",
+          "en": "Copy details",
+          "ar": "نسخ التفاصيل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.correlation",
+          "en": "Correlation ID",
+          "ar": "معرف التتبع",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.detailTitle",
+          "en": "Message details",
+          "ar": "تفاصيل الرسالة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.details",
+          "en": "View details",
+          "ar": "عرض التفاصيل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.duration",
+          "en": "Attempt duration (ms)",
+          "ar": "مدة المحاولة (مللي ثانية)",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.email",
+          "en": "Email",
+          "ar": "بريد إلكتروني",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.empty",
+          "en": "No recorded attempts match these filters. History starts when logging is enabled for verified company messages.",
+          "ar": "لا توجد محاولات مسجلة تطابق الفلاتر. يبدأ السجل بالمحاولات الجديدة المرتبطة بشركة موثوقة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.export",
+          "en": "Export to Excel",
+          "ar": "تصدير إلى Excel",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.exportFailed",
+          "en": "Export failed. Check permission and narrow filters to at most 5,000 records.",
+          "ar": "تعذر التصدير. تحقق من الصلاحية وضيق الفلاتر إلى 5,000 سجل كحد أقصى.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.exported",
+          "en": "Excel file downloaded.",
+          "ar": "تم تنزيل ملف Excel.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.filters",
+          "en": "Message log filters",
+          "ar": "فلاتر سجل الرسائل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.forbidden",
+          "en": "You cannot view message logs for this company.",
+          "ar": "ليس لديك صلاحية عرض سجل رسائل هذه الشركة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.fromUtc",
+          "en": "From date (UTC)",
+          "ar": "من تاريخ (UTC)",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.invalidRange",
+          "en": "End date must be on or after start date.",
+          "ar": "تاريخ النهاية يجب ألا يسبق تاريخ البداية.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.language",
+          "en": "Language",
+          "ar": "اللغة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.languages.ar",
+          "en": "Arabic",
+          "ar": "العربية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.languages.en",
+          "en": "English",
+          "ar": "الإنجليزية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.loadFailed",
+          "en": "Message logs could not be loaded.",
+          "ar": "تعذر تحميل سجل الرسائل.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.noSnapshot",
+          "en": "No content snapshot was recorded for this attempt.",
+          "ar": "لم تُحفظ نسخة محتوى لهذه المحاولة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.notAvailable",
+          "en": "Not available",
+          "ar": "غير متاح",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.onlineRequired",
+          "en": "Connect to the internet to view message history.",
+          "ar": "اتصل بالإنترنت لعرض سجل الرسائل.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phase",
+          "en": "Last recorded stage",
+          "ar": "آخر مرحلة مسجلة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phases.accepted",
+          "en": "Server acceptance",
+          "ar": "قبول الخادم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phases.authenticate",
+          "en": "Authenticate",
+          "ar": "المصادقة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phases.configuration",
+          "en": "Configuration",
+          "ar": "الإعدادات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phases.connect",
+          "en": "Connect to mail server",
+          "ar": "الاتصال بخادم البريد",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phases.disconnect",
+          "en": "Close connection",
+          "ar": "إغلاق الاتصال",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phases.render",
+          "en": "Prepare content",
+          "ar": "تجهيز المحتوى",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.phases.send",
+          "en": "Transfer message",
+          "ar": "نقل الرسالة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.recipient",
+          "en": "To",
+          "ar": "إلى",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.retry",
+          "en": "Retry",
+          "ar": "إعادة المحاولة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.search",
+          "en": "Search subject, recipient or correlation",
+          "ar": "البحث بالعنوان أو المستلم أو معرف التتبع",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.smtpCode",
+          "en": "SMTP status code",
+          "ar": "رمز حالة SMTP",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.snapshot",
+          "en": "Recorded message content",
+          "ar": "محتوى الرسالة المحفوظ",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.snapshotHint",
+          "en": "Snapshot at the attempt, with sensitive action links removed and all links deactivated.",
+          "ar": "نسخة وقت المحاولة بعد إخفاء روابط إجراءات الحساب وتعطيل جميع الروابط.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.started",
+          "en": "Attempt time",
+          "ar": "وقت المحاولة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.startedUtc",
+          "en": "Attempt time (UTC)",
+          "ar": "وقت المحاولة (UTC)",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.status",
+          "en": "Status",
+          "ar": "الحالة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.statuses.accepted",
+          "en": "Accepted by mail server",
+          "ar": "قبله خادم البريد",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.statuses.cancelled",
+          "en": "Cancelled before transfer",
+          "ar": "ألغيت قبل نقل الرسالة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.statuses.failed",
+          "en": "Failed",
+          "ar": "فشل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.statuses.pending",
+          "en": "No final outcome recorded",
+          "ar": "لم تسجل نتيجة نهائية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.statuses.uncertain",
+          "en": "Outcome uncertain",
+          "ar": "النتيجة غير مؤكدة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.subject",
+          "en": "Subject",
+          "ar": "العنوان",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.template",
+          "en": "Template",
+          "ar": "القالب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.templates.email-confirmation",
+          "en": "Email confirmation",
+          "ar": "تأكيد البريد",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.templates.password-reset",
+          "en": "Password reset",
+          "ar": "استعادة كلمة المرور",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.templates.user-invitation",
+          "en": "User invitation",
+          "ar": "دعوة المستخدم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.title",
+          "en": "Message logs",
+          "ar": "سجل الرسائل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.toUtc",
+          "en": "To date (UTC)",
+          "ar": "إلى تاريخ (UTC)",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.truncated",
+          "en": "Content was shortened to its storage limit.",
+          "ar": "تم اختصار المحتوى لحد التخزين المسموح.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "messageLogs.type",
+          "en": "Type",
+          "ar": "النوع",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "modal.close",
           "en": "Close",
           "ar": "إغلاق",
@@ -9228,6 +9846,13 @@
           "key": "navigation.localizationApi",
           "en": "Localization API",
           "ar": "إدارة الترجمات",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "navigation.messageLogs",
+          "en": "Message logs",
+          "ar": "سجل الرسائل",
           "scope": "shared",
           "systemPermissions": null
         },
@@ -19002,6 +19627,20 @@
           "systemPermissions": []
         },
         {
+          "key": "tenantManagement.saveBeforeAdministrators",
+          "en": "Save the tenant before managing administrators",
+          "ar": "احفظ المستأجر قبل إدارة المسؤولين",
+          "scope": "system",
+          "systemPermissions": []
+        },
+        {
+          "key": "tenantManagement.saveBeforeAdministratorsDescription",
+          "en": "Complete and save the tenant details first. Then open Edit tenant to add or manage its administrators.",
+          "ar": "أكمل بيانات المستأجر واحفظها أولًا، ثم افتح تعديل المستأجر لإضافة المسؤولين عنه أو إدارتهم.",
+          "scope": "system",
+          "systemPermissions": []
+        },
+        {
           "key": "tenantManagement.saveFailed",
           "en": "Unable to save the tenant. Check the details and try again.",
           "ar": "تعذر حفظ المستأجر. راجع البيانات وحاول مرة أخرى.",
@@ -19089,6 +19728,34 @@
           "key": "tenantManagement.subtitle",
           "en": "Manage subscriptions, limits, contacts, and tenant access.",
           "ar": "إدارة الاشتراكات والحدود وبيانات الاتصال وإتاحة المستأجر.",
+          "scope": "system",
+          "systemPermissions": []
+        },
+        {
+          "key": "tenantManagement.tabs.entitlements",
+          "en": "Applications",
+          "ar": "التطبيقات",
+          "scope": "system",
+          "systemPermissions": []
+        },
+        {
+          "key": "tenantManagement.tabs.identity",
+          "en": "Tenant profile",
+          "ar": "بيانات المستأجر",
+          "scope": "system",
+          "systemPermissions": []
+        },
+        {
+          "key": "tenantManagement.tabs.label",
+          "en": "Tenant setup sections",
+          "ar": "أقسام إعداد المستأجر",
+          "scope": "system",
+          "systemPermissions": []
+        },
+        {
+          "key": "tenantManagement.tabs.subscription",
+          "en": "Subscription & limits",
+          "ar": "الاشتراك والحدود",
           "scope": "system",
           "systemPermissions": []
         },
@@ -19257,6 +19924,55 @@
           "key": "userManagement.addUser",
           "en": "Add user",
           "ar": "إضافة مستخدم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.archiveDescription",
+          "en": "Archive {{name}} and prevent sign-in.",
+          "ar": "أرشفة {{name}} ومنع تسجيل دخوله.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.archiveFailed",
+          "en": "Could not archive the user.",
+          "ar": "تعذرت أرشفة المستخدم.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.archiveReason",
+          "en": "Archive reason",
+          "ar": "سبب الأرشفة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.archiveReasonRequired",
+          "en": "Enter a reason to archive this user.",
+          "ar": "أدخل سبب أرشفة هذا المستخدم.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.archiveUser",
+          "en": "Archive user",
+          "ar": "أرشفة المستخدم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.archived",
+          "en": "Archived",
+          "ar": "مؤرشف",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.archivedSuccessfully",
+          "en": "User archived.",
+          "ar": "تمت أرشفة المستخدم.",
           "scope": "company",
           "systemPermissions": null
         },
@@ -19509,6 +20225,13 @@
           "key": "userManagement.identityDescription",
           "en": "Identity and sign-in details",
           "ar": "بيانات الهوية وتسجيل الدخول",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.includeArchived",
+          "en": "Include archived users",
+          "ar": "إظهار المستخدمين المؤرشفين",
           "scope": "company",
           "systemPermissions": null
         },
@@ -19775,6 +20498,27 @@
           "key": "userManagement.resendInvitation",
           "en": "Resend",
           "ar": "إعادة الإرسال",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.restoreDescription",
+          "en": "Restore {{name}} to the active users list.",
+          "ar": "استعادة {{name}} إلى قائمة المستخدمين النشطين.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.restoreUser",
+          "en": "Restore user",
+          "ar": "استعادة المستخدم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userManagement.restoredSuccessfully",
+          "en": "User restored.",
+          "ar": "تمت استعادة المستخدم.",
           "scope": "company",
           "systemPermissions": null
         },
@@ -31932,6 +32676,13 @@
           "systemPermissions": []
         },
         {
+          "key": "settingsWorkspace.appearanceTitle",
+          "en": "Appearance preferences",
+          "ar": "تفضيلات المظهر",
+          "scope": "shared",
+          "systemPermissions": []
+        },
+        {
           "key": "settingsWorkspace.description",
           "en": "Manage the settings available to your account.",
           "ar": "إدارة الإعدادات المتاحة لحسابك.",
@@ -31942,6 +32693,13 @@
           "key": "settingsWorkspace.forbidden",
           "en": "No settings are available with your current permissions.",
           "ar": "لا توجد إعدادات متاحة بصلاحياتك الحالية.",
+          "scope": "shared",
+          "systemPermissions": []
+        },
+        {
+          "key": "settingsWorkspace.tabs.appearance",
+          "en": "Appearance",
+          "ar": "المظهر",
           "scope": "shared",
           "systemPermissions": []
         },
@@ -34235,6 +34993,13 @@
           "systemPermissions": null
         },
         {
+          "key": "organizationalStructure.fields.closedOn",
+          "en": "Closed on",
+          "ar": "تاريخ الإغلاق",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "organizationalStructure.fields.code",
           "en": "Code",
           "ar": "الكود",
@@ -34630,6 +35395,13 @@
           "key": "organizationalStructure.grid.yrs",
           "en": "yrs",
           "ar": "سنوات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "organizationalStructure.headquartersExists",
+          "en": "Only one active headquarters branch is allowed per company.",
+          "ar": "يمكن تعيين فرع نشط واحد فقط كمقر رئيسي للشركة.",
           "scope": "company",
           "systemPermissions": null
         },
@@ -43216,6 +43988,34 @@
           "systemPermissions": null
         },
         {
+          "key": "invitations.expiresOn",
+          "en": "Expires on",
+          "ar": "تاريخ الانتهاء",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "invitations.name",
+          "en": "Name",
+          "ar": "الاسم",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "invitations.search",
+          "en": "Search by name, username, or email",
+          "ar": "ابحث بالاسم أو اسم المستخدم أو البريد الإلكتروني",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "invitations.status",
+          "en": "Status",
+          "ar": "الحالة",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
           "key": "invitations.subTitle",
           "en": "Invite users and manage pending account activation links.",
           "ar": "ادعُ المستخدمين وأدر روابط تفعيل الحسابات المعلّقة.",
@@ -46229,7 +47029,7 @@
         },
         {
           "key": "files.deleted",
-          "en": "تم الحذف",
+          "en": "File deleted",
           "ar": "تم الحذف بنجاح",
           "scope": "shared",
           "systemPermissions": null
@@ -46385,6 +47185,48 @@
           "key": "files.gridView",
           "en": "Grid View",
           "ar": "عرض الجدول",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "files.group.archives",
+          "en": "Archives",
+          "ar": "الملفات المضغوطة",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "files.group.audio",
+          "en": "Audio",
+          "ar": "الصوتيات",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "files.group.documents",
+          "en": "Documents",
+          "ar": "المستندات",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "files.group.images",
+          "en": "Images",
+          "ar": "الصور",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "files.group.other",
+          "en": "Other files",
+          "ar": "ملفات أخرى",
+          "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "files.group.video",
+          "en": "Videos",
+          "ar": "الفيديو",
           "scope": "shared",
           "systemPermissions": null
         },
