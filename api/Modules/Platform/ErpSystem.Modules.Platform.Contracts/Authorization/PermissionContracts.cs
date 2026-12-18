@@ -29,6 +29,11 @@ public static class PlatformPermissions
 
     public const string ViewCompanyGeographicScope = "CompanyGeographicScope:View";
     public const string EditCompanyGeographicScope = "CompanyGeographicScope:Edit";
+    public const string ViewBranches = "Branches:View";
+    public const string CreateBranches = "Branches:Create";
+    public const string EditBranches = "Branches:Edit";
+    public const string ArchiveBranches = "Branches:Archive";
+    public const string RestoreBranches = "Branches:Restore";
     public const string ViewMessageLogs = "MessageLogs:View";
     public const string ExportMessageLogs = "MessageLogs:Export";
     public const string ViewCompanyEmailTemplates = "CompanyEmailTemplates:View";
@@ -91,6 +96,7 @@ public static class PlatformPermissions
     public static IReadOnlyList<string> TenantAdministration { get; } =
     [
         ViewApiKeys, CreateApiKeys, EditApiKeys, RevokeApiKeys,
+        ViewBranches, CreateBranches, EditBranches, ArchiveBranches, RestoreBranches,
         ViewCompanyGeographicScope, EditCompanyGeographicScope,
         ViewCompanyEmailTemplates, EditCompanyEmailTemplates, ResetCompanyEmailTemplates,
         ViewMessageLogs, ExportMessageLogs,

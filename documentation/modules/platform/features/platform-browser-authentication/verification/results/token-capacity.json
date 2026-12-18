@@ -3,28 +3,28 @@
   "measurements": [
     {
       "roles": 1,
-      "permissionCount": 266,
-      "jwtBytes": 10832,
+      "permissionCount": 271,
+      "jwtBytes": 10949,
       "accessCookieParts": 5,
-      "cookieHeaderBytes": 11390,
+      "cookieHeaderBytes": 11507,
       "fits16KiBTotalBeforeOtherHeaders": true,
       "fits32KiBTotalBeforeOtherHeaders": true
     },
     {
       "roles": 10,
-      "permissionCount": 266,
-      "jwtBytes": 12157,
+      "permissionCount": 271,
+      "jwtBytes": 12275,
       "accessCookieParts": 6,
-      "cookieHeaderBytes": 12745,
+      "cookieHeaderBytes": 12863,
       "fits16KiBTotalBeforeOtherHeaders": true,
       "fits32KiBTotalBeforeOtherHeaders": true
     },
     {
       "roles": 25,
-      "permissionCount": 266,
-      "jwtBytes": 14357,
+      "permissionCount": 271,
+      "jwtBytes": 14475,
       "accessCookieParts": 6,
-      "cookieHeaderBytes": 14945,
+      "cookieHeaderBytes": 15063,
       "fits16KiBTotalBeforeOtherHeaders": true,
       "fits32KiBTotalBeforeOtherHeaders": true
     }

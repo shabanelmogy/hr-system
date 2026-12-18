@@ -33,7 +33,7 @@ Status codes:
 | 1 | Users | `platform/auth/users` | Done (D50) | Lifecycle commands and filter implemented | Native acceptance remains open (PROD-026) |
 | 2 | Invitations | `administration/(platform)/invitations` | Implemented; fixture browser workflows passed | Exists | Confirm remaining cross-client acceptance |
 | 3 | Roles + role permissions (`manage-role-permissions/[id]`) | `administration/(platform)/roles` | Implemented; six fixture browser workflows passed | Exists | Remaining full responsive and native parity acceptance |
-| 4 | **Branches (moved from HR)** | `basic-data/organizational-structure/(hr)/branches` | Grid/Cards and existing lifecycle implemented; six fixture cases passed | Administration route added; old HR route redirects | Operational close/reopen API gap below |
+| 4 | **Branches (moved from HR)** | `basic-data/organizational-structure/(hr)/branches` (`D-011` excluded from edits) | Phase B2 / S1 complete (`src/app/platform/branches/`, `/api/v1/branches`, `Branches:*`); `207` files / `1,087` tests; six fixture cases passed | Phase B2 / S1 complete (`src/platform/tenant-administration/branches/`, `useBranchLookup`); `206` suites / `640` tests | S1 / Phase B2 closed (`FOLLOW-035` closed); hosted/native acceptance remains under `PROD-026`; S2 (`UserBranchAccess`) tracked in `platform-branch-ownership` |
 | 5 | Settings tabs: company UI texts, offline operations, company geography, localization messages, error-log settings | `platform/settings/PlatformSettingsPage.tsx` | Tabs implemented; six expanded fixture cases and 12 Language and Translation regressions passed | Exists | Native acceptance remains open |
 | 6 | Email templates | `administration/(platform)/email-templates` | Implemented; six production-bundle fixture journeys passed | Exists, read-only by design | Remaining visual, hosted and native acceptance |
 | 7 | Message logs | `administration/(platform)/message-logs` | Implemented; six production-bundle fixture journeys passed | Implemented; full gate passed | Device, hosted and full visual acceptance remain open |
@@ -112,33 +112,13 @@ Health check, API endpoints and Hangfire already exist on both clients. They nee
   - B1 moves where the screen is shown. It does not make branches independent of HR.
 - **Evidence:** `web-angular/scripts/verify-company-branches-browser.mjs` passed the launcher, Grid/Cards, required fields, create/edit with manager preservation, archive and restore for EN/AR at 390Ã—844, 900Ã—640 and 1440Ã—900. Angular full gate passed with 1,075 tests. Mobile full gate passed with 633 tests, including the launcher permission/entitlement regression. Native rendering and operational close/reopen remain open.
 
-### Phase B2: move ownership to Platform (needs requester approval)
+### Phase B2: move ownership to Platform (Completed 2026-12-18 — Slice S1)
 
-B2 is required for a real move: a tenant without HR, or a non-HR module (POS, Inventory, Accounting), cannot use branches until Platform owns them. Follow the backend modular rules (skill `erpsystem-api-modular`).
-
-- **Platform takes over branch identity:**
-  - fields: code, names, time zone, opened/closed, contact, HQ, active;
-  - stored in the `platform` schema;
-  - new `Branches:*` permissions;
-  - a public contract for lookups and validation;
-  - versioned integration events (`BranchCreated`, `BranchClosed`, â€¦) through Platform's outbox.
-- **HR keeps the branch manager assignment.** The manager is an HR employee. HR stores it against a scalar `BranchId`.
-- **HR replaces its EF navigations and foreign keys to `Branch` with scalar `BranchId`:**
-  - Department, EmployeeAssignment, AttendanceDevice, recruitment and workforce entities;
-  - each is validated through the Platform contract, or through a local projection fed by the inbox.
-- **Data migration:**
-  - copy `hr.Branches` to `platform.Branches`, keeping the ids;
-  - then drop the HR table and its foreign keys in a separate migration, after verification.
-- **Clients:** switch both clients to the new endpoint and permissions in the same release.
-  - Update the mobile contract matrix (`npm run sync:contracts`).
-  - Regenerate the company UI catalog.
-- **Tests:**
-  - handler and authorization tests;
-  - contract tests;
-  - architecture tests (no HR â†’ Platform domain reference);
-  - migration checks (`has-pending-model-changes` for the HR and Platform contexts).
-
-**Risk:** this touches every HR area that uses branches, so it gets its own decision, branch of work and verification. B1 does not depend on it.
+Implemented per `documentation/plans/business/platform-branch-ownership/PLAN.md` and `ADR-009` (`FOLLOW-035` closed):
+- **API:** `Platform` owns `platform.Branches`, `Branch` entity, `BranchesController` (`/api/v1/branches`, including `/lookup`, `/bulk`, `/restore`, `/close`, `/reopen`), `PlatformPermissions.Branches` (`Branches:{View,Create,Edit,Archive,Restore}`), `IBranchDirectory` + `BranchArchivedEvent`/`BranchRestoredEvent` in `Platform.Contracts`. `HR` removed `Branch` entity/EF config and `'branches'` resource, added `hr.BranchManagerAssignments`, replaced four EF navigations with scalar `BranchId` + `IBranchDirectory`, and applied zero-drift EF migrations (`MoveBranchesToPlatform` in Platform and HR; `Test-ErpModuleModelDrift` Exit 0 on all 9 modules; `1,392` passing tests across 12 assemblies with 3 opt-in browser skips and 1 known `pwsh`-missing `MigrationScript_WhatIf` architecture test).
+- **Angular:** Moved to `web-angular/src/app/platform/branches/` on `/api/v1/branches` and `Branches:*` without HR entitlement; `npm run check` (`207` files / `1,087` tests + production build) and `verify-company-branches-browser.mjs` (`6/6` EN/AR viewports) passed.
+- **Mobile:** Implemented `mobile-react/src/platform/tenant-administration/branches/` (`BranchesScreen`, `useBranchLookup`), updated `administration-launcher.ts`, `route-manifest.ts`, `MOBILE_API_COMPATIBILITY_MATRIX.json` (`92` routes / `38` endpoints / `264` members), and removed `'branches'` from HR `organizational-structure`; `npm run check` passed (`206` suites / `640` tests, `check:i18n`, `check:company-catalog`).
+- **Exclusions:** `web-next/` was NOT modified per `D-011`. Native physical/hosted acceptance remains open under `PROD-026`.
 
 ## Address Types and File Manager
 

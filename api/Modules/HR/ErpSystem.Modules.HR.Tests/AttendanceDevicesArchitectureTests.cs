@@ -99,15 +99,13 @@ public sealed class AttendanceDevicesArchitectureTests
             Port = 4370,
             TimeZoneId = "Africa/Cairo",
             BranchId = 3,
-            Branch = new Branch("BR-3", "Port Said", "بورسعيد", "Africa/Cairo", new DateOnly(2026, 1, 1)),
             AttendanceAgentId = Guid.NewGuid(),
             AttendanceAgent = new AttendanceAgent { Name = "Agent A" }
         };
 
         var response = device.Adapt<AttendanceDeviceResponse>(config);
 
-        Assert.Equal("Port Said", response.BranchNameEn);
-        Assert.Equal("بورسعيد", response.BranchNameAr);
+        Assert.Equal(3, response.BranchId);
         Assert.Equal("Agent A", response.AttendanceAgentName);
     }
 

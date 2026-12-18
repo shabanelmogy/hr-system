@@ -1,4 +1,4 @@
-export const organizationalResources = ['branches', 'departments', 'divisions', 'job-titles', 'job-levels', 'positions', 'job-descriptions', 'cost-centers'] as const;
+export const organizationalResources = ['departments', 'divisions', 'job-titles', 'job-levels', 'positions', 'job-descriptions', 'cost-centers'] as const;
 export type OrganizationalResource = (typeof organizationalResources)[number];
 export type OrganizationalStatus = 'active' | 'archived' | 'all' | 'draft' | 'approved' | 'rejected' | 'expired';
 export type OrganizationalSearchField = 'all' | 'nameAr' | 'nameEn' | 'code' | 'parent';
@@ -91,7 +91,6 @@ export interface ApproveJobDescriptionRequest {
 
 /** API entity name recorded in the audit trail for each resource. */
 export const organizationalAuditEntityNames: Record<OrganizationalResource, string> = {
-  branches: 'Branch',
   departments: 'Department',
   divisions: 'Division',
   'job-titles': 'JobTitle',

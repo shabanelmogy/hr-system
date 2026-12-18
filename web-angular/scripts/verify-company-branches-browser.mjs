@@ -18,12 +18,11 @@ const version = fs
   .readFileSync(path.join(root, 'src/app/platform/localization/catalog.generated.ts'), 'utf8')
   .match(/[a-f0-9]{64}/)[0];
 const permissions = ['View', 'Create', 'Edit', 'Archive', 'Restore'].map(
-  (action) => 'OrganizationalStructure:' + action,
+  (action) => 'Branches:' + action,
 );
 const company = { id: 1, companyCode: 'TEST', nameEn: 'Fixture Company', nameAr: 'شركة اختبار' };
 const seed = {
   id: 1,
-  resource: 'branches',
   code: 'CAI',
   nameEn: 'Cairo',
   nameAr: 'القاهرة',
@@ -35,7 +34,6 @@ const seed = {
   phone: null,
   openedOn: '2020-01-01',
   closedOn: null,
-  managerId: 9,
 };
 const browser = await chromium.launch({ headless: true });
 try {
@@ -77,25 +75,8 @@ try {
           else if (endpoint.endsWith('/csrf')) body = { requestToken: 'branch-fixture' };
           else if (endpoint.endsWith('/realtime-token')) status = 403;
           else if (endpoint.endsWith('/modules/accessible')) {
-            body = [
-              {
-                code: 'hr',
-                name: 'HR',
-                isDefault: true,
-                submodules: [
-                  {
-                    code: 'basic-data',
-                    name: 'Basic data',
-                    entryPath: null,
-                    requiredPermissions: [],
-                  },
-                ],
-              },
-            ];
-          } else if (
-            endpoint.endsWith('/organizational-structure/branches') &&
-            request.method() === 'GET'
-          ) {
+            body = [];
+          } else if (endpoint.endsWith('/branches') && request.method() === 'GET') {
             const state = url.searchParams.get('status');
             const search = url.searchParams.get('search')?.toLowerCase() ?? '';
             const items = rows.filter(
@@ -120,8 +101,8 @@ try {
             rows.push(body);
             status = 201;
             writes.push('create');
-          } else if (endpoint.includes('/organizational-structure/branches/')) {
-            const id = Number(endpoint.split('/')[5]);
+          } else if (endpoint.includes('/branches/')) {
+            const id = Number(endpoint.split('/')[4]);
             const branch = rows.find((row) => row.id === id);
             assert.ok(branch);
             body = branch;
@@ -129,7 +110,6 @@ try {
               assert.equal(request.headers()['x-erp-xsrf'], 'branch-fixture');
             if (request.method() === 'PUT') {
               const payload = request.postDataJSON();
-              assert.equal(payload.managerId, 9);
               assert.equal(payload.isHeadquarters, false);
               Object.assign(branch, payload);
               writes.push('edit');

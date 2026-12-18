@@ -14,13 +14,10 @@ public sealed class AttendanceDeviceConfiguration : IEntityTypeConfiguration<Att
         builder.Property(x => x.Host).HasMaxLength(253).IsRequired();
         builder.Property(x => x.TimeZoneId).HasMaxLength(128).IsRequired();
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.AttendanceAgentId });
+        builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.BranchId });
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.NormalizedName }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.Enabled });
         builder.HasAlternateKey(x => new { x.TenantId, x.CompanyId, x.Id });
-        builder.HasOne(x => x.Branch).WithMany()
-            .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.BranchId })
-            .HasPrincipalKey(x => new { x.TenantId, x.CompanyId, x.Id })
-            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Credential).WithOne(x => x.AttendanceDevice)
             .HasForeignKey<DeviceCredential>(x => new { x.TenantId, x.CompanyId, x.AttendanceDeviceId })
             .HasPrincipalKey<AttendanceDevice>(x => new { x.TenantId, x.CompanyId, x.Id }).OnDelete(DeleteBehavior.Restrict);

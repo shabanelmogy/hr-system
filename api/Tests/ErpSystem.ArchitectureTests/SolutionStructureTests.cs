@@ -449,6 +449,29 @@ public sealed class SolutionStructureTests
         }
     }
 
+    [Fact]
+    public void HrModule_DoesNotOwnBranchEntityOrBranchForeignKeys()
+    {
+        var hrDomainPath = Path.Combine(ModulesRoot, "HR", "ErpSystem.Modules.HR.Domain");
+        var hrInfraPath = Path.Combine(ModulesRoot, "HR", "ErpSystem.Modules.HR.Infrastructure");
+
+        Assert.False(
+            File.Exists(Path.Combine(hrDomainPath, "OrganizationalStructure", "Entities", "Branch.cs")),
+            "HR Domain must not own the Branch entity (ADR-009).");
+        Assert.False(
+            File.Exists(Path.Combine(hrInfraPath, "Persistence", "Configurations", "OrganizationalStructure", "BranchConfiguration.cs")),
+            "HR Infrastructure must not configure branches in hr schema (ADR-009).");
+
+        var configFiles = Directory.GetFiles(hrInfraPath, "*Configuration.cs", SearchOption.AllDirectories)
+            .Where(IsSourceProject);
+        foreach (var file in configFiles)
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotContain("HasOne<Branch>", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("HasOne(x => x.Branch)", text, StringComparison.Ordinal);
+        }
+    }
+
     private static IEnumerable<string> ExpectedModuleProjects(string module)
     {
         var root = Path.Combine(ModulesRoot, module);

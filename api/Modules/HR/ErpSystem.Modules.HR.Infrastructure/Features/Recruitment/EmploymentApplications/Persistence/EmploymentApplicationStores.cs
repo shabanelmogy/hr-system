@@ -5,12 +5,15 @@ using ErpSystem.Modules.HR.Domain.Employees.Entities;
 using ErpSystem.Modules.HR.Domain.Recruitment.Entities;
 using ErpSystem.Modules.HR.Domain.Recruitment.Enums;
 using ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities;
+using ErpSystem.Modules.HR.Infrastructure.Features;
+using ErpSystem.Modules.Platform.Contracts.Branches;
 
 namespace ErpSystem.Modules.HR.Infrastructure.Features.Recruitment.EmploymentApplications.Persistence;
 
 public sealed class EmploymentApplicationReadStore(
     HrDbContext context,
-    TypeAdapterConfig mappingConfig) : IEmploymentApplicationReadStore
+    TypeAdapterConfig mappingConfig,
+    IBranchDirectory branchDirectory) : IEmploymentApplicationReadStore
 {
     public async Task<PageResponse<EmploymentApplicationDto>> GetPageAsync(
         int pageNumber,
@@ -45,6 +48,7 @@ public sealed class EmploymentApplicationReadStore(
             .ProjectToType<EmploymentApplicationDto>(mappingConfig)
             .ToListAsync(cancellationToken);
         items = items.Select(NormalizeAverageEvaluationScore).ToList();
+        items = await EnrichBranchesAsync(items, cancellationToken);
         return new PageResponse<EmploymentApplicationDto>(items, new MetaData
         {
             CurrentPage = pageNumber,
@@ -61,7 +65,40 @@ public sealed class EmploymentApplicationReadStore(
             .Where(application => application.Id == id)
             .ProjectToType<EmploymentApplicationDto>(mappingConfig)
             .FirstOrDefaultAsync(cancellationToken);
-        return item is null ? null : NormalizeAverageEvaluationScore(item);
+        if (item is null)
+            return null;
+
+        var enriched = await EnrichBranchesAsync([NormalizeAverageEvaluationScore(item)], cancellationToken);
+        return enriched[0];
+    }
+
+    private async Task<List<EmploymentApplicationDto>> EnrichBranchesAsync(
+        List<EmploymentApplicationDto> items,
+        CancellationToken cancellationToken)
+    {
+        if (items.Count == 0)
+            return items;
+
+        var openingIds = items.Select(item => item.JobOpeningId).Distinct().ToArray();
+        var openingBranches = await context.JobOpenings.AsNoTracking()
+            .Where(opening => openingIds.Contains(opening.Id))
+            .Select(opening => new { opening.Id, opening.BranchId })
+            .ToDictionaryAsync(opening => opening.Id, opening => opening.BranchId, cancellationToken);
+
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(
+            branchDirectory,
+            openingBranches.Values,
+            cancellationToken);
+        if (branches.Count == 0)
+            return items;
+
+        return items
+            .Select(item =>
+                openingBranches.TryGetValue(item.JobOpeningId, out var branchId) &&
+                branches.TryGetValue(branchId, out var branch)
+                    ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+                    : item)
+            .ToList();
     }
 
     private static EmploymentApplicationDto NormalizeAverageEvaluationScore(EmploymentApplicationDto item) =>

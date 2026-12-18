@@ -10,7 +10,7 @@ public sealed record GetOrganizationalStructureQuery : IQuery<PageResponse<Organ
     public const int MaxPageSize = PaginationRequest.MaxClientPageSize;
     public static readonly string[] SearchFields = ["all", "nameAr", "nameEn", "code", "parent"];
     public static readonly string[] SearchOperators = ["contains", "doesNotContain", "equals", "doesNotEqual", "startsWith", "endsWith"];
-    public string Resource { get; init; } = OrganizationalResources.Branches;
+    public string Resource { get; init; } = OrganizationalResources.Departments;
     public int PageNumber { get; init; } = 1;
     public int PageSize { get; init; } = 10;
     public string? Search { get; init; }

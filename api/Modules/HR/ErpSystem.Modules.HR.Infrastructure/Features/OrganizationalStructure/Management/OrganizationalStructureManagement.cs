@@ -9,6 +9,7 @@ using ErpSystem.BuildingBlocks.Domain.Entities;
 using ErpSystem.BuildingBlocks.Domain.Exceptions;
 using ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities;
 using ErpSystem.Modules.HR.Domain.OrganizationalStructure.Enums;
+using ErpSystem.Modules.Platform.Contracts.Branches;
 using System.Linq.Expressions;
 
 namespace ErpSystem.Modules.HR.Infrastructure.Features.OrganizationalStructure.Management;
@@ -17,6 +18,7 @@ public sealed class OrganizationalStructureManagement(
     HrDbContext context,
     ICurrentActor currentActor,
     IAccountingCurrencyCatalog currencyCatalog,
+    IBranchDirectory branchDirectory,
     TimeProvider timeProvider,
     IOrganizationalStructureChangeScheduler changeScheduler)
     : IOrganizationalStructureManagement
@@ -58,20 +60,25 @@ public sealed class OrganizationalStructureManagement(
         GetOrganizationalStructureQuery request,
         CancellationToken cancellationToken)
     {
-        var query = BuildPageQuery(request);
+        var normalizedResource = OrganizationalResources.Normalize(request.Resource);
+        var matchingBranchIds = await ResolveMatchingBranchIdsAsync(request, normalizedResource, cancellationToken);
+        var query = BuildPageQuery(request, normalizedResource, matchingBranchIds);
         var count = await query.CountAsync(cancellationToken);
         var items = await query
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
             .ToListAsync(cancellationToken);
+        var enriched = await EnrichBranchesAsync(items, cancellationToken);
         var page = new PagedList<OrganizationalStructureItem>(
-            items, count, request.PageNumber, request.PageSize, GetOrganizationalStructureQuery.MaxPageSize);
+            enriched, count, request.PageNumber, request.PageSize, GetOrganizationalStructureQuery.MaxPageSize);
         return new PageResponse<OrganizationalStructureItem>(page, page.MetaData);
     }
 
-    private IQueryable<OrganizationalStructureItem> BuildPageQuery(GetOrganizationalStructureQuery request)
+    private IQueryable<OrganizationalStructureItem> BuildPageQuery(
+        GetOrganizationalStructureQuery request,
+        string normalizedResource,
+        IReadOnlyCollection<int>? matchingBranchIds)
     {
-        var normalizedResource = OrganizationalResources.Normalize(request.Resource);
         var query = BuildQuery(normalizedResource);
         query = ApplyStatusFilter(query, normalizedResource, request.Status);
 
@@ -81,16 +88,25 @@ public sealed class OrganizationalStructureManagement(
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             var search = request.Search.Trim().ToUpperInvariant();
-            query = ApplySearch(query, normalizedResource, request.SearchField, request.SearchOperator, search);
+            query = ApplySearch(query, normalizedResource, request.SearchField, request.SearchOperator, search, matchingBranchIds);
         }
 
         query = ApplyOrdering(query, normalizedResource, request.SortBy, request.SortDirection);
         return query;
     }
 
-    public Task<OrganizationalStructureItem?> GetAsync(string resource, int id, CancellationToken cancellationToken) =>
-        BuildQuery(OrganizationalResources.Normalize(resource))
+    public async Task<OrganizationalStructureItem?> GetAsync(string resource, int id, CancellationToken cancellationToken)
+    {
+        var item = await BuildQuery(OrganizationalResources.Normalize(resource))
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (item is null || !item.BranchId.HasValue)
+            return item;
+
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(branchDirectory, [item.BranchId], cancellationToken);
+        return branches.TryGetValue(item.BranchId.Value, out var branch)
+            ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+            : item;
+    }
 
     public Task<IReadOnlyList<OrganizationalStructureLookup>> GetLookupAsync(
         string resource,
@@ -119,14 +135,6 @@ public sealed class OrganizationalStructureManagement(
             return Result.Failure<OrganizationalStructureItem>(duplicateError);
         if (!await ParentsAreValidAsync(normalized, request, null, cancellationToken))
             return Result.Failure<OrganizationalStructureItem>(ParentNotFound);
-        if (normalized == OrganizationalResources.Branches && request.IsHeadquarters &&
-            await context.Branches.AnyAsync(x => !x.IsDeleted && x.IsHeadquarters, cancellationToken))
-        {
-            return Result.Failure<OrganizationalStructureItem>(new Error(
-                "OrganizationalStructure.HeadquartersExists",
-                "Only one active headquarters branch is allowed per company.",
-                ErrorType.Conflict));
-        }
         try
         {
             var entity = AddEntity(normalized, request);
@@ -159,7 +167,6 @@ public sealed class OrganizationalStructureManagement(
                 async token =>
                 {
                     var identityKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    var headquartersRequested = false;
                     foreach (var request in requests)
                     {
                         var currencyValidation = await ValidateCurrencySnapshotAsync(normalized, request, token);
@@ -178,15 +185,6 @@ public sealed class OrganizationalStructureManagement(
                             throw new BulkCreateFailureException(Duplicate);
                         if (!await ParentsAreValidAsync(normalized, request, null, token))
                             throw new BulkCreateFailureException(ParentNotFound);
-                        if (normalized == OrganizationalResources.Branches && request.IsHeadquarters)
-                        {
-                            if (headquartersRequested || await context.Branches.AnyAsync(x => !x.IsDeleted && x.IsHeadquarters, token))
-                                throw new BulkCreateFailureException(new Error(
-                                    "OrganizationalStructure.HeadquartersExists",
-                                    "Only one active headquarters branch is allowed per company.",
-                                    ErrorType.Conflict));
-                            headquartersRequested = true;
-                        }
                         try
                         {
                             AddEntity(normalized, request);
@@ -247,14 +245,6 @@ public sealed class OrganizationalStructureManagement(
         if (normalized == OrganizationalResources.CostCenters &&
             !await CostCenterHierarchyIsValidAsync(id, request.ParentCostCenterId, cancellationToken))
             return Result.Failure<OrganizationalStructureItem>(InvalidHierarchy);
-        if (normalized == OrganizationalResources.Branches && request.IsHeadquarters &&
-            await context.Branches.AnyAsync(x => x.Id != id && !x.IsDeleted && x.IsHeadquarters, cancellationToken))
-        {
-            return Result.Failure<OrganizationalStructureItem>(new Error(
-                "OrganizationalStructure.HeadquartersExists",
-                "Only one active headquarters branch is allowed per company.",
-                ErrorType.Conflict));
-        }
 
         try
         {
@@ -388,22 +378,12 @@ public sealed class OrganizationalStructureManagement(
 
     private IQueryable<OrganizationalStructureItem> BuildQuery(string resource) => resource switch
     {
-        OrganizationalResources.Branches => context.Branches.AsNoTracking().Select(x => new OrganizationalStructureItem
-        {
-            Id = x.Id, Resource = resource, Code = x.BranchCode, NameEn = x.NameEn,
-            NameAr = x.NameAr, IsDeleted = x.IsDeleted, CreatedOn = x.CreatedOn, UpdatedOn = x.UpdatedOn,
-            TimeZoneId = x.TimeZoneId, OpenedOn = x.OpenedOn, ClosedOn = x.ClosedOn,
-            Email = x.Email, Phone = x.Phone, ManagerId = x.ManagerId,
-            IsHeadquarters = x.IsHeadquarters, IsOperationallyActive = x.IsActive
-        }),
         OrganizationalResources.Departments => context.Departments.AsNoTracking().Select(x => new OrganizationalStructureItem
         {
             Id = x.Id, Resource = resource, Code = x.DepartmentCode, NameEn = x.NameEn,
             NameAr = x.NameAr, IsDeleted = x.IsDeleted, CreatedOn = x.CreatedOn, UpdatedOn = x.UpdatedOn,
             DescriptionEn = x.DescriptionEn, DescriptionAr = x.DescriptionAr,
             BranchId = x.BranchId,
-            BranchNameEn = x.Branch == null ? null : x.Branch.NameEn,
-            BranchNameAr = x.Branch == null ? null : x.Branch.NameAr,
             IsCentralized = !x.BranchId.HasValue,
             ParentDepartmentId = x.ParentDepartmentId,
             ParentNameEn = x.ParentDepartment == null ? null : x.ParentDepartment.NameEn,
@@ -417,8 +397,6 @@ public sealed class OrganizationalStructureManagement(
             DescriptionEn = x.DescriptionEn, DescriptionAr = x.DescriptionAr,
             DepartmentId = x.DepartmentId, DepartmentNameEn = x.Department.NameEn, DepartmentNameAr = x.Department.NameAr,
             BranchId = x.Department.BranchId,
-            BranchNameEn = x.Department.Branch == null ? null : x.Department.Branch.NameEn,
-            BranchNameAr = x.Department.Branch == null ? null : x.Department.Branch.NameAr,
             ManagerId = x.ManagerId, CostCenterCode = x.CostCenterCode
         }),
         OrganizationalResources.JobTitles => context.JobTitles.AsNoTracking().Select(x => new OrganizationalStructureItem
@@ -442,8 +420,6 @@ public sealed class OrganizationalStructureManagement(
             DivisionId = x.DivisionId, DivisionNameEn = x.Division.NameEn, DivisionNameAr = x.Division.NameAr,
             DepartmentId = x.Division.DepartmentId, DepartmentNameEn = x.Division.Department.NameEn, DepartmentNameAr = x.Division.Department.NameAr,
             BranchId = x.Division.Department.BranchId,
-            BranchNameEn = x.Division.Department.Branch == null ? null : x.Division.Department.Branch.NameEn,
-            BranchNameAr = x.Division.Department.Branch == null ? null : x.Division.Department.Branch.NameAr,
             JobTitleId = x.JobTitleId, JobTitleNameEn = x.JobTitle.TitleEn, JobTitleNameAr = x.JobTitle.TitleAr,
             JobLevelId = x.JobLevelId, JobLevelNameEn = x.JobLevel.NameEn, JobLevelNameAr = x.JobLevel.NameAr,
             TargetHeadcount = x.TargetHeadcount
@@ -486,7 +462,6 @@ public sealed class OrganizationalStructureManagement(
     {
         object entity = resource switch
         {
-            OrganizationalResources.Branches => CreateBranch(request),
             OrganizationalResources.Departments => CreateDepartment(request),
             OrganizationalResources.Divisions => CreateDivision(request),
             OrganizationalResources.JobTitles => new JobTitle(request.Code, request.NameEn, request.NameAr),
@@ -509,17 +484,6 @@ public sealed class OrganizationalStructureManagement(
         var costCenter = new CostCenter(request.Code, request.NameEn, request.NameAr, request.ParentCostCenterId);
         costCenter.UpdateDetails(request.DescriptionEn, request.DescriptionAr, request.ManagerId);
         return costCenter;
-    }
-
-    private static Branch CreateBranch(OrganizationalStructureMutation request)
-    {
-        var branch = new Branch(
-            request.Code, request.NameEn, request.NameAr,
-            request.TimeZoneId ?? "UTC", request.OpenedOn ?? DateOnly.FromDateTime(DateTime.UtcNow));
-        branch.UpdateContact(request.Email, request.Phone);
-        branch.AssignManager(request.ManagerId);
-        branch.SetHeadquarters(request.IsHeadquarters);
-        return branch;
     }
 
     private static Department CreateDepartment(OrganizationalStructureMutation request)
@@ -562,14 +526,6 @@ public sealed class OrganizationalStructureManagement(
     {
         switch (resource)
         {
-            case OrganizationalResources.Branches:
-                var branch = (Branch)entity;
-                branch.UpdateIdentity(request.Code, request.NameEn, request.NameAr,
-                    request.TimeZoneId ?? "UTC", request.OpenedOn ?? branch.OpenedOn);
-                branch.UpdateContact(request.Email, request.Phone);
-                branch.AssignManager(request.ManagerId);
-                branch.SetHeadquarters(request.IsHeadquarters);
-                break;
             case OrganizationalResources.Departments:
                 var department = (Department)entity;
                 department.UpdateIdentity(request.Code, request.NameEn, request.NameAr);
@@ -635,7 +591,6 @@ public sealed class OrganizationalStructureManagement(
 
     private Task<object?> GetEntityAsync(string resource, int id, CancellationToken cancellationToken) => resource switch
     {
-        OrganizationalResources.Branches => FirstAsObjectAsync(context.Branches.Where(x => x.Id == id), cancellationToken),
         OrganizationalResources.Departments => FirstAsObjectAsync(context.Departments.Where(x => x.Id == id), cancellationToken),
         OrganizationalResources.Divisions => FirstAsObjectAsync(context.Divisions.Where(x => x.Id == id), cancellationToken),
         OrganizationalResources.JobTitles => FirstAsObjectAsync(context.JobTitles.Where(x => x.Id == id), cancellationToken),
@@ -655,9 +610,9 @@ public sealed class OrganizationalStructureManagement(
         int? currentId,
         CancellationToken cancellationToken) => resource switch
     {
-        OrganizationalResources.Branches or OrganizationalResources.JobTitles or OrganizationalResources.JobLevels => true,
+        OrganizationalResources.JobTitles or OrganizationalResources.JobLevels => true,
         OrganizationalResources.Departments =>
-            (!request.BranchId.HasValue || await context.Branches.AnyAsync(x => x.Id == request.BranchId && !x.IsDeleted && x.IsActive, cancellationToken)) &&
+            (!request.BranchId.HasValue || await branchDirectory.IsActiveAsync(request.BranchId.Value, cancellationToken)) &&
             (!request.ParentDepartmentId.HasValue || await context.Departments.AnyAsync(x =>
                 x.Id == request.ParentDepartmentId && x.Id != currentId && !x.IsDeleted, cancellationToken)),
         OrganizationalResources.Divisions =>
@@ -709,7 +664,6 @@ public sealed class OrganizationalStructureManagement(
 
     private async Task<bool> HasActiveDependentsAsync(string resource, int id, CancellationToken cancellationToken) => resource switch
     {
-        OrganizationalResources.Branches => await context.Departments.AnyAsync(x => x.BranchId == id && !x.IsDeleted, cancellationToken),
         OrganizationalResources.Departments =>
             await context.Departments.AnyAsync(x => x.ParentDepartmentId == id && !x.IsDeleted, cancellationToken) ||
             await context.Divisions.AnyAsync(x => x.DepartmentId == id && !x.IsDeleted, cancellationToken),
@@ -817,10 +771,10 @@ public sealed class OrganizationalStructureManagement(
         bool descending) => (resource, descending) switch
     {
         (OrganizationalResources.Departments, true) => query
-            .OrderByDescending(x => x.ParentNameEn ?? x.BranchNameEn ?? string.Empty)
+            .OrderByDescending(x => x.ParentNameEn ?? string.Empty)
             .ThenByDescending(x => x.Id),
         (OrganizationalResources.Departments, false) => query
-            .OrderBy(x => x.ParentNameEn ?? x.BranchNameEn ?? string.Empty)
+            .OrderBy(x => x.ParentNameEn ?? string.Empty)
             .ThenBy(x => x.Id),
         (OrganizationalResources.Divisions, true) => query
             .OrderByDescending(x => x.DepartmentNameEn ?? string.Empty)
@@ -855,7 +809,8 @@ public sealed class OrganizationalStructureManagement(
         string resource,
         string field,
         string searchOperator,
-        string search)
+        string search,
+        IReadOnlyCollection<int>? matchingBranchIds)
     {
         var normalizedField = field.ToUpperInvariant();
         var normalizedOperator = searchOperator.ToUpperInvariant();
@@ -901,6 +856,28 @@ public sealed class OrganizationalStructureManagement(
                     : Expression.OrElse(predicate, comparison);
         }
 
+        if (matchingBranchIds is not null)
+        {
+            var idsList = matchingBranchIds.ToList();
+            var branchIdProperty = Expression.Property(parameter, nameof(OrganizationalStructureItem.BranchId));
+            var hasValue = Expression.Property(branchIdProperty, nameof(Nullable<int>.HasValue));
+            var value = Expression.Property(branchIdProperty, nameof(Nullable<int>.Value));
+            var containsMethod = typeof(Enumerable)
+                .GetMethods()
+                .Single(m => m.Name == nameof(Enumerable.Contains) && m.GetParameters().Length == 2)
+                .MakeGenericMethod(typeof(int));
+            var containsCall = Expression.Call(containsMethod, Expression.Constant(idsList), value);
+            Expression branchComparison = negative
+                ? Expression.OrElse(Expression.Not(hasValue), containsCall)
+                : Expression.AndAlso(hasValue, containsCall);
+
+            predicate = predicate is null
+                ? branchComparison
+                : negative
+                    ? Expression.AndAlso(predicate, branchComparison)
+                    : Expression.OrElse(predicate, branchComparison);
+        }
+
         predicate ??= Expression.Constant(negative);
         return query.Where(Expression.Lambda<Func<OrganizationalStructureItem, bool>>(predicate, parameter));
     }
@@ -909,26 +886,20 @@ public sealed class OrganizationalStructureManagement(
     {
         OrganizationalResources.Departments =>
         [
-            nameof(OrganizationalStructureItem.BranchNameEn),
-            nameof(OrganizationalStructureItem.BranchNameAr),
             nameof(OrganizationalStructureItem.ParentNameEn),
             nameof(OrganizationalStructureItem.ParentNameAr)
         ],
         OrganizationalResources.Divisions =>
         [
             nameof(OrganizationalStructureItem.DepartmentNameEn),
-            nameof(OrganizationalStructureItem.DepartmentNameAr),
-            nameof(OrganizationalStructureItem.BranchNameEn),
-            nameof(OrganizationalStructureItem.BranchNameAr)
+            nameof(OrganizationalStructureItem.DepartmentNameAr)
         ],
         OrganizationalResources.Positions =>
         [
             nameof(OrganizationalStructureItem.DivisionNameEn),
             nameof(OrganizationalStructureItem.DivisionNameAr),
             nameof(OrganizationalStructureItem.DepartmentNameEn),
-            nameof(OrganizationalStructureItem.DepartmentNameAr),
-            nameof(OrganizationalStructureItem.BranchNameEn),
-            nameof(OrganizationalStructureItem.BranchNameAr)
+            nameof(OrganizationalStructureItem.DepartmentNameAr)
         ],
         OrganizationalResources.JobDescriptions =>
         [
@@ -964,7 +935,6 @@ public sealed class OrganizationalStructureManagement(
 
     private static int EntityId(object entity) => entity switch
     {
-        Branch x => x.Id,
         Department x => x.Id,
         Division x => x.Id,
         JobTitle x => x.Id,
@@ -977,7 +947,6 @@ public sealed class OrganizationalStructureManagement(
 
     private static OrganizationalStructureMutation ToMutation(string resource, object entity) => entity switch
     {
-        Branch x => new(x.BranchCode, x.NameEn, x.NameAr, TimeZoneId: x.TimeZoneId, OpenedOn: x.OpenedOn),
         Department x => new(x.DepartmentCode, x.NameEn, x.NameAr, BranchId: x.BranchId, ParentDepartmentId: x.ParentDepartmentId),
         Division x => new(x.DivisionCode, x.NameEn, x.NameAr, DepartmentId: x.DepartmentId),
         JobTitle x => new(x.JobTitleCode, x.TitleEn, x.TitleAr),
@@ -1018,6 +987,49 @@ public sealed class OrganizationalStructureManagement(
             item?.NameAr,
             currentActor.UserId,
             Guid.NewGuid()));
+    }
+
+    private async Task<int[]?> ResolveMatchingBranchIdsAsync(
+        GetOrganizationalStructureQuery request,
+        string normalizedResource,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Search) ||
+            normalizedResource is not (
+                OrganizationalResources.Departments or
+                OrganizationalResources.Divisions or
+                OrganizationalResources.Positions))
+        {
+            return null;
+        }
+
+        var normalizedField = request.SearchField.ToUpperInvariant();
+        if (normalizedField is not ("ALL" or "PARENT"))
+            return null;
+
+        var ids = await branchDirectory.SearchIdsAsync(
+            request.Search,
+            request.SearchOperator,
+            cancellationToken);
+        return ids.ToArray();
+    }
+
+    private async Task<List<OrganizationalStructureItem>> EnrichBranchesAsync(
+        List<OrganizationalStructureItem> items,
+        CancellationToken cancellationToken)
+    {
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(
+            branchDirectory,
+            items.Select(x => x.BranchId),
+            cancellationToken);
+        if (branches.Count == 0)
+            return items;
+
+        return items
+            .Select(item => item.BranchId.HasValue && branches.TryGetValue(item.BranchId.Value, out var branch)
+                ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+                : item)
+            .ToList();
     }
 
     private static bool IsDomainValidation(Exception exception) =>

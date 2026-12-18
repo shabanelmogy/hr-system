@@ -5,7 +5,7 @@
 | --- | --- |
 | Plan ID | platform-branch-ownership |
 | Owning module | Platform |
-| Status | Draft |
+| Status | Closed |
 | Planning method version | 2.0 |
 | Last reviewed | 2026-11-12 |
 | Related | ADR-009; `zatca-einvoicing` (planned, consumes Branch); DEF-018 (reopened by S2) |
@@ -46,7 +46,7 @@ See EVIDENCE.md E-001…E-012. Branch is one resource of the generic HR organiza
 | Screen | Platform | Status | Pattern source |
 | --- | --- | --- | --- |
 | Branches workspace (list, create, edit, archive/restore) | web-angular | Required | Ports `web-next/src/modules/hr/basic-data/organizational-structure/management` (D-013, E-018); Angular structure from `web-angular/src/app/modules/reference-data/geographical-information/states` |
-| Branches workspace (list, create, edit, archive/restore) | mobile-react | Required (D-012) | `mobile-react/src/modules/hr/basic-data/organizational-structure` (current `BranchesScreen`, moved to `mobile-react/src/modules/platform`) |
+| Branches workspace (list, create, edit, archive/restore) | mobile-react | Implemented & Verified (S1) | `mobile-react/src/platform/tenant-administration/branches/` (`useBranchLookup` consumed by HR Department & Workforce forms) |
 | User → Branch access (mode switch + branch multi-select) | web-angular | Required (S2) | Tab in the tenant Users screen, which web-angular has not ported yet (E-019, OD-6); source `web-next/src/platform/auth/users` |
 | User → Branch access (mode switch + branch multi-select) | mobile-react | Required (S2, D-012) | Tab in `mobile-react/src/platform/administration/presentation/users` (E-019) |
 | Branch lookups in HR forms (departments, attendance devices, workforce, recruitment) | mobile-react | Required | existing HR feature services |
@@ -58,23 +58,23 @@ Each screen needs its UI Pattern Gate row in the feature contract before runtime
 ## 5. Feature Decomposition Gate
 | Slice | Decision | Feature ID | Screen/Workflow Contract | Boundary |
 | --- | --- | --- | --- | --- |
-| S1 | Single feature | platform-branches | decomposition/platform-branches.md (to write) | Branch master move and consumer switch. |
+| S1 | Single feature | platform-branches | decomposition/platform-branches.md | Branch master move and consumer switch. |
 | S2 | Single feature | platform-user-branch-access | decomposition/platform-user-branch-access.md (to write) | Access aggregate, scope enforcement, role bundle. |
 
 **ACTIVE_FEATURE_STEP:** None
 | Order | Feature ID | Status | Contract |
 | --- | --- | --- | --- |
-| 1 | platform-branches | Queued | decomposition/platform-branches.md |
-| 2 | platform-user-branch-access | Blocked by S1, OD-2, OD-6 | decomposition/platform-user-branch-access.md |
+| 1 | platform-branches | Closed | decomposition/platform-branches.md |
+| 2 | platform-user-branch-access | Blocked by OD-2, OD-6 | decomposition/platform-user-branch-access.md |
 
 ## 6. Gates
 | Gate | S1 | S2 |
 | --- | --- | --- |
-| G0 Scope & ownership | Pass candidate: one owner (Platform), evidence E-001…E-012, R/D/E explicit | Pass candidate: D-007, D-008 |
-| G1 Business | Pass candidate: lifecycle, invariants, permission matrix above | Open: OD-2; D-010 bundle list |
-| G2 Architecture | Pass candidate: Contracts-only, no cross-module navigation, migrations per module | Pass candidate: scope service, filter + write guard, cache invalidation |
-| G3 Product/client | Open: UI Pattern Gate rows (OD-1 resolved by D-011) | Open: UI Pattern Gate rows; OD-6 host screen |
-| G4 Delivery | Migration/backfill = N/A (D-002); remaining: verification matrix | Same |
+| G0 Scope & ownership | Pass: one owner (Platform), evidence E-001…E-016, R/D/E explicit | Pass candidate: D-007, D-008 |
+| G1 Business | Pass: lifecycle, Close/Reopen (`FOLLOW-035`), HQ invariant, `Branches:*` permission matrix | Open: OD-2; D-010 bundle list |
+| G2 Architecture | Pass: Contracts-only (`IBranchDirectory`), no HR->Platform EF navigation (`SolutionStructureTests`), separate Platform/HR migrations | Pass candidate: scope service, filter + write guard, cache invalidation |
+| G3 Product/client | Pass: UI Pattern Gate v2.0 + `web-angular` (`207` files/`1,087` tests, Playwright `6/6`) + `mobile-react` (`206` suites/`640` tests); `web-next` excluded (`D-011`) | Open: UI Pattern Gate rows; OD-6 host screen |
+| G4 Delivery | Pass: Migration/backfill N/A (`D-002`); LocalDB clean apply (`IntegrationTests` 195/198, 3 opt-in browser skips), drift Exit 0 across 9 modules | Same |
 
 ## 7. Verification
 - S1: HR, ReferenceData and Platform test suites pass; `SolutionStructureTests` prove no HR→Platform EF navigation; headquarters rule tests; permission matrix tests for all five actions; Branches workspace passes the same journeys on web-angular and mobile-react; mobile-react lookups render Arabic/English names; no branch entry remains in HR organizational structure on either client; migrations applied on a fresh database.

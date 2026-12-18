@@ -50,7 +50,7 @@ persists or exposes a writable Currency catalog and `InitialHr` does not create 
 Currency table. HR continues to persist business/financial CurrencyCode snapshots;
 new or changed user-supplied codes are validated through Accounting
 `IAccountingCurrencyCatalog`. HR does not interpret or retain former `IsDefault` or
-`ExchangeRateToDefault` authority. Branch and CostCenter remain HR-owned.
+`ExchangeRateToDefault` authority. `Branch` moved from HR to Platform (`platform.Branches`, `IBranchDirectory`, `ADR-009`) and HR consumes `IBranchDirectory` with scalar `BranchId` + HR-owned `BranchManagerAssignment`; `CostCenter` remains HR-owned pending its separate Accounting move.
 
 Web and Mobile therefore do not expose Currency management under HR Organizational
 Structure. HR Job Level, Recruitment, and Workforce Planning inputs that let a user

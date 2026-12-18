@@ -1173,32 +1173,32 @@
       "source": "app/(main)/basic-data/organizational-structure/branches.tsx",
       "path": "/basic-data/organizational-structure/branches",
       "kind": "auth",
-      "currentOwner": "HR/basic-data",
-      "targetOwner": "HR/basic-data",
+      "currentOwner": "Platform/tenant-administration",
+      "targetOwner": "Platform/tenant-administration",
       "scope": "tenant/company",
       "offlineMode": "online-only",
       "apiSurface": "route adapter",
       "status": "aligned",
-      "note": "Legacy route redirects to Administration Branches.",
+      "note": "Legacy route redirects to Platform Administration Branches.",
       "currentRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewOrganizationalStructure"
+          "ViewBranches"
         ]
       },
       "targetRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewOrganizationalStructure"
+          "ViewBranches"
         ]
       },
       "currentModuleRequirement": {
-        "moduleCode": "hr",
-        "submoduleCode": "basic-data"
+        "moduleCode": "platform",
+        "submoduleCode": "tenant-administration"
       },
       "targetModuleRequirement": {
-        "moduleCode": "hr",
-        "submoduleCode": "basic-data"
+        "moduleCode": "platform",
+        "submoduleCode": "tenant-administration"
       }
     },
     {
@@ -2916,31 +2916,31 @@
       "path": "/administration/branches",
       "kind": "auth",
       "apiSurface": "route adapter",
-      "currentOwner": "HR/basic-data",
-      "targetOwner": "HR/basic-data",
+      "currentOwner": "Platform/tenant-administration",
+      "targetOwner": "Platform/tenant-administration",
       "scope": "tenant/company",
       "offlineMode": "online-only",
       "status": "aligned",
-      "note": "Administration navigation reuses HR Branches with the same permissions and entitlement.",
+      "note": "Administration navigation owns Tenant Branches under Platform permissions and tenant-administration entitlement.",
       "currentRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewOrganizationalStructure"
+          "ViewBranches"
         ]
       },
       "targetRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewOrganizationalStructure"
+          "ViewBranches"
         ]
       },
       "currentModuleRequirement": {
-        "moduleCode": "hr",
-        "submoduleCode": "basic-data"
+        "moduleCode": "platform",
+        "submoduleCode": "tenant-administration"
       },
       "targetModuleRequirement": {
-        "moduleCode": "hr",
-        "submoduleCode": "basic-data"
+        "moduleCode": "platform",
+        "submoduleCode": "tenant-administration"
       }
     },
     {
@@ -9037,6 +9037,207 @@
           "offlineMode": "online-only",
           "status": "aligned",
           "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Reporting GlobalDataExportsController: super_admin role and ReportingPermissions.ExportGlobalData (GlobalDataExports:Export); all-filtered Super Admin collection export, online-only."
+        }
+      ]
+    },
+    {
+      "source": "src/platform/tenant-administration/branches/data/remote/branch-endpoints.ts",
+      "family": "branches",
+      "members": [
+        {
+          "key": "base",
+          "pattern": "'branches'",
+          "verb": [
+            "GET",
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#getPage",
+              "requestBoundary": "none",
+              "responseBoundary": "branchPageSchema",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            },
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#create",
+              "requestBoundary": "request",
+              "responseBoundary": "branchSchema",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform BranchesController and PlatformPermissions.Branches."
+        },
+        {
+          "key": "bulk",
+          "pattern": "'branches/bulk'",
+          "verb": [
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#bulkCreate",
+              "requestBoundary": "{ items: requests }",
+              "responseBoundary": "branchBulkResponseSchema",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform BranchesController and PlatformPermissions.Branches."
+        },
+        {
+          "key": "lookup",
+          "pattern": "'branches/lookup'",
+          "verb": [
+            "GET"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#getLookup",
+              "requestBoundary": "none",
+              "responseBoundary": "branchLookupSchema",
+              "permissionAuthority": "Platform BranchesController TenantMember lookup"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform BranchesController TenantMember lookup",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform BranchesController TenantMember lookup."
+        },
+        {
+          "key": "byId",
+          "pattern": "(id: number) => `branches/${id}`",
+          "verb": [
+            "PUT",
+            "DELETE"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "PUT"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#update",
+              "requestBoundary": "request",
+              "responseBoundary": "branchSchema",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            },
+            {
+              "verb": [
+                "DELETE"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#archive",
+              "requestBoundary": "none",
+              "responseBoundary": "void",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform BranchesController and PlatformPermissions.Branches."
+        },
+        {
+          "key": "restore",
+          "pattern": "(id: number) => `branches/${id}/restore`",
+          "verb": [
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#restore",
+              "requestBoundary": "none",
+              "responseBoundary": "void",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform BranchesController and PlatformPermissions.Branches."
+        },
+        {
+          "key": "close",
+          "pattern": "(id: number) => `branches/${id}/close`",
+          "verb": [
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#close",
+              "requestBoundary": "{ closedOn }",
+              "responseBoundary": "branchSchema",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform BranchesController and PlatformPermissions.Branches."
+        },
+        {
+          "key": "reopen",
+          "pattern": "(id: number) => `branches/${id}/reopen`",
+          "verb": [
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/platform/tenant-administration/branches/data/remote/branch-remote-data-source.ts#reopen",
+              "requestBoundary": "none",
+              "responseBoundary": "branchSchema",
+              "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform BranchesController and PlatformPermissions.Branches",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform BranchesController and PlatformPermissions.Branches."
         }
       ]
     },

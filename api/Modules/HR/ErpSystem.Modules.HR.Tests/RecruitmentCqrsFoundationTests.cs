@@ -209,7 +209,7 @@ public sealed class RecruitmentCqrsFoundationTests
 
         var handler = new HireEmploymentApplicationCommandHandler(
             new RecruitmentHireRepository(context),
-            new EmploymentApplicationReadStore(context, CreateRecruitmentMappingConfig()),
+            new EmploymentApplicationReadStore(context, CreateRecruitmentMappingConfig(), new StubBranchDirectory()),
             new RecruitmentActorEmployeeSource(context, actor),
             context,
             actor,

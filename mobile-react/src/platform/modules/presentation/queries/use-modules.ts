@@ -22,7 +22,6 @@ export const useAccessibleModules = (enabled = true) => {
   const select = useCallback((modules: ErpModule[]) => {
     const administration = session ? getAdministrationModule(
       path => canAccessRoute(path, session), permission => session.permissions.includes(permission), key => t(key),
-      modules.some(module => module.code === 'hr' && module.submodules.some(area => area.code === 'basic-data')),
     ) : null;
     return administration ? [...modules, administration] : modules;
   }, [session, t]);

@@ -181,11 +181,9 @@ public sealed class RecruitmentLifecycleTests
         await SeedActorEmployeeAsync(context, actor);
 
         // Seed organizational structure
-        var branch = new Branch("HQ", "Cairo", "القاهرة", "Africa/Cairo", new DateOnly(2026, 1, 1)) { TenantId = "tenant-1", CompanyId = 1 };
-        context.Branches.Add(branch);
-        await context.SaveChangesAsync();
+        const int branchId = 1;
 
-        var dept = new Department(branch.Id, "ENG", "Engineering", "الهندسة") { TenantId = "tenant-1", CompanyId = 1 };
+        var dept = new Department(branchId, "ENG", "Engineering", "الهندسة") { TenantId = "tenant-1", CompanyId = 1 };
         context.Departments.Add(dept);
         await context.SaveChangesAsync();
 
@@ -220,7 +218,7 @@ public sealed class RecruitmentLifecycleTests
         // 2. Create and Approve Job Requisition
         var reqResult = await service.CreateJobRequisitionAsync(new JobRequisitionMutation(
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             RequestedPositions: 2,
@@ -244,7 +242,7 @@ public sealed class RecruitmentLifecycleTests
         var openResult = await service.CreateJobOpeningAsync(new JobOpeningMutation(
             JobRequisitionId: requisitionId,
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             PositionCount: 2,
@@ -396,7 +394,7 @@ public sealed class RecruitmentLifecycleTests
         Assert.Single(createdEmployee.Assignments);
         var assignment = createdEmployee.Assignments.First();
         Assert.Equal(position.Id, assignment.PositionId);
-        Assert.Equal(branch.Id, assignment.BranchId);
+        Assert.Equal(branchId, assignment.BranchId);
         Assert.Equal(dept.Id, assignment.DepartmentId);
         Assert.True(assignment.IsPrimary);
         Assert.Single(createdEmployee.Contracts);
@@ -426,11 +424,9 @@ public sealed class RecruitmentLifecycleTests
         await SeedActorEmployeeAsync(context, actor);
 
         // Seed org structure
-        var branch = new Branch("HQ2", "Giza", "الجيزة", "Africa/Cairo", new DateOnly(2026, 1, 1)) { TenantId = "tenant-1", CompanyId = 1 };
-        context.Branches.Add(branch);
-        await context.SaveChangesAsync();
+        const int branchId = 2;
 
-        var dept = new Department(branch.Id, "ENG2", "Tech", "التقنية") { TenantId = "tenant-1", CompanyId = 1 };
+        var dept = new Department(branchId, "ENG2", "Tech", "التقنية") { TenantId = "tenant-1", CompanyId = 1 };
         context.Departments.Add(dept);
         await context.SaveChangesAsync();
 
@@ -480,7 +476,7 @@ public sealed class RecruitmentLifecycleTests
         // Create requisition and opening
         var reqResult = await service.CreateJobRequisitionAsync(new JobRequisitionMutation(
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             RequestedPositions: 1,
@@ -497,7 +493,7 @@ public sealed class RecruitmentLifecycleTests
         var openingResult = await service.CreateJobOpeningAsync(new JobOpeningMutation(
             JobRequisitionId: reqId,
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             PositionCount: 1,
@@ -594,11 +590,9 @@ public sealed class RecruitmentLifecycleTests
         await SeedActorEmployeeAsync(context, actor);
 
         // Seed branch, dept, div, title, level, position (TargetHeadcount = 2)
-        var branch = new Branch("HQ3", "Cairo", "القاهرة", "Africa/Cairo", new DateOnly(2026, 1, 1)) { TenantId = "tenant-1", CompanyId = 1 };
-        context.Branches.Add(branch);
-        await context.SaveChangesAsync();
+        const int branchId = 1;
 
-        var dept = new Department(branch.Id, "HR", "Human Resources", "الموارد البشرية") { TenantId = "tenant-1", CompanyId = 1 };
+        var dept = new Department(branchId, "HR", "Human Resources", "الموارد البشرية") { TenantId = "tenant-1", CompanyId = 1 };
         context.Departments.Add(dept);
         await context.SaveChangesAsync();
 
@@ -634,7 +628,7 @@ public sealed class RecruitmentLifecycleTests
         var assignment = new ErpSystem.Modules.HR.Domain.Employees.Entities.EmployeeAssignment(
             employee.Id,
             position.Id,
-            branch.Id,
+            branchId,
             dept.Id,
             new DateOnly(2026, 1, 1),
             isPrimary: true)
@@ -657,7 +651,7 @@ public sealed class RecruitmentLifecycleTests
         // 3. Attempt to create NewPosition requisition requesting 2 positions (1 available) without justification -> FAILS
         var failResult = await service.CreateJobRequisitionAsync(new JobRequisitionMutation(
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             RequestedPositions: 2,
@@ -674,7 +668,7 @@ public sealed class RecruitmentLifecycleTests
         // 4. Create NewPosition requisition requesting 2 positions with budget justification -> SUCCEEDS as unbudgeted
         var successResult = await service.CreateJobRequisitionAsync(new JobRequisitionMutation(
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             RequestedPositions: 2,
@@ -700,11 +694,9 @@ public sealed class RecruitmentLifecycleTests
         await SeedActorEmployeeAsync(context, actor);
 
         // Seed branch, dept, div, position
-        var branch = new Branch("HQ4", "Alexandria", "الإسكندرية", "Africa/Cairo", new DateOnly(2026, 1, 1)) { TenantId = "tenant-1", CompanyId = 1 };
-        context.Branches.Add(branch);
-        await context.SaveChangesAsync();
+        const int branchId = 4;
 
-        var dept = new Department(branch.Id, "FIN", "Finance", "المالية") { TenantId = "tenant-1", CompanyId = 1 };
+        var dept = new Department(branchId, "FIN", "Finance", "المالية") { TenantId = "tenant-1", CompanyId = 1 };
         context.Departments.Add(dept);
         await context.SaveChangesAsync();
 
@@ -739,7 +731,7 @@ public sealed class RecruitmentLifecycleTests
         // 1. Attempt Replacement requisition without ReplacementEmployeeId -> FAILS
         var failResult = await service.CreateJobRequisitionAsync(new JobRequisitionMutation(
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             RequestedPositions: 1,
@@ -756,7 +748,7 @@ public sealed class RecruitmentLifecycleTests
         // 2. Create Replacement requisition with valid ReplacementEmployeeId -> SUCCEEDS
         var successResult = await service.CreateJobRequisitionAsync(new JobRequisitionMutation(
             PositionId: position.Id,
-            BranchId: branch.Id,
+            BranchId: branchId,
             DepartmentId: dept.Id,
             DivisionId: div.Id,
             RequestedPositions: 1,
@@ -778,21 +770,22 @@ public sealed class RecruitmentLifecycleTests
     {
         private static readonly TimeProvider Clock = TimeProvider.System;
         private static readonly TypeAdapterConfig MappingConfig = CreateMappingConfig();
+        private static readonly StubBranchDirectory BranchDirectory = new();
         private readonly CandidateReadStore _candidateReads = new(context);
         private readonly CandidateRepository _candidateRepository = new(context);
         private readonly RecruitmentActorEmployeeSource _actorEmployees = new(context, actor);
-        private readonly EmploymentApplicationReadStore _applicationReads = new(context, MappingConfig);
+        private readonly EmploymentApplicationReadStore _applicationReads = new(context, MappingConfig, BranchDirectory);
         private readonly EmploymentApplicationRepository _applicationRepository = new(context);
         private readonly RecruitmentHireRepository _hireRepository = new(context);
         private readonly InterviewReadStore _interviewReads = new(context, MappingConfig);
         private readonly InterviewRepository _interviewRepository = new(context);
-        private readonly JobOpeningReadStore _openingReads = new(context, MappingConfig);
+        private readonly JobOpeningReadStore _openingReads = new(context, MappingConfig, BranchDirectory);
         private readonly JobOpeningRepository _openingRepository = new(context);
-        private readonly JobOfferReadStore _offerReads = new(context, MappingConfig);
+        private readonly JobOfferReadStore _offerReads = new(context, MappingConfig, BranchDirectory);
         private readonly JobOfferRepository _offerRepository = new(context);
         private readonly RecruitmentSettingsRepository _settingsRepository = new(context);
         private readonly TestAccountingCurrencyCatalog _currencyCatalog = new("EGP");
-        private readonly JobRequisitionReadStore _requisitionReads = new(context, MappingConfig);
+        private readonly JobRequisitionReadStore _requisitionReads = new(context, MappingConfig, BranchDirectory);
         private readonly JobRequisitionRepository _requisitionRepository = new(context);
         private readonly RecruitmentDashboardReadStore _dashboardReads = new(context);
 

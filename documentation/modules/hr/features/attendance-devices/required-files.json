@@ -151,8 +151,8 @@
     {
       "id": "api-branch-config",
       "layer": "api",
-      "path": "api/Modules/HR/ErpSystem.Modules.HR.Infrastructure/Persistence/Configurations/OrganizationalStructure/BranchConfiguration.cs",
-      "purpose": "Branch lookup persistence for optional user selection"
+      "path": "api/Modules/Platform/ErpSystem.Modules.Platform.Contracts/Branches/BranchDirectoryContracts.cs",
+      "purpose": "Platform IBranchDirectory contract for active branch lookup validation"
     },
     {
       "id": "api-companion-program",

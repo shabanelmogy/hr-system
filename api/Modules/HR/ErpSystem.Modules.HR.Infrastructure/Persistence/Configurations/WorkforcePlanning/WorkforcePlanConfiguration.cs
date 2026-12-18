@@ -45,16 +45,11 @@ public sealed class WorkforcePlanLineConfiguration : IEntityTypeConfiguration<Wo
         builder.Ignore(line => line.TargetHeadcount);
         builder.Ignore(line => line.PlannedHiringSlots);
         builder.HasIndex(line => new { line.TenantId, line.CompanyId, line.WorkforcePlanId, line.PositionId });
+        builder.HasIndex(line => new { line.TenantId, line.CompanyId, line.TargetBranchId });
         builder.HasOne<Position>()
             .WithMany()
             .HasForeignKey(line => new { line.TenantId, line.CompanyId, line.PositionId })
             .HasPrincipalKey(position => new { position.TenantId, position.CompanyId, position.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Branch>()
-            .WithMany()
-            .HasForeignKey(line => new { line.TenantId, line.CompanyId, line.TargetBranchId })
-            .HasPrincipalKey(branch => new { branch.TenantId, branch.CompanyId, branch.Id })
-            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Department>()
             .WithMany()

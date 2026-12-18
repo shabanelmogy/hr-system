@@ -1,10 +1,11 @@
-import { useMemo, useRef } from 'react';
+﻿import { useMemo, useRef } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { toFormErrorMap, useZodForm } from '@/src/core/validation';
 import { useCurrencyLookup } from '@/src/modules/accounting';
+import { useBranchLookup } from '@/src/platform/tenant-administration';
 import { AppForm, AppFormSection, AppSelectField, AppSwitchField, AppTextField } from '@/src/shared/components';
 import { useOrganizationalLookup } from '../queries/use-organizational-structure';
 import type { OrganizationalResource, OrganizationalStructureItem, OrganizationalStructureRequest } from '../../domain/models/organizational-structure';
@@ -41,7 +42,7 @@ export function OrganizationalStructureForm({ resource, item, mode, loading, onC
   const dutySections = useWatch({ control, name: 'dutySections' }) ?? [];
   const skills = useWatch({ control, name: 'skills' }) ?? [];
   const educationRequirements = useWatch({ control, name: 'educationRequirements' }) ?? [];
-  const branches = useOrganizationalLookup('branches', undefined, resource === 'departments');
+  const branches = useBranchLookup(resource === 'departments');
   const parentDepartments = useOrganizationalLookup('departments', branchId || undefined, resource === 'departments');
   const departments = useOrganizationalLookup('departments', undefined, resource === 'divisions');
   const divisions = useOrganizationalLookup('divisions', undefined, resource === 'positions');
@@ -62,7 +63,7 @@ export function OrganizationalStructureForm({ resource, item, mode, loading, onC
   const currencyOptions = useMemo(() => {
     const values = (currencies.data ?? []).map((currency) => ({
       value: currency.currencyCode,
-      label: `${currency.currencyCode} — ${currency.nameEn} (${currency.nameAr})`,
+      label: `${currency.currencyCode} â€” ${currency.nameEn} (${currency.nameAr})`,
       icon: 'cash-outline' as const,
     }));
     const currentCode = item?.currencyCode?.trim().toUpperCase();
@@ -71,7 +72,7 @@ export function OrganizationalStructureForm({ resource, item, mode, loading, onC
     }
     return values;
   }, [currencies.data, item?.currencyCode]);
-  const options = (values = [] as { id: number; code: string; nameEn: string; nameAr: string }[]) => values.map((value) => ({ value: value.id, label: `${value.code} — ${value.nameEn} (${value.nameAr})`, icon: 'business-outline' as const }));
+  const options = (values = [] as { id: number; code: string; nameEn: string; nameAr: string }[]) => values.map((value) => ({ value: value.id, label: `${value.code} â€” ${value.nameEn} (${value.nameAr})`, icon: 'business-outline' as const }));
   const disabled = readOnly || loading;
   const field = (name: keyof FormValues, label: string, props: Record<string, unknown> = {}) => <Controller control={control} name={name} render={({ field: current }) => <AppTextField editable={!disabled} label={label} name={current.name} onBlur={current.onBlur} onChangeText={current.onChange} ref={current.ref} value={String(current.value ?? '')} {...props} />} />;
   const select = (name: 'branchId' | 'parentDepartmentId' | 'parentCostCenterId' | 'departmentId' | 'divisionId' | 'jobTitleId' | 'jobLevelId' | 'positionId', label: string, values: ReturnType<typeof options>, required = true) => <Controller control={control} name={name} render={({ field: current }) => <AppSelectField disabled={disabled} label={label} leadingIcon="business-outline" name={current.name} onChange={current.onChange} options={values} placeholder={t('organizationalStructure.selectParent')} required={required} value={current.value} />} />;
@@ -91,14 +92,6 @@ export function OrganizationalStructureForm({ resource, item, mode, loading, onC
     setValue('code', sample.code, options);
     setValue('nameAr', sample.nameAr, options);
     setValue('nameEn', sample.nameEn, options);
-
-    if (resource === 'branches') {
-      setValue('timeZoneId', sample.timeZoneId ?? 'Africa/Cairo', options);
-      setValue('openedOn', sample.openedOn ?? new Date().toISOString().slice(0, 10), options);
-      setValue('email', sample.email ?? '', options);
-      setValue('phone', sample.phone ?? '', options);
-      setValue('isHeadquarters', sample.isHeadquarters ?? false, options);
-    }
     if (resource === 'departments') {
       setValue('branchId', sample.branchId ?? 0, options);
       setValue('parentDepartmentId', sample.parentDepartmentId ?? 0, options);
@@ -139,10 +132,10 @@ export function OrganizationalStructureForm({ resource, item, mode, loading, onC
       setValue('purposeEn', sample.purposeEn ?? '', options);
       setValue('dutySections', [
         {
-          sectionTitleAr: 'المهام الإدارية والقيادية',
+          sectionTitleAr: 'Ø§Ù„Ù…Ù‡Ø§Ù… Ø§Ù„Ø¥Ø¯Ø§Ø±ÙŠØ© ÙˆØ§Ù„Ù‚ÙŠØ§Ø¯ÙŠØ©',
           sectionTitleEn: 'Administrative & Leadership Duties',
           weightPercentage: 40,
-          items: [{ textAr: 'توجيه الفريق ومتابعة الأداء', textEn: 'Guide team and monitor performance', order: 1 }],
+          items: [{ textAr: 'ØªÙˆØ¬ÙŠÙ‡ Ø§Ù„ÙØ±ÙŠÙ‚ ÙˆÙ…ØªØ§Ø¨Ø¹Ø© Ø§Ù„Ø£Ø¯Ø§Ø¡', textEn: 'Guide team and monitor performance', order: 1 }],
         },
       ], options);
       setValue('skills', [
@@ -162,10 +155,6 @@ export function OrganizationalStructureForm({ resource, item, mode, loading, onC
       {field('code', t(resource === 'job-descriptions' ? 'organizationalStructure.fields.version' : 'organizationalStructure.fields.code'), { autoCapitalize: 'characters', required: true })}
       {field('nameEn', t('organizationalStructure.fields.nameEn'), { required: true })}{field('nameAr', t('organizationalStructure.fields.nameAr'), { required: true })}
     </AppFormSection>
-    {resource === 'branches' ? <AppFormSection icon="business-outline" title={t('organizationalStructure.branchDetails')}>
-      {field('timeZoneId', t('organizationalStructure.fields.timeZone'))}{field('openedOn', t('organizationalStructure.fields.openedOn'))}{field('email', t('organizationalStructure.fields.email'), { keyboardType: 'email-address' })}{field('phone', t('organizationalStructure.fields.phone'), { keyboardType: 'phone-pad' })}
-      <Controller control={control} name="isHeadquarters" render={({ field: current }) => <AppSwitchField disabled={disabled} icon="home-outline" label={t('organizationalStructure.fields.headquarters')} name={current.name} onValueChange={current.onChange} value={current.value} />} />
-    </AppFormSection> : null}
     {resource === 'departments' ? <AppFormSection icon="git-branch-outline" title={t('organizationalStructure.parent')}>
       <Controller
         control={control}
@@ -189,14 +178,14 @@ export function OrganizationalStructureForm({ resource, item, mode, loading, onC
       {!isCentralized ? select('branchId', t('organizationalStructure.resources.branches'), options(branches.data), true) : null}
       {select('parentDepartmentId', t('organizationalStructure.fields.parentDepartment'), options(parentDepartments.data?.filter((value) => value.id !== item?.id)), false)}
       {costCenters.data && costCenters.data.length > 0 ? (
-        <Controller control={control} name="costCenterCode" render={({ field: current }) => <AppSelectField disabled={disabled} label={t('organizationalStructure.fields.costCenter')} leadingIcon="business-outline" name={current.name} onChange={(v) => current.onChange(String(v))} options={costCenters.data.map(cc => ({ value: cc.code, label: `${cc.code} — ${cc.nameEn} (${cc.nameAr})`, icon: 'business-outline' as const }))} placeholder={t('organizationalStructure.fields.costCenter')} required={false} value={current.value} />} />
+        <Controller control={control} name="costCenterCode" render={({ field: current }) => <AppSelectField disabled={disabled} label={t('organizationalStructure.fields.costCenter')} leadingIcon="business-outline" name={current.name} onChange={(v) => current.onChange(String(v))} options={costCenters.data.map(cc => ({ value: cc.code, label: `${cc.code} â€” ${cc.nameEn} (${cc.nameAr})`, icon: 'business-outline' as const }))} placeholder={t('organizationalStructure.fields.costCenter')} required={false} value={current.value} />} />
       ) : field('costCenterCode', t('organizationalStructure.fields.costCenter'))}
       {field('descriptionAr', t('organizationalStructure.fields.descriptionAr'), { multiline: true })}{field('descriptionEn', t('organizationalStructure.fields.descriptionEn'), { multiline: true })}
     </AppFormSection> : null}
     {resource === 'divisions' ? <AppFormSection icon="git-branch-outline" title={t('organizationalStructure.parent')}>
       {select('departmentId', t('organizationalStructure.resources.departments'), options(departments.data))}
       {costCenters.data && costCenters.data.length > 0 ? (
-        <Controller control={control} name="costCenterCode" render={({ field: current }) => <AppSelectField disabled={disabled} label={t('organizationalStructure.fields.costCenter')} leadingIcon="business-outline" name={current.name} onChange={(v) => current.onChange(String(v))} options={costCenters.data.map(cc => ({ value: cc.code, label: `${cc.code} — ${cc.nameEn} (${cc.nameAr})`, icon: 'business-outline' as const }))} placeholder={t('organizationalStructure.fields.costCenter')} required={false} value={current.value} />} />
+        <Controller control={control} name="costCenterCode" render={({ field: current }) => <AppSelectField disabled={disabled} label={t('organizationalStructure.fields.costCenter')} leadingIcon="business-outline" name={current.name} onChange={(v) => current.onChange(String(v))} options={costCenters.data.map(cc => ({ value: cc.code, label: `${cc.code} â€” ${cc.nameEn} (${cc.nameAr})`, icon: 'business-outline' as const }))} placeholder={t('organizationalStructure.fields.costCenter')} required={false} value={current.value} />} />
       ) : field('costCenterCode', t('organizationalStructure.fields.costCenter'))}
       {field('descriptionAr', t('organizationalStructure.fields.descriptionAr'), { multiline: true })}{field('descriptionEn', t('organizationalStructure.fields.descriptionEn'), { multiline: true })}
     </AppFormSection> : null}

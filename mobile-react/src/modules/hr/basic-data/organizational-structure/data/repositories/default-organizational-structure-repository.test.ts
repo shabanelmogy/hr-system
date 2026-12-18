@@ -19,17 +19,17 @@ describe('default organizational structure repository', () => {
   it('keeps writes online-authoritative by delegating directly to the remote source', async () => {
     const remote = createRemoteMock();
     const repository = new DefaultOrganizationalStructureRepository(remote);
-    const request = { code: 'BR-1', nameEn: 'Branch', nameAr: 'فرع' };
+    const request = { code: 'DEP-1', nameEn: 'Finance', nameAr: 'المالية' };
     remote.create.mockResolvedValue({ id: 1 } as never);
     remote.bulkCreate.mockResolvedValue({ createdCount: 1 });
     remote.archive.mockResolvedValue(undefined);
 
-    await repository.create('branches', request);
-    await repository.bulkCreate('branches', [request]);
-    await repository.archive('branches', 1);
+    await repository.create('departments', request);
+    await repository.bulkCreate('departments', [request]);
+    await repository.archive('departments', 1);
 
-    expect(remote.create).toHaveBeenCalledWith('branches', request);
-    expect(remote.bulkCreate).toHaveBeenCalledWith('branches', [request]);
-    expect(remote.archive).toHaveBeenCalledWith('branches', 1);
+    expect(remote.create).toHaveBeenCalledWith('departments', request);
+    expect(remote.bulkCreate).toHaveBeenCalledWith('departments', [request]);
+    expect(remote.archive).toHaveBeenCalledWith('departments', 1);
   });
 });

@@ -193,6 +193,10 @@ public static class DependencyInjection
         services.AddScoped<ICompanyGeographySource, PlatformCompanyGeographySource>();
         services.AddScoped<IPlatformAuthorizationSource, PlatformAuthorizationSource>();
         services.AddScoped<ICompanyGeographicScopeStore, PlatformCompanyGeographicScopeStore>();
+        services.AddScoped<ErpSystem.Modules.Platform.Application.Features.Branches.Contracts.IBranchStore,
+            Features.Branches.BranchStore>();
+        services.AddScoped<ErpSystem.Modules.Platform.Contracts.Branches.IBranchDirectory,
+            Features.Branches.PlatformBranchDirectory>();
         services.AddScoped<CurrentActor>();
         services.AddScoped<ICurrentActor>(provider =>
             provider.GetRequiredService<CurrentActor>());

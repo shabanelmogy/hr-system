@@ -55,6 +55,8 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
     public DbSet<ErpSystem.Modules.Platform.Domain.Platform.MessageLogs.MessageLogEntry> MessageLogEntries => Set<ErpSystem.Modules.Platform.Domain.Platform.MessageLogs.MessageLogEntry>();
     public DbSet<PlatformTenant> Tenants => Set<PlatformTenant>();
     public DbSet<PlatformCompany> Companies => Set<PlatformCompany>();
+    public DbSet<ErpSystem.Modules.Platform.Domain.Companies.Entities.Branch> Branches =>
+        Set<ErpSystem.Modules.Platform.Domain.Companies.Entities.Branch>();
     public DbSet<CompanyCountry> CompanyCountries => Set<CompanyCountry>();
     public DbSet<PlatformUserTenantAccess> UserTenantAccesses => Set<PlatformUserTenantAccess>();
     public DbSet<PlatformUserCompanyAccess> UserCompanyAccesses => Set<PlatformUserCompanyAccess>();
@@ -89,6 +91,8 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
     {
         modelBuilder.Entity<PlatformCompany>()
             .HasQueryFilter(company => company.TenantId == CurrentTenantId && company.DeletedOn == null);
+        modelBuilder.Entity<ErpSystem.Modules.Platform.Domain.Companies.Entities.Branch>()
+            .HasQueryFilter(branch => branch.TenantId == CurrentTenantId && branch.CompanyId == CurrentCompanyId);
         modelBuilder.Entity<CompanyCountry>()
             .HasQueryFilter(link => link.TenantId == CurrentTenantId &&
                                     link.CompanyId == CurrentCompanyId &&

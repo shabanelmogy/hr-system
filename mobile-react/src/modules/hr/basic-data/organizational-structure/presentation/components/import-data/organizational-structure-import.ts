@@ -19,7 +19,8 @@ export interface OrganizationalImportRow { rowNumber: number; values: Record<Org
 
 export function getOrganizationalImportHeaders(resource: OrganizationalResource): readonly OrganizationalImportHeader[] { return [...BASE_HEADERS, ...(EXTRA_HEADERS[resource] ?? [])] as OrganizationalImportHeader[]; }
 export function getOrganizationalImportPolicy(resource: OrganizationalResource): SpreadsheetImportPolicy { return { headers: getOrganizationalImportHeaders(resource), maxRows: ORGANIZATIONAL_IMPORT_MAX_ROWS, maxBytes: ORGANIZATIONAL_IMPORT_MAX_BYTES, worksheetIndex: 0 }; }
-export function getOrganizationalParentResource(resource: OrganizationalResource): OrganizationalResource | null { if (resource === 'departments') return 'branches'; if (resource === 'divisions') return 'departments'; if (resource === 'positions') return 'divisions'; if (resource === 'job-descriptions') return 'positions'; return null; }
+export type OrganizationalParentResource = OrganizationalResource | 'branches';
+export function getOrganizationalParentResource(resource: OrganizationalResource): OrganizationalParentResource | null { if (resource === 'departments') return 'branches'; if (resource === 'divisions') return 'departments'; if (resource === 'positions') return 'divisions'; if (resource === 'job-descriptions') return 'positions'; return null; }
 export function getOrganizationalImportTemplateFile(resource: OrganizationalResource): string { return `${resource}-import-template.xlsx`; }
 
 export async function parseOrganizationalImport(file: NativeSpreadsheetFile, resource: OrganizationalResource, lookups: readonly OrganizationalStructureLookup[], jobTitles: readonly OrganizationalStructureLookup[], jobLevels: readonly OrganizationalStructureLookup[], t: TFunction): Promise<OrganizationalImportRow[]> {

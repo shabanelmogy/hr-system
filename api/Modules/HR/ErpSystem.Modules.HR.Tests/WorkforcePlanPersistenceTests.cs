@@ -152,7 +152,7 @@ public sealed class WorkforcePlanPersistenceTests
         new(options, new TestActor(), TimeProvider.System);
 
     private static WorkforcePlanWriteStore CreateWriteStore(HrDbContext context) =>
-        new(context, new OpenFiscalYearPlanningSource(), new TestActor());
+        new(context, new OpenFiscalYearPlanningSource(), new StubBranchDirectory(), new TestActor());
 
     private sealed class TestActor : ICurrentActor
     {

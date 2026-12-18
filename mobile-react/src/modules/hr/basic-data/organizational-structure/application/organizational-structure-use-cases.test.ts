@@ -18,12 +18,12 @@ function createRepositoryMock(): jest.Mocked<OrganizationalStructureRepository> 
 describe('organizational structure application use cases', () => {
   it('delegates lookup reads through the repository port', async () => {
     const repository = createRepositoryMock();
-    const lookup = [{ id: 4, code: 'BR-04', nameEn: 'Cairo', nameAr: 'القاهرة' }];
+    const lookup = [{ id: 4, code: 'DEP-04', nameEn: 'Finance', nameAr: 'المالية' }];
     repository.getLookup.mockResolvedValue(lookup);
     const useCases = createOrganizationalStructureUseCases(repository);
 
-    await expect(useCases.getLookup('branches', 12)).resolves.toBe(lookup);
-    expect(repository.getLookup).toHaveBeenCalledWith('branches', 12);
+    await expect(useCases.getLookup('departments', 12)).resolves.toBe(lookup);
+    expect(repository.getLookup).toHaveBeenCalledWith('departments', 12);
   });
 
   it('normalizes create, update, and bulk writes before repository delegation', async () => {

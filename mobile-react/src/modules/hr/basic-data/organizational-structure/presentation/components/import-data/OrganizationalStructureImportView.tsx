@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '@/src/core/theme';
 import { permissions, useAuthorization } from '@/src/platform/auth';
+import { useBranchLookup } from '@/src/platform/tenant-administration';
 import { AppAlert, AppCard, AppSpreadsheetImportView, AppStatusBadge, AppText, type AppAlertSeverity, type SpreadsheetImportPhase } from '@/src/shared/components';
 import { useAppReadOnly } from '@/src/shared/contexts/AppReadOnlyContext';
 import { isAmbiguousImportError, pickNativeSpreadsheet, shareSpreadsheetTemplate, spreadsheetErrorMessage, type NativeSpreadsheetFile } from '@/src/shared/importing';
@@ -16,7 +17,14 @@ export function OrganizationalStructureImportView({ resource }: { resource: Orga
   const { t } = useTranslation(); const { theme } = useAppTheme(); const queryClient = useQueryClient(); const { isReadOnly, notifyBlockedAction } = useAppReadOnly();
   const { allowed: canCreate } = useAuthorization({ allowSuperAdmin: true, requiredPermissions: [permissions.CreateOrganizationalStructure] });
   const parentResource = getOrganizationalParentResource(resource);
-  const parent = useOrganizationalLookup(parentResource ?? 'branches', undefined, Boolean(parentResource));
+  const needsBranchParent = parentResource === 'branches';
+  const branchParent = useBranchLookup(needsBranchParent);
+  const hrParent = useOrganizationalLookup(
+    parentResource && parentResource !== 'branches' ? parentResource : 'departments',
+    undefined,
+    Boolean(parentResource) && !needsBranchParent,
+  );
+  const parent = needsBranchParent ? branchParent : hrParent;
   const titles = useOrganizationalLookup('job-titles', undefined, resource === 'positions'); const levels = useOrganizationalLookup('job-levels', undefined, resource === 'positions');
   const mutation = useBulkCreateOrganizationalItems();
   const [file, setFile] = useState<NativeSpreadsheetFile | null>(null); const [rows, setRows] = useState<OrganizationalImportRow[]>([]); const [phase, setPhase] = useState<SpreadsheetImportPhase>('idle'); const [feedback, setFeedback] = useState<{ severity: AppAlertSeverity; message: string } | null>(null);

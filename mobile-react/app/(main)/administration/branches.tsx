@@ -1,6 +1,6 @@
 import { ROUTES } from '@/src/core/constants/routes';
-import { BranchesScreen } from '@/src/modules/hr/basic-data/organizational-structure';
 import { RouteGuard } from '@/src/platform/auth';
+import { BranchesScreen } from '@/src/platform/tenant-administration';
 
 export default function AdministrationBranchesRoute() {
   return (

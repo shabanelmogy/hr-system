@@ -52,6 +52,7 @@ public sealed class WorkforceBudgetLineConfiguration : IEntityTypeConfiguration<
         builder.Property(line => line.AllocatedRecruitmentBudget).HasColumnType("decimal(18,2)");
         builder.Ignore(line => line.TotalAllocatedBudget);
         builder.HasIndex(line => new { line.TenantId, line.CompanyId, line.WorkforceBudgetId, line.WorkforcePlanLineId }).IsUnique();
+        builder.HasIndex(line => new { line.TenantId, line.CompanyId, line.BranchId });
         builder.HasOne<WorkforcePlanLine>()
             .WithMany()
             .HasForeignKey(line => new { line.TenantId, line.CompanyId, line.WorkforcePlanLineId })
@@ -61,12 +62,6 @@ public sealed class WorkforceBudgetLineConfiguration : IEntityTypeConfiguration<
             .WithMany()
             .HasForeignKey(line => new { line.TenantId, line.CompanyId, line.PositionId })
             .HasPrincipalKey(position => new { position.TenantId, position.CompanyId, position.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Branch>()
-            .WithMany()
-            .HasForeignKey(line => new { line.TenantId, line.CompanyId, line.BranchId })
-            .HasPrincipalKey(branch => new { branch.TenantId, branch.CompanyId, branch.Id })
-            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Department>()
             .WithMany()
@@ -117,6 +112,7 @@ public sealed class PositionEnvelopeConfiguration : IEntityTypeConfiguration<Pos
         builder.Ignore(envelope => envelope.AvailableSalaryBudget);
         builder.HasIndex(envelope => new { envelope.TenantId, envelope.CompanyId, envelope.EnvelopeCode }).IsUnique();
         builder.HasIndex(envelope => new { envelope.TenantId, envelope.CompanyId, envelope.WorkforceBudgetLineId }).IsUnique();
+        builder.HasIndex(envelope => new { envelope.TenantId, envelope.CompanyId, envelope.BranchId });
         builder.HasOne<WorkforceBudget>()
             .WithMany()
             .HasForeignKey(envelope => new { envelope.TenantId, envelope.CompanyId, envelope.WorkforceBudgetId })
@@ -141,12 +137,6 @@ public sealed class PositionEnvelopeConfiguration : IEntityTypeConfiguration<Pos
             .WithMany()
             .HasForeignKey(envelope => new { envelope.TenantId, envelope.CompanyId, envelope.PositionId })
             .HasPrincipalKey(position => new { position.TenantId, position.CompanyId, position.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Branch>()
-            .WithMany()
-            .HasForeignKey(envelope => new { envelope.TenantId, envelope.CompanyId, envelope.BranchId })
-            .HasPrincipalKey(branch => new { branch.TenantId, branch.CompanyId, branch.Id })
-            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Department>()
             .WithMany()

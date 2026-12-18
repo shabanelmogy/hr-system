@@ -20,7 +20,7 @@ namespace ErpSystem.Modules.HR.Tests;
 public sealed class OrganizationalStructureManagementTests
 {
     [Fact]
-    public async Task CompanyScopedDirectory_FailsClosedAndIsolatesBranches()
+    public async Task CompanyScopedDirectory_FailsClosedAndIsolatesDepartments()
     {
         var options = new DbContextOptionsBuilder<HrDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
@@ -28,21 +28,21 @@ public sealed class OrganizationalStructureManagementTests
 
         await using (var first = CreateContext(options, "tenant-1", 11))
         {
-            first.Branches.Add(new Branch("HQ", "Cairo", "القاهرة", "Africa/Cairo", new DateOnly(2026, 1, 1)) { TenantId = "tenant-1", CompanyId = 11 });
+            first.Departments.Add(new Department(1, "DEP", "Cairo", "القاهرة") { TenantId = "tenant-1", CompanyId = 11 });
             await first.SaveChangesAsync();
         }
 
         await using (var second = CreateContext(options, "tenant-1", 22))
         {
-            second.Branches.Add(new Branch("HQ", "Alexandria", "الإسكندرية", "Africa/Cairo", new DateOnly(2026, 1, 1)) { TenantId = "tenant-1", CompanyId = 22 });
+            second.Departments.Add(new Department(1, "DEP", "Alexandria", "الإسكندرية") { TenantId = "tenant-1", CompanyId = 22 });
             await second.SaveChangesAsync();
-            var visible = await second.Branches.AsNoTracking().SingleAsync();
+            var visible = await second.Departments.AsNoTracking().SingleAsync();
             Assert.Equal(22, visible.CompanyId);
             Assert.Equal("Alexandria", visible.NameEn);
         }
 
         await using var withoutCompany = CreateContext(options, "tenant-1", null);
-        Assert.Empty(await withoutCompany.Branches.AsNoTracking().ToListAsync());
+        Assert.Empty(await withoutCompany.Departments.AsNoTracking().ToListAsync());
     }
 
     [Fact]
@@ -53,7 +53,9 @@ public sealed class OrganizationalStructureManagementTests
             .Options;
         using var context = CreateContext(options, "tenant-1", 11);
 
-        AssertCompositeForeignKey<Department, Branch>(context, "TenantId", "CompanyId", "BranchId");
+        Assert.NotNull(context.Model.FindEntityType(typeof(Department))!.FindProperty(nameof(Department.BranchId)));
+        Assert.Null(context.Model.FindEntityType("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch"));
+        AssertCompositeForeignKey<Department, Department>(context, "TenantId", "CompanyId", "ParentDepartmentId");
         AssertCompositeForeignKey<Department, Department>(context, "TenantId", "CompanyId", "ParentDepartmentId");
         AssertCompositeForeignKey<Division, Department>(context, "TenantId", "CompanyId", "DepartmentId");
         AssertCompositeForeignKey<Position, Division>(context, "TenantId", "CompanyId", "DivisionId");
@@ -141,6 +143,7 @@ public sealed class OrganizationalStructureManagementTests
             context,
             actor,
             new TestAccountingCurrencyCatalog("EGP", "USD"),
+            new StubBranchDirectory(),
             TimeProvider.System,
             new NoOpScheduler());
         var buildPageQuery = typeof(OrganizationalStructureManagement).GetMethod(
@@ -162,8 +165,14 @@ public sealed class OrganizationalStructureManagementTests
                 SortBy = "parent",
                 SortDirection = "desc"
             };
+            IReadOnlyCollection<int>? branchIds = resource is
+                OrganizationalResources.Departments or
+                OrganizationalResources.Divisions or
+                OrganizationalResources.Positions
+                ? [1]
+                : null;
             var query = Assert.IsAssignableFrom<IQueryable<OrganizationalStructureItem>>(
-                buildPageQuery.Invoke(management, [request]));
+                buildPageQuery.Invoke(management, [request, resource, branchIds]));
 
             var sql = query.Skip(0).Take(10).ToQueryString();
 
@@ -253,6 +262,7 @@ public sealed class OrganizationalStructureManagementTests
             context,
             actor,
             new TestAccountingCurrencyCatalog("EGP", "USD"),
+            new StubBranchDirectory(),
             TimeProvider.System,
             new NoOpScheduler());
 
@@ -266,27 +276,10 @@ public sealed class OrganizationalStructureManagementTests
     }
 
     [Fact]
-    public async Task UpdateAsync_Branch_WorksCorrectly()
+    public void Branch_IsNotAnOrganizationalStructureResource()
     {
-        var options = new DbContextOptionsBuilder<HrDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
-            .Options;
-        await using var context = CreateContext(options, "tenant-1", 11);
-        var actor = new TestCurrentActor("tenant-1", 11);
-        var management = new OrganizationalStructureManagement(
-            context,
-            actor,
-            new TestAccountingCurrencyCatalog("EGP", "USD"),
-            TimeProvider.System,
-            new NoOpScheduler());
-
-        var createResult = await management.CreateAsync("branches", new OrganizationalStructureMutation(
-            "BR1", "Main Branch", "الفرع الرئيسي"), CancellationToken.None);
-        Assert.True(createResult.IsSuccess);
-
-        var updateResult = await management.UpdateAsync("branches", createResult.Value.Id, new OrganizationalStructureMutation(
-            "BR1", "Main Branch Updated", "الفرع الرئيسي محدث"), CancellationToken.None);
-        Assert.True(updateResult.IsSuccess);
+        Assert.False(OrganizationalResources.IsSupported("branches"));
+        Assert.DoesNotContain("branches", OrganizationalResources.All);
     }
 
     [Fact]
@@ -302,6 +295,7 @@ public sealed class OrganizationalStructureManagementTests
             context,
             actor,
             catalog,
+            new StubBranchDirectory(),
             TimeProvider.System,
             new NoOpScheduler());
 

@@ -6,13 +6,14 @@ business scope.
 ## FOLLOW-035 — Operational branch close and reopen
 
 - Source: [Company Admin parity B1](../business/web-angular-migration/COMPANY_ADMIN_PARITY_2026-11-13.md).
-  HR Branch has operational Close and Reopen domain methods. The existing
-  organizational-structure controller exposes archival lifecycle and update,
-  and its mutation contract does not carry an operational closure date.
-- Owner: HR API + Company Administration clients. Status: Open.
-  Revisit when an operational close/reopen API slice defines permissions,
-  dependent-record behavior and concurrency. The B1 screens use archive and
-  restore as separate existing operations.
+  HR Branch previously lacked operational Close and Reopen endpoints on the legacy
+  organizational-structure controller.
+- Owner: Platform API (`BranchesController`). Status: Closed (2026-12-18, Slice S1 `platform-branches`).
+  Platform `BranchesController` exposes `POST /api/v1/branches/{id}/close` and
+  `POST /api/v1/branches/{id}/reopen` under `Branches:Edit` (`CloseBranchCommand` /
+  `ReopenBranchCommand`, enforcing `ClosedOn >= OpenedOn` and unique headquarters
+  rules), verified in `PlatformBranchTests`, `web-angular`, and `mobile-react`
+  contracts (`branchEndpoints.close`, `branchEndpoints.reopen`).
 
 ## FOLLOW-034 — Native permission catalog baseline mismatch
 

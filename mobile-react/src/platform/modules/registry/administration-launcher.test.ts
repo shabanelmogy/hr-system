@@ -1,6 +1,6 @@
 import { ROUTES } from '@/src/core/constants/routes';
 import { getAdministrationModule } from './administration-launcher';
-jest.mock('@/src/platform/auth', () => ({ permissions: { ViewUsers: 'Users:View' } }));
+jest.mock('@/src/platform/auth', () => ({ permissions: { ViewUsers: 'Users:View', ViewBranches: 'Branches:View' } }));
 const t = (key: string) => key;
 it('omits empty Administration and excludes Users without its exact grant', () => {
   expect(getAdministrationModule(() => false, () => false, t)).toBeNull();
@@ -21,10 +21,9 @@ it('recomputes translated labels and visibility without retaining company grants
   expect(second?.submodules[0].name).toBe('ar:navigation.settings');
 });
 
-it('requires HR Basic Data entitlement and the view grant for the moved Branches tile', () => {
+it('exposes the Branches tile via Platform Branches:View without requiring HR entitlement', () => {
   const canAccess = (path: string) => path === ROUTES.administration.branches;
-  expect(getAdministrationModule(canAccess, () => true, t, false)).toBeNull();
-  expect(getAdministrationModule(canAccess, () => false, t, true)).toBeNull();
-  expect(getAdministrationModule(canAccess, () => true, t, true)?.submodules[0]?.entryPath)
+  expect(getAdministrationModule(canAccess, () => false, t)).toBeNull();
+  expect(getAdministrationModule(canAccess, perm => perm === 'Branches:View', t)?.submodules[0]?.entryPath)
     .toBe(ROUTES.administration.branches);
 });

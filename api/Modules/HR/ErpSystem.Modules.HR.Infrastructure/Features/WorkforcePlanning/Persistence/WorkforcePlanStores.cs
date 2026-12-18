@@ -5,6 +5,7 @@ using ErpSystem.Modules.HR.Application.Features.WorkforcePlanning.Queries;
 using ErpSystem.Modules.Accounting.Contracts;
 using ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities;
 using ErpSystem.Modules.HR.Domain.WorkforcePlanning.Enums;
+using ErpSystem.Modules.Platform.Contracts.Branches;
 
 namespace ErpSystem.Modules.HR.Infrastructure.Features.WorkforcePlanning.Persistence;
 
@@ -141,6 +142,7 @@ public sealed class WorkforcePlanReadStore(HrDbContext context) : IWorkforcePlan
 public sealed class WorkforcePlanWriteStore(
     HrDbContext context,
     IFiscalYearPlanningSource fiscalYears,
+    IBranchDirectory branchDirectory,
     ICurrentActor currentActor) : IWorkforcePlanWriteStore
 {
     public void Add(WorkforcePlan plan) => context.WorkforcePlans.Add(plan);
@@ -174,7 +176,7 @@ public sealed class WorkforcePlanWriteStore(
             .FirstOrDefaultAsync(cancellationToken);
 
     public Task<bool> IsBranchAvailableAsync(int branchId, CancellationToken cancellationToken) =>
-        context.Branches.AsNoTracking().AnyAsync(branch => branch.Id == branchId && branch.IsActive && !branch.IsDeleted, cancellationToken);
+        branchDirectory.IsActiveAsync(branchId, cancellationToken);
 
     public Task<int> GetBaselineHeadcountAsync(int positionId, int? branchId, DateOnly asOfDate, CancellationToken cancellationToken)
     {

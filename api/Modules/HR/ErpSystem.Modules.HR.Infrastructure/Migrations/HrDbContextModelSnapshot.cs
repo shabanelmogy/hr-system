@@ -18,7 +18,7 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("hr")
-                .HasAnnotation("ProductVersion", "10.0.9")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1025,7 +1025,7 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                     b.ToTable("EmployeeContracts", "hr");
                 });
 
-            modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", b =>
+            modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.BranchManagerAssignment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1033,13 +1033,8 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("BranchCode")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateOnly?>("ClosedOn")
-                        .HasColumnType("date");
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
 
                     b.Property<int>("CompanyId")
                         .IsConcurrencyToken()
@@ -1065,38 +1060,11 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                     b.Property<DateTime?>("DeletedOn")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(254)
-                        .HasColumnType("nvarchar(254)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsHeadquarters")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ManagerId")
+                    b.Property<int?>("ManagerEmployeeId")
                         .HasColumnType("int");
-
-                    b.Property<string>("NameAr")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("NameEn")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<DateOnly>("OpenedOn")
-                        .HasColumnType("date");
-
-                    b.Property<string>("Phone")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -1109,11 +1077,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
-
-                    b.Property<string>("TimeZoneId")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(max)");
@@ -1130,16 +1093,12 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "CompanyId");
 
-                    b.HasIndex("TenantId", "CompanyId", "BranchCode")
+                    b.HasIndex("TenantId", "CompanyId", "BranchId")
                         .IsUnique();
 
-                    b.HasIndex("TenantId", "CompanyId", "NameAr")
-                        .IsUnique();
+                    b.HasIndex("TenantId", "CompanyId", "ManagerEmployeeId");
 
-                    b.HasIndex("TenantId", "CompanyId", "NameEn")
-                        .IsUnique();
-
-                    b.ToTable("Branches", "hr");
+                    b.ToTable("BranchManagerAssignments", "hr");
                 });
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.CostCenter", b =>
@@ -4818,15 +4777,7 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                         .HasPrincipalKey("TenantId", "CompanyId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", "Branch")
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "BranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("AttendanceAgent");
-
-                    b.Navigation("Branch");
                 });
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.Attendance.Devices.Entities.DeviceCredential", b =>
@@ -4897,6 +4848,17 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.BranchManagerAssignment", b =>
+                {
+                    b.HasOne("ErpSystem.Modules.HR.Domain.Employees.Entities.Employee", "ManagerEmployee")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId", "ManagerEmployeeId")
+                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ManagerEmployee");
+                });
+
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.CostCenter", b =>
                 {
                     b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.CostCenter", "ParentCostCenter")
@@ -4910,19 +4872,11 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Department", b =>
                 {
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", "Branch")
-                        .WithMany("Departments")
-                        .HasForeignKey("TenantId", "CompanyId", "BranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Department", "ParentDepartment")
                         .WithMany("ChildDepartments")
                         .HasForeignKey("TenantId", "CompanyId", "ParentDepartmentId")
                         .HasPrincipalKey("TenantId", "CompanyId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Branch");
 
                     b.Navigation("ParentDepartment");
                 });
@@ -5191,13 +5145,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.Recruitment.Entities.JobOffer", b =>
                 {
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", "Branch")
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "BranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Department", "Department")
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "DepartmentId")
@@ -5225,8 +5172,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Branch");
-
                     b.Navigation("Department");
 
                     b.Navigation("Division");
@@ -5248,13 +5193,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.Recruitment.Entities.JobOpening", b =>
                 {
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", "Branch")
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "BranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Department", "Department")
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "DepartmentId")
@@ -5282,8 +5220,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Branch");
-
                     b.Navigation("Department");
 
                     b.Navigation("Division");
@@ -5307,13 +5243,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.Recruitment.Entities.JobRequisition", b =>
                 {
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", "Branch")
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "BranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Department", "Department")
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "DepartmentId")
@@ -5346,8 +5275,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                         .HasPrincipalKey("TenantId", "CompanyId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("Branch");
-
                     b.Navigation("Department");
 
                     b.Navigation("Division");
@@ -5369,12 +5296,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities.PositionEnvelope", b =>
                 {
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "BranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Department", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "DepartmentId")
@@ -5447,12 +5368,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities.WorkforceBudgetLine", b =>
                 {
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "BranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Department", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "DepartmentId")
@@ -5526,12 +5441,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "TargetBranchId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities.WorkforcePlan", "WorkforcePlan")
                         .WithMany("Lines")
                         .HasForeignKey("TenantId", "CompanyId", "WorkforcePlanId")
@@ -5575,11 +5484,6 @@ namespace ErpSystem.Modules.HR.Infrastructure.Migrations
                     b.Navigation("Assignments");
 
                     b.Navigation("Contracts");
-                });
-
-            modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch", b =>
-                {
-                    b.Navigation("Departments");
                 });
 
             modelBuilder.Entity("ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.CostCenter", b =>

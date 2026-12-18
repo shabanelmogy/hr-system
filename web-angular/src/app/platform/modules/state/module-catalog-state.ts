@@ -6,6 +6,7 @@ import { ModuleCatalogService } from '../services/module-catalog-service';
 import { knownModules } from '../presentation/module-registry';
 import { tenantWorkspaceAllowed } from '../presentation/module-access';
 import { administrationModule } from '../presentation/administration-module';
+import { branchesAllowed } from '../../branches/policy.public-api';
 import { LocalizationRuntime } from '../../localization/public-api';
 @Injectable()
 export class ModuleCatalogState {
@@ -35,19 +36,7 @@ export class ModuleCatalogState {
         }
       : state;
   });
-  readonly branchesVisible = computed(() => {
-    const actor = this.auth.readIdentity();
-    const state = this.read.state();
-    return (
-      !!actor &&
-      actor.permissions.includes('OrganizationalStructure:View') &&
-      state.kind === 'ready' &&
-      state.data.some(
-        (module) =>
-          module.code === 'hr' && module.submodules.some((area) => area.code === 'basic-data'),
-      )
-    );
-  });
+  readonly branchesVisible = computed(() => branchesAllowed(this.auth.readIdentity()));
   readonly crystalReportsVisible = computed(() => {
     const actor = this.auth.readIdentity();
     const state = this.read.state();

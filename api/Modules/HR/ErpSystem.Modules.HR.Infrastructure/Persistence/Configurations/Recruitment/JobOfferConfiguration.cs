@@ -27,6 +27,7 @@ public sealed class JobOfferConfiguration : IEntityTypeConfiguration<JobOffer>
 
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.OfferNumber }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.Status });
+        builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.BranchId });
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.EmploymentApplicationId })
             .HasFilter("[Status] IN (1, 2, 3, 7, 8)")
             .IsUnique();
@@ -41,12 +42,6 @@ public sealed class JobOfferConfiguration : IEntityTypeConfiguration<JobOffer>
             .WithMany()
             .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.PositionId })
             .HasPrincipalKey(p => new { p.TenantId, p.CompanyId, p.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Branch)
-            .WithMany()
-            .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.BranchId })
-            .HasPrincipalKey(b => new { b.TenantId, b.CompanyId, b.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Department)

@@ -24,7 +24,7 @@ import {
 } from '../../platform/system-audit/policy.public-api';
 import { tenantAdminsGuard } from '../../platform/tenant-admins/policy.public-api';
 import { usersGuard, usersReadAllowed } from '../../platform/users/policy.public-api';
-import { branchesGuard } from '../../modules/hr/branches/policy.public-api';
+import { branchesGuard } from '../../platform/branches/policy.public-api';
 import {
   fileManagerAllowed,
   fileManagerGuard,
@@ -597,7 +597,7 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
       canDeactivate: [unsavedNavigationGuard],
       data: { workspaceLayout: 'fill' },
       loadComponent: () =>
-        import('../../modules/hr/branches/public-api').then((module) => module.BranchesPage),
+        import('../../platform/branches/public-api').then((module) => module.BranchesPage),
     },
     {
       path: 'administration/email-templates',

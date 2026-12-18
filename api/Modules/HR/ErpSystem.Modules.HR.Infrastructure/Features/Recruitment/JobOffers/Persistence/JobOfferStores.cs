@@ -4,12 +4,15 @@ using ErpSystem.Modules.HR.Application.Features.Recruitment.JobOffers.Abstractio
 using ErpSystem.Modules.HR.Domain.Recruitment.Entities;
 using ErpSystem.Modules.HR.Domain.Recruitment.Enums;
 using ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities;
+using ErpSystem.Modules.HR.Infrastructure.Features;
+using ErpSystem.Modules.Platform.Contracts.Branches;
 
 namespace ErpSystem.Modules.HR.Infrastructure.Features.Recruitment.JobOffers.Persistence;
 
 public sealed class JobOfferReadStore(
     HrDbContext context,
-    TypeAdapterConfig mappingConfig) : IJobOfferReadStore
+    TypeAdapterConfig mappingConfig,
+    IBranchDirectory branchDirectory) : IJobOfferReadStore
 {
     public async Task<PageResponse<JobOfferDto>> GetPageAsync(
         int pageNumber,
@@ -36,6 +39,19 @@ public sealed class JobOfferReadStore(
             .ToListAsync(cancellationToken);
 
         items = await AttachHistoryAsync(items, cancellationToken);
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(
+            branchDirectory,
+            items.Select(x => x.BranchId),
+            cancellationToken);
+        if (branches.Count > 0)
+        {
+            items = items
+                .Select(item => branches.TryGetValue(item.BranchId, out var branch)
+                    ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+                    : item)
+                .ToList();
+        }
+
         return new PageResponse<JobOfferDto>(items, new MetaData
         {
             CurrentPage = pageNumber,
@@ -54,6 +70,10 @@ public sealed class JobOfferReadStore(
             .FirstOrDefaultAsync(cancellationToken);
         if (item is null)
             return null;
+
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(branchDirectory, [item.BranchId], cancellationToken);
+        if (branches.TryGetValue(item.BranchId, out var branch))
+            item = item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr };
 
         var history = await context.JobOfferApprovalHistory.AsNoTracking()
             .Where(entry => entry.JobOfferId == id)

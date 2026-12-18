@@ -36,7 +36,7 @@ public sealed class AttendanceDeviceConcurrencyTests
         context.Entry(device).State = EntityState.Unchanged;
         var config = new TypeAdapterConfig();
         new AttendanceDeviceMapping().Register(config);
-        var store = new AttendanceDeviceStore(context, new Mapper(config));
+        var store = new AttendanceDeviceStore(context, new Mapper(config), new StubBranchDirectory());
         var supplied = new byte[] { 9, 8, 7, 6 };
 
         store.ApplyRowVersion(device, Convert.ToBase64String(supplied));

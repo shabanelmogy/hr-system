@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "versions": {
     "web": "d2fbac590d91bb3697077bb3b5f7e8bbc2795ad4d494b17ca2b94e1e61d4eba4",
-    "mobile": "335bc8ed65821be55c6cd4f551695c1a5175e2d18c486cbaa517cfc7b061cc3d"
+    "mobile": "11c891c7495e327affb9baebbed7152f39822e5404bace6dd707938c2e406612"
   },
   "sources": [
     {
@@ -16155,6 +16155,13 @@
           "key": "roleManagement.permissionModules.books",
           "en": "Accounting books",
           "ar": "الدفاتر المحاسبية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "roleManagement.permissionModules.branches",
+          "en": "Branches",
+          "ar": "الفروع",
           "scope": "company",
           "systemPermissions": null
         },

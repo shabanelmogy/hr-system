@@ -11,20 +11,6 @@ public sealed class HrDomainHardeningTests
     private static readonly DateTime UtcNow = new(2026, 8, 11, 10, 0, 0, DateTimeKind.Utc);
 
     [Fact]
-    public void Branch_CannotCloseBeforeOpening()
-    {
-        var branch = new Branch(
-            "CAI",
-            "Cairo",
-            "Cairo",
-            "Africa/Cairo",
-            new DateOnly(2026, 1, 1));
-
-        Assert.Throws<DomainRuleException>(() =>
-            branch.Close(new DateOnly(2025, 12, 31)));
-    }
-
-    [Fact]
     public void Employee_ProtectsLifecycleAndAccountLink()
     {
         var employee = new Employee(

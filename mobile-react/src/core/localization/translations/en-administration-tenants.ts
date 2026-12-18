@@ -471,6 +471,7 @@ export const enAdministrationTenants = {
       attendanceDevices: 'Attendance devices',
       backups: 'Backups',
       books: 'Accounting books',
+      branches: 'Branches',
       candidates: 'Candidates',
       categories: 'Categories',
       countries: 'Countries',

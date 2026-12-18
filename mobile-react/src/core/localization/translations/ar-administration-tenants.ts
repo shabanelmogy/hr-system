@@ -487,6 +487,7 @@ export const arAdministrationTenants = {
       attendanceDevices: 'أجهزة الحضور',
       backups: 'النسخ الاحتياطية',
       books: 'الدفاتر المحاسبية',
+      branches: 'الفروع',
       candidates: 'المرشحون',
       categories: 'التصنيفات',
       countries: 'الدول',

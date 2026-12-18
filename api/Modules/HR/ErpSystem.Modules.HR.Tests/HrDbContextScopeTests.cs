@@ -27,7 +27,7 @@ public sealed class HrDbContextScopeTests
     public async Task SaveChangesAsync_RejectsCompanyEntityWhenCurrentCompanyIsMissing()
     {
         await using var context = CreateContext(new TestActor("actor-1", "tenant-1", null));
-        context.Branches.Add(CreateBranch("tenant-1", 42));
+        context.Departments.Add(CreateDepartment("tenant-1", 42));
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             () => context.SaveChangesAsync());
@@ -62,12 +62,12 @@ public sealed class HrDbContextScopeTests
     {
         var databaseName = Guid.NewGuid().ToString("N");
         await using var context = CreateContext(databaseName, new TestActor("actor-1", "tenant-1", 1));
-        var branch = CreateBranch("tenant-1", 1);
-        context.Branches.Add(branch);
+        var department = CreateDepartment("tenant-1", 1);
+        context.Departments.Add(department);
         await context.SaveChangesAsync();
 
-        branch.CompanyId = 2;
-        branch.UpdateContact("updated@example.com", null);
+        department.CompanyId = 2;
+        department.UpdateDetails("Updated", null, null, null);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             () => context.SaveChangesAsync());
@@ -75,7 +75,7 @@ public sealed class HrDbContextScopeTests
         Assert.NotNull(exception);
 
         await using var verification = CreateContext(databaseName, new TestActor("actor-1", "tenant-1", 1));
-        var persisted = await verification.Branches.IgnoreQueryFilters().SingleAsync();
+        var persisted = await verification.Departments.IgnoreQueryFilters().SingleAsync();
         Assert.Equal(1, persisted.CompanyId);
     }
 
@@ -93,9 +93,9 @@ public sealed class HrDbContextScopeTests
         Assert.Equal(ValueGenerated.OnAddOrUpdate, rowVersion.ValueGenerated);
         Assert.True(candidateType.FindProperty(nameof(Candidate.TenantId))!.IsConcurrencyToken);
 
-        var branchType = context.Model.FindEntityType(typeof(Branch))!;
-        Assert.True(branchType.FindProperty(nameof(Branch.TenantId))!.IsConcurrencyToken);
-        Assert.True(branchType.FindProperty(nameof(Branch.CompanyId))!.IsConcurrencyToken);
+        var departmentType = context.Model.FindEntityType(typeof(Department))!;
+        Assert.True(departmentType.FindProperty(nameof(Department.TenantId))!.IsConcurrencyToken);
+        Assert.True(departmentType.FindProperty(nameof(Department.CompanyId))!.IsConcurrencyToken);
 
         var candidate = CreateCandidate("tenant-1");
         context.Candidates.Add(candidate);
@@ -150,8 +150,8 @@ public sealed class HrDbContextScopeTests
             TenantId = tenantId
         };
 
-    private static Branch CreateBranch(string tenantId, int companyId) =>
-        new("HQ", "Headquarters", "المقر", "Africa/Cairo", new DateOnly(2026, 1, 1))
+    private static Department CreateDepartment(string tenantId, int companyId) =>
+        new(1, "DEPT", "Engineering", "الهندسة")
         {
             TenantId = tenantId,
             CompanyId = companyId

@@ -34,7 +34,6 @@ public class Department : CompanyAuditableEntity
     public Department? ParentDepartment { get; private set; }
     public ICollection<Department> ChildDepartments { get; private set; } = [];
     public int? BranchId { get; private set; }
-    public Branch? Branch { get; private set; }
     public bool IsCentralized => !BranchId.HasValue;
     public int? ManagerId { get; private set; }
     public Employee? Manager { get; private set; }

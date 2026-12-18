@@ -148,4 +148,21 @@ describe('Scoped module catalog state', () => {
       ).toBe(true);
     }
   });
+  it('exposes Platform Branches without requiring HR module entitlement', () => {
+    http.expectOne(url).flush(catalogFixture);
+    expect(state.branchesVisible()).toBe(false);
+
+    user.set({ ...sessionFixture, permissions: ['Branches:View'] });
+    TestBed.tick();
+    http.expectOne(url).flush(catalogFixture);
+    expect(state.branchesVisible()).toBe(true);
+    const ready = state.state();
+    expect(ready.kind).toBe('ready');
+    if (ready.kind === 'ready') {
+      const admin = ready.modules.find((module) => module.code === 'administration');
+      expect(admin?.submodules.some((item) => item.entryPath === '/administration/branches')).toBe(
+        true,
+      );
+    }
+  });
 });

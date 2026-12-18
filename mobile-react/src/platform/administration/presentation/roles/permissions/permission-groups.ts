@@ -41,6 +41,7 @@ const screenTranslationKeys: Record<string, string> = {
   ErrorLogSettings: 'errorLogSettings',
   Backups: 'backups',
   Books: 'books',
+  Branches: 'branches',
   Candidates: 'candidates',
   Categories: 'categories',
   CompanyGeographicScope: 'companyGeographicScope',

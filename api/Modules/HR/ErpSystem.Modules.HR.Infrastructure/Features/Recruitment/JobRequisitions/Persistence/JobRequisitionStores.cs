@@ -5,13 +5,16 @@ using ErpSystem.Modules.HR.Domain.Recruitment.Entities;
 using ErpSystem.Modules.HR.Domain.Recruitment.Enums;
 using ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities;
 using ErpSystem.Modules.HR.Domain.WorkforcePlanning.Enums;
+using ErpSystem.Modules.HR.Infrastructure.Features;
+using ErpSystem.Modules.Platform.Contracts.Branches;
 using Microsoft.Extensions.Configuration;
 
 namespace ErpSystem.Modules.HR.Infrastructure.Features.Recruitment.JobRequisitions.Persistence;
 
 public sealed class JobRequisitionReadStore(
     HrDbContext context,
-    TypeAdapterConfig mappingConfig) : IJobRequisitionReadStore
+    TypeAdapterConfig mappingConfig,
+    IBranchDirectory branchDirectory) : IJobRequisitionReadStore
 {
     public async Task<PageResponse<JobRequisitionDto>> GetPageAsync(
         int pageNumber,
@@ -42,6 +45,19 @@ public sealed class JobRequisitionReadStore(
             .ProjectToType<JobRequisitionDto>(mappingConfig)
             .ToListAsync(cancellationToken);
 
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(
+            branchDirectory,
+            items.Select(x => x.BranchId),
+            cancellationToken);
+        if (branches.Count > 0)
+        {
+            items = items
+                .Select(item => branches.TryGetValue(item.BranchId, out var branch)
+                    ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+                    : item)
+                .ToList();
+        }
+
         return new PageResponse<JobRequisitionDto>(items, new MetaData
         {
             CurrentPage = pageNumber,
@@ -52,11 +68,20 @@ public sealed class JobRequisitionReadStore(
         });
     }
 
-    public Task<JobRequisitionDto?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-        context.JobRequisitions.AsNoTracking()
+    public async Task<JobRequisitionDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        var item = await context.JobRequisitions.AsNoTracking()
             .Where(requisition => requisition.Id == id)
             .ProjectToType<JobRequisitionDto>(mappingConfig)
             .FirstOrDefaultAsync(cancellationToken);
+        if (item is null)
+            return null;
+
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(branchDirectory, [item.BranchId], cancellationToken);
+        return branches.TryGetValue(item.BranchId, out var branch)
+            ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+            : item;
+    }
 
     public async Task<PositionHeadcountReadSnapshot?> GetPositionHeadcountAsync(
         int positionId,

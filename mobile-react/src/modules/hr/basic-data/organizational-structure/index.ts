@@ -1,5 +1,4 @@
 export { OrganizationalStructureManagementScreen } from './presentation/screens/OrganizationalStructureManagementScreen';
-export { BranchesScreen } from './presentation/screens/BranchesScreen';
 export { DepartmentsScreen } from './presentation/screens/DepartmentsScreen';
 export { DivisionsScreen } from './presentation/screens/DivisionsScreen';
 export { JobTitlesScreen } from './presentation/screens/JobTitlesScreen';

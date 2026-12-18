@@ -67,7 +67,7 @@ export const routePolicies: readonly RoutePolicy[] = [
     permissions: [permissions.ViewOfflineOperations],
   },
   { path: ROUTES.administration.roles, permissions: [permissions.ViewRoles] },
-  { path: ROUTES.administration.branches, permissions: [permissions.ViewOrganizationalStructure] },
+  { path: ROUTES.administration.branches, permissions: [permissions.ViewBranches] },
   { path: ROUTES.emailTemplates, permissions: [permissions.ViewCompanyEmailTemplates] },
   { path: ROUTES.messageLogs, permissions: [permissions.ViewMessageLogs] },
   { path: ROUTES.administration.companyLocalizations, permissions: [permissions.ViewCompanyLocalizations] },
@@ -100,8 +100,8 @@ export const routePolicies: readonly RoutePolicy[] = [
     path: ROUTES.basicData.organizationalStructureManagement,
     permissions: [permissions.ViewOrganizationalStructure],
   },
+  { path: ROUTES.basicData.organizationalStructureBranches, permissions: [permissions.ViewBranches] },
   ...[
-    ROUTES.basicData.organizationalStructureBranches,
     ROUTES.basicData.organizationalStructureDepartments,
     ROUTES.basicData.organizationalStructureDivisions,
     ROUTES.basicData.organizationalStructureJobTitles,

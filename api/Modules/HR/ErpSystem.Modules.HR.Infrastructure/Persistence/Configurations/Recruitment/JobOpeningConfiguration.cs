@@ -18,6 +18,7 @@ public sealed class JobOpeningConfiguration : IEntityTypeConfiguration<JobOpenin
 
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.OpeningNumber }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.Status });
+        builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.BranchId });
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.JobRequisitionId });
 
         builder.HasOne(x => x.JobRequisition)
@@ -30,12 +31,6 @@ public sealed class JobOpeningConfiguration : IEntityTypeConfiguration<JobOpenin
             .WithMany()
             .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.PositionId })
             .HasPrincipalKey(p => new { p.TenantId, p.CompanyId, p.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Branch)
-            .WithMany()
-            .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.BranchId })
-            .HasPrincipalKey(b => new { b.TenantId, b.CompanyId, b.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Department)

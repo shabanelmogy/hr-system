@@ -168,7 +168,7 @@ separate plan.
 | F-01 | High | Phase 00 found transitional HR Currency ownership conflicting with long-term Finance ownership | D-020 clean rebaseline: Accounting owns Currency from `InitialAccounting`; HR never persists a writable master |
 | F-02 | High | Plan had functional currency/primary book but no explicit company policy holder | D-021: `AccountingCompanySettings` singleton |
 | F-03 | High | Long-term Link Account design names source masters that do not exist | D-022: enable typed source only when real Contract exists; company-purpose default works now |
-| F-04 | Medium | Accounting architecture attributed Branch ownership to Platform | corrected to HR Branch/CostCenter ownership |
+| F-04 | Medium | Accounting architecture attributed Branch ownership to Platform | Initially aligned to legacy HR ownership; **superseded at S1 closure (`ADR-009`)**: `Branch` is now owned by Platform (`platform.Branches`, `IBranchDirectory`), while `CostCenter` remains in HR until moved to Accounting |
 | F-05 | Medium | Web AGENTS had absolute G0–G4-before-code wording | corrected to bounded slice authorization rule |
 | F-06 | Medium | Original scaffold lifecycle implied recipe registration only after runtime | system workflow corrected: Phase 00 contracts/manifest/recipe are registered before coding |
 | F-07 | High | Initial Phase 01 review proved create/update but did not enumerate lifecycle evidence per mutable entity | fixed with archive/restore/status/dependency guards, entity completion matrix, generated future-module quality gate and architecture tests |

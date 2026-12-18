@@ -28,13 +28,6 @@ public sealed class DepartmentConfiguration : IEntityTypeConfiguration<Departmen
             .HasFilter("[BranchId] IS NULL");
         builder.HasAlternateKey(x => new { x.TenantId, x.CompanyId, x.Id });
 
-        builder.HasOne(x => x.Branch)
-            .WithMany(x => x.Departments)
-            .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.BranchId })
-            .HasPrincipalKey(x => new { x.TenantId, x.CompanyId, x.Id })
-            .IsRequired(false)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasOne(x => x.ParentDepartment)
             .WithMany(x => x.ChildDepartments)
             .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.ParentDepartmentId })

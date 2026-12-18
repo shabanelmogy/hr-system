@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { applyApiFieldErrors, toFormErrorMap, useZodForm } from '@/src/core/validation';
 import { useFiscalYear, useFiscalYearLookup } from '@/src/modules/accounting';
 import { useOrganizationalLookup } from '@/src/modules/hr/basic-data';
+import { useBranchLookup } from '@/src/platform/tenant-administration';
 import { AppButton, AppCard, AppForm, AppFormSection, AppIconButton, AppSelectField, AppStatusBadge, AppText, AppTextField, type AppSelectOption } from '@/src/shared/components';
 import { useAppTheme } from '@/src/core/theme';
 import { createWorkforcePlanSchema } from '../validation/workforce-plan-schema';
@@ -75,7 +76,7 @@ export function WorkforcePlanForm({ item, revisions, mode, loading, detailLoadin
   const fiscalYearId = useWatch({ control: form.control, name: 'fiscalYearId' });
   const fiscalYears = useFiscalYearLookup();
   const positionsLookup = useOrganizationalLookup('positions', undefined, true);
-  const branchesLookup = useOrganizationalLookup('branches', undefined, true);
+  const branchesLookup = useBranchLookup(true);
   const fallbackFiscalYearId = fiscalYears.data?.find(year => year.status === 2)?.id ?? fiscalYears.data?.find(year => year.status === 1)?.id ?? 0;
   const fiscalYear = useFiscalYear(fiscalYearId || fallbackFiscalYearId || null, Boolean(fiscalYearId || fallbackFiscalYearId));
   const isArabic = i18n.language.startsWith('ar');

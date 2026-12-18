@@ -18,7 +18,6 @@ public sealed class AttendanceDevice : CompanyAuditableEntity
     public AttendanceAgent? AttendanceAgent { get; set; }
     // User-selected association, not an authentication scope or token claim.
     public int? BranchId { get; set; }
-    public ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities.Branch? Branch { get; set; }
     public DateTime? LastSeenAtUtc { get; set; }
     public DateTime? LastPullAtUtc { get; set; }
     public DeviceCredential? Credential { get; set; }

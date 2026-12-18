@@ -1,13 +1,17 @@
 using ErpSystem.BuildingBlocks.Application.Common.Paginations;
 using ErpSystem.Modules.HR.Application.Features.Attendance.Devices.Contracts;
 using ErpSystem.Modules.HR.Domain.Attendance.Devices.Entities;
+using ErpSystem.Modules.Platform.Contracts.Branches;
 using Mapster;
 using MapsterMapper;
 
 namespace ErpSystem.Modules.HR.Infrastructure.Features.Attendance.Devices.Persistence;
 
 /// <summary>Scoped persistence questions only. CQRS handlers own mutations, audit and scheduling.</summary>
-public sealed class AttendanceDeviceStore(HrDbContext context, IMapper mapper)
+public sealed class AttendanceDeviceStore(
+    HrDbContext context,
+    IMapper mapper,
+    IBranchDirectory branchDirectory)
     : IAttendanceDeviceReadStore, IAttendanceDeviceWriteStore
 {
     public Task<AttendanceDevice?> FindAsync(int id, CancellationToken ct) =>
@@ -15,7 +19,7 @@ public sealed class AttendanceDeviceStore(HrDbContext context, IMapper mapper)
     public Task<bool> NameExistsAsync(string normalizedName, int? exceptId, CancellationToken ct) =>
         context.AttendanceDevices.AnyAsync(x => x.NormalizedName == normalizedName && (!exceptId.HasValue || x.Id != exceptId), ct);
     public Task<bool> BranchIsActiveAsync(int branchId, CancellationToken ct) =>
-        context.Branches.AnyAsync(x => x.Id == branchId && x.IsActive && !x.IsDeleted, ct);
+        branchDirectory.IsActiveAsync(branchId, ct);
     public Task<bool> HasActivePullAsync(int deviceId, CancellationToken ct) =>
         context.DevicePullRuns.AnyAsync(x => x.AttendanceDeviceId == deviceId && (x.Status == "pending" || x.Status == "running"), ct);
     public Task<DevicePullRun?> FindRunByOperationAsync(int deviceId, Guid operationId, CancellationToken ct) =>
@@ -34,24 +38,48 @@ public sealed class AttendanceDeviceStore(HrDbContext context, IMapper mapper)
     public void Add(AttendanceAgent agent) => context.AttendanceAgents.Add(agent);
     public void Add(DevicePullRun run) => context.DevicePullRuns.Add(run);
 
-    public async Task<AttendanceDeviceResponse?> GetDeviceAsync(int id, CancellationToken ct) =>
-        await context.AttendanceDevices.AsNoTracking().Where(x => x.Id == id)
+    public async Task<AttendanceDeviceResponse?> GetDeviceAsync(int id, CancellationToken ct)
+    {
+        var item = await context.AttendanceDevices.AsNoTracking().Where(x => x.Id == id)
             .ProjectToType<AttendanceDeviceResponse>(mapper.Config).FirstOrDefaultAsync(ct);
-    public async Task<IReadOnlyList<AttendanceBranchResponse>> GetBranchesAsync(CancellationToken ct) =>
-        await context.Branches.AsNoTracking().Where(x => x.IsActive && !x.IsDeleted)
-            .OrderBy(x => x.NameEn).ThenBy(x => x.Id)
-            .ProjectToType<AttendanceBranchResponse>(mapper.Config).ToListAsync(ct);
+        if (item is null || !item.BranchId.HasValue)
+            return item;
+
+        var branches = await branchDirectory.GetByIdsAsync([item.BranchId.Value], ct);
+        return branches.TryGetValue(item.BranchId.Value, out var branch)
+            ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+            : item;
+    }
+
+    public async Task<IReadOnlyList<AttendanceBranchResponse>> GetBranchesAsync(CancellationToken ct)
+    {
+        var branches = await branchDirectory.ListActiveAsync(ct);
+        return branches
+            .Select(branch => new AttendanceBranchResponse(branch.Id, branch.NameEn, branch.NameAr, branch.BranchCode))
+            .ToArray();
+    }
     public async Task<IReadOnlyList<AttendanceAgentResponse>> GetAgentsAsync(CancellationToken ct) =>
         await context.AttendanceAgents.AsNoTracking()
             .OrderBy(x => x.Name).ThenBy(x => x.Id)
             .Select(x => new AttendanceAgentResponse(x.Id, x.Name, x.IsActive, x.LastSeenAtUtc, x.Devices.Count))
             .ToListAsync(ct);
-    public Task<PageResponse<AttendanceDeviceResponse>> GetDevicesAsync(int pageNumber, int pageSize, string? search, CancellationToken ct)
+    public async Task<PageResponse<AttendanceDeviceResponse>> GetDevicesAsync(int pageNumber, int pageSize, string? search, CancellationToken ct)
     {
         var query = context.AttendanceDevices.AsNoTracking();
         var term = search?.Trim();
         if (!string.IsNullOrWhiteSpace(term)) query = query.Where(x => x.Name.Contains(term) || x.Host.Contains(term));
-        return PageAsync<AttendanceDevice, AttendanceDeviceResponse>(query.OrderBy(x => x.Name).ThenBy(x => x.Id), pageNumber, pageSize, ct);
+        var page = await PageAsync<AttendanceDevice, AttendanceDeviceResponse>(query.OrderBy(x => x.Name).ThenBy(x => x.Id), pageNumber, pageSize, ct);
+        var branchIds = page.Items.Where(x => x.BranchId.HasValue).Select(x => x.BranchId!.Value).Distinct().ToArray();
+        if (branchIds.Length == 0)
+            return page;
+
+        var branches = await branchDirectory.GetByIdsAsync(branchIds, ct);
+        var enriched = page.Items
+            .Select(item => item.BranchId.HasValue && branches.TryGetValue(item.BranchId.Value, out var branch)
+                ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+                : item)
+            .ToList();
+        return new PageResponse<AttendanceDeviceResponse>(enriched, page.MetaData);
     }
     public Task<PageResponse<RawDeviceUserResponse>> GetUsersAsync(RawDeviceUserPageRequest request, CancellationToken ct)
     {

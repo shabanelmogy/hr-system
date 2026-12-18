@@ -356,8 +356,8 @@
     {
       "id": "mobile-screen-branches",
       "layer": "mobile",
-      "path": "mobile-react/src/modules/hr/basic-data/organizational-structure/presentation/screens/BranchesScreen.tsx",
-      "purpose": "Branches screen composition"
+      "path": "mobile-react/src/platform/tenant-administration/branches/presentation/screens/BranchesScreen.tsx",
+      "purpose": "Platform Branches screen composition (moved from HR per ADR-009)"
     },
     {
       "id": "mobile-screen-departments",

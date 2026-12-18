@@ -105,12 +105,7 @@ export function OrganizationalStructureManagementScreen({ resource }: { resource
       { id: 'nameAr', header: t('organizationalStructure.fields.nameAr'), width: 160, sortable: true, render: (item) => <AppText variant="bodySmall">{item.nameAr}</AppText> },
     ];
 
-    if (resource === 'branches') {
-      cols.push(
-        { id: 'isHeadquarters', header: t('organizationalStructure.fields.headquarters'), width: 120, render: (item) => <AppStatusBadge color={item.isHeadquarters ? theme.colors.success : theme.colors.textMuted} label={item.isHeadquarters ? t('organizationalStructure.yes') : t('organizationalStructure.no')} /> },
-        { id: 'timeZone', header: t('organizationalStructure.fields.timeZone'), width: 130, render: (item) => <AppText variant="bodySmall">{item.timeZoneId ?? '-'}</AppText> },
-      );
-    } else if (resource === 'departments') {
+    if (resource === 'departments') {
       cols.push(
         { id: 'isCentralized', header: t('organizationalStructure.fields.isCentralized'), width: 130, render: (item) => <AppStatusBadge color={item.isCentralized || !item.branchId ? theme.colors.secondary : theme.colors.primary} label={item.isCentralized || !item.branchId ? (isAr ? 'مركزية (عامة)' : 'Centralized') : (isAr ? 'فرعية' : 'Branch-scoped')} /> },
         { id: 'branchName', header: t('organizationalStructure.fields.branch'), width: 140, render: (item) => <AppText variant="bodySmall">{isAr ? item.branchNameAr || (item.isCentralized ? 'كافة الفروع' : '-') : item.branchNameEn || (item.isCentralized ? 'All branches' : '-')}</AppText> },

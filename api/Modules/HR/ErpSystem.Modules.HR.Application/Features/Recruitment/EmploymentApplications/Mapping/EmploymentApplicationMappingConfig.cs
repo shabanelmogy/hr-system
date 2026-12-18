@@ -20,8 +20,6 @@ public sealed class EmploymentApplicationMappingConfig : IRegister
             .Map(destination => destination.PositionTitleAr, source => source.JobOpening.Position.JobTitle.TitleAr)
             .Map(destination => destination.DepartmentNameEn, source => source.JobOpening.Department.NameEn)
             .Map(destination => destination.DepartmentNameAr, source => source.JobOpening.Department.NameAr)
-            .Map(destination => destination.BranchNameEn, source => source.JobOpening.Branch.NameEn)
-            .Map(destination => destination.BranchNameAr, source => source.JobOpening.Branch.NameAr)
             .Map(
                 destination => destination.AverageEvaluationScore,
                 source => source.Interviews

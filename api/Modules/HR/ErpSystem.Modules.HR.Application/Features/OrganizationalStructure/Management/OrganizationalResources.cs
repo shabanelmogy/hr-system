@@ -2,7 +2,6 @@ namespace ErpSystem.Modules.HR.Application.Features.OrganizationalStructure.Mana
 
 public static class OrganizationalResources
 {
-    public const string Branches = "branches";
     public const string Departments = "departments";
     public const string Divisions = "divisions";
     public const string JobTitles = "job-titles";
@@ -13,7 +12,7 @@ public static class OrganizationalResources
 
     public static readonly string[] All =
     [
-        Branches, Departments, Divisions, JobTitles, JobLevels, Positions, JobDescriptions, CostCenters
+        Departments, Divisions, JobTitles, JobLevels, Positions, JobDescriptions, CostCenters
     ];
 
     public static bool IsSupported(string? resource) =>

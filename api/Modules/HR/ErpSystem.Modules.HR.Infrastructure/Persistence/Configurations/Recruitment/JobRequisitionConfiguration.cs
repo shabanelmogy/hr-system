@@ -22,16 +22,17 @@ public sealed class JobRequisitionConfiguration : IEntityTypeConfiguration<JobRe
         builder.Property(x => x.Type)
             .HasDefaultValue(RequisitionType.NewPosition)
             .HasSentinel((RequisitionType)0);
-        builder.Property(x => x.IsBudgeted).HasDefaultValue(true);
-        builder.Property(x => x.BudgetJustification).HasMaxLength(2000);
         builder.Property(x => x.PlanningSource)
             .HasConversion<int>()
             .HasDefaultValue(PlanningSource.Legacy)
             .HasSentinel((PlanningSource)0);
+        builder.Property(x => x.IsBudgeted).HasDefaultValue(true);
+        builder.Property(x => x.BudgetJustification).HasMaxLength(2000);
         builder.Ignore(x => x.ReleasablePositions);
 
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.RequisitionNumber }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.Status });
+        builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.BranchId });
         builder.HasIndex(x => new { x.TenantId, x.CompanyId, x.StaffingRequestId });
 
         builder.HasOne<StaffingRequest>()
@@ -45,12 +46,6 @@ public sealed class JobRequisitionConfiguration : IEntityTypeConfiguration<JobRe
             .WithMany()
             .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.PositionId })
             .HasPrincipalKey(p => new { p.TenantId, p.CompanyId, p.Id })
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Branch)
-            .WithMany()
-            .HasForeignKey(x => new { x.TenantId, x.CompanyId, x.BranchId })
-            .HasPrincipalKey(b => new { b.TenantId, b.CompanyId, b.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Department)

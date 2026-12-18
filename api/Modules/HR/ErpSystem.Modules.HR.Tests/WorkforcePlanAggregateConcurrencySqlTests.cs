@@ -210,7 +210,7 @@ public sealed class WorkforcePlanAggregateConcurrencySqlTests
     }
 
     private static WorkforcePlanWriteStore CreateWriteStore(HrDbContext context) =>
-        new(context, new OpenFiscalYearPlanningSource(), new TestActor());
+        new(context, new OpenFiscalYearPlanningSource(), new StubBranchDirectory(), new TestActor());
 
     private sealed class OpenFiscalYearPlanningSource : IFiscalYearPlanningSource
     {

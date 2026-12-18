@@ -4,12 +4,15 @@ using ErpSystem.Modules.HR.Application.Features.Recruitment.JobOpenings.Abstract
 using ErpSystem.Modules.HR.Domain.OrganizationalStructure.Enums;
 using ErpSystem.Modules.HR.Domain.Recruitment.Entities;
 using ErpSystem.Modules.HR.Domain.Recruitment.Enums;
+using ErpSystem.Modules.HR.Infrastructure.Features;
+using ErpSystem.Modules.Platform.Contracts.Branches;
 
 namespace ErpSystem.Modules.HR.Infrastructure.Features.Recruitment.JobOpenings.Persistence;
 
 public sealed class JobOpeningReadStore(
     HrDbContext context,
-    TypeAdapterConfig mappingConfig) : IJobOpeningReadStore
+    TypeAdapterConfig mappingConfig,
+    IBranchDirectory branchDirectory) : IJobOpeningReadStore
 {
     public async Task<PageResponse<JobOpeningDto>> GetPageAsync(
         int pageNumber,
@@ -41,6 +44,19 @@ public sealed class JobOpeningReadStore(
             .ProjectToType<JobOpeningDto>(mappingConfig)
             .ToListAsync(cancellationToken);
 
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(
+            branchDirectory,
+            items.Select(x => x.BranchId),
+            cancellationToken);
+        if (branches.Count > 0)
+        {
+            items = items
+                .Select(item => branches.TryGetValue(item.BranchId, out var branch)
+                    ? item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr }
+                    : item)
+                .ToList();
+        }
+
         return new PageResponse<JobOpeningDto>(items, new MetaData
         {
             CurrentPage = pageNumber,
@@ -59,6 +75,10 @@ public sealed class JobOpeningReadStore(
             .FirstOrDefaultAsync(cancellationToken);
         if (item is null)
             return null;
+
+        var branches = await BranchDirectoryEnricher.LoadMapAsync(branchDirectory, [item.BranchId], cancellationToken);
+        if (branches.TryGetValue(item.BranchId, out var branch))
+            item = item with { BranchNameEn = branch.NameEn, BranchNameAr = branch.NameAr };
 
         var jobDescription = await context.JobDescriptions.AsNoTracking()
             .Where(description =>

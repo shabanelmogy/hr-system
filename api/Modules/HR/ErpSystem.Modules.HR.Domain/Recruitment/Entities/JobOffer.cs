@@ -51,7 +51,6 @@ public sealed class JobOffer : CompanyAuditableEntity
     public int PositionId { get; private set; }
     public Position Position { get; private set; } = null!;
     public int BranchId { get; private set; }
-    public Branch Branch { get; private set; } = null!;
     public int DepartmentId { get; private set; }
     public Department Department { get; private set; } = null!;
     public int? DivisionId { get; private set; }

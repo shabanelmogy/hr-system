@@ -22,7 +22,7 @@ describe('organizational structure mock data', () => {
   });
 
   it('reports when a dependent lookup is not ready', () => {
-    expect(organizationalStructureMockDependenciesReady('branches', {})).toBe(true);
+    expect(organizationalStructureMockDependenciesReady('job-titles', {})).toBe(true);
     expect(organizationalStructureMockDependenciesReady('positions', {})).toBe(false);
     expect(organizationalStructureMockDependenciesReady('positions', lookups)).toBe(true);
   });

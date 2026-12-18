@@ -32,7 +32,7 @@ public sealed class HrDbContext(
     public DbSet<RawAttendancePunch> RawAttendancePunches => Set<RawAttendancePunch>();
     public DbSet<DevicePullRun> DevicePullRuns => Set<DevicePullRun>();
 
-    public DbSet<Branch> Branches => Set<Branch>();
+    public DbSet<BranchManagerAssignment> BranchManagerAssignments => Set<BranchManagerAssignment>();
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Division> Divisions => Set<Division>();
     public DbSet<JobTitle> JobTitles => Set<JobTitle>();
