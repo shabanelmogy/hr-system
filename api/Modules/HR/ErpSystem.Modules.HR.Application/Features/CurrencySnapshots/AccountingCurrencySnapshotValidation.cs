@@ -15,6 +15,19 @@ public static class HrCurrencySnapshotErrors
         ErrorType.Validation);
 }
 
+public static class HrCostCenterSnapshotErrors
+{
+    public static readonly Error CompanyContextRequired = new(
+        "HR.CostCenter.CompanyContextRequired",
+        "A tenant and company context is required to validate cost center data.",
+        ErrorType.Forbidden);
+
+    public static readonly Error InvalidOrInactive = new(
+        "OrganizationalStructure.InvalidCostCenter",
+        "The selected cost center does not exist or is not active for the current company.",
+        ErrorType.Validation);
+}
+
 public static class AccountingCurrencySnapshotValidation
 {
     public static bool TryGetScope(ICurrentActor actor, out string tenantId, out int companyId)

@@ -101,6 +101,7 @@ export const routePolicies: readonly RoutePolicy[] = [
     permissions: [permissions.ViewOrganizationalStructure],
   },
   { path: ROUTES.basicData.organizationalStructureBranches, permissions: [permissions.ViewBranches] },
+  { path: ROUTES.basicData.organizationalStructureCostCenters, permissions: [permissions.ViewCostCenters] },
   ...[
     ROUTES.basicData.organizationalStructureDepartments,
     ROUTES.basicData.organizationalStructureDivisions,
@@ -108,7 +109,6 @@ export const routePolicies: readonly RoutePolicy[] = [
     ROUTES.basicData.organizationalStructureJobLevels,
     ROUTES.basicData.organizationalStructurePositions,
     ROUTES.basicData.organizationalStructureJobDescriptions,
-    ROUTES.basicData.organizationalStructureCostCenters,
   ].map((path) => ({ path, permissions: [permissions.ViewOrganizationalStructure] as const })),
   {
     path: ROUTES.basicData.geographicalInformation,
@@ -164,6 +164,7 @@ export const routePolicies: readonly RoutePolicy[] = [
   { path: ROUTES.finance.ledgerSetup.fiscalYears, permissions: [permissions.ViewFiscalYears] },
   { path: ROUTES.finance.ledgerSetup.accountingSettings, permissions: [permissions.ViewAccountingSettings] },
   { path: ROUTES.finance.ledgerSetup.currencies, permissions: [permissions.ViewCurrencies] },
+  { path: ROUTES.finance.ledgerSetup.costCenters, permissions: [permissions.ViewCostCenters] },
   { path: ROUTES.finance.ledgerSetup.accounts, permissions: [permissions.ViewAccounts] },
   { path: ROUTES.finance.ledgerSetup.hierarchyLevels, permissions: [permissions.ViewAccountHierarchyLevels] },
   {
@@ -189,6 +190,7 @@ export const routePolicies: readonly RoutePolicy[] = [
     anyOf: [
       { permissions: [permissions.ViewFiscalYears] },
       { permissions: [permissions.ViewCurrencies] },
+      { permissions: [permissions.ViewCostCenters] },
       { permissions: [permissions.ViewAccountingSettings] },
       { permissions: [permissions.ViewAccounts] },
       { permissions: [permissions.ViewAccountHierarchyLevels] },
@@ -208,6 +210,7 @@ export const routePolicies: readonly RoutePolicy[] = [
     anyOf: [
       { permissions: [permissions.ViewFiscalYears] },
       { permissions: [permissions.ViewCurrencies] },
+      { permissions: [permissions.ViewCostCenters] },
       { permissions: [permissions.ViewAccountingSettings] },
       { permissions: [permissions.ViewAccounts] },
       { permissions: [permissions.ViewAccountHierarchyLevels] },

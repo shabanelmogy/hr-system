@@ -71,7 +71,7 @@ scenarios or an explicit `N/A` with a reason.
 
 | Book | Section | SHA-256 |
 | --- | ---: | --- |
-| organizational-structure-master | 1 | `84154c9559ecc3fb6e1577fa9bcd5067b716f24dafe7a2167ddd7efcd9019d47` |
+| organizational-structure-master | 1 | `5d0357c1cbdff74776ad600d81d5ff85f59fce0cbe1113b5d28de2617105c59e` |
 | organizational-structure-master | 2 | `26931a01b24a0247b382048fd3147bf03e6a198eff573f3eedce876b02af1b10` |
 | organizational-structure-master | 5 | `64373031171f20599d152686d589082cb88f6365efbd1a6f9badba308f4fe785` |
 | organizational-structure-master | 8 | `2d14109ce3bb4835c1ac94307acaf5e892e36ded76f27395197546348229812d` |

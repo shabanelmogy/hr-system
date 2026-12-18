@@ -8,11 +8,10 @@ public static class OrganizationalResources
     public const string JobLevels = "job-levels";
     public const string Positions = "positions";
     public const string JobDescriptions = "job-descriptions";
-    public const string CostCenters = "cost-centers";
 
     public static readonly string[] All =
     [
-        Departments, Divisions, JobTitles, JobLevels, Positions, JobDescriptions, CostCenters
+        Departments, Divisions, JobTitles, JobLevels, Positions, JobDescriptions
     ];
 
     public static bool IsSupported(string? resource) =>

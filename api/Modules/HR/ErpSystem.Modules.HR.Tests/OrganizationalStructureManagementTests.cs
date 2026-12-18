@@ -143,6 +143,7 @@ public sealed class OrganizationalStructureManagementTests
             context,
             actor,
             new TestAccountingCurrencyCatalog("EGP", "USD"),
+            new TestAccountingCostCenterCatalog("CC-FIN", "CC-HR"),
             new StubBranchDirectory(),
             TimeProvider.System,
             new NoOpScheduler());
@@ -262,6 +263,7 @@ public sealed class OrganizationalStructureManagementTests
             context,
             actor,
             new TestAccountingCurrencyCatalog("EGP", "USD"),
+            new TestAccountingCostCenterCatalog("CC-FIN"),
             new StubBranchDirectory(),
             TimeProvider.System,
             new NoOpScheduler());
@@ -295,6 +297,7 @@ public sealed class OrganizationalStructureManagementTests
             context,
             actor,
             catalog,
+            new TestAccountingCostCenterCatalog("CC-FIN"),
             new StubBranchDirectory(),
             TimeProvider.System,
             new NoOpScheduler());
@@ -316,6 +319,43 @@ public sealed class OrganizationalStructureManagementTests
     {
         Assert.False(OrganizationalResources.IsSupported("currencies"));
         Assert.DoesNotContain("currencies", OrganizationalResources.All);
+    }
+
+    [Fact]
+    public void CostCenter_IsNotAnOrganizationalStructureResource()
+    {
+        Assert.False(OrganizationalResources.IsSupported("cost-centers"));
+        Assert.DoesNotContain("cost-centers", OrganizationalResources.All);
+    }
+
+    [Fact]
+    public async Task Department_CreateRejectsCostCenterOutsideAccountingCatalog()
+    {
+        var options = new DbContextOptionsBuilder<HrDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
+            .Options;
+        await using var context = CreateContext(options, "tenant-1", 11);
+        var actor = new TestCurrentActor("tenant-1", 11);
+        var costCenterCatalog = new TestAccountingCostCenterCatalog("CC-FIN");
+        var management = new OrganizationalStructureManagement(
+            context,
+            actor,
+            new TestAccountingCurrencyCatalog("USD"),
+            costCenterCatalog,
+            new StubBranchDirectory(),
+            TimeProvider.System,
+            new NoOpScheduler());
+
+        var result = await management.CreateAsync(
+            OrganizationalResources.Departments,
+            new OrganizationalStructureMutation(
+                "DEP-HR", "HR", "الموارد البشرية", CostCenterCode: "CC-MISSING"),
+            CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("OrganizationalStructure.InvalidCostCenter", result.Error.Code);
+        Assert.Equal("tenant-1", costCenterCatalog.LastTenantId);
+        Assert.Equal(11, costCenterCatalog.LastCompanyId);
     }
 
     private static void AssertCompositeForeignKey<TDependent, TPrincipal>(

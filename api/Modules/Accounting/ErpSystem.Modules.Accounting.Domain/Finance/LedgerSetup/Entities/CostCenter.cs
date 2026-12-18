@@ -1,11 +1,10 @@
 using ErpSystem.BuildingBlocks.Domain.Entities;
 using ErpSystem.BuildingBlocks.Domain.Exceptions;
-using ErpSystem.Modules.HR.Domain.Employees.Entities;
 using static ErpSystem.BuildingBlocks.Domain.Guards.DomainGuard;
 
-namespace ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities;
+namespace ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities;
 
-public class CostCenter : CompanyAuditableEntity
+public sealed class CostCenter : CompanyAuditableEntity
 {
     private CostCenter()
     {
@@ -31,7 +30,6 @@ public class CostCenter : CompanyAuditableEntity
     public CostCenter? ParentCostCenter { get; private set; }
     public ICollection<CostCenter> ChildCostCenters { get; private set; } = [];
     public int? ManagerId { get; private set; }
-    public Employee? Manager { get; private set; }
 
     public void UpdateIdentity(string costCenterCode, string nameEn, string nameAr)
     {
@@ -56,7 +54,7 @@ public class CostCenter : CompanyAuditableEntity
         if (Id > 0 && parentId == Id)
         {
             throw new DomainRuleException(
-                "Organization.CostCenter.RecursiveHierarchy",
+                "CostCenters.RecursiveHierarchy",
                 "A cost center cannot be its own parent.");
         }
 

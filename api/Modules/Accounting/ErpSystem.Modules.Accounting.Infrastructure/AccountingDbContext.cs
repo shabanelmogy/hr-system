@@ -81,6 +81,8 @@ public sealed class AccountingDbContext : DbContext, IAccountingUnitOfWork
 
     public DbSet<PostingProfile> PostingProfiles => Set<PostingProfile>();
 
+    public DbSet<CostCenter> CostCenters => Set<CostCenter>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

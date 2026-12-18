@@ -108,6 +108,12 @@ const breadcrumbsByPath: Record<string, readonly BreadcrumbItem[]> = {
     ledgerSetupItem,
     { key: 'currencies', labelKey: 'currencies.title' },
   ],
+  [ROUTES.finance.ledgerSetup.costCenters]: [
+    homeItem,
+    financeItem,
+    ledgerSetupItem,
+    { key: 'cost-centers', labelKey: 'organizationalStructure.resources.cost-centers' },
+  ],
   [ROUTES.workforcePlanning.index]: [homeItem, workforcePlanningItem],
   [ROUTES.workforcePlanning.plans]: [homeItem, workforcePlanningItem, { key: 'workforce-plans', labelKey: 'workforcePlanning.plans' }],
   [ROUTES.workforcePlanning.budgets]: [homeItem, workforcePlanningItem, { key: 'workforce-budgets', labelKey: 'workforcePlanning.budgets' }],

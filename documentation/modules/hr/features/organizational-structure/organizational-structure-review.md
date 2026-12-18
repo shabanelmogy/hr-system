@@ -8,13 +8,19 @@ existing HR domain split instead of copying Odoo's single `hr.job` aggregate.
 
 ## 1. Scope and ownership
 
-The feature manages Branch, Department, Division, JobTitle, JobLevel, Position,
-JobDescription, and CostCenter under the current tenant and company. TenantId and CompanyId
+The feature manages Department, Division, JobTitle, JobLevel, Position, and
+JobDescription under the current tenant and company (ownership update: `Branch`
+moved to Platform in `platform-branches` S1/`ADR-009`, and `CostCenter` moved to
+Accounting under `acc.CostCenters` / `/api/v1/cost-centers` / `CostCenters:*`
+with `web-next` cutover excluded per `D-011`). TenantId and CompanyId
 are trusted from `ICurrentActor`/`HrDbContext`; clients never submit
 scope values. The API route is `/api/v1/organizational-structure/{resource}`.
-The browser and native clients expose one guarded route/page per resource:
-`branches`, `departments`, `divisions`, `job-titles`, `job-levels`, `positions`,
-`job-descriptions`, and `cost-centers` under `/basic-data/organizational-structure/{resource}`.
+The active native client and Angular client manage `branches` under Platform
+Administration and `cost-centers` under Finance / Ledger Setup (`mobile-react`);
+HR organizational-structure routes cover `departments`, `divisions`, `job-titles`,
+`job-levels`, `positions`, and `job-descriptions` under
+`/basic-data/organizational-structure/{resource}` (legacy `web-next` remains
+excluded under `D-011`).
 
 ## 2. Discovery and Odoo comparison
 

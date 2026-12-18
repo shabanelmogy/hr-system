@@ -493,6 +493,7 @@ export const arAdministrationTenants = {
       countries: 'الدول',
       companyGeographicScope: 'النطاق الجغرافي للشركة',
       contactsParties: 'أطراف الاتصال',
+      costCenters: 'مراكز التكلفة',
       crystalReportAccess: 'الوصول إلى تقارير Crystal',
       crystalReports: 'تقارير Crystal',
       currencies: 'العملات',

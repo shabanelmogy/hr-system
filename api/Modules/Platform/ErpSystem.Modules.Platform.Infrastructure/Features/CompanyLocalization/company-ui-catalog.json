@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "versions": {
     "web": "d2fbac590d91bb3697077bb3b5f7e8bbc2795ad4d494b17ca2b94e1e61d4eba4",
-    "mobile": "11c891c7495e327affb9baebbed7152f39822e5404bace6dd707938c2e406612"
+    "mobile": "da3392fd354b8d4c737e64b8fbde8be9edb9baf7a5603c985872e07a78c548ce"
   },
   "sources": [
     {
@@ -8818,6 +8818,13 @@
           "systemPermissions": null
         },
         {
+          "key": "ledgerSetup.overview.costCenters",
+          "en": "Manage hierarchical cost centers used across departments and accounting.",
+          "ar": "إدارة مراكز التكلفة الهرمية المستخدمة في الإدارات والحسابات.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "ledgerSetup.overview.currencies",
           "en": "Manage company currencies used by accounting records.",
           "ar": "إدارة عملات الشركة المستخدمة في السجلات المحاسبية.",
@@ -16211,6 +16218,13 @@
           "key": "roleManagement.permissionModules.conversations",
           "en": "Conversations",
           "ar": "المحادثات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "roleManagement.permissionModules.costCenters",
+          "en": "Cost centers",
+          "ar": "مراكز التكلفة",
           "scope": "company",
           "systemPermissions": null
         },

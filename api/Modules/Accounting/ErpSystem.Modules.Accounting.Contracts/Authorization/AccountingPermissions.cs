@@ -83,6 +83,12 @@ public static class AccountingPermissions
     public const string EditPostingProfiles = "PostingProfiles:Edit";
     public const string ResolvePostingProfiles = "PostingProfiles:Resolve";
 
+    public const string ViewCostCenters = "CostCenters:View";
+    public const string CreateCostCenters = "CostCenters:Create";
+    public const string EditCostCenters = "CostCenters:Edit";
+    public const string ArchiveCostCenters = "CostCenters:Archive";
+    public const string RestoreCostCenters = "CostCenters:Restore";
+
     public static IReadOnlyList<string> FiscalYears { get; } =
     [
         ViewFiscalYears, CreateFiscalYears, EditFiscalYears, ArchiveFiscalYears, RestoreFiscalYears,
@@ -112,7 +118,8 @@ public static class AccountingPermissions
         ArchiveExchangeRateTypes, RestoreExchangeRateTypes,
         ViewExchangeRates, CreateExchangeRates, EditExchangeRates,
         ViewAccountMappings, CreateAccountMappings, EditAccountMappings,
-        ViewPostingProfiles, CreatePostingProfiles, EditPostingProfiles, ResolvePostingProfiles
+        ViewPostingProfiles, CreatePostingProfiles, EditPostingProfiles, ResolvePostingProfiles,
+        ViewCostCenters, CreateCostCenters, EditCostCenters, ArchiveCostCenters, RestoreCostCenters
     ];
 
     public static IReadOnlyList<string> All => [.. Invoicing, .. LedgerSetup];

@@ -43,7 +43,7 @@ export function OrganizationalStructureManagementScreen({ resource }: { resource
   const [status, setStatus] = useState<OrganizationalStatus>('active'); const [searchField, setSearchField] = useState<OrganizationalSearchField>('all'); const [searchOperator, setSearchOperator] = useState<OrganizationalSearchOperator>('contains');
   const list = useServerListState<OrganizationalSortColumn, { status: OrganizationalStatus }>({ initialFilters: { status: 'active' }, initialPageSize: 5, initialSort: { columnId: 'nameEn', direction: 'ascending' } });
   const query = useOrganizationalStructure({ resource, pageNumber: toApiPageNumber(list.state.page), pageSize: list.state.pageSize, search: list.state.search, searchField, searchOperator, status, sortBy: list.state.sort?.columnId ?? 'nameEn', sortDirection: list.state.sort?.direction === 'descending' ? 'desc' : 'asc' });
-  const isTreeSupported = resource === 'departments' || resource === 'cost-centers';
+  const isTreeSupported = resource === 'departments';
   const treeQuery = useOrganizationalStructure({ resource, pageNumber: 1, pageSize: isTreeSupported ? 100 : 5, search: '', searchField: 'all', searchOperator: 'contains', status, sortBy: 'code', sortDirection: 'asc' });
   const saveMutation = useSaveOrganizationalItem(); const archiveMutation = useArchiveOrganizationalItem(); const restoreMutation = useRestoreOrganizationalItem(); const approveMutation = useApproveJobDescription(); const rejectMutation = useRejectJobDescription();
   const [mode, setMode] = useState<FormMode>('view'); const [selected, setSelected] = useState<OrganizationalStructureItem | null>(null); const [pendingArchive, setPendingArchive] = useState<OrganizationalStructureItem | null>(null);
@@ -64,7 +64,6 @@ export function OrganizationalStructureManagementScreen({ resource }: { resource
         descriptionAr: item.descriptionAr,
         branchId: item.branchId ?? 0,
         parentDepartmentId: resource === 'departments' ? (newParentId ?? 0) : (item.parentDepartmentId ?? 0),
-        parentCostCenterId: resource === 'cost-centers' ? (newParentId ?? 0) : (item.parentCostCenterId ?? 0),
         departmentId: item.departmentId,
         divisionId: item.divisionId,
         jobTitleId: item.jobTitleId,
@@ -156,7 +155,7 @@ export function OrganizationalStructureManagementScreen({ resource }: { resource
     <AppListScreen<OrganizationalStructureItem, 'table' | 'cards' | 'tree' | 'chart' | 'report' | 'import'> defaultView={getOrganizationalDefaultView(resource)} emptyContent={<AppStateView message={t('organizationalStructure.empty')} state="empty" />} fillViewSelector filterControl={<OrganizationalStructureFilterButton field={searchField} onApply={(values) => { setSearchField(values.field); setSearchOperator(values.operator); setStatus(values.status); list.setPage(0); }} operator={searchOperator} resource={resource} status={status} />} isFetching={query.isFetching} items={rows} onSearchChange={(value) => list.setSearchInput(value)} searchActions={canCreate ? <AppIconButton color={theme.colors.onPrimary} icon="add-outline" label={t('organizationalStructure.add')} onPress={() => open('create', null)} size={22} style={({ pressed }) => ({ backgroundColor: theme.colors.primary, opacity: pressed ? 0.75 : 1 })} /> : null} searchPlaceholder={t(`organizationalStructure.resources.${resource}`)} searchValue={list.searchInput} serverPagination={{ onPageChange: list.setPage, onPageSizeChange: list.setPageSize, page: list.state.page, pageSize: list.state.pageSize, pageSizeOptions: [3, 5, 10], totalItems: query.data?.metaData.totalCount ?? 0 }} showResultCount={false} showViewLabels views={[
         { value: 'table', icon: 'grid-outline', label: t('multiView.table'), defaultPageSize: 5, render: (items) => <AppDataTable columns={columns} getRowKey={(item) => item.id} onRowDoublePress={(item) => open('view', item)} rows={items} showPagination={false} serverState={{ onPageChange: list.setPage, onPageSizeChange: list.setPageSize, onSortChange: (sort) => list.setSort(sort ? { columnId: sort.columnId as OrganizationalSortColumn, direction: sort.direction } : null), page: list.state.page, pageSize: list.state.pageSize, sort: list.state.sort, totalRows: query.data?.metaData.totalCount ?? 0 }} /> },
         { value: 'cards', icon: 'albums-outline', label: t('multiView.cards'), defaultPageSize: 3, scrollable: true, render: (items) => <View style={styles.cards}>{items.map((item, index) => <OrganizationalStructureCard active={index === 0} canApprove={approveAllowed && resource === 'job-descriptions'} canDelete={canDelete} canEdit={canEdit} item={item} key={item.id} onApprove={(value) => openDecision('approve', value)} onArchive={setPendingArchive} onEdit={(value) => open('edit', value)} onReject={(value) => openDecision('reject', value)} onRestore={(value) => void restore(value)} onView={(value) => open('view', value)} onViewLogs={historyAllowed ? setLogItem : undefined} />)}</View> },
-        ...((resource === 'departments' || resource === 'cost-centers')
+        ...(resource === 'departments'
           ? [
               {
                 value: 'tree' as const,
@@ -174,9 +173,7 @@ export function OrganizationalStructureManagementScreen({ resource }: { resource
                     onAddChild={(item) =>
                       open(
                         'create',
-                        resource === 'departments'
-                          ? ({ parentDepartmentId: item.id } as OrganizationalStructureItem)
-                          : ({ parentCostCenterId: item.id } as OrganizationalStructureItem)
+                        { parentDepartmentId: item.id } as OrganizationalStructureItem
                       )
                     }
                     onDelete={(item: OrganizationalStructureItem) =>

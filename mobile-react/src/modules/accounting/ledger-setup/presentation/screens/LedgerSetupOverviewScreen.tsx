@@ -10,6 +10,7 @@ import { AppCard, AppIcon, AppScreen, AppText, type AppIconName } from '@/src/sh
 const sections: readonly { titleKey: string; descriptionKey: string; icon: AppIconName; route: AppRoute }[] = [
   { titleKey: 'fiscalYears.title', descriptionKey: 'ledgerSetup.overview.fiscalYears', icon: 'calendar-outline', route: ROUTES.finance.ledgerSetup.fiscalYears },
   { titleKey: 'currencies.title', descriptionKey: 'ledgerSetup.overview.currencies', icon: 'cash-outline', route: ROUTES.finance.ledgerSetup.currencies },
+  { titleKey: 'organizationalStructure.resources.cost-centers', descriptionKey: 'ledgerSetup.overview.costCenters', icon: 'wallet-outline', route: ROUTES.finance.ledgerSetup.costCenters },
   { titleKey: 'ledgerSetup.companySettings.title', descriptionKey: 'ledgerSetup.overview.companySettings', icon: 'settings-outline', route: ROUTES.finance.ledgerSetup.accountingSettings },
   { titleKey: 'ledgerSetup.hierarchyLevels.title', descriptionKey: 'ledgerSetup.overview.hierarchyLevels', icon: 'layers-outline', route: ROUTES.finance.ledgerSetup.hierarchyLevels },
   { titleKey: 'ledgerSetup.accounts.title', descriptionKey: 'ledgerSetup.overview.accounts', icon: 'git-branch-outline', route: ROUTES.finance.ledgerSetup.accounts },

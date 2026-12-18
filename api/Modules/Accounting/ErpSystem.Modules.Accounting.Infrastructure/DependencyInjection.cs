@@ -10,6 +10,7 @@ using ErpSystem.Modules.Accounting.Infrastructure.Features.Finance.FiscalYears.P
 using ErpSystem.Modules.Accounting.Infrastructure.Features.Finance.FiscalYears.Jobs;
 using ErpSystem.Modules.Accounting.Infrastructure.Features.Finance.LedgerSetup.Persistence;
 using ErpSystem.Modules.Accounting.Infrastructure.Features.Finance.LedgerSetup.Localization;
+using ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.CostCenters.Abstractions;
 using ErpSystem.Modules.Accounting.Application.Features.Finance.FiscalYears.Abstractions;
 using ErpSystem.Modules.Accounting.Application.Abstractions.Persistence;
 using ErpSystem.Modules.Accounting.Application.Features.Finance.Invoicing.Queries;
@@ -57,6 +58,8 @@ public static class DependencyInjection
         services.AddScoped<IFiscalYearPlanningSource, FiscalYearPlanningSource>();
         services.AddScoped<IAccountingReportingSource, AccountingReportingSource>();
         services.AddScoped<IAccountingCurrencyCatalog, AccountingCurrencyCatalog>();
+        services.AddScoped<IAccountingCostCenterCatalog, AccountingCostCenterCatalog>();
+        services.AddScoped<ICostCenterStore, CostCenterStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Currencies.Abstractions.ICurrencyReadStore, CurrencyReadStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Currencies.Abstractions.ICurrencyWriteStore, CurrencyWriteStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IAccountingSettingsReadStore, AccountingSettingsReadStore>();

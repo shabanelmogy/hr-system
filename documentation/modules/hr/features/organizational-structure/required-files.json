@@ -18,7 +18,7 @@
       "id": "domain-organizational-structure",
       "layer": "domain",
       "path": "api/Modules/HR/ErpSystem.Modules.HR.Domain/OrganizationalStructure",
-      "minimumFiles": 10,
+      "minimumFiles": 9,
       "purpose": "Organizational entities and lifecycle enum"
     },
     {
@@ -39,7 +39,7 @@
       "id": "infrastructure-organizational-configurations",
       "layer": "infrastructure",
       "path": "api/Modules/HR/ErpSystem.Modules.HR.Infrastructure/Persistence/Configurations/OrganizationalStructure",
-      "minimumFiles": 8,
+      "minimumFiles": 7,
       "purpose": "EF mappings and composite company relationships"
     },
     {

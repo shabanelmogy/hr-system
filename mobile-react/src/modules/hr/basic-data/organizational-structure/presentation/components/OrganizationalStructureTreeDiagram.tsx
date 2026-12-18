@@ -15,7 +15,6 @@ import {
   AppStateView,
   ConfirmationDialog,
 } from '@/src/shared/components';
-import { AppHierarchicalTree } from '@/src/shared/components/tree-view/AppHierarchicalTree';
 import type {
   OrganizationalResource,
   OrganizationalStructureItem,
@@ -73,7 +72,6 @@ function DepartmentTreeDiagram({
   const getParentId = useCallback(
     (item: OrganizationalStructureItem): number | null => {
       if (resource === 'departments') return item.parentDepartmentId ?? null;
-      if (resource === 'cost-centers') return item.parentCostCenterId ?? null;
       return null;
     },
     [resource]
@@ -314,8 +312,6 @@ function DepartmentTreeDiagram({
                       ? isExpanded
                         ? 'folder-open-outline'
                         : 'folder-outline'
-                      : resource === 'cost-centers'
-                      ? 'wallet-outline'
                       : 'git-network-outline'
                   }
                   size={16}
@@ -994,55 +990,6 @@ const styles = StyleSheet.create({
 });
 
 
-// ── COST CENTERS TREE VIEW (Hierarchical TreeView matching Web & ticket_managementsystem) ──
-function CostCenterTreeView({
-  items,
-  onView,
-  onEdit,
-  onDelete,
-  onAddChild,
-  onReparent,
-  canEdit,
-  canCreate,
-  canDelete,
-}: OrganizationalStructureTreeDiagramProps) {
-  const { t, i18n } = useTranslation();
-  const isAr = (i18n.resolvedLanguage ?? i18n.language).startsWith('ar');
-
-  return (
-    <AppHierarchicalTree<OrganizationalStructureItem>
-      canCreate={canCreate}
-      canDelete={canDelete}
-      canEdit={canEdit}
-      entityName={t('organizationalStructure.tree.costCenterEntity')}
-      entityNamePlural={t('organizationalStructure.tree.costCenterPlural')}
-      getCode={(item) => item.code ?? item.costCenterCode}
-      getId={(item) => item.id}
-      getLabel={(item) => (isAr ? (item.nameAr || item.nameEn) : (item.nameEn || item.nameAr))}
-      getLeafIcon={() => 'wallet-outline'}
-      getParentId={(item) => item.parentCostCenterId ?? null}
-      getSecondaryLabel={(item) => (isAr ? item.nameEn : item.nameAr)}
-      isItemDisabled={(item) => item.isDeleted}
-      items={items}
-      onAddChild={onAddChild}
-      onDelete={onDelete}
-      onEdit={onEdit}
-      onReparent={
-        onReparent
-          ? (item, newParentId) => onReparent(item, newParentId !== null ? Number(newParentId) : null)
-          : undefined
-      }
-      onView={onView}
-      rootLabel={t('organizationalStructure.tree.costCenterRoot')}
-    />
-  );
-}
-
-
-
 export function OrganizationalStructureTreeDiagram(props: OrganizationalStructureTreeDiagramProps) {
-  if (props.resource === 'cost-centers') {
-    return <CostCenterTreeView {...props} />;
-  }
   return <DepartmentTreeDiagram {...props} />;
 }

@@ -1205,32 +1205,64 @@
       "source": "app/(main)/basic-data/organizational-structure/cost-centers.tsx",
       "path": "/basic-data/organizational-structure/cost-centers",
       "kind": "auth",
-      "currentOwner": "HR/basic-data",
-      "targetOwner": "HR/basic-data",
+      "currentOwner": "Accounting/ledger-setup",
+      "targetOwner": "Accounting/ledger-setup",
       "scope": "tenant/company",
       "offlineMode": "online-only",
       "apiSurface": "route adapter",
       "status": "aligned",
-      "note": "Baseline entry; verify ownership and permissions against the API catalog in Phase 01.",
+      "note": "Legacy route redirects to Accounting Ledger Setup Cost Centers.",
       "currentRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewOrganizationalStructure"
+          "ViewCostCenters"
         ]
       },
       "targetRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewOrganizationalStructure"
+          "ViewCostCenters"
         ]
       },
       "currentModuleRequirement": {
-        "moduleCode": "hr",
-        "submoduleCode": "basic-data"
+        "moduleCode": "acc",
+        "submoduleCode": "ledger-setup"
       },
       "targetModuleRequirement": {
-        "moduleCode": "hr",
-        "submoduleCode": "basic-data"
+        "moduleCode": "acc",
+        "submoduleCode": "ledger-setup"
+      }
+    },
+    {
+      "source": "app/(main)/finance/ledger-setup/cost-centers.tsx",
+      "path": "/finance/ledger-setup/cost-centers",
+      "kind": "auth",
+      "currentOwner": "Accounting/ledger-setup",
+      "targetOwner": "Accounting/ledger-setup",
+      "scope": "tenant/company",
+      "offlineMode": "online-only",
+      "apiSurface": "route adapter",
+      "status": "aligned",
+      "note": "Hierarchical Cost Centers are owned by Accounting (acc/ledger-setup) under CostCenters:* permissions.",
+      "currentRoutePolicy": {
+        "kind": "permissions",
+        "permissions": [
+          "ViewCostCenters"
+        ]
+      },
+      "targetRoutePolicy": {
+        "kind": "permissions",
+        "permissions": [
+          "ViewCostCenters"
+        ]
+      },
+      "currentModuleRequirement": {
+        "moduleCode": "acc",
+        "submoduleCode": "ledger-setup"
+      },
+      "targetModuleRequirement": {
+        "moduleCode": "acc",
+        "submoduleCode": "ledger-setup"
       }
     },
     {
@@ -3030,6 +3062,157 @@
           "offlineMode": "online-only",
           "status": "aligned",
           "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform authenticated SignalR hub connection and tenant/company claims."
+        }
+      ]
+    },
+    {
+      "source": "src/modules/accounting/cost-centers/data/remote/cost-center-endpoints.ts",
+      "family": "cost-center",
+      "members": [
+        {
+          "key": "base",
+          "pattern": "'cost-centers'",
+          "verb": [
+            "GET",
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/modules/accounting/cost-centers/data/remote/cost-center-remote-data-source.ts#getPage",
+              "requestBoundary": "none",
+              "responseBoundary": "costCenterPageSchema",
+              "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.ViewCostCenters (CostCenters:View)"
+            },
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/modules/accounting/cost-centers/data/remote/cost-center-remote-data-source.ts#create",
+              "requestBoundary": "request",
+              "responseBoundary": "costCenterSchema",
+              "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.CreateCostCenters (CostCenters:Create)"
+            }
+          ],
+          "currentOwner": "Accounting/ledger-setup",
+          "targetOwner": "Accounting/ledger-setup",
+          "permissionAuthority": "Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore."
+        },
+        {
+          "key": "bulk",
+          "pattern": "'cost-centers/bulk'",
+          "verb": [
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/modules/accounting/cost-centers/data/remote/cost-center-remote-data-source.ts#bulkCreate",
+              "requestBoundary": "{ items: requests }",
+              "responseBoundary": "costCenterBulkResponseSchema",
+              "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.CreateCostCenters (CostCenters:Create)"
+            }
+          ],
+          "currentOwner": "Accounting/ledger-setup",
+          "targetOwner": "Accounting/ledger-setup",
+          "permissionAuthority": "Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore."
+        },
+        {
+          "key": "lookup",
+          "pattern": "'cost-centers/lookup'",
+          "verb": [
+            "GET"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/modules/accounting/cost-centers/data/remote/cost-center-remote-data-source.ts#getLookup",
+              "requestBoundary": "none",
+              "responseBoundary": "costCenterLookupSchema",
+              "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.ViewCostCenters (CostCenters:View)"
+            }
+          ],
+          "currentOwner": "Accounting/ledger-setup",
+          "targetOwner": "Accounting/ledger-setup",
+          "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.ViewCostCenters (CostCenters:View)",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Accounting CostCentersController uses CostCenters:View."
+        },
+        {
+          "key": "byId",
+          "pattern": "(id: number) => `cost-centers/${id}`",
+          "verb": [
+            "PUT",
+            "DELETE"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "PUT"
+              ],
+              "caller": "src/modules/accounting/cost-centers/data/remote/cost-center-remote-data-source.ts#update",
+              "requestBoundary": "request",
+              "responseBoundary": "costCenterSchema",
+              "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.EditCostCenters (CostCenters:Edit)"
+            },
+            {
+              "verb": [
+                "DELETE"
+              ],
+              "caller": "src/modules/accounting/cost-centers/data/remote/cost-center-remote-data-source.ts#archive",
+              "requestBoundary": "none",
+              "responseBoundary": "void",
+              "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.ArchiveCostCenters (CostCenters:Archive)"
+            }
+          ],
+          "currentOwner": "Accounting/ledger-setup",
+          "targetOwner": "Accounting/ledger-setup",
+          "permissionAuthority": "Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore."
+        },
+        {
+          "key": "restore",
+          "pattern": "(id: number) => `cost-centers/${id}/restore`",
+          "verb": [
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/modules/accounting/cost-centers/data/remote/cost-center-remote-data-source.ts#restore",
+              "requestBoundary": "none",
+              "responseBoundary": "void",
+              "permissionAuthority": "Accounting CostCentersController and AccountingPermissions.RestoreCostCenters (CostCenters:Restore)"
+            }
+          ],
+          "currentOwner": "Accounting/ledger-setup",
+          "targetOwner": "Accounting/ledger-setup",
+          "permissionAuthority": "Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Accounting CostCentersController uses CostCenters:View/Create/Edit/Archive/Restore."
         }
       ]
     },

@@ -45,8 +45,7 @@ public sealed record OrganizationalStructureMutation(
     string? RevisionNotes = null,
     IEnumerable<JobDutySection>? DutySections = null,
     IEnumerable<JobSkillItem>? Skills = null,
-    IEnumerable<JobEducationRequirement>? EducationRequirements = null,
-    int? ParentCostCenterId = null);
+    IEnumerable<JobEducationRequirement>? EducationRequirements = null);
 
 public sealed record OrganizationalStructureItem
 {
@@ -119,7 +118,6 @@ public sealed record OrganizationalStructureItem
     public IReadOnlyList<JobDutySection> DutySections { get; init; } = [];
     public IReadOnlyList<JobSkillItem> Skills { get; init; } = [];
     public IReadOnlyList<JobEducationRequirement> EducationRequirements { get; init; } = [];
-    public int? ParentCostCenterId { get; init; }
 }
 
 public sealed record OrganizationalStructureLookup(int Id, string Code, string NameEn, string NameAr);

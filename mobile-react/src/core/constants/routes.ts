@@ -82,6 +82,7 @@ export const ROUTES = {
       fiscalYears: '/finance/ledger-setup/fiscal-years',
       accountingSettings: '/finance/ledger-setup/company-settings',
       currencies: '/finance/ledger-setup/currencies',
+      costCenters: '/finance/ledger-setup/cost-centers',
       accounts: '/finance/ledger-setup/accounts',
       hierarchyLevels: '/finance/ledger-setup/hierarchy-levels',
       dimensions: '/finance/ledger-setup/dimensions',

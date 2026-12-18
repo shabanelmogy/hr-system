@@ -46,6 +46,7 @@ const screenTranslationKeys: Record<string, string> = {
   Categories: 'categories',
   CompanyGeographicScope: 'companyGeographicScope',
   ContactsParties: 'contactsParties',
+  CostCenters: 'costCenters',
   Countries: 'countries',
   CrystalReportAccess: 'crystalReportAccess',
   CrystalReports: 'crystalReports',

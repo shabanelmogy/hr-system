@@ -477,6 +477,7 @@ export const enAdministrationTenants = {
       countries: 'Countries',
       companyGeographicScope: 'Company geographic scope',
       contactsParties: 'Contact parties',
+      costCenters: 'Cost centers',
       crystalReportAccess: 'Crystal report access',
       crystalReports: 'Crystal reports',
       currencies: 'Currencies',

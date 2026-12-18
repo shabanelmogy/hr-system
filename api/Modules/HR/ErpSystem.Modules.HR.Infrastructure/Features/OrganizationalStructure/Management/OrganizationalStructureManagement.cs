@@ -18,6 +18,7 @@ public sealed class OrganizationalStructureManagement(
     HrDbContext context,
     ICurrentActor currentActor,
     IAccountingCurrencyCatalog currencyCatalog,
+    IAccountingCostCenterCatalog costCenterCatalog,
     IBranchDirectory branchDirectory,
     TimeProvider timeProvider,
     IOrganizationalStructureChangeScheduler changeScheduler)
@@ -130,6 +131,9 @@ public sealed class OrganizationalStructureManagement(
         var currencyValidation = await ValidateCurrencySnapshotAsync(normalized, request, cancellationToken);
         if (currencyValidation is not null)
             return Result.Failure<OrganizationalStructureItem>(currencyValidation);
+        var costCenterValidation = await ValidateCostCenterSnapshotAsync(normalized, request, cancellationToken);
+        if (costCenterValidation is not null)
+            return Result.Failure<OrganizationalStructureItem>(costCenterValidation);
         var duplicateError = await CheckDuplicateAsync(normalized, request, null, cancellationToken);
         if (duplicateError != null)
             return Result.Failure<OrganizationalStructureItem>(duplicateError);
@@ -172,6 +176,9 @@ public sealed class OrganizationalStructureManagement(
                         var currencyValidation = await ValidateCurrencySnapshotAsync(normalized, request, token);
                         if (currencyValidation is not null)
                             throw new BulkCreateFailureException(currencyValidation);
+                        var costCenterValidation = await ValidateCostCenterSnapshotAsync(normalized, request, token);
+                        if (costCenterValidation is not null)
+                            throw new BulkCreateFailureException(costCenterValidation);
                         var scopeKey = normalized + "|" + (
                             normalized is OrganizationalResources.Departments ? request.BranchId :
                             normalized is OrganizationalResources.Divisions ? request.DepartmentId :
@@ -233,6 +240,9 @@ public sealed class OrganizationalStructureManagement(
         var currencyValidation = await ValidateCurrencySnapshotAsync(normalized, request, cancellationToken);
         if (currencyValidation is not null)
             return Result.Failure<OrganizationalStructureItem>(currencyValidation);
+        var costCenterValidation = await ValidateCostCenterSnapshotAsync(normalized, request, cancellationToken);
+        if (costCenterValidation is not null)
+            return Result.Failure<OrganizationalStructureItem>(costCenterValidation);
 
         var duplicateError = await CheckDuplicateAsync(normalized, request, id, cancellationToken);
         if (duplicateError != null)
@@ -241,9 +251,6 @@ public sealed class OrganizationalStructureManagement(
             return Result.Failure<OrganizationalStructureItem>(ParentNotFound);
         if (normalized == OrganizationalResources.Departments &&
             !await DepartmentHierarchyIsValidAsync(id, request.ParentDepartmentId, cancellationToken))
-            return Result.Failure<OrganizationalStructureItem>(InvalidHierarchy);
-        if (normalized == OrganizationalResources.CostCenters &&
-            !await CostCenterHierarchyIsValidAsync(id, request.ParentCostCenterId, cancellationToken))
             return Result.Failure<OrganizationalStructureItem>(InvalidHierarchy);
 
         try
@@ -445,16 +452,6 @@ public sealed class OrganizationalStructureManagement(
             Skills = x.Skills.ToList(),
             EducationRequirements = x.EducationRequirements.ToList()
         }),
-        OrganizationalResources.CostCenters => context.CostCenters.AsNoTracking().Select(x => new OrganizationalStructureItem
-        {
-            Id = x.Id, Resource = resource, Code = x.CostCenterCode, NameEn = x.NameEn,
-            NameAr = x.NameAr, IsDeleted = x.IsDeleted, CreatedOn = x.CreatedOn, UpdatedOn = x.UpdatedOn,
-            DescriptionEn = x.DescriptionEn, DescriptionAr = x.DescriptionAr,
-            ParentCostCenterId = x.ParentCostCenterId,
-            ParentNameEn = x.ParentCostCenter == null ? null : x.ParentCostCenter.NameEn,
-            ParentNameAr = x.ParentCostCenter == null ? null : x.ParentCostCenter.NameAr,
-            ManagerId = x.ManagerId
-        }),
         _ => throw new ArgumentOutOfRangeException(nameof(resource))
     };
 
@@ -471,19 +468,11 @@ public sealed class OrganizationalStructureManagement(
                 RequiredId(request.DivisionId, nameof(request.DivisionId)),
                 RequiredId(request.JobLevelId, nameof(request.JobLevelId)), request.TargetHeadcount ?? 0),
             OrganizationalResources.JobDescriptions => CreateJobDescription(request),
-            OrganizationalResources.CostCenters => CreateCostCenter(request),
             _ => throw new ArgumentOutOfRangeException(nameof(resource))
         };
 
         context.Add(entity);
         return entity;
-    }
-
-    private static CostCenter CreateCostCenter(OrganizationalStructureMutation request)
-    {
-        var costCenter = new CostCenter(request.Code, request.NameEn, request.NameAr, request.ParentCostCenterId);
-        costCenter.UpdateDetails(request.DescriptionEn, request.DescriptionAr, request.ManagerId);
-        return costCenter;
     }
 
     private static Department CreateDepartment(OrganizationalStructureMutation request)
@@ -565,12 +554,6 @@ public sealed class OrganizationalStructureManagement(
                     request.NameEn, request.NameAr, request.Version ?? request.Code);
                 ApplyJobDescriptionContent(description, request);
                 break;
-            case OrganizationalResources.CostCenters:
-                var costCenter = (CostCenter)entity;
-                costCenter.UpdateIdentity(request.Code, request.NameEn, request.NameAr);
-                costCenter.ChangeParent(request.ParentCostCenterId);
-                costCenter.UpdateDetails(request.DescriptionEn, request.DescriptionAr, request.ManagerId);
-                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(resource));
         }
@@ -597,7 +580,6 @@ public sealed class OrganizationalStructureManagement(
         OrganizationalResources.JobLevels => FirstAsObjectAsync(context.JobLevels.Where(x => x.Id == id), cancellationToken),
         OrganizationalResources.Positions => FirstAsObjectAsync(context.Positions.Where(x => x.Id == id), cancellationToken),
         OrganizationalResources.JobDescriptions => FirstAsObjectAsync(context.JobDescriptions.Where(x => x.Id == id), cancellationToken),
-        OrganizationalResources.CostCenters => FirstAsObjectAsync(context.CostCenters.Where(x => x.Id == id), cancellationToken),
         _ => throw new ArgumentOutOfRangeException(nameof(resource))
     };
 
@@ -624,9 +606,6 @@ public sealed class OrganizationalStructureManagement(
             await context.JobLevels.AnyAsync(x => x.Id == request.JobLevelId && !x.IsDeleted, cancellationToken),
         OrganizationalResources.JobDescriptions =>
             request.PositionId.HasValue && await context.Positions.AnyAsync(x => x.Id == request.PositionId && !x.IsDeleted, cancellationToken),
-        OrganizationalResources.CostCenters =>
-            (!request.ParentCostCenterId.HasValue || await context.CostCenters.AnyAsync(x =>
-                x.Id == request.ParentCostCenterId && x.Id != currentId && !x.IsDeleted, cancellationToken)),
         _ => false
     };
 
@@ -646,22 +625,6 @@ public sealed class OrganizationalStructureManagement(
         return true;
     }
 
-    private async Task<bool> CostCenterHierarchyIsValidAsync(int costCenterId, int? parentId, CancellationToken cancellationToken)
-    {
-        var visited = new HashSet<int> { costCenterId };
-        var current = parentId;
-        while (current.HasValue)
-        {
-            if (!visited.Add(current.Value))
-                return false;
-            current = await context.CostCenters.AsNoTracking()
-                .Where(x => x.Id == current.Value)
-                .Select(x => x.ParentCostCenterId)
-                .FirstOrDefaultAsync(cancellationToken);
-        }
-        return true;
-    }
-
     private async Task<bool> HasActiveDependentsAsync(string resource, int id, CancellationToken cancellationToken) => resource switch
     {
         OrganizationalResources.Departments =>
@@ -672,8 +635,6 @@ public sealed class OrganizationalStructureManagement(
         OrganizationalResources.JobLevels => await context.Positions.AnyAsync(x => x.JobLevelId == id && !x.IsDeleted, cancellationToken),
         OrganizationalResources.Positions => await context.JobDescriptions.AnyAsync(x => x.PositionId == id && !x.IsDeleted, cancellationToken),
         OrganizationalResources.JobDescriptions => false,
-        OrganizationalResources.CostCenters =>
-            await context.CostCenters.AnyAsync(x => x.ParentCostCenterId == id && !x.IsDeleted, cancellationToken),
         _ => true
     };
 
@@ -720,7 +681,6 @@ public sealed class OrganizationalStructureManagement(
         OrganizationalResources.Divisions => query.Where(x => x.DepartmentId == parentId),
         OrganizationalResources.Positions => query.Where(x => x.DivisionId == parentId),
         OrganizationalResources.JobDescriptions => query.Where(x => x.PositionId == parentId),
-        OrganizationalResources.CostCenters => query.Where(x => x.ParentCostCenterId == parentId),
         _ => query
     };
 
@@ -793,12 +753,6 @@ public sealed class OrganizationalStructureManagement(
             .ThenByDescending(x => x.Id),
         (OrganizationalResources.JobDescriptions, false) => query
             .OrderBy(x => x.PositionCode ?? string.Empty)
-            .ThenBy(x => x.Id),
-        (OrganizationalResources.CostCenters, true) => query
-            .OrderByDescending(x => x.ParentNameEn ?? string.Empty)
-            .ThenByDescending(x => x.Id),
-        (OrganizationalResources.CostCenters, false) => query
-            .OrderBy(x => x.ParentNameEn ?? string.Empty)
             .ThenBy(x => x.Id),
         (_, true) => query.OrderByDescending(x => x.Id),
         _ => query.OrderBy(x => x.Id)
@@ -911,11 +865,6 @@ public sealed class OrganizationalStructureManagement(
             nameof(OrganizationalStructureItem.DivisionNameEn),
             nameof(OrganizationalStructureItem.DivisionNameAr)
         ],
-        OrganizationalResources.CostCenters =>
-        [
-            nameof(OrganizationalStructureItem.ParentNameEn),
-            nameof(OrganizationalStructureItem.ParentNameAr)
-        ],
         _ => []
     };
 
@@ -941,7 +890,6 @@ public sealed class OrganizationalStructureManagement(
         JobLevel x => x.Id,
         Position x => x.Id,
         JobDescription x => x.Id,
-        CostCenter x => x.Id,
         _ => throw new ArgumentOutOfRangeException(nameof(entity))
     };
 
@@ -953,9 +901,31 @@ public sealed class OrganizationalStructureManagement(
         JobLevel x => new(x.LevelCode, x.NameEn, x.NameAr, LevelOrder: x.LevelOrder),
         Position x => new(x.PositionCode, x.PositionCode, x.PositionCode, DivisionId: x.DivisionId, JobTitleId: x.JobTitleId, JobLevelId: x.JobLevelId),
         JobDescription x => new(x.Version, x.TitleEn, x.TitleAr, PositionId: x.PositionId, Version: x.Version),
-        CostCenter x => new(x.CostCenterCode, x.NameEn, x.NameAr, ParentCostCenterId: x.ParentCostCenterId),
         _ => throw new ArgumentOutOfRangeException(nameof(resource))
     };
+
+    private async Task<Error?> ValidateCostCenterSnapshotAsync(
+        string resource,
+        OrganizationalStructureMutation request,
+        CancellationToken cancellationToken)
+    {
+        if (resource is not (OrganizationalResources.Departments or OrganizationalResources.Divisions) ||
+            string.IsNullOrWhiteSpace(request.CostCenterCode))
+        {
+            return null;
+        }
+
+        if (!AccountingCurrencySnapshotValidation.TryGetScope(currentActor, out var tenantId, out var companyId))
+            return HrCostCenterSnapshotErrors.CompanyContextRequired;
+
+        return await costCenterCatalog.FindActiveByCodeAsync(
+            tenantId,
+            companyId,
+            request.CostCenterCode,
+            cancellationToken) is null
+            ? HrCostCenterSnapshotErrors.InvalidOrInactive
+            : null;
+    }
 
     private async Task<Error?> ValidateCurrencySnapshotAsync(
         string resource,

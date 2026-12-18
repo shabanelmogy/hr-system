@@ -35,6 +35,7 @@ export const enLedgerSetup = {
     overview: {
       fiscalYears: 'Manage the financial calendar, periods, and lifecycle.',
       currencies: 'Manage company currencies used by accounting records.',
+      costCenters: 'Manage hierarchical cost centers used across departments and accounting.',
       companySettings: 'Choose the functional currency and primary accounting book.',
       hierarchyLevels: 'Define chart-of-accounts levels and posting behavior.',
       accounts: 'Build and maintain the chart of accounts.',

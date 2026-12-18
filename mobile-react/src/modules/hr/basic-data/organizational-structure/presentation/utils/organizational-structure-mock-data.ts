@@ -40,12 +40,6 @@ const jobDescriptionSamples: readonly OrganizationalStructureRequest[] = [
   { code: '1.0', version: '1.0', nameEn: 'HR Specialist', nameAr: 'أخصائي موارد بشرية', purposeEn: 'Support employee services and recruitment administration.', purposeAr: 'دعم خدمات الموظفين وإدارة عمليات التوظيف.', responsibilitiesEn: 'Coordinate interviews, maintain records, and support onboarding.', responsibilitiesAr: 'تنسيق المقابلات وحفظ السجلات ودعم التهيئة.', requirementsEn: 'Human resources experience and strong communication skills.', requirementsAr: 'خبرة في الموارد البشرية ومهارات تواصل قوية.', requiredSkills: 'Recruitment, Communication, HRIS', requiredEducation: 'Bachelor\'s degree', minExperienceYears: 2, preferredQualificationsEn: 'HR certification is preferred.', preferredQualificationsAr: 'يفضل الحصول على شهادة في الموارد البشرية.', revisionNotes: 'Initial approved-ready sample.' },
 ];
 
-const costCenterSamples: readonly OrganizationalStructureRequest[] = [
-  { code: 'CC-HQ', nameEn: 'Headquarters Cost Center', nameAr: 'مركز تكلفة الإدارة العامة', descriptionEn: 'Corporate central cost center.', descriptionAr: 'مركز التكلفة الرئيسي للمقر الإداري.' },
-  { code: 'CC-TECH', nameEn: 'Technology & Development', nameAr: 'مركز تكلفة التكنولوجيا والتطوير', descriptionEn: 'Technology and systems allocation.', descriptionAr: 'توزيعات الأنظمة وتكنولوجيا المعلومات.' },
-  { code: 'CC-OPS', nameEn: 'Operations & Logistics', nameAr: 'مركز تكلفة العمليات واللوجستيات', descriptionEn: 'Field and supply operations.', descriptionAr: 'عمليات التشغيل والإمداد.' },
-];
-
 const firstId = (
   lookups: OrganizationalStructureMockLookups,
   resource: OrganizationalResource | 'branches',
@@ -75,8 +69,6 @@ export function getNextOrganizationalStructureMockData(
       };
     case 'job-descriptions':
       return { ...getNextMockSample(jobDescriptionSamples, usedIndexes), positionId: firstId(lookups, 'positions') };
-    case 'cost-centers':
-      return getNextMockSample(costCenterSamples, usedIndexes);
   }
 }
 
