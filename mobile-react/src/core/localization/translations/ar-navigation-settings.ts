@@ -1,5 +1,6 @@
 export const arNavigationSettings = {
   navigation: {
+    messageLogs: 'سجل الرسائل',
     emailTemplates: "قوالب البريد الإلكتروني",
     systemUiTexts: "نصوص واجهة النظام",
     administration: 'الإدارة',

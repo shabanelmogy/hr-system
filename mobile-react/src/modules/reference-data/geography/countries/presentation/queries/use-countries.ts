@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { OFFLINE_CAPABILITY_IDS } from '@/src/core/offline-policy';
@@ -74,4 +75,10 @@ export function useBulkArchiveCountries() {
 
 export function useBulkCreateCountries() {
   return useInvalidatingMutation((requests: CountryRequest[], useCases) => useCases.bulkCreate(requests));
+}
+
+/** Reads one page for an export of the current criteria through the application boundary. */
+export function useCountryPageReader() {
+  const countryUseCases = useCountryUseCases();
+  return useCallback((query: CountryPageQuery) => countryUseCases.getPage(query), [countryUseCases]);
 }

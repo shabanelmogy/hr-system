@@ -58,7 +58,7 @@ function DevicePreferences() {
 
   return (
     <AppScreen edges={['left', 'right']} contentContainerStyle={{ gap: theme.spacing.md }}>
-      <AppPageHeader title={t('settings.devicePreferences')} subtitle={t('settings.subtitle')} />
+      <AppPageHeader title={t('settings.devicePreferences')} subtitle={t('settings.subtitle')} variant="section" />
 
       <AppCard padding="md">
         <AppFormSection divider={false} title={t('settings.language')} description={t('settings.languageHint')} icon="language-outline">

@@ -63,6 +63,18 @@ describe('administration remote data source', () => {
     await expect(administrationRemoteDataSource.getUsers()).rejects.toThrow();
   });
 
+  it('posts the archive reason and restores without a body', async () => {
+    (apiService.post as jest.Mock).mockResolvedValue(undefined);
+
+    await administrationRemoteDataSource.archiveUser('user-1', 'Left the company');
+    await administrationRemoteDataSource.restoreUser('user-1');
+
+    expect(apiService.post).toHaveBeenNthCalledWith(1, 'users/archive/user-1', {
+      reason: 'Left the company',
+    });
+    expect(apiService.post).toHaveBeenNthCalledWith(2, 'users/restore/user-1', undefined);
+  });
+
   it('requires authoritative module ownership on role permission claims', async () => {
     const role = {
       id: 'role-1',

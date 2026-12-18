@@ -23,6 +23,7 @@ export * from './forms/AppFieldMessage';
 export * from './forms/layouts';
 export * from './icons/AppIcon';
 export * from './importing/AppSpreadsheetImportView';
+export * from './layout/AppBarTitle';
 export * from './layout/AppDivider';
 export * from './layout/AppContextBadge';
 export * from './layout/AppPageHeader';

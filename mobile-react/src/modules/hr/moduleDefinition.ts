@@ -9,7 +9,11 @@ export const hrModuleDefinition: MobileModuleDefinition = {
     {
       code: 'basic-data',
       entryCandidates: [ROUTES.basicData.root],
-      routePrefixes: [ROUTES.basicData.organizationalStructure, ROUTES.basicData.organizationalStructureManagement],
+      routePrefixes: [
+        ROUTES.basicData.organizationalStructure,
+        ROUTES.basicData.organizationalStructureManagement,
+        ROUTES.administration.branches,
+      ],
     },
     {
       code: 'recruitment',

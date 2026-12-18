@@ -11,12 +11,18 @@ import { useUnreadNotificationCount } from '@/src/platform/notifications';
 import { OfflineOperationsPolicyProvider } from '@/src/platform/offline-operations';
 import { TenantAccessProvider } from '@/src/platform/tenant-access';
 import { AppDrawerContent, MainLayout } from '@/src/shell/layouts';
-import { AppNavigationHeader, NavigationContextActionsProvider } from '@/src/platform/navigation';
+import { AppNavigationHeader, NavigationContextActionsProvider, PageTitleProvider } from '@/src/platform/navigation';
 import { FiscalYearContextSwitcher } from '@/src/modules/accounting/fiscal-years';
 import { AppIcon } from '@/src/shared/components';
 import { OfflineSyncCoordinator } from '@/src/shell';
 import { CompanyLocalizationBridge } from '@/src/platform/tenant-administration/company-localizations';
 import { ErrorLogCaptureBridge } from '@/src/platform/tools/error-logs/runtime';
+
+// Deep links into the workspace keep Home underneath. The screen opened after sign-in is the
+// first MAIN_DRAWER_ROUTES entry, which is Home (Super Admin dashboard or module launcher).
+export const unstable_settings = {
+  initialRouteName: '(tabs)',
+};
 
 export default function ProtectedRouteLayout() {
   const { t } = useTranslation();
@@ -37,6 +43,7 @@ export default function ProtectedRouteLayout() {
         <CompanyLocalizationBridge />
         <ErrorLogCaptureBridge />
         <MainLayout>
+        <PageTitleProvider>
         <Drawer
           drawerContent={(props) => <AppDrawerContent {...props} />}
           screenOptions={({ navigation }) => ({
@@ -97,6 +104,7 @@ export default function ProtectedRouteLayout() {
             }}
           />
         </Drawer>
+        </PageTitleProvider>
         </MainLayout>
         </TenantAccessProvider>
       </OfflineOperationsPolicyProvider>

@@ -82,6 +82,10 @@ export default function AdministrationLayout() {
         }}
       />
       <Tabs.Screen
+        name="branches"
+        options={{ href: null, title: t('organizationalStructure.resources.branches') }}
+      />
+      <Tabs.Screen
         name="offline-operations"
         options={{
           href: null,

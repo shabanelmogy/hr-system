@@ -1,4 +1,5 @@
 import { useAuth, permissions } from '@/src/platform/auth';
+import { useCallback } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { useAuditTrailUseCases } from '../../composition/use-audit-trail-use-cases';
@@ -50,4 +51,10 @@ export function useAuditTrailFilters() {
     enabled: scope.allowed,
     staleTime: 60_000,
   });
+}
+
+/** Reads one cursor page for an export of the current criteria through the application boundary. */
+export function useAuditTrailPageReader() {
+  const useCases = useAuditTrailUseCases();
+  return useCallback((query: AuditTrailQuery, cursor: string | null) => useCases.getPage(query, cursor), [useCases]);
 }

@@ -6,7 +6,7 @@ import { useLocalization } from '@/src/core/localization';
 import { useAppTheme } from '@/src/core/theme';
 import { useAuth, useLogout } from '@/src/platform/auth';
 import { CompanyContextSwitcher, TenantNameBadge } from '@/src/platform/tenant-access';
-import { AppIcon, AppIconButton, AppText } from '@/src/shared/components';
+import { AppIcon, AppIconButton, AppText, isCompactAppBarWidth, useAppBarTitle } from '@/src/shared/components';
 import { useNavigationContextActions } from './NavigationContextActions';
 
 export interface AppAppBarProps {
@@ -15,6 +15,8 @@ export interface AppAppBarProps {
   showDrawer?: boolean;
   showLogout?: boolean;
   showNotifications?: boolean;
+  /** Show the current page title instead of the app name on compact widths. */
+  showPageTitle?: boolean;
   onDrawerPress?: () => void;
 }
 
@@ -24,6 +26,7 @@ export function AppAppBar({
   showDrawer = false,
   showLogout = false,
   showNotifications = false,
+  showPageTitle = false,
   onDrawerPress,
 }: AppAppBarProps) {
   const { t } = useTranslation();
@@ -34,6 +37,8 @@ export function AppAppBar({
   const { width } = useWindowDimensions();
   const { primary: primaryContextAction } = useNavigationContextActions();
   const compactAuthenticatedBar = width < 520 && (showDrawer || showLogout);
+  const pageTitle = useAppBarTitle();
+  const titleBar = showPageTitle && Boolean(pageTitle) && isCompactAppBarWidth(width);
   const developmentRoleLabel =
     __DEV__ && session?.roles.length ? session.roles.join(', ') : null;
 
@@ -50,7 +55,7 @@ export function AppAppBar({
           },
         ]}>
         <View style={[styles.toolbar, { direction }]}>
-          <View style={[styles.brand, { direction }]}>
+          <View style={[styles.brand, titleBar && styles.titleBrand, { direction }]}>
             {showDrawer ? (
               <AppIconButton
                 color={theme.colors.onPrimary}
@@ -61,8 +66,20 @@ export function AppAppBar({
                 style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
               />
             ) : null}
-            <AppIcon color={theme.colors.onPrimary} name="people-outline" size={26} />
-            {!compactAuthenticatedBar ? (
+            {titleBar ? (
+              <AppText
+                accessibilityRole="header"
+                numberOfLines={1}
+                style={[styles.pageTitle, { color: theme.colors.onPrimary }]}
+                testID="app-bar-page-title"
+                variant="label"
+                weight="800">
+                {pageTitle}
+              </AppText>
+            ) : (
+              <AppIcon color={theme.colors.onPrimary} name="people-outline" size={26} />
+            )}
+            {!compactAuthenticatedBar && !titleBar ? (
               <AppText style={{ color: theme.colors.onPrimary }} variant="label" weight="800">
                 {t('common.appName')}
               </AppText>
@@ -96,11 +113,14 @@ export function AppAppBar({
                   styles.contextGroup,
                   { backgroundColor: theme.colors.onPrimaryMuted, direction },
                 ]}>
-                <TenantNameBadge
-                  compact={width < 900}
-                  iconOnly={width < 900}
-                  tone="onPrimary"
-                />
+                {/* The compact title bar leaves the tenant name to the drawer header. */}
+                {!titleBar ? (
+                  <TenantNameBadge
+                    compact={width < 900}
+                    iconOnly={width < 900}
+                    tone="onPrimary"
+                  />
+                ) : null}
                 <CompanyContextSwitcher
                   compact={width < 900}
                   iconOnly={width < 900}
@@ -185,6 +205,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     flexShrink: 1,
+  },
+  titleBrand: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pageTitle: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   actions: {
     flexDirection: 'row',

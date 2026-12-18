@@ -37,7 +37,7 @@ function DirectionRoot({ children }: PropsWithChildren) {
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <GestureHandlerRootView style={styles.root}>
-      <KeyboardProvider preserveEdgeToEdge>
+      <KeyboardProvider>
         <SafeAreaProvider>
           <QueryClientProvider client={queryClient}>
             <QueryLifecycleCoordinator>

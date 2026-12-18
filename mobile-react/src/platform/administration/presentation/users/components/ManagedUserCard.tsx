@@ -45,16 +45,26 @@ export function ManagedUserCard({ actions, defaultCompanyName, user }: ManagedUs
       </View>
 
       <View style={[styles.statuses, { direction }]}>
-        <AppStatusBadge
-          color={user.isDisabled ? theme.colors.danger : theme.colors.success}
-          icon={user.isDisabled ? 'pause-circle-outline' : 'checkmark-circle-outline'}
-          label={t(user.isDisabled ? 'userManagement.disabled' : 'userManagement.active')}
-        />
-        <AppStatusBadge
-          color={user.isLocked ? theme.colors.danger : theme.colors.success}
-          icon={user.isLocked ? 'lock-closed-outline' : 'lock-open-outline'}
-          label={t(user.isLocked ? 'userManagement.locked' : 'userManagement.unlocked')}
-        />
+        {user.lifecycleStatus === 'archived' ? (
+          <AppStatusBadge
+            color={theme.colors.warning}
+            icon="archive-outline"
+            label={t('userManagement.archived')}
+          />
+        ) : (
+          <>
+            <AppStatusBadge
+              color={user.isDisabled ? theme.colors.danger : theme.colors.success}
+              icon={user.isDisabled ? 'pause-circle-outline' : 'checkmark-circle-outline'}
+              label={t(user.isDisabled ? 'userManagement.disabled' : 'userManagement.active')}
+            />
+            <AppStatusBadge
+              color={user.isLocked ? theme.colors.danger : theme.colors.success}
+              icon={user.isLocked ? 'lock-closed-outline' : 'lock-open-outline'}
+              label={t(user.isLocked ? 'userManagement.locked' : 'userManagement.unlocked')}
+            />
+          </>
+        )}
       </View>
 
       <View style={styles.details}>

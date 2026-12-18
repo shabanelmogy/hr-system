@@ -1,6 +1,9 @@
 export const arCompanyLocalizations = {
   systemUiTexts: {"title": "نصوص واجهة النظام", "scope": "نصوص عامة للأجزاء المصرح لك بالوصول إليها.", "hint": "تُطبق التعديلات على واجهة مدير النظام. تظل نصوص الشركات وتفضيلات اللغة مستقلة.", "targetValue": "النص المترجم", "loadFailed": "تعذر تحميل نصوص واجهة النظام.", "resetTitle": "استعادة نص النظام الأصلي؟", "resetDescription": "سيُستخدم النص الأصلي مرة أخرى في واجهة مدير النظام."},
   "companyLocalizations": {
+    "filters": "الفلاتر",
+    "filterOptions": "فلاتر النصوص",
+    "filterOptionsDescription": "اختر مصدر النصوص واللغات والحالة المراد عرضها.",
     "title": "لغات الشركة وترجمة الواجهة",
     "description": "خصّص نصوص الواجهة واللغة الافتراضية للشركة الحالية.",
     "defaultLanguage": "اللغة الافتراضية",

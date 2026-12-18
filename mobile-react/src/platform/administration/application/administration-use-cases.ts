@@ -2,6 +2,7 @@ import type {
   ChangeManagedUserPasswordRequest,
   CreateRoleRequest,
   CreateUserInvitationRequest,
+  ManagedUser,
   UpdateManagedUserRequest,
   UpdateRoleRequest,
 } from '../domain/models/administration';
@@ -22,7 +23,22 @@ export type SaveRoleInput =
 export function createAdministrationUseCases(repository: AdministrationRepository) {
   return {
     getUsersPage: repository.getUsersPage.bind(repository),
-    getUsers: repository.getUsers.bind(repository),
+    getUsers: async (includeArchived = false, signal?: AbortSignal) => {
+      if (!includeArchived) return repository.getUsers();
+
+      const readPage = (pageNumber: number) =>
+        repository.getUsersPage({ includeArchived: true, pageNumber, pageSize: 50 });
+      const firstPage = await readPage(1);
+      const users = new Map<string, ManagedUser>(firstPage.items.map((user) => [user.id, user]));
+      let hasNext = firstPage.metaData.hasNext;
+      for (let page = 2; hasNext && page <= firstPage.metaData.totalPages; page++) {
+        if (signal?.aborted) throw new Error('User list request was cancelled');
+        const result = await readPage(page);
+        for (const user of result.items) users.set(user.id, user);
+        hasNext = result.metaData.hasNext;
+      }
+      return [...users.values()];
+    },
     createUser: repository.createUser.bind(repository),
     getCompanyOptions: repository.getCompanyOptions.bind(repository),
     getRoles: repository.getRoles.bind(repository),

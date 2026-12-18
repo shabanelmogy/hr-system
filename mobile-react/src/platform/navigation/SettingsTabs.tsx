@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/src/core/constants/routes';
 import { canAccessRoute, useAuth } from '@/src/platform/auth';
 import { OfflineOperationsPolicyScreen } from '@/src/platform/offline-operations';
-import { SystemLocalizationsScreen, CompanyLocalizationsScreen } from '@/src/platform/tenant-administration/company-localizations';
+import { CompanyLocalizationsScreen } from '@/src/platform/tenant-administration/company-localizations';
 import { CompanyGeographicScopeScreen } from '@/src/platform/tenant-administration/company-geographic-scope';
 import { ErrorLogSettingsScreen } from '@/src/platform/tools/error-logs';
 import { LocalizationManagementScreen } from '@/src/platform/tools/localization';
@@ -13,7 +13,6 @@ import { systemSettingsLinks } from './SystemSettingsLinks';
 
 function SettingsPanel({ route }: { route: string }) {
   switch (route) {
-    case ROUTES.systemUiTexts: return <SystemLocalizationsScreen/>;
     case ROUTES.errorLogSettings: return <ErrorLogSettingsScreen />;
     case ROUTES.administration.companyLocalizations: return <CompanyLocalizationsScreen />;
     case ROUTES.administration.offlineOperations: return <OfflineOperationsPolicyScreen />;

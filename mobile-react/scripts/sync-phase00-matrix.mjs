@@ -293,10 +293,11 @@ function policy(pathname) {
   if (pathname === '/system-error-logs') return { kind: 'rolesAndPermissions', roles: ['superAdmin'], permissions: ['ViewSystemErrorLogs'] };
   if (pathname === '/error-log-settings') return { kind: 'rolesAndPermissions', roles: ['superAdmin'], permissions: ['ViewErrorLogSettings'] };
   if (pathname === '/super-admin-dashboard' || pathname === '/tenant-management' || pathname === '/tenant-admin-management') return role(['superAdmin']);
-  if (pathname.startsWith('/administration/role-permissions')) return permission(['ViewRoles']);
+  if (pathname.startsWith('/administration/role-permissions')) return permission(['ViewRolePermissions']);
+  if (pathname === '/administration/branches') return permission(['ViewOrganizationalStructure']);
   if (pathname === '/administration/offline-operations') return permission(['ViewOfflineOperations']);
   if (pathname === '/administration/roles') return permission(['ViewRoles']);
-  if (pathname === '/administration/invitations') return permission(['ViewUsers']);
+  if (pathname === '/administration/invitations') return permission(['ViewUserInvitations']);
   if (pathname === '/administration') return anyOf([{ permissions: ['ViewUsers'] }, { permissions: ['ViewRoles'] }, { permissions: ['ViewOfflineOperations'] }]);
   if (/^\/basic-data\/geographical-information\/(countries|states|districts)$/.test(pathname)) return role(['superAdmin']);
   if (pathname === '/basic-data/geographical-information/address-types') return permission(['ViewAddressTypes']);
@@ -313,6 +314,7 @@ function policy(pathname) {
     { permissions: ['ViewAppointments'] },
   ]);
   if (pathname === '/email-templates') return permission(['ViewCompanyEmailTemplates']);
+  if (pathname === '/message-logs') return permission(['ViewMessageLogs']);
   if (pathname === '/system-ui-texts') return { kind: 'rolesAndPermissions', roles: ['superAdmin'], permissions: ['ViewSystemUiTexts'] };
   if (pathname === '/system-audit-trail') return { kind: 'rolesAndPermissions', roles: ['superAdmin'], permissions: ['ViewSystemAuditTrail'] };
   if (pathname === '/advanced-tools/audit-trail') return permission(['ViewAuditTrail']);
@@ -385,11 +387,12 @@ function moduleRequirement(pathname) {
   if (pathname.startsWith('/workforce-planning')) return { moduleCode: 'hr', submoduleCode: 'workforce' };
   if (pathname.startsWith('/finance/ledger-setup')) return { moduleCode: 'acc', submoduleCode: 'ledger-setup' };
   if (pathname === '/finance') return null;
-  if (pathname === '/email-templates') return { moduleCode: 'platform', submoduleCode: 'tenant-administration' };
+  if (pathname === '/email-templates' || pathname === '/message-logs') return { moduleCode: 'platform', submoduleCode: 'tenant-administration' };
   if (pathname === '/system-ui-texts') return { moduleCode: 'platform', submoduleCode: 'operations' };
   if (pathname === '/system-audit-trail') return { moduleCode: 'platform', submoduleCode: 'operations' };
   if (pathname.startsWith('/advanced-tools/audit-trail') || pathname.startsWith('/advanced-tools/error-logs') || pathname.startsWith('/advanced-tools/localization-api')) return { moduleCode: 'platform', submoduleCode: 'tenant-administration' };
   if (pathname === '/advanced-tools' || pathname === '/extras') return null;
+  if (pathname === '/administration/branches') return { moduleCode: 'hr', submoduleCode: 'basic-data' };
   if (pathname.startsWith('/administration')) return { moduleCode: 'platform', submoduleCode: 'tenant-administration' };
   if (pathname.startsWith('/advanced-tools')) return { moduleCode: 'platform', submoduleCode: 'operations' };
   if (pathname.startsWith('/extras/appointments')) return { moduleCode: 'crm', submoduleCode: 'appointments' };
@@ -409,6 +412,13 @@ function routeProfile(route, pathname) {
   };
 
   if (effectivePath === '/email-templates') return { ...profile, currentOwner: 'Platform/company-email-templates', targetOwner: 'Platform/company-email-templates', scope: 'tenant/company', offlineMode: 'online-only', status: 'aligned', note: 'Company-only registered account email catalog and sample final preview. Web editing; native read-only by product decision.' };
+  if (effectivePath === '/message-logs') return { ...profile, currentOwner: 'Platform/message-logs', targetOwner: 'Platform/message-logs', scope: 'tenant/company', offlineMode: 'online-only', status: 'aligned', note: 'Company email-attempt history, redacted details, and separately granted filtered XLSX.' };
+  if (effectivePath === '/administration/branches' || effectivePath === '/basic-data/organizational-structure/branches') {
+    return { ...profile, currentOwner: 'HR/basic-data', targetOwner: 'HR/basic-data',
+      scope: 'tenant/company', offlineMode: 'online-only', status: 'aligned',
+      note: effectivePath.startsWith('/basic-data') ? 'Legacy route redirects to Administration Branches.' :
+        'Administration navigation reuses HR Branches with the same permissions and entitlement.' };
+  }
   if (effectivePath === '/system-ui-texts') return { ...profile, currentOwner: 'Platform/operations', targetOwner: 'Platform/operations', scope: 'platform-global', offlineMode: 'online-only', status: 'aligned', note: 'Global text editor is a Settings tab with exact SuperAdmin/editor/target-screen authority; existing shared text workspace.' };
   if (effectivePath === '/system-audit-trail') return { ...profile, currentOwner: 'Platform/operations', targetOwner: 'Platform/operations', scope: 'platform-global', offlineMode: 'online-only', status: 'aligned', note: 'Global audit viewer reuses existing shared screen with separate SuperAdmin role and SystemAuditTrail:View authority.' };
   if (['/advanced-tools/error-logs', '/system-error-logs', '/error-log-settings'].includes(effectivePath)) {
@@ -581,6 +591,7 @@ function targetModuleRequirement(_pathname, currentModule, _profile) {
 
 function endpointProfile(source) {
   if (source.includes('/platform/company-email-templates/')) return { currentOwner: 'Platform/company-email-templates', targetOwner: 'Platform/company-email-templates', scope: 'tenant/company', status: 'aligned', permissionSource: 'Platform CompanyEmailTemplatesController: TenantMember + CompanyEmailTemplates:View; online-only catalog/sample preview, no writes' };
+  if (source.includes('/platform/message-logs/')) return { currentOwner: 'Platform/message-logs', targetOwner: 'Platform/message-logs', scope: 'tenant/company', status: 'aligned', permissionSource: 'Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX' };
   if (source.includes('/platform/tools/error-logs/')) return { currentOwner: 'Platform/operations', targetOwner: 'Platform/operations', scope: 'trusted-current-company-or-SuperAdmin-global', status: 'aligned', permissionSource: 'Platform ErrorLogsController, SystemErrorLogsController and authenticated ClientErrorLogsController; exact independent action permission' };
   if (source.includes('/platform/tenant-administration/company-localizations/')) return { currentOwner: 'Platform/tenant-administration', targetOwner: 'Platform/tenant-administration', scope: 'tenant/company', status: 'aligned', permissionSource: 'Platform CompanyLocalizationsController exact View/Edit/Reset/SetDefault; TenantMember runtime' };
   if (source.includes('/core/realtime/')) return { currentOwner: 'Platform/realtime', targetOwner: 'Platform/realtime', scope: 'session/tenant/company', status: 'aligned', permissionSource: 'Platform authenticated realtime policy' };
@@ -595,6 +606,7 @@ function endpointProfile(source) {
   if (source.includes('/hr/basic-data/organizational-structure/')) return { currentOwner: 'HR/basic-data', targetOwner: 'HR/basic-data', scope: 'tenant/company', status: 'aligned', permissionSource: 'HR OrganizationalStructureController and HrPermissions.OrganizationalStructure' };
   if (source.includes('/hr/workforce-planning/')) return { currentOwner: 'HR/workforce', targetOwner: 'HR/workforce', scope: 'tenant/company', status: 'aligned', permissionSource: 'HR workforce endpoint policy backed by HrPermissions.Workforce' };
   if (source.includes('/modules/crm/appointments/')) return { currentOwner: 'CRM/appointments', targetOwner: 'CRM/appointments', scope: 'tenant/company', status: 'aligned', permissionSource: 'CRM AppointmentsController and CrmPermissions.Appointments' };
+  if (source.includes('/platform/reporting/data/remote/tabular-export-')) return { currentOwner: 'Platform/reporting', targetOwner: 'Platform/reporting', scope: 'platform-global', status: 'aligned', permissionSource: 'Reporting GlobalDataExportsController: super_admin role and ReportingPermissions.ExportGlobalData (GlobalDataExports:Export); all-filtered Super Admin collection export, online-only' };
   if (source.includes('/platform/reporting/')) return { currentOwner: 'Platform/reporting', targetOwner: 'Platform/reporting', scope: 'tenant/company', status: 'aligned', permissionSource: 'Reporting API endpoint policy and ReportingPermissions.Reports' };
   if (source.endsWith('/system-localization-endpoints.ts')) return { currentOwner: 'Platform/operations', targetOwner: 'Platform/operations', scope: 'global', status: 'aligned', permissionSource: 'SystemLocalizationsController: SuperAdmin + SystemUiTexts:View/Edit/Reset and target screen authority; runtime role and target authority' };
   if (source.endsWith('/system-audit-trail-endpoints.ts')) return { currentOwner: 'Platform/operations', targetOwner: 'Platform/operations', scope: 'global', status: 'aligned', permissionSource: 'Platform SystemAuditTrailController and PlatformPermissions.ViewSystemAuditTrail (SuperAdmin)' };

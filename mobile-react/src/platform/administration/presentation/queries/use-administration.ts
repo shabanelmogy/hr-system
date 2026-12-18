@@ -22,11 +22,24 @@ export const administrationKeys = {
     ['administration', 'user-permissions', scope.tenantId, scope.companyId, scope.userId, targetUserId] as const,
 };
 
-export function useManagedUsers() {
+export function useManagedUsers(includeArchived = false) {
   const useCases = useAdministrationUseCases();
   return useQuery({
-    queryKey: administrationKeys.users,
-    queryFn: () => useCases.getUsers(),
+    queryKey: [...administrationKeys.users, { includeArchived }] as const,
+    queryFn: ({ signal }) => useCases.getUsers(includeArchived, signal),
+  });
+}
+
+export function useChangeManagedUserLifecycle() {
+  const queryClient = useQueryClient();
+  const useCases = useAdministrationUseCases();
+  return useMutation({
+    mutationFn: (command: { id: string; reason: string } | { id: string }) =>
+      'reason' in command ? useCases.archiveUser(command.id, command.reason) : useCases.restoreUser(command.id),
+    networkMode: 'always',
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: administrationKeys.users });
+    },
   });
 }
 

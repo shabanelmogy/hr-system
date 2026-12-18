@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +15,8 @@ import type {
   TenantManagementRequest,
   TenantManagementResponse,
 } from '../../domain/models/tenant';
-import { TenantFormModal } from '../components/TenantFormModal';
+import { CollectionExportAction, type CollectionExportSource } from '@/src/platform/reporting';
+import { TenantFormModal, type TenantSection } from '../components/TenantFormModal';
 import type { TenantFormState } from '../models/tenant-form';
 import { useSaveTenant, useTenants } from '../queries/use-tenants';
 import {
@@ -46,7 +47,12 @@ const statusIcons = {
 
 type TenantView = 'table' | 'cards';
 
-export function TenantManagementScreen() {
+export interface TenantManagementScreenProps {
+  /** Composed by the route so the Tenant editor can host the administrators workspace without a module cycle. */
+  renderAdministrators?: (tenantId: string) => ReactNode;
+}
+
+export function TenantManagementScreen({ renderAdministrators }: TenantManagementScreenProps = {}) {
   const { t, i18n } = useTranslation();
   const { theme } = useAppTheme();
   const tenantsQuery = useTenants();
@@ -54,10 +60,12 @@ export function TenantManagementScreen() {
   const tenantEntitlementModulesQuery = useTenantEntitlementModules();
   const [editing, setEditing] = useState<TenantManagementResponse | null>(null);
   const [form, setForm] = useState<TenantFormState | null>(null);
+  const [initialSection, setInitialSection] = useState<TenantSection>('identity');
 
   const tenants = useMemo(() => tenantsQuery.data ?? [], [tenantsQuery.data]);
 
   const [selectedStatuses, setSelectedStatuses] = useState<SubscriptionStatus[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const statusFilterOptions = useMemo(() => {
     const statuses: SubscriptionStatus[] = ['free', 'trial', 'active', 'pastDue', 'suspended', 'expired', 'cancelled'];
@@ -89,14 +97,31 @@ export function TenantManagementScreen() {
     [i18n.language, t],
   );
 
+  const exportSource = useMemo<CollectionExportSource<TenantManagementResponse>>(() => ({
+    fileName: 'tenants',
+    criteriaKey: JSON.stringify({ searchTerm, selectedStatuses }),
+    rows: searchTerm.trim() ? searchTenants(filteredTenants, searchTerm) : filteredTenants,
+    columns: [
+      { key: 'name', header: t('tenantManagement.name'), value: (tenant) => tenant.name },
+      { key: 'identifier', header: t('tenantManagement.identifier'), value: (tenant) => tenant.identifier },
+      { key: 'plan', header: t('tenantManagement.plan'), value: (tenant) => tenant.planName || t('tenantManagement.noPlan') },
+      { key: 'subscription', header: t('tenantManagement.status'), value: (tenant) => t(`tenantManagement.statuses.${tenant.subscriptionStatus}`) },
+      { key: 'accounts', header: t('tenantManagement.totalAccounts'), value: (tenant) => tenant.totalUserCount },
+      { key: 'endsOn', header: t('tenantManagement.endsOn'), value: (tenant) => tenant.subscriptionEndsOn ? formatDate(tenant.subscriptionEndsOn, i18n.language) : null },
+      { key: 'enabled', header: t('tenantManagement.tenantEnabled'), value: (tenant) => t(tenant.isActive ? 'tenantManagement.enabled' : 'tenantManagement.disabled') },
+    ],
+  }), [filteredTenants, i18n.language, searchTenants, searchTerm, selectedStatuses, t]);
+
   const openCreate = () => {
     saveMutation.reset();
+    setInitialSection('identity');
     setEditing(null);
     setForm(createEmptyForm(tenantEntitlementModulesQuery.data ?? []));
   };
 
   const openEdit = (tenant: TenantManagementResponse) => {
     saveMutation.reset();
+    setInitialSection('identity');
     setEditing(tenant);
     setForm(toForm(tenant, tenantEntitlementModulesQuery.data ?? []));
   };
@@ -110,13 +135,20 @@ export function TenantManagementScreen() {
 
   const save = async (values: TenantFormState) => {
     try {
-      await saveMutation.mutateAsync({
+      const saved = await saveMutation.mutateAsync({
         id: editing?.id ?? null,
         request: toRequest(values, editing?.rowVersion),
       });
+      showToast.success(t('tenantManagement.savedSuccessfully'));
+      if (!editing && renderAdministrators) {
+        // A created Tenant continues on its editor, Administrators tab (web parity).
+        setInitialSection('administrators');
+        setEditing(saved);
+        setForm(toForm(saved, tenantEntitlementModulesQuery.data ?? []));
+        return;
+      }
       setEditing(null);
       setForm(null);
-      showToast.success(t('tenantManagement.savedSuccessfully'));
     } catch (error) {
       showToast.error(error, t('tenantManagement.saveFailed'));
     }
@@ -255,16 +287,21 @@ export function TenantManagementScreen() {
           }}
           items={filteredTenants}
           onSearch={searchTenants}
+          onSearchChange={setSearchTerm}
+          searchValue={searchTerm}
           searchActions={(
-            <AppIconButton
-              color={theme.colors.onPrimary}
-              icon="add-outline"
-              label={t('tenantManagement.addTenant')}
-              onPress={openCreate}
-              pressedBackgroundColor={theme.colors.secondary}
-              size={22}
-              style={[styles.addButton, { backgroundColor: theme.colors.primary }]}
-            />
+            <View style={styles.searchActions}>
+              <CollectionExportAction source={exportSource} />
+              <AppIconButton
+                color={theme.colors.onPrimary}
+                icon="add-outline"
+                label={t('tenantManagement.addTenant')}
+                onPress={openCreate}
+                pressedBackgroundColor={theme.colors.secondary}
+                size={22}
+                style={[styles.addButton, { backgroundColor: theme.colors.primary }]}
+              />
+            </View>
           )}
           searchPlaceholder={t('tenantManagement.search')}
           showViewLabels
@@ -313,7 +350,11 @@ export function TenantManagementScreen() {
       {form ? (
         <TenantFormModal
           form={form}
+          initialSection={initialSection}
           isEdit={Boolean(editing)}
+          key={`${editing?.id ?? 'new'}:${initialSection}`}
+          renderAdministrators={renderAdministrators}
+          tenantId={editing?.id ?? null}
           loading={saveMutation.isPending}
           onClose={closeForm}
           onSave={save}
@@ -503,6 +544,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 const styles = StyleSheet.create({
+  searchActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   addButton: { flexShrink: 0 },
   list: {
     flexDirection: 'row',

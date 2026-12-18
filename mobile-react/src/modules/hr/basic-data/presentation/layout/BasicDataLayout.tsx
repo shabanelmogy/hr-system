@@ -1,5 +1,6 @@
 import { DrawerActions } from 'expo-router/react-navigation';
-import { Drawer } from 'expo-router/drawer';
+import { Drawer, type DrawerContentComponentProps } from 'expo-router/drawer';
+import type { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -11,7 +12,13 @@ import { BASIC_DATA_SCREENS } from '../constants/basic-data-screens';
 import { AppNavigationHeader, ModuleDrawerContent } from '@/src/platform/navigation';
 import { AppIcon } from '@/src/shared/components';
 
-export function BasicDataLayout() {
+/**
+ * `drawerContent` lets the app layer show the shared main navigation instead of the module
+ * drawer, so Basic data screens keep the same menu as the rest of the workspace.
+ */
+export function BasicDataLayout({
+  drawerContent,
+}: { drawerContent?: (props: DrawerContentComponentProps) => ReactNode } = {}) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { isRTL } = useLocalization();
@@ -27,7 +34,7 @@ export function BasicDataLayout() {
 
   return (
     <Drawer
-      drawerContent={(props) => (
+      drawerContent={drawerContent ?? ((props) => (
         <ModuleDrawerContent
           moduleKey="referenceData"
           {...props}
@@ -35,7 +42,7 @@ export function BasicDataLayout() {
           icon="server-outline"
           title={t('basicData.title')}
         />
-      )}
+      ))}
       screenOptions={({ navigation }) => ({
         drawerPosition: isRTL ? 'right' : 'left',
         drawerType: permanentDrawer ? 'permanent' : 'front',

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { connectivityService, useOfflineDatabase } from '@/src/core/offline';
-import { useAuth } from '@/src/platform/auth';
+import { useAuth } from '@/src/platform/auth/session';
 import { createModuleUseCases } from '../application/module-use-cases';
 import { moduleRemoteDataSource } from '../data/remote/module-remote-data-source';
 import { DefaultModuleRepository } from '../data/repositories/default-module-repository';

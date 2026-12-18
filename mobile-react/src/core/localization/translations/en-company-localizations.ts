@@ -1,6 +1,9 @@
 export const enCompanyLocalizations = {
   systemUiTexts: {"title": "System UI texts", "scope": "Global texts for the areas you are allowed to access.", "hint": "Changes apply to Super Admin sessions. Company texts and language preferences remain independent.", "targetValue": "Target text", "loadFailed": "Unable to load system UI texts.", "resetTitle": "Restore the original system text?", "resetDescription": "The shipped text will be used again for Super Admin sessions."},
   "companyLocalizations": {
+    "filters": "Filters",
+    "filterOptions": "Text filters",
+    "filterOptionsDescription": "Choose the text source, languages and status to show.",
     "title": "Company languages and texts",
     "description": "Customize interface texts and the default language for the current company.",
     "defaultLanguage": "Default language",

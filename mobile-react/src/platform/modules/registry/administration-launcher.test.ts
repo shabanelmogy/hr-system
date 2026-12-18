@@ -20,3 +20,11 @@ it('recomputes translated labels and visibility without retaining company grants
   expect(second?.submodules).toHaveLength(1);
   expect(second?.submodules[0].name).toBe('ar:navigation.settings');
 });
+
+it('requires HR Basic Data entitlement and the view grant for the moved Branches tile', () => {
+  const canAccess = (path: string) => path === ROUTES.administration.branches;
+  expect(getAdministrationModule(canAccess, () => true, t, false)).toBeNull();
+  expect(getAdministrationModule(canAccess, () => false, t, true)).toBeNull();
+  expect(getAdministrationModule(canAccess, () => true, t, true)?.submodules[0]?.entryPath)
+    .toBe(ROUTES.administration.branches);
+});

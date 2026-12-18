@@ -10,6 +10,7 @@ import type {
   TenantAdmin,
   TenantAdminRequest,
 } from '../../domain/models/tenant-admin';
+import { CollectionExportAction, type CollectionExportSource } from '@/src/platform/reporting';
 import { TenantAdminForm } from '../components/TenantAdminForm';
 import {
   useDeleteTenantAdmin,
@@ -34,7 +35,14 @@ import {
 
 type TenantAdminView = 'table' | 'cards';
 
-export function TenantAdminManagementScreen() {
+export interface TenantAdminManagementScreenProps {
+  /** Scopes the list, counts and export to one saved Tenant (Tenant editor tab). */
+  tenantId?: string | null;
+  /** Renders inside another screen without its own scroll container or refresh control. */
+  embedded?: boolean;
+}
+
+export function TenantAdminManagementScreen({ tenantId = null, embedded = false }: TenantAdminManagementScreenProps = {}) {
   const { t, i18n } = useTranslation();
   const { direction } = useLocalization();
   const { theme } = useAppTheme();
@@ -46,7 +54,10 @@ export function TenantAdminManagementScreen() {
   const [formOpen, setFormOpen] = useState(false);
   const [deleting, setDeleting] = useState<TenantAdmin | null>(null);
 
-  const admins = useMemo(() => adminsQuery.data ?? [], [adminsQuery.data]);
+  const admins = useMemo(() => {
+    const all = adminsQuery.data ?? [];
+    return tenantId ? all.filter((admin) => admin.tenants.some((tenant) => tenant.id === tenantId)) : all;
+  }, [adminsQuery.data, tenantId]);
   const tenantOptions = useMemo(() => (tenantsQuery.data ?? []).map((tenant) => ({
     id: tenant.id,
     identifier: tenant.identifier,
@@ -55,6 +66,7 @@ export function TenantAdminManagementScreen() {
   })), [tenantsQuery.data]);
 
   const [selectedAdminFilters, setSelectedAdminFilters] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const adminFilterOptions = useMemo(() => [
     { icon: 'checkmark-circle-outline' as const, label: t('tenantAdmins.active'), value: 'active' },
@@ -132,6 +144,20 @@ export function TenantAdminManagementScreen() {
       showToast.error(error, t('tenantAdmins.deleteFailed'));
     }
   };
+
+  const exportSource = useMemo<CollectionExportSource<TenantAdmin>>(() => ({
+    fileName: 'tenant-admins',
+    criteriaKey: JSON.stringify({ tenantId, searchTerm, selectedAdminFilters }),
+    rows: searchTerm.trim() ? searchAdmins(filteredAdmins, searchTerm) : filteredAdmins,
+    columns: [
+      { key: 'administrator', header: t('tenantAdmins.administrator'), value: (admin) => `${admin.firstName} ${admin.lastName}`.trim() },
+      { key: 'userName', header: t('tenantAdmins.userName'), value: (admin) => admin.userName },
+      { key: 'email', header: t('tenantAdmins.email'), value: (admin) => admin.email },
+      { key: 'defaultTenant', header: t('tenantAdmins.defaultTenant'), value: (admin) => getDefaultTenant(admin)?.name ?? t('tenantAdmins.noDefaultTenant') },
+      { key: 'companies', header: t('tenantAdmins.companies'), value: (admin) => admin.companyIds.length },
+      { key: 'status', header: t('tenantAdmins.status'), value: (admin) => t(getStatusKey(admin)) },
+    ],
+  }), [filteredAdmins, searchAdmins, searchTerm, selectedAdminFilters, t, tenantId]);
 
   const columns: AppDataTableColumn<TenantAdmin>[] = [
     {
@@ -218,20 +244,9 @@ export function TenantAdminManagementScreen() {
   const isLoading = adminsQuery.isLoading || tenantsQuery.isLoading;
   const queryError = adminsQuery.error ?? tenantsQuery.error;
 
-  return (
-    <AppScreen
-      edges={['left', 'right', 'bottom']}
-      refreshControl={
-        <RefreshControl
-          colors={[theme.colors.primary]}
-          onRefresh={() => void Promise.all([
-            adminsQuery.refetch(),
-            tenantsQuery.refetch(),
-          ])}
-          refreshing={adminsQuery.isRefetching || tenantsQuery.isRefetching}
-          tintColor={theme.colors.primary}
-        />
-      }>
+  const refresh = () => void Promise.all([adminsQuery.refetch(), tenantsQuery.refetch()]);
+  const content = (
+    <>
       <AppPageHeader
         action={(
           <AppIconButton
@@ -270,7 +285,10 @@ export function TenantAdminManagementScreen() {
             modalTitle: t('tenantAdmins.filterByStatus'),
           }}
           onSearch={searchAdmins}
+          onSearchChange={setSearchTerm}
+          searchActions={<CollectionExportAction source={exportSource} />}
           searchPlaceholder={t('tenantAdmins.search')}
+          searchValue={searchTerm}
           showViewLabels
           views={[
             {
@@ -318,6 +336,7 @@ export function TenantAdminManagementScreen() {
       {formOpen ? (
         <TenantAdminForm
           admin={editing}
+          initialTenantId={tenantId}
           loading={saveMutation.isPending}
           onClose={closeForm}
           onSave={save}
@@ -338,6 +357,22 @@ export function TenantAdminManagementScreen() {
           {deleting ? `${deleting.firstName} ${deleting.lastName}` : ''}
         </AppText>
       </ConfirmationDialog>
+    </>
+  );
+
+  if (embedded) return <View style={styles.embedded}>{content}</View>;
+  return (
+    <AppScreen
+      edges={['left', 'right', 'bottom']}
+      refreshControl={
+        <RefreshControl
+          colors={[theme.colors.primary]}
+          onRefresh={refresh}
+          refreshing={adminsQuery.isRefetching || tenantsQuery.isRefetching}
+          tintColor={theme.colors.primary}
+        />
+      }>
+      {content}
     </AppScreen>
   );
 }
@@ -459,6 +494,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 const styles = StyleSheet.create({
+  embedded: { gap: 12 },
   addButton: { flexShrink: 0 },
   list: {
     flexDirection: 'row',

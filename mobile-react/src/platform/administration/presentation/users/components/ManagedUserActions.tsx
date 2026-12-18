@@ -7,9 +7,13 @@ import { AppIconButton } from '@/src/shared/components';
 import type { ManagedUser } from '../../../domain/models/administration';
 
 interface ManagedUserActionsProps {
+  canArchive: boolean;
+  canRestore: boolean;
   canManage: boolean;
   canManagePermissions: boolean;
   onEdit: (user: ManagedUser) => void;
+  onArchive: (user: ManagedUser) => void;
+  onRestore: (user: ManagedUser) => void;
   onManagePermissions: (user: ManagedUser) => void;
   onRevokeSessions: (user: ManagedUser) => void;
   onToggle: (user: ManagedUser) => void;
@@ -19,9 +23,13 @@ interface ManagedUserActionsProps {
 }
 
 export function ManagedUserActions({
+  canArchive,
+  canRestore,
   canManage,
   canManagePermissions,
   onEdit,
+  onArchive,
+  onRestore,
   onManagePermissions,
   onRevokeSessions,
   onToggle,
@@ -74,6 +82,22 @@ export function ManagedUserActions({
           icon="exit-outline"
           label={t('userManagement.revokeSessions')}
           onPress={() => onRevokeSessions(user)}
+        />
+      ) : null}
+      {canArchive ? (
+        <AppIconButton
+          color={theme.colors.danger}
+          icon="archive-outline"
+          label={t('userManagement.archiveUser')}
+          onPress={() => onArchive(user)}
+        />
+      ) : null}
+      {canRestore ? (
+        <AppIconButton
+          color={theme.colors.success}
+          icon="refresh-outline"
+          label={t('userManagement.restoreUser')}
+          onPress={() => onRestore(user)}
         />
       ) : null}
     </View>

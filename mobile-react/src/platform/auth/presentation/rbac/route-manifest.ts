@@ -23,6 +23,7 @@ export interface MainDrawerRouteDefinition {
     | 'advanced-tools'
     | 'super-admin-dashboard'
     | 'email-templates'
+    | 'message-logs'
     | 'system-ui-texts'
     | 'system-audit-trail'
     | 'system-error-logs'
@@ -66,7 +67,9 @@ export const routePolicies: readonly RoutePolicy[] = [
     permissions: [permissions.ViewOfflineOperations],
   },
   { path: ROUTES.administration.roles, permissions: [permissions.ViewRoles] },
+  { path: ROUTES.administration.branches, permissions: [permissions.ViewOrganizationalStructure] },
   { path: ROUTES.emailTemplates, permissions: [permissions.ViewCompanyEmailTemplates] },
+  { path: ROUTES.messageLogs, permissions: [permissions.ViewMessageLogs] },
   { path: ROUTES.administration.companyLocalizations, permissions: [permissions.ViewCompanyLocalizations] },
   {
     path: ROUTES.administration.invitations,
@@ -271,7 +274,18 @@ export const superAdminAllowedRoutes: readonly AppRoute[] = [
   ROUTES.basicData.districts,
 ];
 
+/**
+ * Main drawer screens. The first entry is the screen the drawer opens after sign-in, so Home
+ * leads; `hidden` entries keep their routes but are reached from the profile header, the Home
+ * dashboard or the grouped Basic data menu instead of a top-level item.
+ */
 export const MAIN_DRAWER_ROUTES: readonly MainDrawerRouteDefinition[] = [
+  {
+    name: '(tabs)',
+    path: ROUTES.home,
+    titleKey: 'navigation.home',
+    icon: 'home-outline',
+  },
   {
     name: 'apps',
     path: ROUTES.apps,
@@ -280,16 +294,11 @@ export const MAIN_DRAWER_ROUTES: readonly MainDrawerRouteDefinition[] = [
     headerShown: false,
   },
   {
-    name: '(tabs)',
-    path: ROUTES.home,
-    titleKey: 'navigation.home',
-    icon: 'home-outline',
-  },
-  {
     name: 'profile',
     path: ROUTES.profile,
     titleKey: 'navigation.profile',
     icon: 'person-circle-outline',
+    hidden: true,
   },
   {
     name: 'notifications',
@@ -354,8 +363,10 @@ export const MAIN_DRAWER_ROUTES: readonly MainDrawerRouteDefinition[] = [
     path: ROUTES.superAdminDashboard,
     titleKey: 'navigation.superAdminDashboard',
     icon: 'speedometer-outline',
+    hidden: true,
   },
   {name:'email-templates',path:ROUTES.emailTemplates,titleKey:'navigation.emailTemplates',icon:'mail-outline',hidden:true},
+  { name: 'message-logs', path: ROUTES.messageLogs, titleKey: 'navigation.messageLogs', icon: 'mail-outline', hidden: true },
   {name:'system-ui-texts',path:ROUTES.systemUiTexts,titleKey:'navigation.systemUiTexts',icon:'language-outline',hidden:true},
   { name: 'system-audit-trail', path: ROUTES.systemAuditTrail, titleKey: 'navigation.auditTrail', icon: 'time-outline', hidden: true },
   {
@@ -377,11 +388,13 @@ export const MAIN_DRAWER_ROUTES: readonly MainDrawerRouteDefinition[] = [
     path: ROUTES.tenantManagement,
     titleKey: 'navigation.tenantManagement',
     icon: 'business-outline',
+    hidden: true,
   },
   {
     name: 'tenant-admin-management',
     path: ROUTES.tenantAdminManagement,
     titleKey: 'navigation.tenantAdminManagement',
     icon: 'shield-checkmark-outline',
+    hidden: true,
   },
 ];

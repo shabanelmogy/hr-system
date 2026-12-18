@@ -1,4 +1,5 @@
 import { enEmailTemplates } from "./en-email-templates";
+import { enMessageLogs } from './en-message-logs';
 import { enCompanyLocalizations } from './en-company-localizations';
 import { enErrorLogs } from './en-error-logs';
 import { enRecruitment } from './en-recruitment';
@@ -16,6 +17,7 @@ import { enCurrencies } from './en-currencies';
 import { enLedgerSetup } from './en-ledger-setup';
 
 export const en = {
+  ...enMessageLogs,
   ...enEmailTemplates,
   ...enCompanyLocalizations,
   ...enErrorLogs,

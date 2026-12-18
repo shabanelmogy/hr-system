@@ -8,7 +8,7 @@ type AppNavigationHeaderProps = AppAppBarProps;
 export function AppNavigationHeader(props: AppNavigationHeaderProps) {
   return (
     <View>
-      <AppAppBar {...props} />
+      <AppAppBar showPageTitle {...props} />
       <AppBreadcrumbs />
     </View>
   );

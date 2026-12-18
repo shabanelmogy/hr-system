@@ -19,6 +19,7 @@ export const ROUTES = {
   settings: '/settings',
   superAdminDashboard: '/super-admin-dashboard',
   emailTemplates: '/email-templates',
+  messageLogs: '/message-logs',
   systemUiTexts: '/system-ui-texts',
   systemAuditTrail: '/system-audit-trail',
   systemErrorLogs: '/system-error-logs',
@@ -61,6 +62,7 @@ export const ROUTES = {
   },
   administration: {
     root: '/administration',
+    branches: '/administration/branches',
     invitations: '/administration/invitations',
     roles: '/administration/roles',
     offlineOperations: '/administration/offline-operations',
@@ -118,6 +120,7 @@ export type AppRoute =
   | typeof ROUTES.settings
   | typeof ROUTES.superAdminDashboard
   | typeof ROUTES.emailTemplates
+  | typeof ROUTES.messageLogs
   | typeof ROUTES.systemUiTexts
   | typeof ROUTES.systemAuditTrail
   | typeof ROUTES.systemErrorLogs
@@ -131,6 +134,7 @@ export type AppRoute =
   | typeof ROUTES.administration.root
   | typeof ROUTES.administration.invitations
   | typeof ROUTES.administration.roles
+  | typeof ROUTES.administration.branches
   | typeof ROUTES.administration.offlineOperations
   | typeof ROUTES.administration.companyLocalizations
   | typeof ROUTES.administration.rolePermissionsRoot

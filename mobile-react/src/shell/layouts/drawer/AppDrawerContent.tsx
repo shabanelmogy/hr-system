@@ -1,8 +1,4 @@
-import {
-  DrawerContentScrollView,
-  DrawerItemList,
-  type DrawerContentComponentProps,
-} from 'expo-router/drawer';
+import { DrawerContentScrollView, type DrawerContentComponentProps } from 'expo-router/drawer';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -23,7 +19,7 @@ import {
   TenantReadOnlyBadge,
   TenantSubscriptionStatusBadge,
 } from '@/src/platform/tenant-access';
-import { AdministrationLinks, useSequencedDrawerDescriptors } from '@/src/platform/navigation';
+import { MainNavigationMenu } from '@/src/platform/navigation';
 import { AppText } from '@/src/shared/components';
 
 export function AppDrawerContent(props: DrawerContentComponentProps) {
@@ -36,7 +32,6 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
   const photoUri = getPhotoUri(userPhoto);
   const displayName = getDisplayName(session);
   const initials = getInitials(session);
-  const descriptors = useSequencedDrawerDescriptors(props);
 
   return (
     <DrawerContentScrollView
@@ -80,8 +75,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
       </Pressable>
 
       <View style={styles.navigationItems}>
-        <DrawerItemList {...props} descriptors={descriptors} />
-        <AdministrationLinks onNavigate={() => props.navigation.closeDrawer()} />
+        <MainNavigationMenu onNavigate={() => props.navigation.closeDrawer()} />
       </View>
     </DrawerContentScrollView>
   );

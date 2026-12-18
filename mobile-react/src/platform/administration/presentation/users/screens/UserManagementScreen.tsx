@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/src/core/api';
 import {
   useAssignableCompanies,
+  useChangeManagedUserLifecycle,
   useCreateManagedUser,
   useManagedUsers,
   useRevokeManagedUserSessions,
@@ -22,6 +23,7 @@ import type {
 } from '../../../domain/models/administration';
 import type { ManagedUserFormValues } from '../../models/administration-form';
 import { ManagedUserForm } from '../components/ManagedUserForm';
+import { ArchiveManagedUserForm } from '../components/ArchiveManagedUserForm';
 import { ManagedUserAvatar } from '../components/ManagedUserAvatar';
 import { ManagedUserActions } from '../components/ManagedUserActions';
 import { ManagedUserCard } from '../components/ManagedUserCard';
@@ -44,6 +46,7 @@ import {
   showToast,
 } from '@/src/shared/components';
 import { useAppTheme } from '@/src/core/theme';
+import { useAppReadOnly } from '@/src/shared/contexts/AppReadOnlyContext';
 
 const editPermissions = [permissions.EditUsers, permissions.ViewRoles] as const;
 const createPermissions = [permissions.CreateUsers, permissions.ViewRoles] as const;
@@ -58,6 +61,8 @@ export function UserManagementScreen() {
   const { t, i18n } = useTranslation();
   const { theme } = useAppTheme();
   const { session } = useAuth();
+  const readOnly = useAppReadOnly();
+  const isReadOnly = readOnly.isReadOnly || session?.tenantReadOnly === true;
   const { allowed: canEdit } = useAuthorization({
     requiredPermissions: editPermissions,
     permissionMode: 'all',
@@ -68,8 +73,11 @@ export function UserManagementScreen() {
   });
   const { allowed: canViewPermissions } = useAuthorization({ requiredPermissions: [permissions.ViewUserPermissions] });
   const { allowed: canEditPermissions } = useAuthorization({ requiredPermissions: [permissions.EditUserPermissions] });
+  const { allowed: canArchive } = useAuthorization({ requiredPermissions: [permissions.ArchiveUsers] });
+  const { allowed: canRestore } = useAuthorization({ requiredPermissions: [permissions.RestoreUsers] });
   const canLoadRoles = canCreate || canEdit;
-  const usersQuery = useManagedUsers();
+  const [selectedUserFilters, setSelectedUserFilters] = useState<string[]>([]);
+  const usersQuery = useManagedUsers(selectedUserFilters.includes('includeArchived'));
   const companiesQuery = useAssignableCompanies();
   const rolesQuery = useRoleOptions(canLoadRoles);
   const createMutation = useCreateManagedUser();
@@ -77,6 +85,11 @@ export function UserManagementScreen() {
   const toggleMutation = useToggleManagedUser();
   const unlockMutation = useUnlockManagedUser();
   const revokeMutation = useRevokeManagedUserSessions();
+  const lifecycleMutation = useChangeManagedUserLifecycle();
+  const [lifecycleTarget, setLifecycleTarget] = useState<{
+    user: ManagedUser;
+    scope: string;
+  } | null>(null);
   const [editing, setEditing] = useState<ManagedUser | null>(null);
   const [formMode, setFormMode] = useState<UserFormMode>('view');
   const [formOpen, setFormOpen] = useState(false);
@@ -87,7 +100,16 @@ export function UserManagementScreen() {
   const userPermissionsQuery = useUserPermissions(permissionScope, permissionsUser?.id ?? null);
   const replacePermissionsMutation = useReplaceUserPermissions(permissionScope, permissionsUser?.id ?? null);
 
-  const [selectedUserFilters, setSelectedUserFilters] = useState<string[]>([]);
+  const scopeKey = session ? JSON.stringify([session.tenantId, session.companyId, session.userId]) : null;
+  const canChangeLifecycle = useCallback((user: ManagedUser, permission: boolean) =>
+    permission && !isReadOnly && scopeKey !== null && user.id !== session?.userId,
+  [isReadOnly, scopeKey, session?.userId]);
+  const selectLifecycleTarget = useCallback((user: ManagedUser) => {
+    const allowed = user.lifecycleStatus === 'active' ? canArchive : canRestore;
+    if (scopeKey !== null && canChangeLifecycle(user, allowed)) {
+      setLifecycleTarget({ user, scope: scopeKey });
+    }
+  }, [canArchive, canChangeLifecycle, canRestore, scopeKey]);
 
   const unlockUser = useCallback(async (user: ManagedUser) => {
     try {
@@ -111,12 +133,17 @@ export function UserManagementScreen() {
   }, []);
 
   const renderUserActions = useCallback((user: ManagedUser) => {
-    const canManageUser = canEdit && user.id !== session?.userId;
+    const archived = user.lifecycleStatus === 'archived';
+    const canManageUser = canEdit && !isReadOnly && !archived && user.id !== session?.userId;
 
     return (
       <ManagedUserActions
+        canArchive={!archived && canChangeLifecycle(user, canArchive)}
+        canRestore={archived && canChangeLifecycle(user, canRestore)}
         canManage={canManageUser}
-        canManagePermissions={canViewPermissions}
+        canManagePermissions={canViewPermissions && !archived}
+        onArchive={selectLifecycleTarget}
+        onRestore={selectLifecycleTarget}
         onEdit={(selected) => openUserForm('edit', selected)}
         onManagePermissions={setPermissionsUser}
         onRevokeSessions={(selected) => setPendingAction({ type: 'revoke', user: selected })}
@@ -126,7 +153,10 @@ export function UserManagementScreen() {
         user={user}
       />
     );
-  }, [canEdit, canViewPermissions, openUserForm, session?.userId, unlockUser]);
+  }, [
+    canArchive, canChangeLifecycle, canEdit, canRestore, canViewPermissions, isReadOnly,
+    openUserForm, selectLifecycleTarget, session?.userId, unlockUser,
+  ]);
 
   const companyNames = useMemo(
     () => new Map((companiesQuery.data ?? []).map((company) => [
@@ -142,14 +172,17 @@ export function UserManagementScreen() {
     { icon: 'checkmark-circle-outline' as const, label: t('userManagement.active'), value: 'active' },
     { icon: 'pause-circle-outline' as const, label: t('userManagement.disabled'), value: 'disabled' },
     { icon: 'lock-closed-outline' as const, label: t('userManagement.locked'), value: 'locked' },
+    { icon: 'archive-outline' as const, label: t('userManagement.includeArchived'), value: 'includeArchived' },
   ], [t]);
 
   const filteredUsers = useMemo(() => {
-    if (selectedUserFilters.length === 0) return users;
+    const statuses = selectedUserFilters.filter((value) => value !== 'includeArchived');
+    if (statuses.length === 0) return users;
     return users.filter((user) => {
-      if (selectedUserFilters.includes('disabled') && user.isDisabled) return true;
-      if (selectedUserFilters.includes('locked') && user.isLocked) return true;
-      if (selectedUserFilters.includes('active') && !user.isDisabled && !user.isLocked) return true;
+      if (user.lifecycleStatus === 'archived') return true;
+      if (statuses.includes('disabled') && user.isDisabled) return true;
+      if (statuses.includes('locked') && user.isLocked) return true;
+      if (statuses.includes('active') && !user.isDisabled && !user.isLocked) return true;
       return false;
     });
   }, [users, selectedUserFilters]);
@@ -256,7 +289,13 @@ export function UserManagementScreen() {
       width: 125,
       align: 'center',
       sortValue: (user) => user.isDisabled,
-      render: (user) => (
+      render: (user) => user.lifecycleStatus === 'archived' ? (
+        <AppStatusBadge
+          color={theme.colors.warning}
+          icon="archive-outline"
+          label={t('userManagement.archived')}
+        />
+      ) : (
         <AppStatusBadge
           color={user.isDisabled ? theme.colors.danger : theme.colors.success}
           icon={user.isDisabled ? 'pause-circle-outline' : 'checkmark-circle-outline'}
@@ -270,7 +309,7 @@ export function UserManagementScreen() {
       width: 125,
       align: 'center',
       sortValue: (user) => user.isLocked,
-      render: (user) => (
+      render: (user) => user.lifecycleStatus === 'archived' ? null : (
         <AppStatusBadge
           color={user.isLocked ? theme.colors.danger : theme.colors.success}
           icon={user.isLocked ? 'lock-closed-outline' : 'lock-open-outline'}
@@ -285,7 +324,7 @@ export function UserManagementScreen() {
       align: 'center',
       render: renderUserActions,
     },
-  ], [companyNames, renderUserActions, t, theme.colors.danger, theme.colors.success]);
+  ], [companyNames, renderUserActions, t, theme.colors.danger, theme.colors.success, theme.colors.warning]);
 
   const closeForm = () => {
     if (createMutation.isPending || saveMutation.isPending) return;
@@ -351,6 +390,11 @@ export function UserManagementScreen() {
     (canLoadRoles && rolesQuery.isLoading);
   const queryError = usersQuery.error ?? companiesQuery.error ??
     (canLoadRoles ? rolesQuery.error : null);
+  const target = lifecycleTarget?.scope === scopeKey ? lifecycleTarget.user : null;
+  const archiveTarget = target?.lifecycleStatus === 'active' &&
+    canChangeLifecycle(target, canArchive) ? target : null;
+  const restoreTarget = target?.lifecycleStatus === 'archived' &&
+    canChangeLifecycle(target, canRestore) ? target : null;
 
   return (
     <AppScreen
@@ -477,6 +521,38 @@ export function UserManagementScreen() {
           onSave={save}
           roles={rolesQuery.data ?? []}
           user={editing}
+        />
+      ) : null}
+
+      {archiveTarget ? (
+        <ArchiveManagedUserForm
+          key={archiveTarget.id}
+          loading={lifecycleMutation.isPending}
+          name={`${archiveTarget.firstName} ${archiveTarget.lastName}`}
+          onClose={() => setLifecycleTarget(null)}
+          onSave={async (reason) => {
+            await lifecycleMutation.mutateAsync({ id: archiveTarget.id, reason });
+            setLifecycleTarget(null);
+            showToast.success(t('userManagement.archivedSuccessfully'));
+          }}
+        />
+      ) : null}
+      {restoreTarget ? (
+        <ConfirmationDialog
+          confirmIcon="refresh-outline"
+          confirmLabel={t('userManagement.restoreUser')}
+          description={t('userManagement.restoreDescription', {
+            name: `${restoreTarget.firstName} ${restoreTarget.lastName}`,
+          })}
+          loading={lifecycleMutation.isPending}
+          onCancel={() => setLifecycleTarget(null)}
+          onConfirm={async () => {
+            await lifecycleMutation.mutateAsync({ id: restoreTarget.id });
+            setLifecycleTarget(null);
+            showToast.success(t('userManagement.restoredSuccessfully'));
+          }}
+          title={t('userManagement.restoreUser')}
+          visible
         />
       ) : null}
 

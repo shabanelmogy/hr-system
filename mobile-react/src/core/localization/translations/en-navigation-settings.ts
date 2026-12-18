@@ -1,6 +1,7 @@
 export const enNavigationSettings = {
   navigation: {
     emailTemplates: "Email templates",
+    messageLogs: 'Message logs',
     systemUiTexts: "System UI texts",
     administration: 'Administration',
     users: 'Users',

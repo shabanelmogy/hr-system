@@ -3,12 +3,10 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/src/core/api';
-import { useConnectivity } from '@/src/core/offline';
-import { OFFLINE_CAPABILITY_IDS } from '@/src/core/offline-policy';
 import { useOfflineReadPreferences } from '@/src/core/preferences';
 import { useAppTheme } from '@/src/core/theme';
 import { permissions, useAuthorization } from '@/src/platform/auth';
-import { useManagedReportAvailability } from '@/src/platform/reporting';
+import { CollectionExportAction, type CollectionExportSource, useManagedReportAvailability } from '@/src/platform/reporting';
 import { useOfflineOperationsPolicy } from '@/src/platform/offline-operations';
 import { useAppReadOnly } from '@/src/shared/contexts/AppReadOnlyContext';
 import { toApiPageNumber, useServerListState } from '@/src/shared/listing';
@@ -22,7 +20,6 @@ import {
   AppScreen,
   AppStateView,
   AppStatusBadge,
-  AppSwitchField,
   AppText,
   ConfirmationDialog,
   showToast,
@@ -37,6 +34,7 @@ import {
   useArchiveCountry,
   useBulkArchiveCountries,
   useCountries,
+  useCountryPageReader,
   useRestoreCountry,
   useSaveCountry,
 } from '../queries/use-countries';
@@ -50,13 +48,8 @@ const initialFilters: CountryFilters = { status: 'active' };
 export function CountriesScreen() {
   const { i18n, t } = useTranslation();
   const { theme } = useAppTheme();
-  const connectivity = useConnectivity();
   const offlinePreferences = useOfflineReadPreferences();
   const offlinePolicy = useOfflineOperationsPolicy();
-  const centralOfflineReadAllowed = offlinePolicy.loaded
-    && offlinePolicy.canReadOffline(OFFLINE_CAPABILITY_IDS.countriesRead);
-  const offlineReadEnabled = centralOfflineReadAllowed
-    && offlinePreferences.isOfflineReadEnabled('countries');
   const { isReadOnly, notifyBlockedAction } = useAppReadOnly();
   const { allowed: isCreateAuthorized } = useAuthorization({ allowSuperAdmin: true, requiredPermissions: [permissions.CreateCountries] });
   const { allowed: isEditAuthorized } = useAuthorization({ allowSuperAdmin: true, requiredPermissions: [permissions.EditCountries] });
@@ -70,11 +63,14 @@ export function CountriesScreen() {
   const list = useServerListState<CountrySortColumn, CountryFilters>({ initialFilters, initialPageSize: 5, initialSort: { columnId: 'createdOn', direction: 'descending' } });
   const [searchField, setSearchField] = useState<CountrySearchField>('all');
   const [searchOperator, setSearchOperator] = useState<CountrySearchOperator>('contains');
-  const countriesQuery = useCountries({
-    pageNumber: toApiPageNumber(list.state.page), pageSize: list.state.pageSize,
+  const listSort = list.state.sort;
+  const countryCriteria = useMemo(() => ({
     search: list.state.search, searchField, searchOperator, status: list.state.filters.status,
-    sortBy: list.state.sort?.columnId ?? 'nameEn', sortDirection: list.state.sort?.direction === 'descending' ? 'desc' : 'asc',
-  });
+    sortBy: listSort?.columnId ?? 'nameEn', sortDirection: listSort?.direction === 'descending' ? 'desc' as const : 'asc' as const,
+  }), [list.state.filters.status, list.state.search, listSort, searchField, searchOperator]);
+  const countriesQuery = useCountries({ pageNumber: toApiPageNumber(list.state.page), pageSize: list.state.pageSize, ...countryCriteria });
+  const readCountryPage = useCountryPageReader();
+  const countryCriteriaKey = JSON.stringify(countryCriteria);
   const saveMutation = useSaveCountry();
   const archiveMutation = useArchiveCountry();
   const restoreMutation = useRestoreCountry();
@@ -205,42 +201,35 @@ export function CountriesScreen() {
       {country.isDeleted && canRestore ? <AppIconButton icon="refresh-outline" label={t('countries.restore')} onPress={() => void restore(country)} /> : null}
     </View> },
   ], [canArchive, canEdit, canRestore, i18n.language, openForm, restore, t, theme.colors.success, theme.colors.warning]);
-  const offlineControls = (
-    <View style={styles.offlineControls}>
-      <AppSwitchField
-        disabled={!offlinePreferences.loaded || !offlinePolicy.loaded || !centralOfflineReadAllowed}
-        description={t('countries.offline.description')}
-        icon="cloud-offline-outline"
-        label={t('countries.offline.cachedReads')}
-        onValueChange={(enabled) => offlinePreferences.setOfflineReadEnabled('countries', enabled)}
-        value={offlineReadEnabled}
-      />
-      {!centralOfflineReadAllowed && offlinePolicy.loaded ? (
-        <AppText color="muted" variant="caption">
-          {t('offlineOperations.countriesPreferenceBlocked')}
-        </AppText>
-      ) : null}
-      <AppText color="muted" variant="caption">
-        {connectivity.isOnline
-          ? t('countries.offline.online')
-          : countriesQuery.data?.source === 'cache'
-            ? t('countries.offline.cached')
-            : t('countries.offline.offline')}
-        {countriesQuery.data?.cachedAt
-          ? ` · ${t('countries.offline.lastUpdated', { date: formatDateTime(countriesQuery.data.cachedAt, i18n.language) })}`
-          : ''}
-      </AppText>
-    </View>
-  );
+  const exportSource = useMemo<CollectionExportSource<Country>>(() => {
+    const criteria = countryCriteria;
+    return {
+      fileName: 'countries',
+      criteriaKey: countryCriteriaKey,
+      columns: [
+        { key: 'nameEn', header: t('countries.nameEn'), value: (country) => country.nameEn },
+        { key: 'nameAr', header: t('countries.nameAr'), value: (country) => country.nameAr },
+        { key: 'alpha2Code', header: t('countries.alpha2Code'), value: (country) => country.alpha2Code ?? null },
+        { key: 'currencyCode', header: t('countries.currencyCode'), value: (country) => country.currencyCode ?? null },
+        { key: 'states', header: t('countries.states'), value: (country) => country.statesCount },
+        { key: 'createdOn', header: t('countries.createdOn'), value: (country) => formatDate(country.createdOn, i18n.language) },
+        { key: 'status', header: t('countries.status'), value: (country) => t(country.isDeleted ? 'countries.archived' : 'countries.active') },
+      ],
+      rowId: (country) => country.id,
+      readPage: async (page) => {
+        const result = await readCountryPage({ ...criteria, pageNumber: page, pageSize: 100 });
+        return { rows: result.value.items, total: result.value.metaData.totalCount };
+      },
+    };
+  }, [countryCriteria, countryCriteriaKey, i18n.language, readCountryPage, t]);
   if (!offlinePreferences.loaded || !offlinePolicy.loaded || countriesQuery.isLoading) {
-    return <AppScreen edges={['left', 'right', 'bottom']}>{offlineControls}<AppStateView state="loading" /></AppScreen>;
+    return <AppScreen edges={['left', 'right', 'bottom']}><AppStateView state="loading" /></AppScreen>;
   }
   if (countriesQuery.error) {
-    return <AppScreen edges={['left', 'right', 'bottom']}>{offlineControls}<AppStateView message={errorMessage(countriesQuery.error, t('countries.loadFailed'))} onRetry={() => void countriesQuery.refetch()} state="error" /></AppScreen>;
+    return <AppScreen edges={['left', 'right', 'bottom']}><AppStateView message={errorMessage(countriesQuery.error, t('countries.loadFailed'))} onRetry={() => void countriesQuery.refetch()} state="error" /></AppScreen>;
   }
 
   return <AppScreen contentContainerStyle={styles.screen} edges={['left', 'right', 'bottom']} refreshControl={<RefreshControl colors={[theme.colors.primary]} onRefresh={() => void countriesQuery.refetch()} refreshing={countriesQuery.isRefetching} tintColor={theme.colors.primary} />}>
-    {offlineControls}
     <AppListScreen<Country, 'table' | 'cards' | 'chart' | 'report' | 'import'>
       aboveViews={selectedIds.length > 0 && canArchive ? <AppButton icon="archive-outline" onPress={() => setPendingAction({ kind: 'bulk' })} variant="outline">{t('countries.archiveSelected', { count: selectedIds.length })}</AppButton> : null}
       defaultView="table" emptyContent={<AppStateView message={t('countries.empty')} state="empty" />}
@@ -250,7 +239,10 @@ export function CountriesScreen() {
       items={rows}
       onSearchChange={changeSearch}
       searchPlaceholder={t('countries.search')}
-      searchActions={canCreate ? <AppIconButton color={theme.colors.onPrimary} icon="add-outline" label={t('countries.addCountry')} onPress={() => openForm('create', null)} size={22} style={({ pressed }) => ({ backgroundColor: theme.colors.primary, opacity: pressed ? 0.75 : 1 })} /> : null}
+      searchActions={<View style={styles.searchActions}>
+        <CollectionExportAction source={exportSource} />
+        {canCreate ? <AppIconButton color={theme.colors.onPrimary} icon="add-outline" label={t('countries.addCountry')} onPress={() => openForm('create', null)} size={22} style={({ pressed }) => ({ backgroundColor: theme.colors.primary, opacity: pressed ? 0.75 : 1 })} /> : null}
+      </View>}
       searchValue={list.searchInput}
       serverPagination={{ onPageChange: changePage, onPageSizeChange: changePageSize, page: list.state.page, pageSize: list.state.pageSize, pageSizeOptions: [3, 5, 10], totalItems: countryPage?.metaData.totalCount ?? 0 }}
       showResultCount={false}
@@ -274,10 +266,4 @@ function formatDate(value: string, locale: string): string {
     ? value
     : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
 }
-function formatDateTime(value: string, locale: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
-}
-const styles = StyleSheet.create({ screen: { gap: 12, paddingVertical: 8 }, offlineControls: { gap: 6 }, tableActions: { flexDirection: 'row', justifyContent: 'center', gap: 4 }, cards: { gap: 6 } });
+const styles = StyleSheet.create({ screen: { gap: 12, paddingVertical: 8 }, searchActions: { flexDirection: 'row', alignItems: 'center', gap: 4 }, tableActions: { flexDirection: 'row', justifyContent: 'center', gap: 4 }, cards: { gap: 6 } });

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { StateUseCases } from '../../application/state-use-cases';
 import { stateUseCases } from '../../composition/state-container';
@@ -35,3 +36,8 @@ export function useArchiveState() { return useInvalidatingMutation((id: number, 
 export function useRestoreState() { return useInvalidatingMutation((id: number, useCases) => useCases.restore(id)); }
 export function useBulkArchiveStates() { return useInvalidatingMutation((ids: number[], useCases) => useCases.bulkArchive(ids)); }
 export function useBulkCreateStates() { return useInvalidatingMutation((requests: StateRequest[], useCases) => useCases.bulkCreate(requests)); }
+
+/** Reads one page for an export of the current criteria through the application boundary. */
+export function useStatePageReader() {
+  return useCallback((query: StatePageQuery) => stateUseCases.getPage(query), []);
+}

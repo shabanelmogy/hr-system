@@ -71,4 +71,4 @@ it('does not leave an editor while submission is pending', async () => {
   expect(discard).not.toHaveBeenCalled();
 });
 
-it('opens authorized global texts as a Settings tab without company tabs',async()=>{mockPaths=['/system-ui-texts'];await render(<SettingsTabs preferences={<Text>Preferences body</Text>}/>);expect(screen.getByText('Global translations body')).toBeTruthy();expect(screen.queryByText('Company translations body')).toBeNull();});
+it('keeps global texts out of Settings (own Administration page) and shows no company tabs',async()=>{mockPaths=['/system-ui-texts'];await render(<SettingsTabs preferences={<Text>Preferences body</Text>}/>);expect(screen.queryByText('Global translations body')).toBeNull();expect(screen.queryByText('Company translations body')).toBeNull();expect(screen.getByText('Preferences body')).toBeTruthy();});

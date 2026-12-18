@@ -1,4 +1,5 @@
 import { arEmailTemplates } from "./ar-email-templates";
+import { arMessageLogs } from './ar-message-logs';
 import { arCompanyLocalizations } from './ar-company-localizations';
 import { arErrorLogs } from './ar-error-logs';
 import { arRecruitment } from './ar-recruitment';
@@ -16,6 +17,7 @@ import { arCurrencies } from './ar-currencies';
 import { arLedgerSetup } from './ar-ledger-setup';
 
 export const ar = {
+  ...arMessageLogs,
   ...arEmailTemplates,
   ...arCompanyLocalizations,
   ...arErrorLogs,

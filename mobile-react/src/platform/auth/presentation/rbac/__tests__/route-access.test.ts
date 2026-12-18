@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { ROUTES } from '@/src/core/constants/routes';
 import { getAuthorizationState, type AuthorizationClaims } from '../authorization';
 import { permissions } from '../permissions';
-import { canAccessRoute, getRoutePolicy, requiredModuleForPath } from '../route-access';
+import { canAccessRoute, getRoutePolicy, requiredModuleForPath, requiredModuleForSession } from '../route-access';
 import { MAIN_DRAWER_ROUTES } from '../route-manifest';
 import { appRoles } from '../roles';
 
@@ -16,6 +16,14 @@ const userWith = ({
 } = {}): AuthorizationClaims => ({ roles, permissions: permissionClaims });
 
 describe('route access manifest', () => {
+  it('requires Message Logs View independently of Export and denies Super Admin', () => {
+    expect(canAccessRoute(ROUTES.messageLogs, userWith({ permissionClaims: [permissions.ViewMessageLogs] }))).toBe(true);
+    expect(canAccessRoute(ROUTES.messageLogs, userWith({ permissionClaims: [permissions.ExportMessageLogs] }))).toBe(false);
+    expect(canAccessRoute(ROUTES.messageLogs, userWith({
+      roles: [appRoles.superAdmin], permissionClaims: [permissions.ViewMessageLogs],
+    }))).toBe(false);
+    expect(requiredModuleForPath(ROUTES.messageLogs)).toEqual({ moduleCode: 'platform', submoduleCode: 'tenant-administration' });
+  });
   it('permits company email preview only with its exact View grant and excludes global sessions', () => {
     expect(canAccessRoute(ROUTES.emailTemplates, userWith())).toBe(false);
     expect(canAccessRoute(ROUTES.emailTemplates, userWith({ permissionClaims: [permissions.ViewCompanyEmailTemplates] }))).toBe(true);
@@ -74,6 +82,10 @@ describe('route access manifest', () => {
     expect(requiredModuleForPath(ROUTES.administration.roles)).toEqual({
       moduleCode: 'platform',
       submoduleCode: 'tenant-administration',
+    });
+    expect(requiredModuleForPath(ROUTES.administration.branches)).toEqual({
+      moduleCode: 'hr',
+      submoduleCode: 'basic-data',
     });
     expect(requiredModuleForPath(ROUTES.administration.offlineOperations)).toEqual({
       moduleCode: 'platform',
@@ -317,4 +329,15 @@ it('isolates the global text editor from company actors and requires its exact g
  expect(canAccessRoute(ROUTES.systemUiTexts,global)).toBe(true);
  expect(canAccessRoute(ROUTES.systemUiTexts,userWith({roles:[appRoles.superAdmin],permissionClaims:[]}))).toBe(false);
  expect(canAccessRoute(ROUTES.systemUiTexts,userWith({roles:[appRoles.admin],permissionClaims:[permissions.ViewSystemUiTexts]}))).toBe(false);
+
+});
+
+it('gates Super Admin routes by role and permission only, never by tenant modules', () => {
+  const superAdmin = userWith({ roles: [appRoles.superAdmin] });
+  for (const route of [ROUTES.systemAuditTrail, ROUTES.systemUiTexts, ROUTES.advancedTools.healthCheck, ROUTES.basicData.countries]) {
+    expect(requiredModuleForPath(route)).not.toBeNull();
+    expect(requiredModuleForSession(route, superAdmin)).toBeNull();
+  }
+  expect(requiredModuleForSession(ROUTES.basicData.countries, userWith({ roles: [appRoles.admin] })))
+    .toEqual({ moduleCode: 'reference-data', submoduleCode: 'geography' });
 });

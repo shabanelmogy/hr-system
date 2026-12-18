@@ -14,7 +14,8 @@ export { BASIC_DATA_VIEW_PERMISSIONS, routePolicies } from './route-manifest';
 
 export function requiredModuleForPath(pathname: string): { moduleCode: string; submoduleCode?: string } | null {
   if (pathname === ROUTES.apps) return null;
-  if (matchesRoute(pathname, ROUTES.emailTemplates)) return { moduleCode: 'platform', submoduleCode: 'tenant-administration' };
+  if (matchesRoute(pathname, ROUTES.emailTemplates) || matchesRoute(pathname, ROUTES.messageLogs))
+    return { moduleCode: 'platform', submoduleCode: 'tenant-administration' };
   if (matchesRoute(pathname, ROUTES.systemUiTexts) || matchesRoute(pathname, ROUTES.systemAuditTrail)) return { moduleCode: 'platform', submoduleCode: 'operations' };
   if (pathname.startsWith('/apps/')) {
     const [, , moduleCode, submoduleCode] = pathname.split('/');
@@ -29,6 +30,9 @@ export function requiredModuleForPath(pathname: string): { moduleCode: string; s
   }
   if (matchesRoute(pathname, ROUTES.basicData.companyGeographicScope)) {
     return { moduleCode: 'platform', submoduleCode: 'tenant-administration' };
+  }
+  if (matchesRoute(pathname, ROUTES.administration.branches)) {
+    return { moduleCode: 'hr', submoduleCode: 'basic-data' };
   }
   if (pathname === ROUTES.basicData.root
     || pathname === ROUTES.basicData.geographicalInformation
@@ -57,6 +61,19 @@ export function requiredModuleForPath(pathname: string): { moduleCode: string; s
   if (matchesRoute(pathname, ROUTES.extras.appointments)) return { moduleCode: 'crm', submoduleCode: 'appointments' };
   if (matchesRoute(pathname, ROUTES.extras.files)) return { moduleCode: 'platform', submoduleCode: 'operations' };
   return null;
+}
+
+/**
+ * Tenant module entitlement required to open `pathname` in this session. Super Admin routes are
+ * global (system scope, no tenant modules): their role and permission policy is the only gate,
+ * as in web-angular.
+ */
+export function requiredModuleForSession(
+  pathname: string,
+  session: AuthorizationClaims | null,
+): { moduleCode: string; submoduleCode?: string } | null {
+  if (session && hasAnyRole(session.roles, [appRoles.superAdmin])) return null;
+  return requiredModuleForPath(pathname);
 }
 
 function matchesRoute(pathname: string, routePath: string): boolean {

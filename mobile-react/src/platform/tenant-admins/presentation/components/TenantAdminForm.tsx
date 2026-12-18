@@ -26,6 +26,8 @@ interface TenantAdminFormProps {
   loading: boolean;
   onClose: () => void;
   onSave: (request: TenantAdminRequest) => Promise<void>;
+  /** Preselects the owning Tenant when the form opens from a Tenant's Administrators tab. */
+  initialTenantId?: string | null;
 }
 
 export function TenantAdminForm({
@@ -34,13 +36,14 @@ export function TenantAdminForm({
   loading,
   onClose,
   onSave,
+  initialTenantId = null,
 }: TenantAdminFormProps) {
   const { t } = useTranslation();
   const schema = useMemo(
     () => createSchema(Boolean(admin), t('validation.required'), t('validation.invalidEmail')),
     [admin, t],
   );
-  const defaults = useMemo(() => createDefaults(admin), [admin]);
+  const defaults = useMemo(() => createDefaults(admin, initialTenantId), [admin, initialTenantId]);
   const {
     clearErrors,
     control,
@@ -278,7 +281,7 @@ function createSchema(isEdit: boolean, required: string, invalidEmail: string) {
   });
 }
 
-function createDefaults(admin: TenantAdmin | null): TenantAdminFormValues {
+function createDefaults(admin: TenantAdmin | null, initialTenantId: string | null): TenantAdminFormValues {
   return {
     firstName: admin?.firstName ?? '',
     lastName: admin?.lastName ?? '',
@@ -286,7 +289,7 @@ function createDefaults(admin: TenantAdmin | null): TenantAdminFormValues {
     email: admin?.email ?? '',
     password: '',
     isDisabled: admin?.isDisabled ?? false,
-    tenantIds: admin?.tenants.map((tenant) => tenant.id) ?? [],
-    defaultTenantId: admin?.defaultTenantId ?? '',
+    tenantIds: admin?.tenants.map((tenant) => tenant.id) ?? (initialTenantId ? [initialTenantId] : []),
+    defaultTenantId: admin?.defaultTenantId ?? initialTenantId ?? '',
   };
 }

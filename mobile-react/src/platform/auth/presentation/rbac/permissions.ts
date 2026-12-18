@@ -207,6 +207,7 @@ export const permissions = {
   ViewHangfireDashboard: 'Hangfire:View',
   ViewDashboard: 'Analytics:ViewDashboard',
   ExportData: 'Analytics:Export',
+  ExportGlobalData: 'GlobalDataExports:Export',
   ViewDatabaseViews: 'DatabaseViews:View',
   EditDatabaseViews: 'DatabaseViews:Edit',
   DeleteDatabaseViews: 'DatabaseViews:Delete',

@@ -1,7 +1,6 @@
-import { RouteGuard } from '@/src/platform/auth';
-import { ROUTES } from '@/src/core/constants/routes';
-import { BranchesScreen } from '@/src/modules/hr/basic-data/organizational-structure';
+import { Redirect } from 'expo-router';
+import { asHref, ROUTES } from '@/src/core/constants/routes';
 
-export default function BranchesRoute() {
-  return <RouteGuard path={ROUTES.basicData.organizationalStructureBranches}><BranchesScreen /></RouteGuard>;
+export default function LegacyBranchesRoute() {
+  return <Redirect href={asHref(ROUTES.administration.branches)} />;
 }

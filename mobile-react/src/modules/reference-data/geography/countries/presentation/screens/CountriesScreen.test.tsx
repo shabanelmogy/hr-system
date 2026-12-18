@@ -23,6 +23,8 @@ let mockCentralOfflineReadAllowed = false;
 let mockOnline = true;
 const mockSetOfflineReadEnabled = jest.fn();
 
+const mockExportSources: unknown[] = [];
+const mockReadExportPage = jest.fn();
 jest.mock('@/src/core/offline', () => ({
   useConnectivity: () => ({ isOnline: mockOnline }),
 }));
@@ -73,6 +75,7 @@ jest.mock('@/src/platform/auth', () => ({
 }));
 
 jest.mock('@/src/platform/reporting', () => ({
+  CollectionExportAction: (props: { source: unknown }) => { mockExportSources.push(props.source); return null; },
   useManagedReportAvailability: () => ({
     allowed: mockAllowedPermissions.has('CrystalReports:View'),
     isLoading: false,
@@ -103,6 +106,7 @@ jest.mock('@/src/shared/listing', () => ({
 }));
 
 jest.mock('../queries/use-countries', () => ({
+  useCountryPageReader: () => mockReadExportPage,
   useArchiveCountry: () => ({ isPending: false, mutateAsync: mockArchive }),
   useBulkArchiveCountries: () => ({ isPending: false, mutateAsync: mockBulkArchive }),
   useBulkCreateCountries: () => ({ isPending: false, mutateAsync: jest.fn() }),
@@ -275,6 +279,22 @@ describe('CountriesScreen', () => {
     expect(screen.getByTestId('country-import')).toBeTruthy();
   });
 
+  it('exports every page of the current server criteria with the visible columns', async () => {
+    await render(<CountriesScreen />);
+    const source = mockExportSources.at(-1) as {
+      fileName: string; criteriaKey: string; columns: { key: string }[];
+      readPage: (page: number) => Promise<{ rows: unknown[]; total: number }>;
+    };
+    mockReadExportPage.mockResolvedValue({ value: { items: [], metaData: { totalCount: 0 } } });
+    await expect(source.readPage(2)).resolves.toEqual({ rows: [], total: 0 });
+    expect(mockReadExportPage).toHaveBeenCalledWith({
+      search: '', searchField: 'all', searchOperator: 'contains', status: 'active',
+      sortBy: 'createdOn', sortDirection: 'desc', pageNumber: 2, pageSize: 100,
+    });
+    expect(source.fileName).toBe('countries');
+    expect(source.columns.map((column) => column.key)).toEqual(['nameEn', 'nameAr', 'alpha2Code', 'currencyCode', 'states', 'createdOn', 'status']);
+  });
+
   it('opens view/edit forms and archives single and selected rows through confirmation', async () => {
     await render(<CountriesScreen />);
 
@@ -305,44 +325,10 @@ describe('CountriesScreen', () => {
     expect(screen.getByTestId('country-import-present').props.children).toBe('false');
   });
 
-  it('allows the Countries cached-read policy to be explicitly enabled', async () => {
-    mockCentralOfflineReadAllowed = true;
+  it('does not show the cached-read controls above the list (offline reads are configured later)', async () => {
     await render(<CountriesScreen />);
 
-    await fireEvent.press(screen.getByTestId('offline-read-toggle'));
-
-    expect(mockSetOfflineReadEnabled).toHaveBeenCalledWith('countries', true);
-  });
-
-  it('does not let the device toggle expand a company policy that denies cached reads', async () => {
-    await render(<CountriesScreen />);
-
-    await fireEvent.press(screen.getByTestId('offline-read-toggle'));
-
-    expect(mockSetOfflineReadEnabled).not.toHaveBeenCalled();
-    expect(screen.getByText('offlineOperations.countriesPreferenceBlocked')).toBeTruthy();
-  });
-
-  it('shows cached mode while offline and exposes the last update timestamp', async () => {
-    mockOfflineReadEnabled = true;
-    mockCentralOfflineReadAllowed = true;
-    mockOnline = false;
-    mockUseCountries.mockReturnValue({
-      data: {
-        value: { items: [country], metaData: { totalCount: 1 } },
-        source: 'cache',
-        cachedAt: '2026-09-09T12:00:00Z',
-      },
-      error: null,
-      isFetching: false,
-      isLoading: false,
-      isRefetching: false,
-      refetch: jest.fn(),
-    });
-
-    await render(<CountriesScreen />);
-
-    expect(screen.getAllByText(/countries\.offline\.cached/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/countries\.offline\.lastUpdated/)).toBeTruthy();
+    expect(screen.queryByTestId('offline-read-toggle')).toBeNull();
+    expect(screen.queryByText(/countries\.offline\./)).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/src/platform/auth';
+import { useAuth } from '@/src/platform/auth/session';
 import { canAccessRoute } from '@/src/platform/auth/rbac';
 import { getAdministrationModule } from '../../registry/administration-launcher';
 import type { ErpModule } from '../../domain/models/module';
@@ -22,6 +22,7 @@ export const useAccessibleModules = (enabled = true) => {
   const select = useCallback((modules: ErpModule[]) => {
     const administration = session ? getAdministrationModule(
       path => canAccessRoute(path, session), permission => session.permissions.includes(permission), key => t(key),
+      modules.some(module => module.code === 'hr' && module.submodules.some(area => area.code === 'basic-data')),
     ) : null;
     return administration ? [...modules, administration] : modules;
   }, [session, t]);

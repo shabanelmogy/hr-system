@@ -1,14 +1,20 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useLocalization } from '@/src/core/localization';
 import { AppText } from '@/src/shared/components/typography/AppText';
+import { isCompactAppBarWidth, useAppBarTitle } from './AppBarTitle';
 
 export interface AppPageHeaderProps {
   title: string;
   subtitle: string;
   action?: ReactNode;
   compact?: boolean;
+  /**
+   * `page` headers drop their title on compact widths when the app bar already shows the page
+   * title; `section` headers always keep it.
+   */
+  variant?: 'page' | 'section';
 }
 
 export function AppPageHeader({
@@ -16,16 +22,25 @@ export function AppPageHeader({
   subtitle,
   action,
   compact = false,
+  variant = 'page',
 }: AppPageHeaderProps) {
   const { direction } = useLocalization();
+  const { width } = useWindowDimensions();
+  const appBarTitle = useAppBarTitle();
+  const titleInAppBar = variant === 'page' && Boolean(appBarTitle) && isCompactAppBarWidth(width);
+  const showSubtitle = !compact && Boolean(subtitle);
+
+  if (titleInAppBar && !showSubtitle && !action) return null;
 
   return (
     <View style={[styles.container, compact && styles.compactContainer, { direction }]}>
       <View style={styles.text}>
-        <AppText numberOfLines={1} variant="titleSmall">
-          {title}
-        </AppText>
-        {!compact ? (
+        {!titleInAppBar ? (
+          <AppText numberOfLines={1} variant="titleSmall">
+            {title}
+          </AppText>
+        ) : null}
+        {showSubtitle ? (
           <AppText color="muted" numberOfLines={1} variant="caption">
             {subtitle}
           </AppText>

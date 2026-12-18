@@ -1,5 +1,6 @@
 import { DrawerActions } from 'expo-router/react-navigation';
-import { Drawer } from 'expo-router/drawer';
+import { Drawer, type DrawerContentComponentProps } from 'expo-router/drawer';
+import type { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +14,14 @@ import {
 import { AppNavigationHeader, ModuleDrawerContent } from '@/src/platform/navigation';
 import { AppIcon } from '@/src/shared/components';
 
-export function PlatformToolModuleLayout({ moduleId }: { moduleId: PlatformToolModuleId }) {
+/** `drawerContent` lets the app layer replace the module drawer with the shared main navigation. */
+export function PlatformToolModuleLayout({
+  moduleId,
+  drawerContent,
+}: {
+  moduleId: PlatformToolModuleId;
+  drawerContent?: (props: DrawerContentComponentProps) => ReactNode;
+}) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { isRTL } = useLocalization();
@@ -24,7 +32,7 @@ export function PlatformToolModuleLayout({ moduleId }: { moduleId: PlatformToolM
 
   return (
     <Drawer
-      drawerContent={(props) => (
+      drawerContent={drawerContent ?? ((props) => (
         <ModuleDrawerContent
           moduleKey="platform"
           {...props}
@@ -32,7 +40,7 @@ export function PlatformToolModuleLayout({ moduleId }: { moduleId: PlatformToolM
           icon={moduleDefinition.icon}
           title={t(moduleDefinition.titleKey)}
         />
-      )}
+      ))}
       screenOptions={({ navigation }) => ({
         drawerPosition: isRTL ? 'right' : 'left',
         drawerType: permanentDrawer ? 'permanent' : 'front',

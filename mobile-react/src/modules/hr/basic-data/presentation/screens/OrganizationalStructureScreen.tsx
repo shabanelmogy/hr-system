@@ -12,12 +12,6 @@ export function OrganizationalStructureScreen() {
       description={t('basicData.organizationDescription')}
       items={[
         {
-          label: t('organizationalStructure.resources.branches'),
-          icon: 'business-outline',
-          permissions: [permissions.ViewOrganizationalStructure],
-          route: ROUTES.basicData.organizationalStructureBranches,
-        },
-        {
           label: t('organizationalStructure.resources.departments'),
           icon: 'git-branch-outline',
           permissions: [permissions.ViewOrganizationalStructure],

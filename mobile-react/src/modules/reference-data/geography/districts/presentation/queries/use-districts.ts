@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { DistrictUseCases } from '../../application/district-use-cases';
@@ -46,3 +47,9 @@ export function useArchiveDistrict() { return useInvalidatingMutation((id: numbe
 export function useRestoreDistrict() { return useInvalidatingMutation((id: number, useCases) => useCases.restore(id)); }
 export function useBulkArchiveDistricts() { return useInvalidatingMutation((ids: number[], useCases) => useCases.bulkArchive(ids)); }
 export function useBulkCreateDistricts() { return useInvalidatingMutation((requests: DistrictRequest[], useCases) => useCases.bulkCreate(requests)); }
+
+/** Reads one page for an export of the current criteria through the application boundary. */
+export function useDistrictPageReader() {
+  const useCases = useDistrictUseCases();
+  return useCallback((query: DistrictPageQuery) => useCases.getPage(query), [useCases]);
+}

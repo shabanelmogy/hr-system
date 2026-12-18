@@ -17,7 +17,8 @@ export function UserManagementStats({ users, layout = 'horizontal' }: UserManage
   const { direction } = useLocalization();
   const { theme } = useAppTheme();
   const stats = useMemo(() => {
-    const completedProfiles = users.filter((user) =>
+    const currentUsers = users.filter((user) => user.lifecycleStatus === 'active');
+    const completedProfiles = currentUsers.filter((user) =>
       Boolean(
         user.firstName &&
         user.lastName &&
@@ -29,15 +30,15 @@ export function UserManagementStats({ users, layout = 'horizontal' }: UserManage
 
     return {
       total: users.length,
-      active: users.filter((user) => !user.isDisabled).length,
-      disabled: users.filter((user) => user.isDisabled).length,
-      locked: users.filter((user) => user.isLocked).length,
-      admins: users.filter((user) =>
+      active: currentUsers.filter((user) => !user.isDisabled).length,
+      disabled: currentUsers.filter((user) => user.isDisabled).length,
+      locked: currentUsers.filter((user) => user.isLocked).length,
+      admins: currentUsers.filter((user) =>
         user.roles.some((role) => role.toLowerCase().includes('admin'))
       ).length,
-      completion: users.length === 0
+      completion: currentUsers.length === 0
         ? 0
-        : Math.round((completedProfiles / users.length) * 100),
+        : Math.round((completedProfiles / currentUsers.length) * 100),
     };
   }, [users]);
 

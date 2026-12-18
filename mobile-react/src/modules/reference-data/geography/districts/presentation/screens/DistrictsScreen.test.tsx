@@ -10,6 +10,8 @@ const mockUseDistricts = jest.fn();
 const mockAllowedPermissions = new Set<string>();
 let mockReadOnly = false;
 
+const mockExportSources: unknown[] = [];
+const mockReadExportPage = jest.fn();
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string) => key }),
 }));
@@ -29,6 +31,7 @@ jest.mock('@/src/platform/auth', () => ({
   }),
 }));
 jest.mock('@/src/platform/reporting', () => ({
+  CollectionExportAction: (props: { source: unknown }) => { mockExportSources.push(props.source); return null; },
   useManagedReportAvailability: () => ({
     allowed: mockAllowedPermissions.has('CrystalReports:View'),
     isLoading: false,
@@ -56,6 +59,7 @@ jest.mock('@/src/shared/listing', () => ({
   }),
 }));
 jest.mock('../queries/use-districts', () => ({
+  useDistrictPageReader: () => mockReadExportPage,
   useArchiveDistrict: () => ({ isPending: false, mutateAsync: jest.fn() }),
   useBulkArchiveDistricts: () => ({ isPending: false, mutateAsync: jest.fn() }),
   useRestoreDistrict: () => ({ mutateAsync: jest.fn() }),

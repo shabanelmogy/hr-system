@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AccessDeniedScreen } from '@/src/platform/auth/presentation/rbac/AccessDeniedScreen';
 import { useAuth } from '@/src/platform/auth/presentation/context/AuthProvider';
-import { canAccessRoute, requiredModuleForPath } from '@/src/platform/auth/presentation/rbac/route-access';
+import { canAccessRoute, requiredModuleForSession } from '@/src/platform/auth/presentation/rbac/route-access';
 import { ModuleCatalogUnavailableError, useAccessibleModules } from '@/src/platform/modules';
 import { useConnectivity } from '@/src/core/offline';
 import { AppScreen, AppStateView } from '@/src/shared/components';
@@ -14,7 +14,7 @@ export function RouteGuard({ children, path }: RouteGuardProps) {
   const { t } = useTranslation();
   const { session, status } = useAuth();
   const { isOnline } = useConnectivity();
-  const moduleRequirement = requiredModuleForPath(path);
+  const moduleRequirement = requiredModuleForSession(path, session);
   const modulesQuery = useAccessibleModules(Boolean(moduleRequirement));
 
   if (status === 'loading') {
