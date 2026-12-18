@@ -9,10 +9,10 @@
 | Owning module | Platform |
 | Ownership coordination | Web Architecture; existing business module owners remain unchanged |
 | Active bounded slice | S4-A6 — Super Admin comprehensive final review |
-| Active bounded feature | angular-super-admin-final-review |
+| Active bounded feature | angular-company-users (D50); S4-A6 closure pending on requester machine |
 | Preflight-only slice | N/A |
 | Preflight-only feature | N/A |
-| Current execution | Bounded Settings/Language/navigation, own-account and all-filtered export clients verified. Final whole-Super-Admin review is Active; production Countries and hosted/provider gates remain open. |
+| Current execution | Settings/Language/navigation, own-account and all-filtered export clients verified. Countries production route enabled 2026-11-12 (D44). Final whole-Super-Admin review is Active; hosted/provider gates (PROD-028/030/031, FOLLOW-032, PROD-019, RISK-020) remain open. Company-admin phase opened 2026-11-13 (D50): Users verified; sequence and Branches move from HR (D51) in COMPANY_ADMIN_PARITY_2026-11-13.md. |
 | Status | Execution-ready for the final authorized Super Admin review; overall migration Draft |
 | Target milestone | Independent Angular client with verified current Web parity |
 | Primary owner | ERP owner + Web Architecture; API/Security for direct authentication |
@@ -505,7 +505,7 @@ remain Required and need their own Phase00 contracts; no placeholder route/widge
 Requester2026-11-05 explicitly authorizes completion of remaining global geography
 (States, Districts), then every current Super Admin workflow with final comprehensive
 source/rendered review. D42 and SUPER_ADMIN_PARITY_2026-11-05.md record exact scope.
-States/Districts, Tenant Management, Tenant Administrators and System Audit Trail clients are Verified/Closed; System Error Logs and Settings source preflight is Active; later workflows remain Queued. Prior Countries hosted-report
+Historical 2026-11-06 (superseded by the S4-A4…S4-A6 entries below): States/Districts, Tenant Management, Tenant Administrators and System Audit Trail clients are Verified/Closed; System Error Logs and Settings source preflight is Active; later workflows remain Queued. Prior Countries hosted-report
 acceptance stays Deferred under PROD-028, not falsely closed or a semantic change
 to the new feature. G0-G3 for System Audit Trail are fixed in its execution contract; remaining
 G4 items are release-only PROD-019/028/025 and RISK-020. No schema or API change.
@@ -707,3 +707,9 @@ S4-A4b closure2026-11-06: bounded local Phase06 Verified and Arabic Phase07 comp
 
 S4-A4c closure2026-11-06: bounded managed report integration and responsive debugger Verified/Closed; PROD-031 owns real RPT/provider acceptance. S4-A5 Settings is Active.
 \nS4-A5 closure2026-11-06: Settings single entry, Appearance tab, separate Language/Translation and protected advanced-tool entries pass source gates; Angular930 final check. S4-A6 final comprehensive review is now the sole Active bounded contract.\n
+
+S4-A6 increment 2026-11-12 (D44): Countries moved from the development-only `/dev/countries` page to the production route `/super-admin/geography/countries` with `countryRouteGuard` and the Global Geography sidebar entry; `/dev/countries` is a development redirect and the Countries verification scripts use the canonical route. Fresh full `npm run check` passes: 199 files/1056 tests, architecture/dependency, catalog, types and build; initial bundle 588.39 kB, unchanged from the same-run baseline (RISK-020). Production-build intercepted Chromium: 6 cases (EN/AR sidebar navigation, deep link, denial without `Countries:View`). Review and remaining gates: SUPER_ADMIN_MIGRATION_REVIEW_2026-11-12.md. S4-A6 stays Active.
+
+S4-A6 increment 2026-11-12 (D45): dashboard Global Geography button (`open-geography`, `Countries:View`) with unit coverage; browser audit of 26 Super Admin scripts with 23 passing after updating stale navigation, import and settings steps in 9 scripts; open findings F-01, S-01, S-02 in SUPER_ADMIN_MIGRATION_REVIEW_2026-11-12.md §8. Mobile parity inventory and slices M1–M6: MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md. S4-A6 stays Active.
+
+S4-A6 increment 2026-11-12 (D46): shared ContentTabs keeps the selected tab fully visible (F-01 closed); Countries screen/actions scripts updated and passing (S-01, S-02 closed). Mobile M2 all-filtered export delivered with domain/application/data/presentation layers, tests and regenerated contract matrix and UI catalog; mobile `typecheck`, `lint`, architecture, contracts, i18n, foundation, release and 615 tests pass. Remaining for S4-A6: .NET-fixture export/log scripts and hosted reads on the developer machine; M3 and M6 await requester decisions.

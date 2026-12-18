@@ -26,10 +26,12 @@ the registered Web and Mobile sources for the same workflow:
   with `AppListScreen`/`AppMultiView`/`AppDataTable` and the shared form shell.
 - `P-002`: Cost Centers Tree + Master/Detail; Mobile uses `CostCentersScreen`
   through `OrganizationalStructureManagementScreen` and `AppHierarchicalTree`.
-- `P-003`: Add Tenant multi-section form; Web is tabbed, while the current Mobile
-  reference is an explicitly `Adapted` full-screen stacked `AppForm`. The shared
-  `AppFormTabs` primitive remains available for future tabbed mobile forms, and
-  both paths keep one validation context.
+- `P-003`: Add/Edit Tenant multi-section form; Web (Angular `TenantForm`) and
+  Mobile (`TenantFormModal`: full-screen `AppForm` + `AppFormTabs`) are both
+  tabbed with the same sections: identity, subscription, entitlements and
+  administrators. One validation context; the first invalid section is selected
+  and badged. The administrators tab composes the saved Tenant's administrators
+  workspace through the route and hides the aggregate Save.
 - `P-005`: Singleton Settings Editor; Mobile uses a full-screen `AppForm` with
   explicit unconfigured/configured/read-only/conflict states and no fake list.
 - `P-006`: Scoped Relationship/Mapping Editor; Mobile adapts the Role Permissions

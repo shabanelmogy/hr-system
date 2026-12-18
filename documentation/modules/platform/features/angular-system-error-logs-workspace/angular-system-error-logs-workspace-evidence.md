@@ -1,5 +1,16 @@
 # System Error Logs and Settings — evidence ledger
 
+Company Admin migration 2026-11-13 reuses the same page, collection, detail and
+export owners with a company route scope. Eight EN/AR production-bundle fixture
+journeys passed at 390×740, 900×640, 1440×900 and 844×390. They cover
+Grid/Cards, known-total cross-page record navigation, search, filtered backend
+XLSX and independent detail permission. A deliberately overbroad detail response
+verifies that company IP and diagnostics remain absent from the rendered view.
+The system viewer smoke passed with its own detail, IP and export retained.
+The short landscape Cards screenshot was inspected. The shared Reset caption
+was corrected to the existing core translation after a visible raw-key finding.
+Complete visual/pagination/keyboard and hosted matrices remain Not verified.
+
 Documentation state: Final current-source manifest after registration/check; source preflight Verified and exact bounded runtime authorized; Phase06 Not Verified.
 
 | Classification | Evidence | Decision |

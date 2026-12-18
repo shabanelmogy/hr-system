@@ -26,14 +26,14 @@ contracts; remaining external release gates cannot change business meaning.
 | --- | --- | --- | --- | --- |
 | 1 | States | web-next/src/modules/reference-data/geographical-information/states/pages/StatesPage.tsx | Grid/Cards/Chart/Report/Import; Country lookup; create/edit/view; archive/restore/bulk; exact filters/paging/grants | Closed |
 | 2 | Districts | web-next/src/modules/reference-data/geographical-information/districts/pages/DistrictsPage.tsx | Same source views, State-only parent selection, State-name report filters and native domain rules | Closed |
-| 3 | Super Admin navigation/routes | web-next/src/shell/components/sidebar/configs/superAdminConfig.tsx; web-next/src/lib/auth/route-access.ts | Canonical routes/deep links and exact role/action denial; retain gated dependencies honestly | Queued |
+| 3 | Super Admin navigation/routes | web-next/src/shell/components/sidebar/configs/superAdminConfig.tsx; web-next/src/lib/auth/route-access.ts | Canonical routes/deep links and exact role/action denial; retain gated dependencies honestly | Closed (S4-A5) |
 | 4 | Tenant dashboard and management | web-next/src/platform/tenants/TenantDashboardPage.tsx; TenantManagementPage.tsx | Existing KPIs, subscription/capacity/entitlement, Grid/Cards, structured create/edit | Closed client |
 | 5 | Tenant admins | web-next/src/platform/tenant-admins/TenantAdminManagementPage.tsx | Create/edit/delete, assignments/default tenant, disabled/locked state | Closed client |
 | 6 | System audit trail | web-next/src/platform/audit-trail/pages/AuditTrailPage.tsx | Authoritative cursor/filter/detail; local changes sort/filter and shared controls | Closed client |
 | 7 | System error logs and settings | web-next/src/platform/error-logs/pages/ErrorLogsPage.tsx; ErrorLogSettingsPage.tsx | Grid/Cards/details/copy/export/settings with separate exact grants | Closed client; managed reports Active successor |
-| 8 | System UI texts | web-next/src/app/(main)/super-admin/(platform)/ui-texts/page.tsx | Follow actual redirect to administration settings system-ui-texts; shared SQL resource editor | Queued |
-| 9 | Advanced operational tools | web-next/src/platform/advanced-tools/ | Health, embedded Swagger and Hangfire with existing protected transports and grants | Queued |
-| 10 | Comprehensive final review | Every completed owner/route above | Field/action/permission/view matrix, EN/AR RTL compact/wide keyboard, real APIs where authorized, scoped review and full quality gates | Queued |
+| 8 | System UI texts | web-next/src/app/(main)/super-admin/(platform)/ui-texts/page.tsx | Follow actual redirect to administration settings system-ui-texts; shared SQL resource editor | Closed (S4-A5) |
+| 9 | Advanced operational tools | web-next/src/platform/advanced-tools/ | Health, embedded Swagger and Hangfire with existing protected transports and grants | Closed (S4-A5) |
+| 10 | Comprehensive final review | Every completed owner/route above | Field/action/permission/view matrix, EN/AR RTL compact/wide keyboard, real APIs where authorized, scoped review and full quality gates | Active (S4-A6) |
 
 ## Task method and acceptance
 
@@ -61,3 +61,5 @@ Districts2026-11-06: complete client Phase06 Verified,701tests/125files,8full/14
 Current2026-11-06: Tenant Administrators client/education Closed under S4-A2. Full772tests/142files; browser8positive/32negative/8current Next reference; Tenant/States/Districts1each; actual hosted collection/detail/lookup200and owned logout204with no business writes. Current report/receipt in angular-tenant-admins-workspace. S4-A3 System Audit Trail is now Verified/Closed on full844tests/158files, Angular8+32/Next8, four owner regressions, hosted GET-only proof and Arabic education. S4-A4 System Error Logs and Settings is sole Active source preflight; no runtime before its Phase00. Other operational siblings and final complete review remain Required.
 
 Current2026-11-06: Error/Audit consistency S4-A4b Closed with portable evidence. S4-A4c managed Error Reports is Active; first safe-source adapter implemented, full Report View pending. Settings combines system+appearance, Language/Translation is separate under Administration. Health/API docs/Hangfire and profile/password route parity must be reconciled before final comprehensive review. No whole-Super-Admin completion claim.
+
+Current2026-11-12 (D44): Countries is enabled on `/super-admin/geography/countries` in production builds; PROD-028 now gates hosted report acceptance only. web-next is retired and serves as a read-only reference. Review: SUPER_ADMIN_MIGRATION_REVIEW_2026-11-12.md.

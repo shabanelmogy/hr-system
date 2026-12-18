@@ -109,4 +109,9 @@ Canonical deferral, current priority and reopening trigger:
 Canonical risk, owner and reassessment trigger:
 [RISK-019](KNOWN_RISKS.md#risk-019--original-rpt-source-contents).
 
+### RISK-021 — NuGet security audit baseline
+
+Canonical risk, owner and reassessment trigger:
+[RISK-021](KNOWN_RISKS.md) (`RISK-021` — `.NET 10.0.9`/`10.0.2` NuGet advisories failing `dotnet restore` and `api-ci.yml`).
+
 Current runtime key and Hub query repair2026-11-07: PROD-029/028 and PROD-003 in [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md).

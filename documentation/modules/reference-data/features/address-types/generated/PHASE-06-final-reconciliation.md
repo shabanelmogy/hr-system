@@ -53,7 +53,7 @@ decision. A focused test pass alone is never a `Ready` decision.
 | --- | ---: | --- |
 | address-types-master | 8 | `d85b3bd1bf50fbdcd2880863ee2f1d45d3e1ff4475a87ee2b6117b4093e626b5` |
 | address-types-master | 9 | `7600fe70c892d1e5b846ec248fa105756c3b54bf86e3d51b2ade23f848b9fe89` |
-| address-types-master | 10 | `650db926fa75626216c197eadd1921f3da5ff22870c370e747998a8f118616c1` |
+| address-types-master | 10 | `8c444af0c6e79af23e29e60dea92d6e8d5b95de0281207c9db5239812bc7ce79` |
 | address-types-api | 10 | `a6b047ce552f06a101f0d842e1d2a5073f8422c48228f4a1f548e88a7a481079` |
 | address-types-api | 11 | `bdcafe60898c72e6d54723be149afba1047f61d6efd6e8417aba2591e7ad118b` |
 | address-types-web | 12 | `79c8b65d2b3da2c9f670533292936c9cc7c268333fc03488b6e3f321ea75e4da` |

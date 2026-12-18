@@ -496,7 +496,7 @@
     {
       "id": "company-email-templates-web",
       "path": "../modules/platform/features/company-email-templates/company-email-templates-web.md",
-      "title": "Company email templates Next.js implementation profile"
+      "title": "Company email templates web implementation profile"
     },
     {
       "id": "company-email-templates-mobile",
@@ -8537,7 +8537,8 @@
             11,
             12,
             13,
-            14
+            14,
+            15
           ]
         }
       ]
@@ -8691,7 +8692,8 @@
           "sections": [
             12,
             13,
-            14
+            14,
+            15
           ]
         },
         {
@@ -8839,7 +8841,8 @@
             11,
             12,
             13,
-            14
+            14,
+            15
           ]
         }
       ]
@@ -8993,7 +8996,8 @@
           "sections": [
             12,
             13,
-            14
+            14,
+            15
           ]
         },
         {

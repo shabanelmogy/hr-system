@@ -474,6 +474,20 @@ would lose native metadata, focus and reset behavior. No second model is created
 See [the implementation and CRUD pattern](ANGULAR_SIGNAL_FORMS.md). The historical
 component/acceptance sections below retain their original technical scope.
 
+### Rich-text fields and HTML previews
+
+- Use `RichTextField` through `shared/ui/forms/rich-text.public-api` when a
+  workflow needs formatted HTML. Keep the editor in a lazy feature boundary and
+  use `TextField` with its multiline option for plain text. Feature code supplies
+  typed insertion descriptors and owns domain validation. The shared field owns
+  formatting, cursor insertion, Signal Forms integration and validation focus.
+- Use `InertHtmlPreview` for server-rendered HTML. The component sanitizes the
+  content, deactivates links and renders in a sandboxed frame with network
+  loading disabled. The feature controls the label and text direction.
+- The Company Email Templates editor is the first reviewed consumer. See the
+  [web profile](../../../modules/platform/features/company-email-templates/company-email-templates-web.md)
+  for workflow and verification evidence.
+
 ## Boundaries and remaining acceptance
 
 P-015 public authentication uses the reviewed current Next Login/AuthLayout visual

@@ -68,7 +68,7 @@ on the original plan alone.
 
 - **Company Message Logs cross-platform master review:** `../modules/platform/features/message-logs/message-logs-review.md` sections 8, 9, 10
 - **Company Message Logs API implementation profile:** `../modules/platform/features/message-logs/message-logs-api.md` sections 10, 11
-- **Company Message Logs Next.js implementation profile:** `../modules/platform/features/message-logs/message-logs-web.md` sections 12, 13, 14
+- **Company Message Logs Next.js implementation profile:** `../modules/platform/features/message-logs/message-logs-web.md` sections 12, 13, 14, 15
 - **Company Message Logs Expo implementation profile:** `../modules/platform/features/message-logs/message-logs-mobile.md` sections 14, 15
 
 ## Source fingerprints
@@ -77,11 +77,12 @@ on the original plan alone.
 | --- | ---: | --- |
 | message-logs-master | 8 | `e63958910fe90bece7cc674cba33e0cf9d0a0ebe29081b87910f396b3c56a1a6` |
 | message-logs-master | 9 | `2dd581785c8fc7d10c787d781962588c9752a37b8034a256090bde008fdc12f5` |
-| message-logs-master | 10 | `046b5232119032218586c614184a629261d30b77519aed140702538f378bb58e` |
+| message-logs-master | 10 | `1846189b53de2f9105a591eb7dbd20fe6b28455ed7a167badcf277be36f4adf6` |
 | message-logs-api | 10 | `1cdf8f31874ed038d330d8aefd38069a233a89f69d727e89cc115081d845d75a` |
 | message-logs-api | 11 | `420fd718a0c20f6a9fc9448179d47e6218407273f4a928852fa7f9d5efbb8320` |
 | message-logs-web | 12 | `591971bd60501c7bdd2ff75a56a1debca9665196adf6c0494ad7072ce5dafb52` |
 | message-logs-web | 13 | `5b04cbf049022f085f4c4bdaaf5986143fb13d35a0a6f99b92a4d3a771522c4b` |
 | message-logs-web | 14 | `20b0460f08c0b8dfac82c5763619a8a79a945594b3ea48c83b2befb6e0bde577` |
+| message-logs-web | 15 | `501e32f262916df605ac3c18b303e5dd0a1e4f89dc4adb553be32298135ca43e` |
 | message-logs-mobile | 14 | `f24247141fcfb43de48d5b6e5f1b18e097a9792be02e2bd06121f21de6058047` |
-| message-logs-mobile | 15 | `390786de6f5bc765107f51cc571fd29e74a3259a4845c0010a5c4abd6699b0d9` |
+| message-logs-mobile | 15 | `745f81fda6921ba79a378ff5a2968ba16cd38cfcd4f5fc6063501c5e12fa0e02` |

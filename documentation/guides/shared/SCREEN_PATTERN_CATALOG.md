@@ -28,7 +28,7 @@
 | --- | --- | --- | --- | --- |
 | P-001 Grid/CRUD | Countries `CountriesPage` + `CountriesMultiView` — `Implemented` بخمس طرق عرض Grid/Cards/Chart/Report/Import | Countries `CountriesScreen` — `Implemented` بخمس طرق عرض Table/Cards/Chart/Report/Import | Web list/grid/form/report/import shared components؛ Mobile `AppListScreen`, `AppMultiView`, `AppDataTable`, `AppDataCard`, `AppForm` ومنصة Reporting المشتركة | Report في Reference Data هو Global managed Crystal: `super_admin` + `GlobalCrystalReports:View` فقط، بلا tenant entitlement؛ Tenant reports هي `CrystalReports:View` + accessible Reporting module. Import يتبع create permission والـread-only policy |
 | P-002 Tree + Master/Detail | Cost Centers `CostCentersPage` + `CostCenterTreeDiagram` + `SplitTreeView` — `Implemented` | `CostCentersScreen` + `OrganizationalStructureManagementScreen` + `OrganizationalStructureTreeDiagram` + `AppHierarchicalTree` — `Implemented` | Web `SplitTreeView`؛ Mobile `AppHierarchicalTree` | Web يعرض split view عند توفر المساحة؛ Mobile يستخدم stacked/detail navigation ولا يضغط عمودين داخل الهاتف |
-| P-003 Tabbed multi-section form | Add Tenant في `TenantManagementPage` + `FormTabs` + `MyForm` — `Implemented` | `TenantManagementScreen` + `TenantFormModal` + `AppForm` — `Adapted` | Web `FormTabs`/`MyForm`؛ Mobile `AppForm` و`AppFormTabs` عند اعتماد tabs | Web maps the first invalid field to its tab and focuses it after the tab is mounted. Mobile Add Tenant remains one full-screen stacked form with one validation context; `AppFormTabs` is covered as the reusable primitive, not forced into this flow |
+| P-003 Tabbed multi-section form | Add Tenant/Edit Tenant في `web-angular/src/app/platform/tenants/management` (`TenantForm` + `ContentTabs` + `FormContainer`) — `Implemented` | `TenantManagementScreen` + `TenantFormModal` + `AppForm` + `AppFormTabs` — `Implemented` (2026-11-12) | Web `ContentTabs`/`FormContainer`؛ Mobile `AppFormTabs` داخل `AppForm` | Both clients map the first invalid field to its tab and mark the tab with an error badge. Sections `identity`, `subscription`, `entitlements` share one validation context; `administrators` composes the saved Tenant's administrators workspace (P-001 child) and hides the aggregate Save |
 | P-005 Singleton Settings Editor | Ledger Setup `LedgerSetupResourcePage` لمسار Accounting Company Settings — `Adapted` evidence | `LedgerSetupResourceScreen` + `LedgerSetupForm` لمسار Accounting Company Settings — `Adapted` evidence | Web `PageHeader` + `MyForm`؛ Mobile `AppPageHeader` + `AppForm` | المرجع يثبت رحلة التحميل/التحرير/الحفظ لسجل واحد فقط؛ الـgeneric resource switch والـcatch-all DTO ليسا جزءًا من النمط أو المعمارية المستهدفة |
 | P-006 Scoped Relationship / Mapping Editor | Role Permissions module-first rail + screen accordion editor — `Implemented` | Role Permissions responsive module selector + screen disclosure cards — `Adapted` | shared filters, feedback, dirty-state, save/read-only shells | يبدأ من موديول أعمال يملكه العقد ثم يعرض شاشاته رأسيًا؛ Web عمودان على الشاشات الواسعة، وMobile عمودان على التابلت ومحدد أفقي على الهاتف. كلاهما يحافظ على الاختيارات المخفية وdirty state والحفظ الصريح |
 | P-007 Settings Navigation Hub | `LedgerSetupOverviewPage` + Accounting module definition — `Implemented` | `LedgerSetupOverviewScreen` + Accounting module definition — `Implemented` | module navigation, page headers, permission-filtered route manifests | الـHub يكتشف ويفتح الرحلات فقط؛ لا يملك DTO عامًا أو CRUD أو business state للأطفال |
@@ -37,7 +37,7 @@
 | P-015 Public authentication / scoped sign-in | Current Next Login/AuthLayout/selection dialogs — `Implemented`; Angular password sign-in verified | Existing native LoginForm — `Adapted` | shared forms/fields/actions/validation feedback/dialog; retained native AppForm/AppTextField | Public sign-in and server-authoritative scope; platform-specific shell composition, existing contracts unchanged |
 
 | P-010 Dashboard / KPI Overview | Next TenantDashboardPage + dedicated summary endpoint — `Implemented` | Native TenantDashboardScreen — `Adapted` | metric cards, panels, progress/status and bounded lists | Every metric records owner/scope/snapshot or period; drill-down independently R/D/E; no fixture metrics in runtime |
-| P-016 Authenticated application shell | Next MainLayout/SideBar/TopBar/SettingsMenu — `Implemented` | Native main Drawer/AppNavigationHeader/theme picker — `Adapted` | generic app frame, navigation, overlay, avatar/context, theme controls | Shell owns layout; Platform owns verified session/context; business dashboard/module capabilities retain separate owners |
+| P-016 Authenticated application shell | Angular `MainShell` + `ApplicationFrame` — `Implemented` (Next MainLayout retired as reference) | Native main Drawer/AppNavigationHeader/theme picker — `Adapted` | generic app frame, navigation, overlay, avatar/context, theme controls; `WorkspacePageTitle` (Web) and `AppBarTitleProvider` (Mobile) | Shell owns layout; Platform owns verified session/context; business dashboard/module capabilities retain separate owners. Below 600px both clients show the current page title in the top bar instead of the product name and drop the duplicate inline title (D49) |
 
 هذه المصفوفة هي سجل حقيقة التنفيذ. لا يجوز تغيير حالة منصة إلى `Implemented`
 من دون مسار مصدر فعلي واختبار أو evidence مناسب، ولا يعني `Adapted` أن المنصة
@@ -160,23 +160,25 @@ Cost Centers وChart of Accounts. الشجرة ليست بديلًا عن عقد
 
 ### المرجع الحالي: Add Tenant
 
-- Web (`Implemented`): `web-next/src/platform/tenants/TenantManagementPage.tsx`
-- Web layout primitive: `web-next/src/shared/components/forms/layouts/FormTabs.tsx`
-- Web form shell: `web-next/src/shared/components/forms/dialog/MyForm.tsx`
-- الأقسام الفعلية في المرجع: `identity`, `subscription`, `contact`,
-  `entitlements`, `notes`.
-- Mobile (`Adapted`):
+- Web (`Implemented`): `web-angular/src/app/platform/tenants/management/components/tenant-form`
+  مع `TenantEditorPage` (صفحة كاملة للإضافة والتعديل).
+- Web layout primitive: `web-angular/src/app/shared/ui/navigation/content-tabs`
+- الأقسام الفعلية في المرجع: `identity`, `subscription`, `entitlements`,
+  `administrators`.
+- Mobile (`Implemented` منذ 2026-11-12، قرار المالك D45/D46 في خطة
+  web-angular-migration):
   `mobile-react/src/platform/tenants/presentation/screens/TenantManagementScreen.tsx`
   و`mobile-react/src/platform/tenants/presentation/components/TenantFormModal.tsx`
-- Mobile form shell: `mobile-react/src/shared/components/forms/AppForm.tsx`
-- Mobile tabs primitive المتاح عند اعتماد التبويبات على الموبايل:
-  `mobile-react/src/shared/components/forms/layouts/AppFormTabs.tsx`.
+  داخل `AppForm` full-screen مع `AppFormTabs` بنفس الأقسام والترتيب.
+- المرجع التاريخي `web-next` (TenantManagementPage + FormTabs + MyForm) للقراءة فقط
+  بعد إيقاف web-next.
 
-المرجع الحالي للموبايل يعرض Add Tenant كـfull-screen stacked form ولا يستدعي
-`AppFormTabs`. لذلك حالته `Adapted` وليست تطبيقًا حرفيًا لـTabbed layout. هذا
-اختلاف موثق في الكثافة، وليس دعوة لإعادة كتابة قواعد النموذج. عند اعتماد tabs
-على الموبايل يستخدم `AppFormTabs`؛ وإذا بقي stacked يجب أن يحافظ على نفس عقد
-الحقول والتحقق والصلاحيات والحفظ وdirty-state وأخطاء الخادم.
+قسم `administrators` ليس جزءًا من aggregate الحفظ: يعرض مساحة مديري المستأجر
+المحفوظ (P-001 child، مقيدة بـTenant ID) ويُخفي زر Save الخاص بالـaggregate. قبل
+الحفظ الأول يعرض حالة "احفظ المستأجر أولًا" مع رابط لقسم البيانات. بعد إنشاء
+مستأجر جديد يستمر المحرر على هذا القسم. على الموبايل يركّب الـroute هذا القسم
+(`renderAdministrators`) حتى لا ينشأ اعتماد دائري بين Tenants وTenant
+administrators.
 
 ### العقد الإلزامي
 
@@ -188,7 +190,8 @@ Cost Centers وChart of Accounts. الشجرة ليست بديلًا عن عقد
 3. عند الإرسال الفاشل ينتقل تطبيق tabs تلقائيًا إلى أول tab يحتوي خطأ ثم يركز
    أول حقل غير صالح. تطبيق stacked يمرر ويركز أول حقل غير صالح مباشرة. في
    الحالتين تظهر الرسالة تحت الحقل من خلال المكوّن المشترك.
-4. يظل Save/Create متاحًا للمستخدم؛ التحقق يشرح الأخطاء ولا يعتمد على browser
+4. يظل Save/Create متاحًا للمستخدم في أقسام الـaggregate (ويُخفى فقط في قسم
+   يركّب مساحة عمل تابعة مستقلة الحفظ مثل `administrators`)؛ التحقق يشرح الأخطاء ولا يعتمد على browser
    native validation أو `alert`/`confirm`.
 5. يسجل النموذج dirty state ويحمي الإغلاق، cancel، تغيير الصفحة، وتغيير الشركة
    من فقدان التعديلات عبر آلية unsaved-changes المشتركة.
@@ -781,6 +784,8 @@ capability is implied by registering this existing reference.
 | 2026-09-27 | اعتماد P-008 لاختيار سياق عمل عالمي موثوق، مع فصل ملكية المجال عن Shell slot، حماية dirty state، عزل user/company، ونسخة Mobile مضغوطة | Company Context وFiscal Year Working Context على Web/Mobile وأي سياق عالمي لاحق مطابق |
 | 2026-09-27 | تنقيح P-008 إلى حاوية سياق واحدة خفيفة: icon/value في سطر واحد، label كامل في tooltip/accessibility، icon-only مضغوط، 44pt على Mobile، ومنع قص حلقة صورة المستخدم | Web/Mobile global header context badges وWeb user avatar |
 | 2026-09-28 | إضافة قواعد اختيار النمط المرتبة، قواعد التركيب المشتركة C-01..C-11 (حاوية النموذج، شكل القائمة، فتح السجل، المراجع، الإجراءات، الإجراءات الجماعية، ألوان الحالة الدلالية، الحالات الإلزامية، التجاوب، هيكل الصفحة، السرعة والدقة)، وتسجيل P-004 وP-008..P-014 كـCandidate بمكوناتها الموجودة وشروط التفعيل. لا تغيير في حالة P-001..P-007 | كل الشاشات الجديدة؛ `erp-platform-template` S6؛ `education-module` |
+| 2026-11-12 | P-003 Mobile من `Adapted` إلى `Implemented`: `AppFormTabs` بأقسام Angular الأربعة، شارة خطأ وانتقال لأول قسم غير صالح، وقسم Administrators يركّب مساحة المديرين للمستأجر المحفوظ؛ المرجع Web أصبح Angular | Platform Tenants، Tenant administrators |
+| 2026-11-12 | P-016: عنوان الصفحة في شريط التطبيق تحت 600px على Angular والموبايل، بدون تكرار العنوان داخل الصفحة (D49)؛ المرجع Web أصبح Angular | كل الشاشات المسجلة في Shell |
 
 ### P-007 — تبويبات محتوى إعدادات مستقلة (2026-10-19)
 
@@ -794,6 +799,17 @@ platform-settings ضمن خطة platform-error-logs. لا يتطلب ذلك نم
 ### P-016 — Authenticated application shell (Active)
 
 Reviewed source: `web-next/src/shell/main-layout/MainLayout.tsx`, `components/sidebar/SideBar.tsx`, `components/top-bar/TopBar.tsx` and SettingsMenu; native `mobile-react/app/(main)/_layout.tsx` and shared AppThemePalettePicker. Pattern composes authenticated header/navigation/content and local appearance controls, preserving owner policy and actual registered routes. It does not supply business dashboard metrics, module entitlements or context transition rules. Current Angular contract: S2-A1/angular-application-shell; exact current source and actual browser evidence required before implementation/acceptance claims.
+
+Compact page title (2026-11-12, D49). Below 600px the top bar shows the current page title
+in place of the product name, and the page's own title is not repeated inline; its subtitle
+and actions stay. Web: each `PageHeader` publishes its title to `WorkspacePageTitle`; the
+`ApplicationFrame` top bar renders it as the level-1 heading and the inline `h1` is hidden
+while that top bar is shown. Mobile: `PageTitleProvider` resolves the title from the route
+trail (`navigation-trail.ts`); `AppAppBar` shows it and `AppPageHeader` (variant `page`)
+drops its title, while `variant="section"` headers keep theirs. Mobile breadcrumbs keep only
+the ancestors and disappear when only Home would remain; the tenant badge moves to the
+drawer header. Pages without a registered title keep the branded top bar and their inline
+title. Wider layouts are unchanged.
 
 ### P-010 reviewed snapshot reference (2026-10-29)
 

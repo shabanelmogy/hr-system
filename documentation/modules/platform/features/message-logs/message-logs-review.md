@@ -38,4 +38,4 @@ API tests/schema/SQL, Web shared controls/browser EN/AR/narrow, native layers/AC
 
 ## 10. Closure
 
-API Active after preflight; later platforms queued. Phase06 Verified precedes education. Actual source manifest extends only after files exist. No sibling runtime before current docs Closed.
+The original API verification is recorded in the evidence ledger. The Company Admin migration adds the Angular and Expo clients to the same list, detail and XLSX contracts. Phase06 Verified precedes education. Device and hosted verification remain open, and the settings/purge sibling remains queued.

@@ -32,3 +32,7 @@ Phase 06 Verified for authorized development/automated scope precedes education.
 
 
 Message Logs relationship2026-10-21: trusted company resolution extracted into IAccountEmailScopeResolver/AccountEmailScopeResolver and reused by renderer and actual sender. Template language/content/link/fallback contracts and both template UIs are unchanged. Sender now records bounded secret-free observational company attempts through the separate message-logs slice and uses a narrow SMTP transport seam; no replay or global template editor introduced. Current delivery tests are rerun with that slice.
+
+## 11. Angular migration checkpoint
+
+The Angular Administration route ports the company catalog, view and edit previews, revision-aware save/reset and token insertion through the existing V1 endpoints. The shared rich field and isolated preview are registered in the feature source manifest. The Angular checks are recorded separately from the original Next.js and native evidence.

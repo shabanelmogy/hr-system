@@ -38,6 +38,19 @@ Reviewed 2026-10-21. Authorized development/automated scope; no production relea
 - Environment/manual release checks: PROD-026 physical native testing explicitly deferred by user; no adb/device acceptance claimed. PROD-027 approved SMTP/received-client acceptance remains open; preview/MIME do not establish provider delivery. PROD-017 production configuration remains outside development scope.
 - No remaining product decision for S1. Rental/fine scenarios, arbitrary definitions, attachments/copies/campaigns/global editor/native editing explicitly Excluded rather than runtime placeholders.
 
+## Angular migration verification
+
+The collection composes the shared PageHeader, MyDataGrid, status badge, criteria and footer as in `web-angular/src/app/platform/invitations/pages/invitations-page/invitations-page.html`. Dialog lifecycle, field feedback and pending handling reuse the shared DialogPanel, FormContainer, TextField and FormCloseGuard as in `web-angular/src/app/platform/settings/components/localization-messages/localization-messages.html`. The rich editor and HTML preview are shared controls because no existing Angular control covered either format. The original reference implementations are `web-next/src/shared/components/forms/rich-text/MyRichTextField.tsx` and `web-next/src/shared/components/preview/SafeHtmlPreview.tsx`.
+
+| Rendered structure | Functional | Visual / accessibility |
+| --- | --- | --- |
+| Launcher and header | Passed entry and filter toggle | Complete navigation-open/closed and zoom matrix pending |
+| Criteria and Grid | Passed status filter, row rendering and compact/inline actions | Complete criteria keyboard, loading/error and pagination geometry pending |
+| Selection | Not applicable; templates are edited or reset individually | Not applicable |
+| Editor and preview | Passed invalid-field focus, sample subject, formatting, token insertion, revision conflict, save/reset, stale preview and View-only access | Arabic 390×844 light and English 900×640 dark preview inspected; complete editor keyboard traversal and short-landscape acceptance pending |
+
+Browser command: `node scripts/verify-company-email-templates-browser.mjs`, from `web-angular`, against the locally built production bundle and intercepted API fixtures. Hosted verification and physical native evidence remain separate.
+
 ## Final contract
 Direct Administration > Email Templates. Complete GET rows, no redundant GET detail route. User/tenant/company isolation; View/Edit/Reset independent. Three definitions/two languages. Trusted persisted invitation or matching verified recipient/session company customization; shipped defaults otherwise. No actual test mail sent. Same renderer supplies preview/delivery content; client-specific typography may differ.
 

@@ -1,5 +1,14 @@
 # System Audit Trail — Phase00 evidence ledger
 
+Company Admin migration 2026-11-13 reuses the reviewed page, criteria, Grid,
+cursor controller and detail dialog. Eight production-bundle fixture journeys
+passed in EN/AR at 390×740, 900×640, 1440×900 and 844×390. They exercise
+Administration launcher entry, GET scope, cross-page record navigation, search,
+structured changes, and the company Error Logs sibling. The original System
+Audit full-journey smoke also passed. The compact Arabic audit screenshot was
+inspected. Full pagination geometry, keyboard traversal, zoom, navigation-open
+comparison and hosted company reads remain Not verified.
+
 Documentation state: Final current-source manifest; Phase06 Verified within authorized client scope; Phase07 Arabic education complete.
 Plan web-angular-migration; exact S4-A3; contract documentation/plans/business/web-angular-migration/decomposition/angular-system-audit-workspace.md.
 

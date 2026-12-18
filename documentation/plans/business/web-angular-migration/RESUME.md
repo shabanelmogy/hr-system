@@ -1,4 +1,37 @@
-# Current checkpoint — 2026-11-06
+# Current checkpoint â€” 2026-11-13
+
+Company Admin parity is in execution under D50/D51 and
+[the company-admin sequence](COMPANY_ADMIN_PARITY_2026-11-13.md). Mobile Users
+now exposes archive/restore and the include-archived filter; native acceptance
+is open under PROD-026. Angular Invitations is implemented and its six EN/AR
+fixture browser workflows passed. Roles and per-user company permissions passed
+six fixture workflows. Branches B1 is implemented for the existing HR API,
+including the legacy mobile redirect and entitlement-preserving launcher.
+Company Settings passed its expanded browser matrix. Angular Email Templates and Message Logs passed six production-bundle fixture workflows each. Company Audit Trail and Error Logs now reuse the system viewer owners with scoped route providers; eight EN/AR company browser cases and both system smoke regressions passed. Angular previously passed 1,078 tests; the final gate is being repeated with the Address Types increment. The latest mobile full gate passed 636 tests. Address Types now has five Angular views at /basic-data/address-types. File Manager follows Address Types verification. Operational Branch
+close/reopen needs an API contract; Branches B2 keeps its own planning gate.
+
+## Super Admin checkpoint â€” 2026-11-12
+
+S4-A6 `angular-super-admin-final-review` remains open for its external checks. S4-A4b, S4-A4c
+and S4-A5 are Closed; S4-A4a export and S4-A7 account clients are verified. D44: Countries now runs on the production route
+`/super-admin/geography/countries`; web-next is retired and is a read-only reference.
+Full Angular check 199 files/1056 tests and production-build browser 6 cases pass.
+Current review, route matrix and remaining gates: SUPER_ADMIN_MIGRATION_REVIEW_2026-11-12.md.
+
+D45: dashboard Global Geography button added; mobile must match Angular exactly.
+S4-A6 browser audit 2026-11-12: 26 scripts run, 23 pass (6 after updates), 3 open
+findings (F-01 tenant tab at ar/dark/320, S-01 and S-02 Countries script geometry
+and archived-row action). Unit gate 199 files/1057 tests pass. Details: review Â§8.
+
+Later 2026-11-12 (D46): F-01, S-01 and S-02 closed; mobile export (M2) delivered.
+M1/M4/M5 were not gaps. Next exact action: run the .NET-fixture export and log
+scripts and the live reads on the developer machine, then close S4-A6; M3 delivered as D47;
+M6 excluded as web-only (D48), so Super Admin mobile parity is complete. Release gates PROD-028/030/031, FOLLOW-032, PROD-019 and RISK-020 remain
+open; deploy the regenerated UI catalog with the next mobile build.
+
+## Previous checkpoint
+
+# Checkpoint â€” 2026-11-06
 
 The requester explicitly continues all Super Admin migration work. S4-A4b log
 consistency is Verified/Closed with Arabic education: Angular926tests/181files,
@@ -22,9 +55,9 @@ Owned7359synthetic fixture stopped; requester4210/4220servers preserved.
 
 ## Historical checkpoint evidence
 
-# Current handoff — 2026-11-01 Countries acceptance except hosted reports
+# Current handoff â€” 2026-11-01 Countries acceptance except hosted reports
 
-## Current authorized successor — 2026-11-05 D42
+## Current authorized successor â€” 2026-11-05 D42
 
 Requester directs States then Districts then all existing Super Admin workflows,
 matching web-next completely and ending in comprehensive cross-component review.
@@ -52,7 +85,7 @@ Current S4-A1 Tenant Management runtime and client acceptance are Verified:
 regressions. Requester amendment2026-11-06 moves Add Tenant to the full page
 /super-admin/tenants/new with live summary; edit remains a dialog. Shared
 FormSection/registry preserve hidden-tab error focus across small components.
-Basic Data → Global Geography groups Countries/States/Districts; reports/global
+Basic Data â†’ Global Geography groups Countries/States/Districts; reports/global
 sidebar is removed, guarded route and Global Template Manager remain.
 Canonical current report/receipt: angular-tenant-management-workspace/
 TENANT_WORKSPACE_2026-11-06.md and verification/TENANT_WORKSPACE_2026-11-06.json.
@@ -64,7 +97,7 @@ planning checks pass. Tenant-admin preflight is the next runtime gate. Parent go
 Tenant-admin/audit/error/settings/operational siblings and final review Required.
 No commit/push/merge/deployment. User4210 is preserved; temporary4220 acceptance server is stopped after checks.
 
-## Latest successor checkpoint — 2026-11-06
+## Latest successor checkpoint â€” 2026-11-06
 
 Tenant Administrators is Closed within the authorized Angular client contract;
 Phase06 Verified and Phase07 Arabic education complete. Full772tests/142files,
@@ -142,7 +175,7 @@ No commit/push/publication performed. Regenerate/check all453 documentation reci
 and run Check-Planning.ps1 after canonical edits. Two inherited planning warnings:
 education-module and erp-platform-template missingv2featurecontracts.
 
-## Reporting runtime correction — 2026-11-01
+## Reporting runtime correction â€” 2026-11-01
 
 Requester separately authorized all runtime review findings fixed. FOLLOW-023
 Verified; global runtime auth/readiness/catalog/package fixes pass current full
@@ -153,7 +186,7 @@ saved DPAPI-encrypted credentials in current Windows context. PROD-028/029 and r
 native AR/EN rendering remain Open; no remote publication or Angular change.
 Concrete handoff: documentation/plans/business/managed-crystal-reporting-reliability/RUNTIME_CORRECTION_RESULT_2026-11-01.md.
 
-## Latest authoritative state — requester stopped Angular
+## Latest authoritative state â€” requester stopped Angular
 
 Requester published CrystalReportGeneratorApi only. Real hosted20HTTP cases pass;
 MVID/current fingerprint/5internal routes/catalog200and2existing report files
@@ -169,7 +202,7 @@ until the requester asks. Agent temporary IIS verification instances also stoppe
 user Visual Studio instances were not targeted. Full Countries Phase06/07 remains
 held for actual integrated ERP/native report acceptance (PROD-028/025/RISK-008).
 
-## Latest render diagnosis and requested manager — 2026-11-01
+## Latest render diagnosis and requested manager â€” 2026-11-01
 
 Actual hosted global render reaches400. Direct native inspection rejects connection
 metadata in both existing RPT files; generic unsupported-profile wrapping is fixed

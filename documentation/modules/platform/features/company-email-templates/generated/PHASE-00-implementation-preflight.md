@@ -78,7 +78,7 @@ or feature-local document.
 
 - **Company email templates cross-platform master review:** `../modules/platform/features/company-email-templates/company-email-templates-review.md` sections 1, 2, 5, 8, 9
 - **Company email templates API implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-api.md` sections 1, 10, 11
-- **Company email templates Next.js implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-web.md` sections 1, 2, 12, 13
+- **Company email templates web implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-web.md` sections 1, 2, 12, 13
 - **Company email templates Expo implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-mobile.md` sections 1, 14, 15
 
 ## Source fingerprints

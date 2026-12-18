@@ -8,6 +8,22 @@
   "implementationRequest": "documentation/modules/reference-data/features/address-types/address-types-request.md",
   "sourceCollections": [
     {
+      "id": "angular-feature",
+      "layer": "web",
+      "path": "web-angular/src/app/modules/reference-data/geographical-information/address-types",
+      "patterns": ["*.ts", "*.html", "*.scss"],
+      "minimumFiles": 14,
+      "purpose": "Angular collections, Signal Forms, access, transport and import"
+    },
+    {
+      "id": "angular-report-consumer",
+      "layer": "web",
+      "path": "web-angular/src/app/modules/reporting/tenant-reports",
+      "patterns": ["*.ts", "*.html", "*.scss"],
+      "minimumFiles": 6,
+      "purpose": "Published tenant report transport and shared-workspace composition"
+    },
+    {
       "id": "api-application",
       "layer": "api",
       "path": "api/Modules/ReferenceData/ErpSystem.Modules.ReferenceData.Application/Features/GeographicalInformation/AddressTypes",
@@ -37,6 +53,12 @@
     }
   ],
   "requiredFiles": [
+    {
+      "id": "angular-browser-fixture",
+      "layer": "web",
+      "path": "web-angular/scripts/verify-company-address-types-browser.mjs",
+      "purpose": "Bilingual production-bundle fixture verification"
+    },
     {
       "id": "root-agent",
       "layer": "configuration",

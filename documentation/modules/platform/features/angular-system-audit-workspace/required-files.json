@@ -37,6 +37,12 @@
   ],
   "requiredFiles": [
     {
+      "id": "company-audit-browser",
+      "layer": "web",
+      "path": "web-angular/scripts/verify-company-audit-errors-browser.mjs",
+      "purpose": "Company route, scope, cursor, details and shared consumer verification"
+    },
+    {
       "id": "root-agent-guidance",
       "layer": "configuration",
       "path": "AGENTS.md",

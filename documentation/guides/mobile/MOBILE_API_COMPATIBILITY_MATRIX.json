@@ -393,13 +393,13 @@
       "currentRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewUsers"
+          "ViewUserInvitations"
         ]
       },
       "targetRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewUsers"
+          "ViewUserInvitations"
         ]
       },
       "currentModuleRequirement": {
@@ -457,13 +457,13 @@
       "currentRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewRoles"
+          "ViewRolePermissions"
         ]
       },
       "targetRoutePolicy": {
         "kind": "permissions",
         "permissions": [
-          "ViewRoles"
+          "ViewRolePermissions"
         ]
       },
       "currentModuleRequirement": {
@@ -1179,7 +1179,7 @@
       "offlineMode": "online-only",
       "apiSurface": "route adapter",
       "status": "aligned",
-      "note": "Baseline entry; verify ownership and permissions against the API catalog in Phase 01.",
+      "note": "Legacy route redirects to Administration Branches.",
       "currentRoutePolicy": {
         "kind": "permissions",
         "permissions": [
@@ -2900,6 +2900,70 @@
         "kind": "permissions",
         "permissions": [
           "ViewCompanyEmailTemplates"
+        ]
+      },
+      "currentModuleRequirement": {
+        "moduleCode": "platform",
+        "submoduleCode": "tenant-administration"
+      },
+      "targetModuleRequirement": {
+        "moduleCode": "platform",
+        "submoduleCode": "tenant-administration"
+      }
+    },
+    {
+      "source": "app/(main)/administration/branches.tsx",
+      "path": "/administration/branches",
+      "kind": "auth",
+      "apiSurface": "route adapter",
+      "currentOwner": "HR/basic-data",
+      "targetOwner": "HR/basic-data",
+      "scope": "tenant/company",
+      "offlineMode": "online-only",
+      "status": "aligned",
+      "note": "Administration navigation reuses HR Branches with the same permissions and entitlement.",
+      "currentRoutePolicy": {
+        "kind": "permissions",
+        "permissions": [
+          "ViewOrganizationalStructure"
+        ]
+      },
+      "targetRoutePolicy": {
+        "kind": "permissions",
+        "permissions": [
+          "ViewOrganizationalStructure"
+        ]
+      },
+      "currentModuleRequirement": {
+        "moduleCode": "hr",
+        "submoduleCode": "basic-data"
+      },
+      "targetModuleRequirement": {
+        "moduleCode": "hr",
+        "submoduleCode": "basic-data"
+      }
+    },
+    {
+      "source": "app/(main)/message-logs.tsx",
+      "path": "/message-logs",
+      "kind": "auth",
+      "apiSurface": "route adapter",
+      "currentOwner": "Platform/message-logs",
+      "targetOwner": "Platform/message-logs",
+      "scope": "tenant/company",
+      "offlineMode": "online-only",
+      "status": "aligned",
+      "note": "Company email-attempt history, redacted details, and separately granted filtered XLSX.",
+      "currentRoutePolicy": {
+        "kind": "permissions",
+        "permissions": [
+          "ViewMessageLogs"
+        ]
+      },
+      "targetRoutePolicy": {
+        "kind": "permissions",
+        "permissions": [
+          "ViewMessageLogs"
         ]
       },
       "currentModuleRequirement": {
@@ -8372,7 +8436,7 @@
                 "GET"
               ],
               "caller": "src/platform/company-email-templates/data/remote/email-template-remote.ts#list",
-              "requestBoundary": "request config: { ...criteria }",
+              "requestBoundary": "request config: { params: { ...criteria } }",
               "responseBoundary": "emailTemplatePageSchema",
               "permissionAuthority": "Platform CompanyEmailTemplatesController: TenantMember + CompanyEmailTemplates:View; online-only catalog/sample preview, no writes"
             }
@@ -8409,6 +8473,87 @@
           "offlineMode": "online-only",
           "status": "aligned",
           "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform CompanyEmailTemplatesController: TenantMember + CompanyEmailTemplates:View; online-only catalog/sample preview, no writes."
+        }
+      ]
+    },
+    {
+      "source": "src/platform/message-logs/data/remote/message-log-endpoints.ts",
+      "family": "message-log",
+      "members": [
+        {
+          "key": "list",
+          "pattern": "\"message-logs\"",
+          "verb": [
+            "GET"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/platform/message-logs/data/remote/message-log-remote.ts#list",
+              "requestBoundary": "request config: { params: { ...criteria }, signal, }",
+              "responseBoundary": "pageSchema",
+              "permissionAuthority": "Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX"
+            }
+          ],
+          "currentOwner": "Platform/message-logs",
+          "targetOwner": "Platform/message-logs",
+          "permissionAuthority": "Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX."
+        },
+        {
+          "key": "detail",
+          "pattern": "(id: string) => \"message-logs/\" + encodeURIComponent(id)",
+          "verb": [
+            "GET"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/platform/message-logs/data/remote/message-log-remote.ts#detail",
+              "requestBoundary": "request config: { signal, }",
+              "responseBoundary": "detailSchema",
+              "permissionAuthority": "Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX"
+            }
+          ],
+          "currentOwner": "Platform/message-logs",
+          "targetOwner": "Platform/message-logs",
+          "permissionAuthority": "Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX."
+        },
+        {
+          "key": "export",
+          "pattern": "\"message-logs/export\"",
+          "verb": [
+            "GET"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/platform/message-logs/data/remote/message-log-remote.ts#export",
+              "requestBoundary": "request config: { params: { ...criteria }, responseType: \"arraybuffer\", signal, }",
+              "responseBoundary": "unknown",
+              "permissionAuthority": "Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX"
+            }
+          ],
+          "currentOwner": "Platform/message-logs",
+          "targetOwner": "Platform/message-logs",
+          "permissionAuthority": "Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform MessageLogsController: TenantMember + MessageLogs:View for list/detail; MessageLogs:Export for XLSX."
         }
       ]
     },
@@ -8861,6 +9006,37 @@
           "offlineMode": "online-only",
           "status": "aligned",
           "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Reporting API endpoint policy and ReportingPermissions.Reports."
+        }
+      ]
+    },
+    {
+      "source": "src/platform/reporting/data/remote/tabular-export-endpoints.ts",
+      "family": "tabular-export",
+      "members": [
+        {
+          "key": "global",
+          "pattern": "(format: TabularFormat, fileName: string, culture: TabularCulture) =>\n    `global-data-exports/${format}/${encodeURIComponent(fileName)}/${culture}`",
+          "verb": [
+            "POST"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "POST"
+              ],
+              "caller": "src/platform/reporting/data/remote/tabular-export-remote-data-source.ts#writeGlobal",
+              "requestBoundary": "request.rows",
+              "responseBoundary": "ArrayBuffer",
+              "permissionAuthority": "Reporting GlobalDataExportsController: super_admin role and ReportingPermissions.ExportGlobalData (GlobalDataExports:Export); all-filtered Super Admin collection export, online-only"
+            }
+          ],
+          "currentOwner": "Platform/reporting",
+          "targetOwner": "Platform/reporting",
+          "permissionAuthority": "Reporting GlobalDataExportsController: super_admin role and ReportingPermissions.ExportGlobalData (GlobalDataExports:Export); all-filtered Super Admin collection export, online-only",
+          "scope": "platform-global",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Reporting GlobalDataExportsController: super_admin role and ReportingPermissions.ExportGlobalData (GlobalDataExports:Export); all-filtered Super Admin collection export, online-only."
         }
       ]
     },

@@ -129,3 +129,12 @@ remains Branch/Site/WorkLocation.
 - [x] API, Web, and Mobile serialize the same list, lifecycle, import and report contracts.
 - [x] Required-file manifest, recipes, generated phases 00-06, and checks are final.
 - [x] Report deployment/publish/ACL remains a manual release check.
+
+## Angular parity verification
+
+The production-bundle browser fixture covers EN/AR at 390×844, 844×390 and
+1440×900, including form validation, edit, bulk archive, restore, the five view
+transitions, tenant PDF actions in the header and XLSX duplicate-row handling.
+The fixture intercepts the existing API. Hosted Crystal rendering, physical
+mobile rendering and the full keyboard, clipping and pagination acceptance
+matrix remain separate verification items.

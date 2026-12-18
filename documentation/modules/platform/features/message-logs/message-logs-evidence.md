@@ -1,5 +1,7 @@
 # Company Message Logs — Evidence ledger
 
+Company Admin migration 2026-11-13: Angular production-build fixtures passed six EN/AR scenarios for Grid/Cards, status criteria, redacted detail, inert links and filtered XLSX. The complete Angular gate passed 1,075 tests after running Vitest with four workers; prior default-concurrency runs timed out in existing Audit, Countries and Global Report tests. Native transport and route-access suites passed 29 tests, and the complete Mobile gate passed 636 tests in 203 suites. Mobile device rendering and the system share sheet remain unverified. The backend contracts and existing migration were reused. Earlier phase records below describe the original delivery.
+
 Phase00 Passed2026-10-21: source/discovery/spec/plan/v2 contracts, current shared inventory and baseline181 recipes. Runtime feature not implemented yet. Current child message-logs only; API Active after this check, later stages Queued. Settings sibling Queued. No test/schema/UI completion claim.
 
 Inherited/manual limits: RISK-009/011,PROD-026/027,FOLLOW-006/007/008. User explicitly selects Email/company-only/detail/redacted snapshot/Excel/no resend, retention choices queued second child. Current-source manifest contains no future paths.

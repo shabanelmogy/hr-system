@@ -39,8 +39,8 @@ Snapshot: 2026-10-28 working tree. All entries below are source-presence evidenc
 | W031 | `/workforce-planning/staffing-requests` | hr | S7 | [source](<../../../../web-next/src/app/(main)/(modules)/(hr)/workforce-planning/staffing-requests/page.tsx>) | Not started; reconcile source |
 | W032 | `/workforce-planning/trace` | hr | S7 | [source](<../../../../web-next/src/app/(main)/(modules)/(hr)/workforce-planning/trace/page.tsx>) | Not started; reconcile source |
 | W033 | `/advanced-tools/api-endpoints` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/api-endpoints/page.tsx>) | Not started; reconcile source |
-| W034 | `/advanced-tools/audit-trail` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/audit-trail/page.tsx>) | Not started; reconcile source |
-| W035 | `/advanced-tools/error-logs` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/error-logs/page.tsx>) | Not started; reconcile source |
+| W034 | `/advanced-tools/audit-trail` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/audit-trail/page.tsx>) | Scoped Angular owner reused; eight EN/AR company browser cases passed |
+| W035 | `/advanced-tools/error-logs` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/error-logs/page.tsx>) | Scoped Angular owner reused; Grid/Cards, permissions and filtered export verified in fixture browser |
 | W036 | `/advanced-tools/hangfire-dashboard` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/hangfire-dashboard/page.tsx>) | Not started; reconcile source |
 | W037 | `/advanced-tools/health-check` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/health-check/page.tsx>) | Not started; reconcile source |
 | W038 | `/advanced-tools/localization-api` | platform | S4 | [source](<../../../../web-next/src/app/(main)/(platform)/advanced-tools/localization-api/page.tsx>) | Not started; reconcile source |
@@ -53,18 +53,18 @@ Snapshot: 2026-10-28 working tree. All entries below are source-presence evidenc
 | W045 | `/` | shell | S2 | [source](<../../../../web-next/src/app/(main)/(shell)/page.tsx>) | Not started; reconcile source |
 | W046 | `/route-unavailable` | shell | S2 | [source](<../../../../web-next/src/app/(main)/(shell)/route-unavailable/page.tsx>) | Not started; reconcile source |
 | W047 | `/administration/company-localizations` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/company-localizations/page.tsx>) | Not started; reconcile source |
-| W048 | `/administration/email-templates` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/email-templates/page.tsx>) | Not started; reconcile source |
-| W049 | `/administration/invitations` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/invitations/page.tsx>) | Not started; reconcile source |
-| W050 | `/administration/manage-role-permissions/[id]` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/manage-role-permissions/[id]/page.tsx>) | Not started; reconcile source |
-| W051 | `/administration/message-logs` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/message-logs/page.tsx>) | Not started; reconcile source |
+| W048 | `/administration/email-templates` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/email-templates/page.tsx>) | Angular workspace implemented; six production-bundle fixture journeys passed |
+| W049 | `/administration/invitations` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/invitations/page.tsx>) | Angular implemented; fixture browser checks passed. See [Company Admin parity](COMPANY_ADMIN_PARITY_2026-11-13.md) for remaining acceptance |
+| W050 | `/administration/manage-role-permissions/[id]` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/manage-role-permissions/[id]/page.tsx>) | Angular implemented; fixture browser checks passed |
+| W051 | `/administration/message-logs` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/message-logs/page.tsx>) | Angular Grid/Cards and native Table/Cards implemented; both full gates passed; device verification open |
 | W052 | `/administration/offline-operations` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/offline-operations/page.tsx>) | Not started; reconcile source |
-| W053 | `/administration/roles` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/roles/page.tsx>) | Not started; reconcile source |
+| W053 | `/administration/roles` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/roles/page.tsx>) | Angular implemented; fixture browser checks passed |
 | W054 | `/administration/settings` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/settings/page.tsx>) | Not started; reconcile source |
 | W055 | `/administration/users` | platform | S4 | [source](<../../../../web-next/src/app/(main)/administration/(platform)/users/page.tsx>) | Not started; reconcile source |
 | W056 | `/administration/crystal-reports` | reporting | S8 (proof S0/S3) | [source](<../../../../web-next/src/app/(main)/administration/(reporting)/crystal-reports/page.tsx>) | Not started; reconcile source |
 | W057 | `/basic-data/address-types` | reference-data | S4 | [source](<../../../../web-next/src/app/(main)/basic-data/(reference-data)/address-types/page.tsx>) | Not started; reconcile source |
 | W058 | `/basic-data` | shell | S2 | [source](<../../../../web-next/src/app/(main)/basic-data/(shell)/page.tsx>) | Not started; reconcile source |
-| W059 | `/basic-data/organizational-structure/branches` | hr | S6 | [source](<../../../../web-next/src/app/(main)/basic-data/organizational-structure/(hr)/branches/page.tsx>) | Not started; reconcile source |
+| W059 | `/basic-data/organizational-structure/branches` | hr | S6 | [source](<../../../../web-next/src/app/(main)/basic-data/organizational-structure/(hr)/branches/page.tsx>) | Implemented at `/administration/branches` on Angular and Mobile. Mobile redirects the legacy route. HR still owns the API. |
 | W060 | `/basic-data/organizational-structure/cost-centers` | hr | S6 | [source](<../../../../web-next/src/app/(main)/basic-data/organizational-structure/(hr)/cost-centers/page.tsx>) | Not started; reconcile source |
 | W061 | `/basic-data/organizational-structure/departments` | hr | S6 | [source](<../../../../web-next/src/app/(main)/basic-data/organizational-structure/(hr)/departments/page.tsx>) | Not started; reconcile source |
 | W062 | `/basic-data/organizational-structure/divisions` | hr | S6 | [source](<../../../../web-next/src/app/(main)/basic-data/organizational-structure/(hr)/divisions/page.tsx>) | Not started; reconcile source |

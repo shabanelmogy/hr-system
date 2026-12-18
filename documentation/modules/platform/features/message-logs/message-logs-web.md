@@ -57,3 +57,9 @@ Typed contract/service tests, scope/filter/XLSX/detail regressions and browser G
 Web queued until API Verified. RISK-009 existing shell budget and FOLLOW-007 full runner kept separate. No arbitrary Report/Chart/Import/native browser dialogs.
 
 Web runtime evidence2026-10-21: public typed feature/service/query/controller/criteria utilities and shared Grid/Cards/detail now exist. Read-only MyForm/DetailFields, CopyButton full redacted report, generic SafeHtmlPreview scroll mode, shared ResetButton public export; Grid search/options/footer remain visible and criteria occupy toolbarFilters. Scope-safe placeholder metadata preserves paging without leaking previous rows. New route-scoped platform-messages namespace avoids loading body labels in unrelated shell routes; core contains only menu title. Two EN/AR browser journeys passed page/record navigation, filter/Cards/export, complete historical body scrolling and copy, RTL/narrow view. Eight focused/related unit cases passed. Final full check/build/measurement pending before stage exit.
+
+## 15. Angular migration
+
+The Administration route, sidebar and launcher require the company View permission. Grid and Cards use the System Error Logs collection composition as the reference for shared PageHeader, MyDataGrid, CardList, record footer, filter controls and error states. Detail uses the shared DialogPanel, RecordSummary, CopyButton and InertHtmlPreview. The service reads the existing company endpoint and downloads the backend's filtered XLSX when the user has Export permission. The snapshot is the stored redacted message, with link destinations deactivated by the shared renderer.
+
+The production-bundle fixture passed six EN/AR cases at 390×844, 900×640 and 1440×900, including status filter, Grid/Cards, historical detail, disabled links and filtered XLSX download. Pagination geometry, full keyboard and visual matrices, and hosted behavior remain pending.

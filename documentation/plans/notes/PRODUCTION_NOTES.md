@@ -115,7 +115,7 @@ hosted-read-2026-11-07.json under documentation/modules/platform/features/.
 - Source/context: S3-A8 hosted read-only acceptance on 2026-10-31. Country reads, authorized SignalR connection/reload/logout, normal-user403 and anonymous401 passed. Global Crystal catalog returns503 with code CrystalReport.CatalogUnavailable; shared error is visible and no PDF render is claimed.
 - Owner: Reporting runtime + Operations + Angular QA.
 - Status: Blocked.
-- Impact: complete managed-report/hosted pilot acceptance cannot pass; business route remains development-only.
+- Impact: complete managed-report/hosted pilot acceptance cannot pass. Since 2026-11-12 (web-angular-migration D44) the Countries business route is enabled; this item gates the hosted Report view only.
 - Reason not implemented here: requires hosted Reporting runtime configuration/service/log access. No Reporting runtime deployment change is part of the authorized Angular acceptance; isolated Country test writes were separately exercised and archived2026-11-01.
 - Reopening trigger: hosted operator supplies a reachable configured Crystal runtime and catalog, then QA reruns the real authenticated catalog and representative AR/EN PDF rendering.
 - Target milestone: before complete S3-A8 acceptance and report-enabled deployment.

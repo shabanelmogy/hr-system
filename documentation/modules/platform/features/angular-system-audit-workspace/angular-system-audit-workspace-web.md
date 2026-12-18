@@ -26,6 +26,14 @@ Existing GET /api/v1/system-audit-trail, /filters, /moduleCode/id. Exact200, enc
 
 ## 7. Shared composition
 
+Company Admin parity 2026-11-13 reuses this owner's exact `SystemAuditPage`,
+`AuditCollection`, `AuditDetails`, cursor state and shared controls at
+`/advanced-tools/audit-trail`. A route-provided `AUDIT_SCOPE` and local
+`SystemAuditService` select the existing company GET endpoints and
+`AuditTrail:View`; the default scope retains the system endpoints and grants.
+The company route excludes the system export action, matching the reference.
+Source filter, column-filter and cursor requests remain owned by the service.
+
 MyDataGrid, PageHeader, DialogPanel, RecordSummary, OptionSelect, DateField, StatusBadge and FeedbackState compose small owner components. Both Grids retain shared checkbox selection and record navigation; only detail changes enable local sorting and filtering. createLocalCollection adapts a complete immutable snapshot to the shared remote-style source contract without adding transport. It filters before sorting/paging, preserves original-index IDs, resets criteria on a new snapshot and avoids repeating sorting on page-only changes. CollectionTextFilter composes the shared popover/options/text fields/buttons and supports all nine source text operators, including add/remove values for isAnyOf. It does not change remote GridFilters or API codecs. Source MUI filter-panel placement is adapted to one shared toolbar popover. The source list remains unsortable and has no local/advanced column filters. RecordSummary optional typed semantic fields and the shared unknown-total header remain backward compatible. PrimeNG MCP metadata validates the checked Table bindings only; Angular/browser checks own actual behavior.
 
 ## 8. States and lifetime

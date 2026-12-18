@@ -65,4 +65,4 @@ is unchanged.
 
 ## 15. Acceptance
 
-Mobile queued until Web Verified. FOLLOW-006/008 inherited gates and PROD-026/027/RISK-011 distinct. No native/device claim yet.
+Mobile implementation is present under `src/platform/message-logs`, exposed as `/message-logs` via Administration. AppListScreen, AppDataTable, AppDataCard, AppFilterFormButton, AppModal and AppHtmlPreview are composed from Shared, following the native Email Templates and Error Logs references. The feature uses online-only scoped queries, checks View and Export independently, and aborts outstanding work on company switch. The Excel file is written to the shared sensitive cache, handed to the system share sheet and cleaned up after use. Full device and hosted acceptance remain tracked under PROD-026/027. The settings/purge workflow remains a separate queued child.

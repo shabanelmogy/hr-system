@@ -3,6 +3,17 @@
 Non-blocking improvements that should be revisited, but are not yet formal Deferred
 business scope.
 
+## FOLLOW-035 — Operational branch close and reopen
+
+- Source: [Company Admin parity B1](../business/web-angular-migration/COMPANY_ADMIN_PARITY_2026-11-13.md).
+  HR Branch has operational Close and Reopen domain methods. The existing
+  organizational-structure controller exposes archival lifecycle and update,
+  and its mutation contract does not carry an operational closure date.
+- Owner: HR API + Company Administration clients. Status: Open.
+  Revisit when an operational close/reopen API slice defines permissions,
+  dependent-record behavior and concurrency. The B1 screens use archive and
+  restore as separate existing operations.
+
 ## FOLLOW-034 — Native permission catalog baseline mismatch
 
 - Source/context: full native check on2026-11-09 reaches the existing

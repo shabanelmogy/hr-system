@@ -353,3 +353,48 @@ dependency installation, deployment, commit/push or new privilege grant is impli
 ## D43 — Tenant create page and Super Admin sidebar refinements — 2026-11-06
 
 Requester moves Add Tenant to a full route /super-admin/tenants/new with a more spacious responsive presentation and live draft summary; edit retains its dialog. Reuse one feature TenantForm and the shared page-form footer, fields, tabs, error and dirty/pending navigation contracts; preserve all business/API rules. States/Districts belong under Basic Data → Global Geography with independently filtered Countries; remove reports/global sidebar entry only and preserve its guarded route and feature reports. This explicitly adapts current Next container/navigation, not tenancy semantics. No new engine/dependency/domain/schema/native rewrite is authorized by the presentation change.
+
+## D44 — Countries production route and web-next retirement — 2026-11-12
+
+Requester 2026-11-12 directs completing the remaining Super Admin gaps, enabling Countries and updating the documentation.
+
+1. Countries uses the canonical production route `/super-admin/geography/countries` with the same guard shape as States and Districts (global `super_admin` role and exact `Countries:View`), its Global Geography sidebar entry and a `/home` redirect on denial. `/dev/countries` remains only as a development redirect. This supersedes the S3-A8 rule that the business route waits for complete coverage and PROD-028. Hosted managed-report acceptance stays open under PROD-028 as a release gate; the Report view keeps its existing GlobalCrystalReports grant and shared error state.
+2. web-next is being retired. It receives no changes and is a read-only source reference for any remaining port. S4-A6 compares against the frozen web-next source and the existing feature receipts instead of a running Next reference.
+3. The Super Admin dashboard keeps no direct Countries shortcut (requester rejection 2026-10-30), although web-next shows one.
+4. Super Admin mobile screens stay Excluded until the requester confirms how the cross-client parity rule (`platform-branch-ownership` D-012) applies to the system administration role.
+
+No API, domain, schema, permission or dependency change.
+
+## D45 — Dashboard Global Geography button and mobile parity — 2026-11-12
+
+Requester 2026-11-12:
+
+1. The Super Admin dashboard shows a Global Geography button that opens `/super-admin/geography/countries` for users with `Countries:View`, as web-next does. This reverses the 2026-10-30 rejection and D44 item 3.
+2. mobile-react must match web-angular exactly, Super Admin included. This supersedes D44 item 4 and every "Excluded — Angular-only slice" mobile row in the S4 contracts. MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md lists the page inventory (14 of 16 present), the capability gaps and the proposed mobile slices M1–M6; each slice needs its own contract before runtime work.
+3. The S4-A6 browser audit and the script updates it required are recorded in SUPER_ADMIN_MIGRATION_REVIEW_2026-11-12.md §8.
+
+No API, domain, schema, permission or dependency change.
+
+## D46 — Mobile parity outcome and remaining decisions — 2026-11-12
+
+MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md is corrected: mobile already provides every Super Admin page except the Global Crystal template manager; Language and translation and Error log settings are Settings tabs; geography lists use the central realtime registry. All-filtered Excel/CSV export (M2) is implemented on mobile for Countries, States, Districts, Tenants, Tenant administrators and Audit trail through `GlobalDataExports:Export`. Two decisions remain with the requester: M3 (Administrators tab inside the P-003 `Adapted` mobile Tenant form) and M6 (mobile Global Crystal template manager scope).
+
+## D47 — Mobile Tenant editor tabs (P-003) — 2026-11-12
+
+Requester chose web parity for M3: the mobile Tenant editor uses `AppFormTabs` with the Angular sections (identity, subscription, entitlements, administrators). P-003 is now `Implemented` on both clients and its Web reference is the Angular `TenantForm`. The Administrators tab composes the saved Tenant's administrators workspace and hides the aggregate Save. M6 (mobile Global Crystal template manager) remains a requester decision.
+
+## D48 — Global Crystal template manager is web-only — 2026-11-12
+
+Requester decision: the Super Admin Global Crystal template manager (`/administration/global-crystal-reports`: registration, upload, versions, designer, access) stays on web-angular only. It is the one recorded exception to the client-parity rule (D45; `platform-branch-ownership` D-012). Mobile keeps consuming published managed reports inside feature screens (`ManagedCrystalReportView`). Super Admin mobile parity is complete under MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md.
+
+## D49 — Page title in the compact top bar — 2026-11-12
+
+Requester decision: below 600px the top bar shows the name of the open page on both clients. Web-angular: `PageHeader` publishes its title through the shared `WorkspacePageTitle` service; `ApplicationFrame` shows it (level-1 heading) in place of the product name and the inline `h1` is hidden while that top bar is shown; wider layouts are unchanged. Mobile-react: `PageTitleProvider` resolves the title from the route trail; `AppAppBar` shows it, `AppPageHeader` drops the duplicate title (sections keep theirs), breadcrumbs keep only ancestors, and the tenant badge stays in the drawer header. The two company/fiscal-year context switchers stay as separate icons; merging them into one menu was not done because it would nest modals on mobile. `ContentTabs` now re-checks the selected tab for a short window after selection, because the layout change exposed the narrow RTL clipping fixed earlier (F-01). Recorded under SCREEN_PATTERN_CATALOG P-016. No API, permission, route or dependency change.
+
+## D50 — Company-admin phase opens with Users — 2026-11-13
+
+Requester decision: start porting the company-admin screens from web-next to web-angular, one feature at a time, starting with Users (`/administration/users`, under System Administration). The Angular page keeps the existing Platform API and permissions unchanged: paged list (search, sort, active/all lifecycle filter, grid and cards), create/edit/view dialog (roles, allowed companies, default company, password and optional password change on edit), enable/disable, unlock, revoke sessions, archive with a required reason, and restore. The own account cannot be edited or changed from this page. Status cells use the short labels Active/Inactive and Locked; web-next showed the success-message texts there, so that was not copied. Per-user company permissions are deferred to the Roles increment. Mobile Users still lacks archive/restore and the include-archived filter; that gap is tracked for the mobile parity pass. Next increments: Invitations, Roles with role/user permissions, Settings tabs, tenant tools, Address types, tenant Crystal reports, Files. S4-A6 closure on the requester machine stays pending. Evidence: `web-angular/scripts/verify-users-browser.mjs` (EN/AR at 390/1440) and the full Angular check. No API, schema, permission or dependency change.
+
+## D51 — Branches move from HR to Administration — 2026-11-13
+
+Requester decision: Branches are added to the company-admin plan and move out of HR into Administration. The full sequence is in COMPANY_ADMIN_PARITY_2026-11-13.md. Phase B1 moves the screen only: Angular `/administration/branches` and the matching mobile route, under the Administration card, with the old HR path redirected and the existing `organizational-structure/branches` API and `OrganizationalStructure:*` permissions kept. Verified limit: those permissions require the HR basic-data entitlement, so after B1 Branches still works only for HR-entitled tenants. Phase B2 moves ownership of branch identity to Platform (platform schema, `Branches:*` permissions, public contract and events; HR keeps the manager and holds scalar `BranchId`s; data copied with the same ids). B2 needs a separate approval before any API, schema or migration work starts.

@@ -3,6 +3,11 @@
 Phase 03 status: Mobile source and automated feature acceptance implemented on 2026-10-17. Physical Android/iOS acceptance is explicitly deferred by the requester under `PROD-026`; this profile does not claim native device verification.
 
 ## 1. Ownership
+
+Angular Company Admin parity 2026-11-13 reuses the same company endpoints and
+separate View, ViewDetails and Export permissions as the existing native
+Error Logs screen. This increment changes Angular presentation and route scope.
+Physical native acceptance remains tracked under PROD-026.
 Mobile owns validated remote adapter, repository/use cases, query state and screens. API owns trusted scope and sanitization.
 ## 2. Screen pattern
 P-001 viewer follows Audit Trail screen/detail modal, AppListScreen, AppDataTable and AppDataCard. P-005 retention uses AppForm.

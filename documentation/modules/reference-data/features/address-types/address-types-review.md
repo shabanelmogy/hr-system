@@ -117,3 +117,10 @@ the Address Type API contract, ownership, permissions, and UI capability remain 
 Do not call this feature release-ready while a Required automated gate fails or
 the report publication/ACL manual check is unrecorded.
 
+
+## Angular parity increment
+
+The company-scoped Angular workspace at `/basic-data/address-types` uses the
+existing Reference Data and tenant Crystal contracts. Its five views and
+permissions are described in the web profile. The existing Next.js and Expo
+implementations remain reference surfaces for verification.

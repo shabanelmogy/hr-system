@@ -20,6 +20,9 @@ Execution order marker: API → Web → Mobile → integrated live verification 
 ## 1. Child boundary and outcome
 
 Verify the actual Angular five views and actions, API contracts/realtime invalidation/reconnect, shared layout/paging/focus/full lifecycle/host/production-size acceptance under D35. Enable business route only after complete coverage.
+
+Superseded 2026-11-12 by D44: the business route is enabled at `/super-admin/geography/countries`; the remaining scope of this contract is hosted report acceptance under PROD-028.
+
 Current-source rationale and complete pilot sequence: angular-countries-pilot-preparation/AUDIT_REPORT.md.
 
 ## 2. UI Pattern Gate (mandatory before implementation)

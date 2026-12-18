@@ -36,7 +36,7 @@ realtime, notification, localization, report, or Import integration is reachable
 
 - **Company email templates cross-platform master review:** `../modules/platform/features/company-email-templates/company-email-templates-review.md` sections 4, 5, 6, 7, 9
 - **Company email templates API implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-api.md` sections 8, 9, 10
-- **Company email templates Next.js implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-web.md` sections 8, 10, 13
+- **Company email templates web implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-web.md` sections 8, 10, 13
 - **Company email templates Expo implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-mobile.md` sections 2, 11, 12, 15
 
 ## Source fingerprints

@@ -4,6 +4,10 @@ Native permission catalog parity: FOLLOW-034 in [FOLLOW_UPS.md](FOLLOW_UPS.md).
 
 Independent Super Admin system-session rollout: PROD-034 in [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md).
 
+Super Admin mobile parity and its one web-only exception (Global Crystal template manager): `web-angular-migration` D48 and [MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md](../business/web-angular-migration/MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md).
+
+Super Admin mobile parity and its one web-only exception (Global Crystal template manager): `web-angular-migration` D48 and [MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md](../business/web-angular-migration/MOBILE_SUPER_ADMIN_PARITY_2026-11-12.md).
+
 This is the Mobile-focused index into the central note registries.
 
 Do not duplicate full note details here. Add the canonical note to one of:

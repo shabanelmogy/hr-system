@@ -21,6 +21,14 @@
   },
   "sourceCollections": [
     {
+      "id": "angular-viewer",
+      "layer": "web",
+      "path": "web-angular/src/app/platform/system-error-logs",
+      "patterns": ["*.ts", "*.html", "*.scss"],
+      "minimumFiles": 40,
+      "purpose": "Reviewed shared system/company Angular viewer, transport and permissions"
+    },
+    {
       "id": "error-logs-web-runtime",
       "layer": "web",
       "path": "web-next/src/platform/error-logs",

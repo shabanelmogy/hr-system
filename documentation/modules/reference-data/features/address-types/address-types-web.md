@@ -97,3 +97,25 @@ and managed report surface are reused rather than recreated. Domain adaptation
 is limited to Address Type fields, exact routes/envelopes, permissions, and
 Address Type-specific import/report contracts. Any intentional visual or
 interaction difference must be recorded here before implementation.
+
+## 16. Angular company workspace
+
+The lazy Angular route and the Basic Data navigation entry use the same company
+and `AddressTypes:View` policy. Grid, Cards and Chart share the server page and
+query. The Grid reuses MyDataGrid and the shared record footer. Cards reuse
+CardList, and the Chart reuses CollectionChartView. The Chart labels the matching
+total and the page-only metrics separately; the language chart counts populated
+Arabic and English fields independently. Create, view and edit use DialogPanel,
+Signal Forms, shared TextField and FormCloseGuard. Archive, restore and atomic
+bulk archive use the shared ConfirmationDialog. The bulk action is in PageHeader
+so it remains reachable with filters closed. Angular does not expose the
+development mock-fill action in this increment.
+
+The shared SpreadsheetImportPanel projects workbook actions into PageHeader.
+The Angular import validates printable names and duplicate names per language
+before sending eligible rows. An uncertain response locks the current preview
+and refreshes the list. TenantReportView composes the existing ReportWorkspace
+and PdfViewer and projects Open and Download into the same header. Reporting
+module access and `CrystalReports:View` control its tab. The catalog and render
+use the tenant endpoints; entity binding is `addresstypes` and approved filters
+are `NameAr` and `NameEn`. No API or database change was needed.

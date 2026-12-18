@@ -44,3 +44,12 @@ Web Verified for development scope. Feature-local lazy editor boundary retained.
 
 
 Message Logs relationship2026-10-21: trusted company resolution extracted into IAccountEmailScopeResolver/AccountEmailScopeResolver and reused by renderer and actual sender. Template language/content/link/fallback contracts and both template UIs are unchanged. Sender now records bounded secret-free observational company attempts through the separate message-logs slice and uses a narrow SMTP transport seam; no replay or global template editor introduced. Current delivery tests are rerun with that slice.
+
+## 15. Angular administration port
+
+- The company-only Administration route, sidebar entry and launcher tile share the exact View gate. Edit and Reset each use their own grant and honor read-only sessions. The existing mobile profile remains read-only.
+- The feature composes PageHeader, MyDataGrid, OptionSelect, StatusBadge, DialogPanel, FormContainer and ConfirmationDialog. The list uses the server criteria and paging, with the shared collection footer and row actions.
+- The scoped service uses the existing endpoints and browser CSRF header. Save and Reset send the displayed revision; a conflict preserves the draft until the user consents to discard and refresh. API field errors map to the subject or body controls.
+- The route-lazy shared RichTextField adapts Tiptap 3.32.0 to Signal Forms. Shared formatting commands and domain-supplied insertion descriptors preserve the account-action anchor. The server still validates the email content. The shared HTML preview removes link destinations, sanitizes the HTML and renders it in a sandbox with a restrictive content policy.
+- The preview uses the current unsaved draft and becomes stale if it changes. Preview uses a sample recipient and does not send an email.
+- The production-bundle browser fixture passed six EN/AR scenarios at 390×844, 900×640 and 1440×900. It exercised launcher entry, status filter, invalid-field focus, sample subject, rich formatting, account link insertion, sandboxed preview, stale preview, revision conflict/discard, save/reset and View-only access. The Arabic compact preview was visually inspected. Full visual and keyboard-navigation coverage, hosted behavior and physical native acceptance remain open.

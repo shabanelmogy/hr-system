@@ -39,6 +39,12 @@
   ],
   "requiredFiles": [
     {
+      "id": "company-errors-browser",
+      "layer": "web",
+      "path": "web-angular/scripts/verify-company-audit-errors-browser.mjs",
+      "purpose": "Company Grid/Cards, scope, detail privacy and filtered XLSX verification"
+    },
+    {
       "id": "root-agent-guidance",
       "layer": "configuration",
       "path": "AGENTS.md",

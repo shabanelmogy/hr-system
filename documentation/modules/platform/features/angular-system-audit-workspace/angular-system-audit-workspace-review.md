@@ -2,6 +2,11 @@
 
 ## 1. Ownership
 
+The approved Company Admin parity sequence now reuses this Angular implementation
+for company Audit Trail. The scope provider selects the company's existing API
+and grant. System Audit keeps its original default scope. See the web profile,
+section 7, for the route, transport and reuse contract.
+
 Platform system audit reading aggregates module-owned immutable history. D42/S4-A3 existing-source parity; no writer/domain/schema/API redesign.
 
 ## 2. Verified source and target

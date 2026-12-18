@@ -70,6 +70,30 @@
       "purpose": "Domain, use cases, adapters, repository, composition, queries, screens and tests"
     },
     {
+      "id": "angular-feature",
+      "layer": "web",
+      "path": "web-angular/src/app/platform/email-templates",
+      "patterns": ["*.ts", "*.html", "*.scss"],
+      "minimumFiles": 13,
+      "purpose": "Company-only Angular route, scoped Grid and Signal Forms editor"
+    },
+    {
+      "id": "angular-rich-field",
+      "layer": "web",
+      "path": "web-angular/src/app/shared/ui/forms/fields/rich-text-field",
+      "patterns": ["*.ts", "*.html", "*.scss"],
+      "minimumFiles": 3,
+      "purpose": "Shared Tiptap Signal Forms control"
+    },
+    {
+      "id": "angular-preview",
+      "layer": "web",
+      "path": "web-angular/src/app/shared/ui/layout/inert-html-preview",
+      "patterns": ["*.ts", "*.html", "*.scss"],
+      "minimumFiles": 3,
+      "purpose": "Shared sanitized and sandboxed HTML preview"
+    },
+    {
       "id": "mobile-preview",
       "layer": "mobile-react",
       "path": "mobile-react/src/shared/components/preview",
@@ -85,6 +109,12 @@
     }
   ],
   "requiredFiles": [
+    {
+      "id": "angular-browser",
+      "layer": "web",
+      "path": "web-angular/scripts/verify-company-email-templates-browser.mjs",
+      "purpose": "Angular production-bundle fixture journeys in EN/AR"
+    },
     {
       "id": "source-37dd68363fc1",
       "layer": "configuration",

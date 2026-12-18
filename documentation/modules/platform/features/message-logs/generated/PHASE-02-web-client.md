@@ -100,7 +100,7 @@ failure into partial success.
 ## Approved references
 
 - **Company Message Logs cross-platform master review:** `../modules/platform/features/message-logs/message-logs-review.md` sections 3, 4, 6, 7
-- **Company Message Logs Next.js implementation profile:** `../modules/platform/features/message-logs/message-logs-web.md` sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
+- **Company Message Logs Next.js implementation profile:** `../modules/platform/features/message-logs/message-logs-web.md` sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 
 ## Source fingerprints
 
@@ -124,3 +124,4 @@ failure into partial success.
 | message-logs-web | 12 | `591971bd60501c7bdd2ff75a56a1debca9665196adf6c0494ad7072ce5dafb52` |
 | message-logs-web | 13 | `5b04cbf049022f085f4c4bdaaf5986143fb13d35a0a6f99b92a4d3a771522c4b` |
 | message-logs-web | 14 | `20b0460f08c0b8dfac82c5763619a8a79a945594b3ea48c83b2befb6e0bde577` |
+| message-logs-web | 15 | `501e32f262916df605ac3c18b303e5dd0a1e4f89dc4adb553be32298135ca43e` |

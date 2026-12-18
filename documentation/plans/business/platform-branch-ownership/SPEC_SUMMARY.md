@@ -1,0 +1,7 @@
+# Platform branch ownership — Pre-plan specification
+
+Branch moves from HR to Platform as a company-scoped master (code, Arabic/English names, time zone, open/close dates, contact, headquarters flag, active state). Platform publishes `IBranchDirectory` for lookups and validation; HR, ReferenceData, Accounting, PointOfSale, Inventory and EInvoicing keep a scalar `BranchId`. The HR branch-manager designation (an employee) stays in HR as its own record. Because no data exists, `hr.Branches` is dropped and `platform.Branches` created directly.
+
+A second slice adds branch-restricted access: a per-user, per-company `UserBranchAccess` (AllBranches or SelectedBranches) enforced server-side for branch-scoped resources on reads, writes, jobs and exports, and a seeded "Branch Admin / مدير فرع" role bundle. The role grants actions; the access record limits where they apply.
+
+Every screen exists on both web-angular and mobile-react, and every change lands on both together: the Branches workspace and the user Branch Access editor are built on both, and mobile-react also switches its branch lookups to the Platform endpoint. web-next is being retired and receives no changes. The tenant administrator assigns Branch Admin users to one or more branches, and the restriction applies automatically to every branch-bearing entity in all modules, including existing HR resources and EInvoicing; users without an assignment keep access to all branches.

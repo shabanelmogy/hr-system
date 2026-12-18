@@ -21,6 +21,22 @@
   },
   "sourceCollections": [
     {
+      "id": "angular-feature",
+      "layer": "web",
+      "path": "web-angular/src/app/platform/message-logs",
+      "patterns": ["*.ts", "*.html", "*.scss"],
+      "minimumFiles": 8,
+      "purpose": "Scoped Angular history, server criteria and read-only shared UI"
+    },
+    {
+      "id": "mobile-feature",
+      "layer": "mobile-react",
+      "path": "mobile-react/src/platform/message-logs",
+      "patterns": ["*.ts", "*.tsx"],
+      "minimumFiles": 11,
+      "purpose": "Typed online-only native history, detail and export"
+    },
+    {
       "id": "web-feature",
       "layer": "web-next",
       "path": "web-next/src/platform/message-logs",
@@ -29,6 +45,18 @@
     }
   ],
   "requiredFiles": [
+    {
+      "id": "angular-browser",
+      "layer": "web",
+      "path": "web-angular/scripts/verify-company-message-logs-browser.mjs",
+      "purpose": "Angular production-bundle fixtures for filters, views, snapshot and XLSX"
+    },
+    {
+      "id": "mobile-route",
+      "layer": "mobile-react",
+      "path": "mobile-react/app/(main)/message-logs.tsx",
+      "purpose": "Thin company-only route adapter"
+    },
     {
       "id": "root-agent-guidance",
       "layer": "configuration",

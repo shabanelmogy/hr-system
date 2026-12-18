@@ -12,6 +12,14 @@ Company entry uses `/advanced-tools/error-logs`; SuperAdmin viewer uses `/super-
 ## 4. Contracts
 The service sends only the approved `fromUtc,toUtc,userName,source,statusCode,search,page,pageSize` criteria and parses list, detail, and settings responses with Zod. It builds separate company/system API URLs and never sends tenant or company IDs. Export reuses the active filter and the centralized authenticated blob download. Nullable metadata remains nullable.
 ## 5. List
+
+Angular Company Admin migration 2026-11-13 composes the existing Angular system
+viewer with a route-provided company scope. It appears under Administration in
+the launcher/sidebar and uses `/advanced-tools/error-logs`. Grid/Cards share the
+same server criteria and footer. A local scoped service resolves
+`api/v1/error-logs` for list/detail and `/export` for the filtered workbook.
+IP and system diagnostics are excluded from company rows, detail and copying.
+The original system routes retain their default scope and independent grants.
 Grid and responsive Cards share one `useServerListState` and the same server result, with zero-based UI to one-based API page mapping. Date filters use explicit UTC day bounds, invalid date ranges suppress the query, and search is debounced. Source, status and user filters reset paging. The shared PageHeader, MyDataGrid toolbar/pager, EntityCard, CardViewPagination and feedback components render time, source, severity, user, service/action, status, duration, summary, client and browser; system Grid alone also shows IP. Export preserves the active server filters and reports success/failure.
 
 Shared composition correction (2026-10-18): PageHeader multi-view owns Grid/Cards, refresh, XLSX and the pressed Filter toggle. Grid uses the actual MyDataGrid toolbarSearch, shared ResetButton, GridOptionsButton, GridFooter and active-record navigation; neither navigation nor first-row activation is disabled. Additional shared date/text/select fields enter the generic toolbarFilters slot. Cards uses CardViewHeader with those same controlled fields and list state. Both queries remain server-paged and fixed descending by occurredOnUtc. There is one search per visible view. Shared emptyContent feedback keeps the Grid mounted and criteria reachable after empty/failed reads. Checkbox bulk selection is intentionally absent because diagnostics have no bulk mutation. Native dates, counters in criteria and local filter/view buttons are removed. Compact toolbar scrolling stays inside the shared panel.

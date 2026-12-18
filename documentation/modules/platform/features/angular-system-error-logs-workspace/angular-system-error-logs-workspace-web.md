@@ -26,6 +26,17 @@ GET /api/v1/system-error-logs with UTC from/to day bounds, userName<=100, source
 
 ## 7. Shared composition and gaps
 
+Company Admin parity 2026-11-13 reuses the exact `SystemErrorLogsPage`,
+`ErrorLogCollection`, `ErrorLogDetails`, Grid/Cards, shared footer, criteria
+and feedback at `/advanced-tools/error-logs`. The route provides
+`ERROR_LOG_SCOPE=company` and a local service. The company contract uses
+`ErrorLogs:View`, `ErrorLogs:ViewDetails` and `ErrorLogs:Export` independently
+and its existing GET list/detail/export endpoints. Company IP and diagnostics
+are removed from both the validated response and detail/copy presentation.
+Company export uses the dedicated backend XLSX endpoint. Report, global export
+and retention settings remain system capabilities. View preferences use
+separate company/system storage keys.
+
 MyDataGrid/CardList/PageHeader, shared entity-card typography, MetricCard/RecordSummary/DialogPanel/Signal Forms/fields/feedback and buttons remain the public composition boundary. Error Logs has no selection checkboxes, auto-selection or advanced column filters; only explicit View opens details. Shared CardList flex growth fills the available viewport; fit/min320 provides three wide columns and one compact column. Feature ErrorLogCardHeader reuses the shared entity-card header mixin. CopyButton reads the authorized projection at click time; TextPanel escapes diagnostics and bounds internal LTR scrolling. createViewPreference restores/synchronizes only an allowlisted presentation string for Error Logs/Tenants/Countries/States/Districts; FOLLOW-027 is Verified. Composition groups existing operational/error/settings entries under Administration using shared nested NavigationList. Global Geography retains its existing branch; Global Report Manager stays standalone after the requester reversed its proposed move. Future operational entries appear only after actual authorized implementation.
 
 ## 8. States, lifetime and privacy

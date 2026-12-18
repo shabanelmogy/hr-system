@@ -73,7 +73,7 @@ Record one outcome:
 ## Approved references
 
 - **Company email templates cross-platform master review:** `../modules/platform/features/company-email-templates/company-email-templates-review.md` sections 8, 9, 10
-- **Company email templates Next.js implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-web.md` sections 12, 13, 14
+- **Company email templates web implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-web.md` sections 12, 13, 14
 - **Company email templates Expo implementation profile:** `../modules/platform/features/company-email-templates/company-email-templates-mobile.md` sections 14, 15
 
 ## Source fingerprints
