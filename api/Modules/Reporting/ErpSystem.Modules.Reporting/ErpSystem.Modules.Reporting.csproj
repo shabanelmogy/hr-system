@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Lifts the vulnerable transitive Microsoft.Extensions.Validation (from Syncfusion -> Microsoft.AspNetCore.Components.Forms) where AspNetCore.App is not directly referenced. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\ErpSystem.BuildingBlocks.Modularity\ErpSystem.BuildingBlocks.Modularity.csproj" />
     <ProjectReference Include="..\ErpSystem.Modules.Reporting.Application\ErpSystem.Modules.Reporting.Application.csproj" />
     <ProjectReference Include="..\ErpSystem.Modules.Reporting.Infrastructure\ErpSystem.Modules.Reporting.Infrastructure.csproj" />

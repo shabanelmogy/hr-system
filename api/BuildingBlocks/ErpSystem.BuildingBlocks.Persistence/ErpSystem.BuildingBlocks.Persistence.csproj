@@ -12,6 +12,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <!-- Lifts the vulnerable transitive System.Security.Cryptography.Pkcs (from SqlClient) for every module that persists data. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <!-- Lifts the vulnerable transitive Microsoft.Bcl.Cryptography (from Microsoft.IdentityModel.Tokens via JwtBearer) for referencing modules/hosts/tests. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
 
   <ItemGroup>

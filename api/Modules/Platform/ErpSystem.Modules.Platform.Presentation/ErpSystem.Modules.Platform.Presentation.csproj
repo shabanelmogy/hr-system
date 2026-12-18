@@ -12,6 +12,8 @@
     <ProjectReference Include="..\..\..\BuildingBlocks\ErpSystem.BuildingBlocks.Presentation\ErpSystem.BuildingBlocks.Presentation.csproj" />
     <PackageReference Include="Asp.Versioning.Mvc" />
     <PackageReference Include="FluentValidation" />
+    <!-- Lifts the vulnerable transitive Microsoft.Bcl.Cryptography (GHSA-jhxf-6qff-p2jg) from System.IdentityModel.Tokens.Jwt. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

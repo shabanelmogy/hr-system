@@ -112,6 +112,6 @@ Canonical risk, owner and reassessment trigger:
 ### RISK-021 — NuGet security audit baseline
 
 Canonical risk, owner and reassessment trigger:
-[RISK-021](KNOWN_RISKS.md) (`RISK-021` — `.NET 10.0.9`/`10.0.2` NuGet advisories failing `dotnet restore` and `api-ci.yml`).
+[RISK-021](KNOWN_RISKS.md) (`RISK-021` — Verified 2026-12-18: `.NET 10.0.16` / `Microsoft.IdentityModel.* 8.19.2` security upgrade passes restore, vulnerability audit (`0` findings), and Release build (`0` errors); `1,358` tests passed across 12 assemblies with `1` workstation-only `pwsh` missing failure).
 
 Current runtime key and Hub query repair2026-11-07: PROD-029/028 and PROD-003 in [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md).
