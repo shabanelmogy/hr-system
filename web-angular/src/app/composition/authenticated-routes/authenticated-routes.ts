@@ -79,6 +79,7 @@ import {
   GlobalReportView,
   globalReportAllowed,
 } from '../../modules/reporting/public-api';
+import { tenantCrystalReportManagerGuard } from '../../modules/reporting/tenant-reports/policy.public-api';
 import {
   SYSTEM_ERROR_LOG_REPORT,
   SystemErrorLogService,
@@ -247,6 +248,16 @@ import {
                       },
                     ]
                   : []),
+                ...(modules.crystalReportsVisible()
+                  ? [
+                      {
+                        id: 'tenant-crystal-reports',
+                        label: locale.translate('menu.crystalReportsManagement'),
+                        icon: 'report' as const,
+                        selected: currentPath() === '/administration/crystal-reports',
+                      },
+                    ]
+                  : []),
                 {
                   id: 'settings',
                   label: locale.translate('menu.settings'),
@@ -356,6 +367,10 @@ import {
             }
             if (id === 'branches' && modules.branchesVisible()) {
               void router.navigateByUrl('/administration/branches');
+              return true;
+            }
+            if (id === 'tenant-crystal-reports' && modules.crystalReportsVisible()) {
+              void router.navigateByUrl('/administration/crystal-reports');
               return true;
             }
             if (id === 'email-templates' && emailTemplateAllowed(auth.readIdentity())) {
@@ -760,6 +775,16 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
       canActivate: [globalTemplateManagerGuard],
       loadComponent: () =>
         import('../../modules/reporting/public-api').then((module) => module.GlobalTemplateManager),
+    },
+    {
+      path: 'administration/crystal-reports',
+      canActivate: [tenantCrystalReportManagerGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/reporting/tenant-reports/public-api').then(
+          (module) => module.TenantCrystalReportManagerPage,
+        ),
     },
     ...(isDevMode()
       ? [

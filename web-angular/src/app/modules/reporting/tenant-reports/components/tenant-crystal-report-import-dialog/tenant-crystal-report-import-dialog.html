@@ -1,0 +1,96 @@
+<erp-dialog-panel
+  size="wide"
+  [open]="state.importOpen()"
+  [title]="'crystalReports.importExisting' | uiText: 'reporting'"
+  [description]="'crystalReports.importExistingHint' | uiText: 'reporting'"
+  [closeLabel]="'actions.close' | uiText"
+  [pending]="state.pending()"
+  (closeRequested)="state.closeImport()"
+>
+  @if (state.importOpen()) {
+    <div class="import-body">
+      @if (state.feedback(); as feedback) {
+        <erp-feedback-state
+          kind="error"
+          layout="inline"
+          [tone]="feedback.tone === 'warning' ? 'warning' : 'danger'"
+          [title]="feedback.message"
+        />
+      }
+      <div class="import-filters">
+        <erp-option-select
+          labelPlacement="above"
+          [label]="'crystalReports.entity' | uiText: 'reporting'"
+          [options]="entityOptions()"
+          [value]="state.candidateEntity()"
+          [busy]="state.entitiesRead.state().kind === 'loading'"
+          [disabled]="state.pending()"
+          (valueChange)="state.selectCandidateEntity($event)"
+        />
+        <erp-text-field
+          [label]="'actions.search' | uiText"
+          [value]="state.candidateSearch()"
+          (valueChange)="state.candidateSearch.set($event)"
+        />
+      </div>
+
+      @if (state.candidatesLoading()) {
+        <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+      } @else if (state.candidatesError()) {
+        <erp-feedback-state
+          kind="error"
+          [title]="state.candidatesError()"
+          [actionLabel]="'actions.retry' | uiText"
+          (action)="state.loadCandidates()"
+        />
+      } @else if (!visibleCandidates().length) {
+        <erp-feedback-state
+          kind="empty"
+          [title]="'crystalReports.noExistingReports' | uiText: 'reporting'"
+        />
+      } @else {
+        <div class="candidate-list">
+          @for (item of visibleCandidates(); track item.sourceId) {
+            <article class="candidate-card">
+              <div class="candidate-info">
+                <erp-record-summary
+                  [title]="item.displayName"
+                  [description]="item.subject"
+                  [metadata]="candidateMetadata(item)"
+                />
+                <div class="candidate-badges">
+                  @if (item.isImported) {
+                    <erp-status-badge
+                      [label]="'crystalReports.imported' | uiText: 'reporting'"
+                      accent="var(--success)"
+                    />
+                  }
+                  @if (item.validationReason) {
+                    <small class="validation-note">{{ item.validationReason }}</small>
+                  }
+                </div>
+              </div>
+              <erp-button
+                [label]="
+                  (item.isImported ? 'crystalReports.imported' : 'crystalReports.import')
+                    | uiText: 'reporting'
+                "
+                [disabled]="state.pending() || item.isImported || !item.isImportable"
+                (activated)="state.importCandidate(item)"
+              >
+                <erp-icon buttonIcon [name]="item.isImported ? 'check' : 'add'" />
+              </erp-button>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  }
+  <erp-button
+    dialogFooter
+    variant="outlined"
+    [label]="'actions.close' | uiText"
+    [disabled]="state.pending()"
+    (activated)="state.closeImport()"
+  />
+</erp-dialog-panel>

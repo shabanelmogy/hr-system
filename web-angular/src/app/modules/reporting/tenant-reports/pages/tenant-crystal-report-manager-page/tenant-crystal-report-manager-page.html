@@ -1,0 +1,114 @@
+<main data-testid="tenant-crystal-reports-workspace">
+  <erp-page-header
+    variant="collection"
+    actionsLayout="adaptive"
+    [title]="'crystalReports.title' | uiText: 'reporting'"
+    [subtitle]="'crystalReports.subTitle' | uiText: 'reporting'"
+    [total]="total()"
+    [totalLabel]="'pagination.items' | uiText"
+    [filterable]="false"
+    [primaryAction]="
+      state.capabilities().create
+        ? { label: ('crystalReports.create' | uiText: 'reporting'), icon: 'add' }
+        : null
+    "
+    (primaryActivated)="state.openCreate()"
+    (refresh)="state.reload()"
+  >
+    @if (state.capabilities().create) {
+      <erp-button
+        variant="outlined"
+        [label]="'crystalReports.importExisting' | uiText: 'reporting'"
+        [disabled]="state.pending()"
+        (activated)="state.openImport()"
+      >
+        <erp-icon buttonIcon name="upload" />
+      </erp-button>
+    }
+  </erp-page-header>
+
+  @if (!state.capabilities().view) {
+    <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
+  } @else {
+    @if (state.feedback(); as feedback) {
+      <erp-feedback-state
+        kind="error"
+        layout="inline"
+        [tone]="feedback.tone === 'warning' ? 'warning' : 'danger'"
+        [title]="feedback.message"
+      />
+    }
+    <erp-data-table
+      toolbarLayout="adaptive"
+      [source]="state.source()"
+      [recordNavigation]="true"
+      [label]="'crystalReports.title' | uiText: 'reporting'"
+      [columns]="columns()"
+      [rowId]="rowId"
+      [rowLabel]="rowLabel"
+      [contextActions]="rowActions"
+      [display]="{ columnManagement: true }"
+      [search]="{
+        value: state.criteria().search,
+        placeholder: ('actions.search' | uiText),
+        maxLength: 200,
+      }"
+      (searchChange)="search($event)"
+      (pageChange)="state.patchCriteria({ pageIndex: $event.pageIndex, pageSize: $event.pageSize })"
+      (retry)="state.reload()"
+      (rowActivated)="state.openDetail($event)"
+      (rowAction)="act($event.row, $event.action)"
+    >
+      <div toolbarFilters>
+        <erp-option-select
+          [label]="'crystalReports.entity' | uiText: 'reporting'"
+          [value]="state.criteria().entityKey"
+          [options]="entityOptions()"
+          [busy]="state.entitiesRead.state().kind === 'loading'"
+          (valueChange)="selectEntity($event)"
+        />
+        <erp-option-select
+          [label]="'crystalReports.status' | uiText: 'reporting'"
+          [value]="state.criteria().status"
+          [options]="statusOptions()"
+          (valueChange)="selectStatus($event)"
+        />
+      </div>
+      <ng-template [erpCollectionCell]="columns() | collectionColumn: 'status'" let-report>
+        <erp-status-badge
+          [label]="
+            (report.isArchived
+              ? 'crystalReports.archived'
+              : report.isPublished
+                ? 'crystalReports.published'
+                : 'crystalReports.draft'
+            ) | uiText: 'reporting'
+          "
+          [accent]="
+            report.isArchived
+              ? 'var(--muted-foreground)'
+              : report.isPublished
+                ? 'var(--success)'
+                : 'var(--warning)'
+          "
+        />
+      </ng-template>
+    </erp-data-table>
+  }
+</main>
+
+<erp-tenant-crystal-report-create-dialog />
+<erp-tenant-crystal-report-import-dialog />
+<erp-tenant-crystal-report-detail-dialog />
+
+<erp-confirmation-dialog
+  [open]="state.archiveTarget() !== null"
+  [title]="'crystalReports.archive' | uiText: 'reporting'"
+  [description]="archiveConfirmDescription()"
+  [cancelLabel]="'actions.cancel' | uiText"
+  [confirmLabel]="'crystalReports.archive' | uiText: 'reporting'"
+  [pending]="state.pending()"
+  severity="danger"
+  (cancelled)="state.cancelArchive()"
+  (confirmed)="state.confirmArchive()"
+/>

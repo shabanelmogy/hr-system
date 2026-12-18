@@ -1,0 +1,84 @@
+<erp-form-close-guard
+  identity="tenant-crystal-create"
+  [revision]="state.createRevision()"
+  [active]="state.createOpen()"
+  [unsaved]="state.createForm().dirty()"
+  [pending]="state.pending()"
+  (closed)="state.closeCreate()"
+/>
+<erp-dialog-panel
+  [open]="state.createOpen()"
+  [title]="'crystalReports.create' | uiText: 'reporting'"
+  [description]="'crystalReports.createHint' | uiText: 'reporting'"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="state.pending()"
+  (closeRequested)="closeGuard().requestClose()"
+>
+  @if (state.createOpen()) {
+    @if (entitiesFailed()) {
+      <erp-feedback-state
+        kind="error"
+        layout="inline"
+        [title]="'crystalReports.entitiesLoadError' | uiText: 'reporting'"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="state.entitiesRead.refresh()"
+      />
+    }
+    <erp-form
+      appearance="dialog"
+      [form]="state.createForm"
+      [title]="'crystalReports.create' | uiText: 'reporting'"
+      [hideHeader]="true"
+      [submitLabel]="'actions.create' | uiText"
+      [pending]="state.pending()"
+      [readOnly]="entitiesFailed()"
+      [feedback]="errorFeedback()"
+    >
+      <erp-icon formSubmitIcon name="save" />
+      <div class="entity-field" #entitySelectWrap>
+        <erp-option-select
+          labelPlacement="above"
+          [label]="'crystalReports.entity' | uiText: 'reporting'"
+          [emptyLabel]="'crystalReports.selectEntity' | uiText: 'reporting'"
+          [options]="entityOptions()"
+          [value]="state.createForm.entityKey().value()"
+          [busy]="entitiesLoading()"
+          [disabled]="state.pending() || entitiesFailed()"
+          [invalid]="entityError() !== null"
+          (valueChange)="state.setCreateEntity($event)"
+        />
+        @if (entityError(); as error) {
+          <small class="field-error" role="alert">{{ error }}</small>
+        }
+      </div>
+      <erp-text-field
+        [formField]="state.createForm.description"
+        [label]="'crystalReports.description' | uiText: 'reporting'"
+        [multiline]="true"
+        [rows]="3"
+        [showCounter]="true"
+        [readOnly]="state.pending()"
+        [messages]="messages()"
+      />
+      <erp-file-field
+        [formField]="state.createForm.file"
+        [label]="'crystalReports.reportFile' | uiText: 'reporting'"
+        acceptTypes=".rpt"
+        [chooseLabel]="'crystalReports.selectFile' | uiText: 'reporting'"
+        [clearLabel]="'globalTemplates.clearFile' | uiText: 'reporting'"
+        [help]="'crystalReports.fileHint' | uiText: 'reporting'"
+        [readOnly]="state.pending()"
+        [messages]="messages()"
+      />
+      <p class="summary-hint">{{ 'crystalReports.summaryInfoHint' | uiText: 'reporting' }}</p>
+      <erp-button
+        formActions
+        variant="text"
+        [label]="'actions.cancel' | uiText"
+        [disabled]="state.pending()"
+        (activated)="closeGuard().requestClose()"
+      />
+    </erp-form>
+  }
+</erp-dialog-panel>

@@ -17,6 +17,7 @@ export function groupAdministrationNavigation(
     'invitations',
     'roles',
     'branches',
+    'tenant-crystal-reports',
   ];
   const children = order.flatMap((id) => entries.filter((entry) => entry.id === id));
   if (!children.length) return entries;

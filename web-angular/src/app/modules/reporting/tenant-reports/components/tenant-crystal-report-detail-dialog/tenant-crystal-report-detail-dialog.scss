@@ -1,0 +1,78 @@
+.detail-panel {
+  display: grid;
+  gap: var(--spacing-md, 16px);
+  padding-block: var(--spacing-sm, 8px);
+}
+
+.panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+}
+
+.version-list,
+.permissions-list {
+  display: grid;
+  gap: var(--spacing-sm, 12px);
+}
+
+.version-card,
+.permission-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md, 16px);
+  flex-wrap: wrap;
+  padding: var(--spacing-sm, 12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+}
+
+.version-main {
+  display: grid;
+  gap: var(--spacing-xs, 4px);
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.version-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 8px);
+  flex-wrap: wrap;
+}
+
+.version-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 8px);
+  flex-wrap: wrap;
+}
+
+.muted-meta {
+  color: var(--muted-foreground);
+}
+
+.error-meta {
+  color: var(--destructive);
+}
+
+.warning-meta {
+  color: var(--warning);
+}
+
+.hash-line {
+  overflow-wrap: anywhere;
+}
+
+.role-name {
+  min-width: 140px;
+}
+
+.rights-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md, 16px);
+  flex-wrap: wrap;
+}

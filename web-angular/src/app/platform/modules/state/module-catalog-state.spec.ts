@@ -113,4 +113,39 @@ describe('Scoped module catalog state', () => {
     TestBed.tick();
     http.expectNone(url);
   });
+  it('exposes Tenant Crystal Reports only when reporting analytics entitlement and permission exist', () => {
+    http.expectOne(url).flush(catalogFixture);
+    user.set({ ...sessionFixture, permissions: ['CrystalReports:View'] });
+    TestBed.tick();
+    http.expectOne(url).flush(catalogFixture);
+    expect(state.crystalReportsVisible()).toBe(false);
+
+    user.set({ ...sessionFixture, companyId: 3, permissions: ['CrystalReports:View'] });
+    TestBed.tick();
+    http.expectOne(url).flush([
+      ...catalogFixture,
+      {
+        code: 'reporting',
+        name: 'Reporting',
+        isDefault: false,
+        submodules: [
+          {
+            code: 'analytics',
+            name: 'Analytics',
+            requiredPermissions: [],
+            entryPath: null,
+          },
+        ],
+      },
+    ]);
+    expect(state.crystalReportsVisible()).toBe(true);
+    const ready = state.state();
+    expect(ready.kind).toBe('ready');
+    if (ready.kind === 'ready') {
+      const admin = ready.modules.find((module) => module.code === 'administration');
+      expect(
+        admin?.submodules.some((item) => item.entryPath === '/administration/crystal-reports'),
+      ).toBe(true);
+    }
+  });
 });

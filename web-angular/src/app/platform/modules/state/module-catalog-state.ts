@@ -28,6 +28,7 @@ export class ModuleCatalogState {
                 this.auth.readIdentity(),
                 (key) => this.locale.translate(key),
                 this.branchesVisible(),
+                this.crystalReportsVisible(),
               ),
             ].filter((module) => module !== null),
           ],
@@ -44,6 +45,22 @@ export class ModuleCatalogState {
       state.data.some(
         (module) =>
           module.code === 'hr' && module.submodules.some((area) => area.code === 'basic-data'),
+      )
+    );
+  });
+  readonly crystalReportsVisible = computed(() => {
+    const actor = this.auth.readIdentity();
+    const state = this.read.state();
+    return (
+      !!actor &&
+      actor.sessionScope !== 'system' &&
+      !actor.roles.some((role) => role.trim().toLowerCase() === 'super_admin') &&
+      actor.permissions.includes('CrystalReports:View') &&
+      state.kind === 'ready' &&
+      state.data.some(
+        (module) =>
+          module.code === 'reporting' &&
+          module.submodules.some((area) => area.code === 'analytics'),
       )
     );
   });

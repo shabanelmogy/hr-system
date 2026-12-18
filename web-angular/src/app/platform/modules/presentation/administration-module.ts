@@ -15,6 +15,7 @@ export function administrationModule(
   identity: Session | null,
   text: (key: string) => string,
   includeBranches = false,
+  includeCrystalReports = false,
 ): AccessibleModule | null {
   const submodules = [
     ...(usersReadAllowed(identity)
@@ -94,6 +95,16 @@ export function administrationModule(
             name: text('organizationalStructure.resources.branches'),
             requiredPermissions: [],
             entryPath: '/administration/branches',
+          },
+        ]
+      : []),
+    ...(includeCrystalReports
+      ? [
+          {
+            code: 'crystal-reports',
+            name: text('menu.crystalReportsManagement'),
+            requiredPermissions: [],
+            entryPath: '/administration/crystal-reports',
           },
         ]
       : []),

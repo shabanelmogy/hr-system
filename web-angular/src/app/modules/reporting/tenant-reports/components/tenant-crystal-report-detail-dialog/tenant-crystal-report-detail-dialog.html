@@ -1,0 +1,218 @@
+<erp-form-close-guard
+  identity="tenant-crystal-detail"
+  [revision]="state.detailDraftRevision()"
+  [active]="state.detailOpen()"
+  [unsaved]="state.detailUnsaved()"
+  [pending]="state.pending()"
+  (closed)="state.closeDetail()"
+/>
+<erp-dialog-panel
+  size="wide"
+  [open]="state.detailOpen()"
+  [title]="state.detail()?.displayName || ('crystalReports.versions' | uiText: 'reporting')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="state.pending()"
+  (closeRequested)="closeGuard().requestClose()"
+>
+  @if (state.detailOpen()) {
+    @if (state.detail(); as detail) {
+      @if (state.feedback(); as feedback) {
+        <erp-feedback-state
+          kind="error"
+          layout="inline"
+          [tone]="feedback.tone === 'warning' ? 'warning' : 'danger'"
+          [title]="feedback.message"
+        />
+      }
+      <erp-content-tabs [tabs]="tabs()" [(selected)]="selectedTab" [content]="detailContent" />
+      <ng-template #detailContent let-tab>
+        @switch (tab) {
+          @case ('overview') {
+            <div class="detail-panel">
+              <erp-record-summary
+                [title]="detail.displayName"
+                [description]="detail.description || '—'"
+                [fields]="overviewFields(detail)"
+              />
+              @if (state.capabilities().download && detail.isPublished && !detail.isArchived) {
+                <div class="panel-actions">
+                  <erp-button
+                    variant="outlined"
+                    [label]="'crystalReports.download' | uiText: 'reporting'"
+                    [disabled]="state.pending()"
+                    (activated)="state.downloadPublished(detail.id, detail.reportKey + '.rpt')"
+                  >
+                    <erp-icon buttonIcon name="download" />
+                  </erp-button>
+                </div>
+              }
+            </div>
+          }
+          @case ('versions') {
+            <div class="detail-panel">
+              <div class="version-list">
+                @for (item of detail.versions; track item.id) {
+                  <article class="version-card">
+                    <div class="version-main">
+                      <div class="version-head">
+                        <strong>v{{ item.versionNumber }}</strong>
+                        <span>{{ item.summaryTitle || item.originalFileName }}</span>
+                        <erp-status-badge
+                          [label]="
+                            'crystalReports.validationStates.' + item.validationStatus
+                              | uiText: 'reporting'
+                          "
+                          [accent]="validationAccent(item.validationStatus)"
+                        />
+                        @if (item.isPublished) {
+                          <erp-status-badge
+                            [label]="'crystalReports.published' | uiText: 'reporting'"
+                            accent="var(--primary)"
+                          />
+                        }
+                      </div>
+                      @if (item.summarySubject) {
+                        <small class="muted-meta">{{ item.summarySubject }}</small>
+                      }
+                      @if (item.validationReason) {
+                        <small class="error-meta">{{ item.validationReason }}</small>
+                      }
+                      <small class="muted-meta">{{ sourceIdentity(item) }}</small>
+                      <small class="muted-meta hash-line">{{ sourceHash(item) }}</small>
+                      @if (item.validationContractSchemaVersion !== null) {
+                        <small class="muted-meta hash-line">{{ validationEvidence(item) }}</small>
+                      }
+                      @if (item.validationStatus !== 'Valid') {
+                        <small class="warning-meta">
+                          {{ 'crystalReports.publishRequiresValid' | uiText: 'reporting' }}
+                        </small>
+                      }
+                    </div>
+                    <div class="version-actions">
+                      @if (state.capabilities().downloadVersion && !detail.isArchived) {
+                        <erp-button
+                          variant="outlined"
+                          [label]="'crystalReports.download' | uiText: 'reporting'"
+                          [disabled]="state.pending()"
+                          (activated)="
+                            state.downloadVersion(detail.id, item.id, item.originalFileName)
+                          "
+                        >
+                          <erp-icon buttonIcon name="download" />
+                        </erp-button>
+                      }
+                      @if (canRevalidate(detail)) {
+                        <erp-button
+                          variant="outlined"
+                          [label]="'crystalReports.revalidate' | uiText: 'reporting'"
+                          [disabled]="state.pending()"
+                          (activated)="state.revalidateVersion(item.id)"
+                        >
+                          <erp-icon buttonIcon name="refresh" />
+                        </erp-button>
+                      }
+                      @if (state.capabilities().publish && !detail.isArchived) {
+                        <erp-button
+                          [label]="'crystalReports.publish' | uiText: 'reporting'"
+                          [disabled]="state.pending() || !canPublish(detail, item)"
+                          (activated)="state.publishVersion(item.id)"
+                        >
+                          <erp-icon buttonIcon name="upload" />
+                        </erp-button>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+
+              @if (state.capabilities().upload && !detail.isArchived) {
+                <erp-form
+                  appearance="plain"
+                  [form]="state.revisionForm"
+                  [title]="'crystalReports.upload' | uiText: 'reporting'"
+                  [hideHeader]="true"
+                  [submitLabel]="'crystalReports.upload' | uiText: 'reporting'"
+                  [pending]="state.pending()"
+                  [contentScroll]="false"
+                >
+                  <erp-icon formSubmitIcon name="upload" />
+                  <erp-file-field
+                    [formField]="state.revisionForm.file"
+                    [label]="'crystalReports.selectNewVersion' | uiText: 'reporting'"
+                    acceptTypes=".rpt"
+                    [chooseLabel]="'crystalReports.selectFile' | uiText: 'reporting'"
+                    [clearLabel]="'globalTemplates.clearFile' | uiText: 'reporting'"
+                    [help]="'crystalReports.fileHint' | uiText: 'reporting'"
+                    [readOnly]="state.pending()"
+                    [messages]="revisionMessages()"
+                  />
+                </erp-form>
+              }
+            </div>
+          }
+          @case ('permissions') {
+            <div class="detail-panel">
+              @if (!state.capabilities().access) {
+                <erp-feedback-state
+                  kind="empty"
+                  layout="inline"
+                  [title]="'crystalReports.accessReadOnly' | uiText: 'reporting'"
+                />
+              }
+              @if (state.rolesLoading()) {
+                <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+              } @else if (state.rolesError()) {
+                <erp-feedback-state
+                  kind="error"
+                  [title]="state.rolesError()"
+                  [actionLabel]="'actions.retry' | uiText"
+                  (action)="state.loadRoles()"
+                />
+              } @else {
+                <div class="permissions-list">
+                  @for (role of roleOptions(); track role.id) {
+                    <div class="permission-row">
+                      <strong class="role-name">{{ role.name }}</strong>
+                      <div class="rights-group">
+                        @for (right of rights; track right) {
+                          <erp-boolean-field
+                            density="compact"
+                            [label]="'crystalReports.rights.' + right | uiText: 'reporting'"
+                            [value]="state.hasRight(role.id, right)"
+                            [readOnly]="!state.capabilities().access || state.pending()"
+                            (valueChange)="state.toggleRight(role, right, $event)"
+                          />
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+                @if (state.capabilities().access) {
+                  <div class="panel-actions">
+                    <erp-button
+                      [label]="'actions.save' | uiText"
+                      [disabled]="state.pending()"
+                      (activated)="state.saveAccess()"
+                    >
+                      <erp-icon buttonIcon name="save" />
+                    </erp-button>
+                  </div>
+                }
+              }
+            </div>
+          }
+        }
+      </ng-template>
+    } @else if (state.detailError()) {
+      <erp-feedback-state
+        kind="error"
+        [title]="state.detailError()"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="state.loadDetail()"
+      />
+    } @else {
+      <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+    }
+  }
+</erp-dialog-panel>
