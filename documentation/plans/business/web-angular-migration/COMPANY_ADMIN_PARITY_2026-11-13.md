@@ -40,7 +40,7 @@ Status codes:
 | 8 | Company audit trail and error logs | `advanced-tools/audit-trail`, `advanced-tools/error-logs` | Implemented by reusing the existing owners; eight EN/AR browser cases passed | Exists | Retain physical, hosted and complete visual acceptance |
 | 9 | Address types | `basic-data/(reference-data)/address-types` | Five Angular views implemented; six production-bundle fixture cases passed | Exists | Hosted and native acceptance remain open (`PROD-026`) |
 | 10 | File manager | `(platform)/files` | Implemented; six production-bundle fixture journeys passed | Exists (Extras) | Remaining hosted and native acceptance (`PROD-005`, `PROD-026`) |
-| 11 | Tenant Crystal reports | `administration/(reporting)/crystal-reports` | Missing (`modules/reporting/tenant-reports/` provides `TenantReportView` for entity reports such as Address Types, not the `/administration/crystal-reports` manager) | Missing | Angular port. Mobile needs a decision: either web-only like the global manager (D48), or ported to mobile too |
+| 11 | Tenant Crystal reports | `administration/(reporting)/crystal-reports` | Implemented; six production-bundle fixture journeys passed | Excluded (web-only, matching D48) | Remaining hosted/provider acceptance (PROD-004, PROD-025) |
 | 12 | Final review | All of the above | | | Compare every field, action, permission and view on both clients; rerun all gates |
 
 ## Implementation evidence â€” first increment
@@ -146,6 +146,13 @@ B2 is required for a real move: a tenant without HR, or a non-HR module (POS, In
 - **File Manager:** `/files` in `web-angular/src/app/platform/file-manager/` (`FileManagerPage`, `FileWorkspace`, `FileManagerService`) implements list, preview, download, upload, delete, group filtering, and read-only enforcement. `web-angular/scripts/verify-company-files-browser.mjs` passed 6 production-bundle fixture journeys (EN and AR at `390×844`, `844×390`, and `1440×900`).
 - **Cross-client verification:** Full `web-angular` `npm run check` passed (`205` test files / `1,078` unit tests + production build), and full `mobile-react` `npm run check` passed (`203` suites / `636` tests). Hosted/native acceptance remains open under `PROD-005` and `PROD-026`.
 
+## Tenant Crystal Reports
+
+- `/administration/crystal-reports` is implemented in `web-angular/src/app/modules/reporting/tenant-reports/` (`TenantCrystalReportManagerPage`, `TenantCrystalReportManagerState`, `TenantCrystalReportManagerService`, Create/Import/Detail dialogs, and `policy.public-api.ts` grants/capabilities/guard) and wired into the Administration launcher and System Administration navigation.
+- Mobile is intentionally excluded (`web-only`, matching `D48` for the Global Crystal Template Manager).
+- `web-angular/scripts/verify-company-crystal-reports-browser.mjs` passed 6 production-bundle fixture journeys (EN and AR at `390×844`, `844×390`, and `1440×900`) covering launcher navigation, validation, create/upload, import candidate, entity filter, Overview download, Versions upload/revalidate/publish, Permissions `409` conflict reload + save, archive, and read-only mode.
+- Full `web-angular` `npm run check` passed (`207` test files / `1,086` unit tests + production build `588.69 kB` initial).
+
 ## Next step
 
-Items 1–10 are implemented and locally verified across `web-angular` and `mobile-react`. Next is **Item 11 (Tenant Crystal reports manager)** — pending a scope decision on whether Mobile remains web-only like the global manager (D48) or also receives a port — followed by **Item 12 (Final review)**. Company Audit and Error Logs reuse their existing Angular owners through route scope providers; both company controllers expose GET reads, while the system-only advanced POST query/export endpoints stay on the Super Admin transport. Native acceptance remains tracked under `PROD-026`.
+Items 1–11 are implemented and locally verified (with Item 11 implemented on `web-angular` only and Mobile intentionally excluded, matching D48). Next is **Item 12 (Final review)**. Company Audit and Error Logs reuse their existing Angular owners through route scope providers; both company controllers expose GET reads, while the system-only advanced POST query/export endpoints stay on the Super Admin transport. Native and hosted acceptance remain tracked under `PROD-004`, `PROD-005`, `PROD-025`, and `PROD-026`.
