@@ -35,7 +35,12 @@ export const moduleDefinitions: readonly Definition[] = [
       },
       { code: 'recruitment', icon: 'personSearch', tone: 'secondary' },
       { code: 'workforce', icon: 'badge', tone: 'primary' },
-      { code: 'attendance', icon: 'fingerprint', tone: 'warning' },
+      {
+        code: 'attendance',
+        icon: 'fingerprint',
+        tone: 'warning',
+        entryPath: '/attendance-devices',
+      },
     ],
   },
   {

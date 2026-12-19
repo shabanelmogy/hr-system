@@ -28,6 +28,10 @@ import { branchesGuard } from '../../platform/branches/policy.public-api';
 import { appointmentsGuard } from '../../modules/crm/appointments/policy.public-api';
 import { orgStructureGuard } from '../../modules/hr/organizational-structure/policy.public-api';
 import {
+  attendanceDevicesGuard,
+  attendanceRawGuard,
+} from '../../modules/hr/attendance-devices/policy.public-api';
+import {
   fileManagerAllowed,
   fileManagerGuard,
 } from '../../platform/file-manager/policy.public-api';
@@ -646,6 +650,30 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'apps/hr/basic-data',
       redirectTo: 'basic-data/organizational-structure',
+      pathMatch: 'full',
+    },
+    {
+      path: 'attendance-devices',
+      canActivate: [attendanceDevicesGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/attendance-devices/public-api').then(
+          (module) => module.AttendanceDevicesPage,
+        ),
+    },
+    ...(['users', 'punches', 'pull-runs'] as const).map((kind) => ({
+      path: `attendance-devices/${kind}`,
+      canActivate: [attendanceRawGuard],
+      data: { kind, workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/attendance-devices/public-api').then(
+          (module) => module.AttendanceRawPage,
+        ),
+    })),
+    {
+      path: 'apps/hr/attendance',
+      redirectTo: 'attendance-devices',
       pathMatch: 'full',
     },
     {

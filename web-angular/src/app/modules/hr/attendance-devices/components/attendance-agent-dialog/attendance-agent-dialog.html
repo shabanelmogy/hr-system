@@ -1,0 +1,53 @@
+<erp-dialog-panel
+  [open]="workspace.agentOpen()"
+  [title]="text('addSiteAgent')"
+  [description]="text('addSiteAgentSubtitle')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="workspace.pending()"
+  (closeRequested)="workspace.dismissCreatedAgent()"
+>
+  @if (workspace.createdAgent(); as created) {
+    <div class="enrollment-result">
+      <erp-feedback-state
+        layout="inline"
+        tone="warning"
+        kind="empty"
+        [title]="text('agentServiceReady')"
+        [message]="text('copyTokenWarning')"
+      />
+      <div class="token-row">
+        <code class="token-value">{{ created.enrollmentToken }}</code>
+        <erp-copy-button [content]="tokenReader" [label]="'actions.copy' | uiText" />
+      </div>
+      <div class="actions-end">
+        <erp-button [label]="text('done')" (activated)="workspace.dismissCreatedAgent()" />
+      </div>
+    </div>
+  } @else if (workspace.agentOpen()) {
+    <erp-form
+      appearance="dialog"
+      [form]="workspace.agentForm"
+      [title]="text('addSiteAgent')"
+      [hideHeader]="true"
+      [submitLabel]="text('createEnrollment')"
+      [pending]="workspace.pending()"
+      [feedback]="workspace.error() ? (workspace.error() | uiText: 'hr-attendance') : ''"
+    >
+      <erp-text-field
+        [formField]="workspace.agentForm.name"
+        [label]="text('agentName')"
+        [placeholder]="text('agentNameHint')"
+        [readOnly]="workspace.pending()"
+        [messages]="messages()"
+      />
+      <erp-button
+        formActions
+        variant="outlined"
+        [label]="'actions.cancel' | uiText"
+        [disabled]="workspace.pending()"
+        (activated)="workspace.close()"
+      />
+    </erp-form>
+  }
+</erp-dialog-panel>

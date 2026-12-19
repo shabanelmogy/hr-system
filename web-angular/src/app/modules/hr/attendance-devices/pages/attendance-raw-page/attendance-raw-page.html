@@ -1,0 +1,30 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="title()"
+    [total]="source().result?.total ?? 0"
+    (refresh)="read.refresh()"
+  />
+  <erp-attendance-nav [active]="kind()" />
+  @let searchConfig =
+    {
+      value: search(),
+      placeholder: text(kind() === 'punches' ? 'externalCodeSearch' : 'rawDeviceUsersSearch'),
+      maxLength: 200,
+    };
+  <div class="workspace" [attr.data-testid]="'attendance-raw-' + kind()">
+    <erp-data-table
+      appearance="reference"
+      [source]="source()"
+      [columns]="columns()"
+      [rowId]="id"
+      [rowLabel]="label"
+      [label]="title()"
+      [pageSizes]="pageSizes"
+      [search]="searchConfig"
+      (searchChange)="changeSearch($event)"
+      (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
+      (retry)="read.refresh()"
+    />
+  </div>
+</main>

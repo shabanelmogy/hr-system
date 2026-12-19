@@ -1,0 +1,89 @@
+<erp-dialog-panel
+  [open]="workspace.editorOpen()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="workspace.pending()"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (workspace.editorOpen()) {
+    <erp-form
+      appearance="dialog"
+      [form]="workspace.form"
+      [title]="title()"
+      [hideHeader]="true"
+      [submitLabel]="'actions.save' | uiText"
+      [showSubmit]="!viewing()"
+      [readOnly]="locked()"
+      [pending]="workspace.pending()"
+      [feedback]="workspace.error() ? (workspace.error() | uiText: 'hr-attendance') : ''"
+    >
+      <div class="fields">
+        <erp-text-field
+          [formField]="workspace.form.name"
+          [label]="text('deviceName')"
+          [readOnly]="locked()"
+          [messages]="messages()"
+        />
+        <erp-option-select
+          [label]="text('provider')"
+          [options]="providerOptions()"
+          [value]="workspace.form.providerId().value()"
+          [disabled]="locked()"
+          (valueChange)="select('providerId', $event)"
+        />
+        <div class="pair">
+          <erp-text-field
+            [formField]="workspace.form.host"
+            [label]="text('host')"
+            textDirection="ltr"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+          <erp-numeric-field
+            [formField]="workspace.form.port"
+            [label]="text('port')"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+        </div>
+        <erp-text-field
+          [formField]="workspace.form.timeZoneId"
+          [label]="text('timeZone')"
+          textDirection="ltr"
+          [readOnly]="locked()"
+          [messages]="messages()"
+        />
+        <erp-option-select
+          [label]="text('branchOptional')"
+          [options]="branchOptions()"
+          [value]="workspace.form.branchId().value()"
+          [disabled]="locked()"
+          (valueChange)="select('branchId', $event)"
+        />
+        <erp-option-select
+          [label]="text('siteAgent')"
+          [options]="agentOptions()"
+          [value]="workspace.form.attendanceAgentId().value()"
+          [disabled]="locked()"
+          (valueChange)="select('attendanceAgentId', $event)"
+        />
+      </div>
+      <erp-button
+        formActions
+        variant="outlined"
+        [label]="(viewing() ? 'actions.close' : 'actions.cancel') | uiText"
+        [disabled]="workspace.pending()"
+        (activated)="guard().requestClose()"
+      />
+    </erp-form>
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="workspace.entry()?.token ?? ''"
+  [revision]="workspace.revision()"
+  [active]="workspace.editorOpen()"
+  [unsaved]="workspace.unsaved()"
+  [pending]="workspace.pending()"
+  (closed)="workspace.close($event)"
+/>
