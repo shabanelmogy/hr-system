@@ -1,0 +1,109 @@
+<main>
+  <erp-page-header
+    variant="collection"
+    [title]="'modules.submodules.crm.appointments' | uiText"
+    [views]="views()"
+    [view]="view()"
+    [total]="workspace.filteredRows().length"
+    [primaryAction]="
+      workspace.canCreate() && workspace.source().kind === 'ready'
+        ? { label: text('addAppointment'), icon: 'add' }
+        : null
+    "
+    (primaryActivated)="workspace.open('create')"
+    (viewChange)="chooseView($event)"
+    (refresh)="workspace.read.refresh()"
+  />
+  <section class="month-bar" aria-label="Month navigation">
+    <erp-button
+      variant="outlined"
+      [label]="'actions.back' | uiText"
+      (activated)="workspace.previousMonth()"
+    />
+    <strong class="month-label">{{ monthLabel() }}</strong>
+    <erp-button
+      variant="outlined"
+      [label]="'actions.next' | uiText"
+      (activated)="workspace.nextMonth()"
+    />
+  </section>
+  @let search =
+    { value: workspace.search(), placeholder: ('actions.search' | uiText), maxLength: 200 };
+  <div class="workspace" data-testid="appointments">
+    @if (view() === 'grid') {
+      <erp-data-table
+        appearance="reference"
+        [source]="workspace.source()"
+        [columns]="columns()"
+        [rowId]="id"
+        [rowLabel]="label"
+        [label]="'modules.submodules.crm.appointments' | uiText"
+        [pageSizes]="pageSizes"
+        [search]="search"
+        [contextActions]="actions"
+        [stickyActions]="true"
+        (rowAction)="act($event.row, $event.action)"
+        (searchChange)="changeSearch($event)"
+        (pageChange)="workspace.setPage($event.pageIndex, $event.pageSize)"
+        (retry)="workspace.read.refresh()"
+      >
+        <ng-template [erpCollectionCell]="columns() | collectionColumn: 'allDay'" let-row>
+          @if (row.isAllDay) {
+            <erp-status-badge [label]="text('allDay')" accent="var(--primary)" />
+          } @else {
+            <span>—</span>
+          }
+        </ng-template>
+      </erp-data-table>
+    } @else {
+      <erp-card-list
+        appearance="entity"
+        layout="responsive"
+        [source]="workspace.source()"
+        [rowId]="id"
+        [rowLabel]="label"
+        [label]="'modules.submodules.crm.appointments' | uiText"
+        [pageSizes]="pageSizes"
+        [search]="search"
+        (searchChange)="changeSearch($event)"
+        (pageChange)="workspace.setPage($event.pageIndex, $event.pageSize)"
+        (retry)="workspace.read.refresh()"
+      >
+        <ng-template [erpCollectionCardHeader]="workspace.source()" let-row>
+          <strong>{{ label(row) }}</strong>
+        </ng-template>
+        <ng-template [erpCollectionCard]="workspace.source()" let-row>
+          <p>{{ formatDate(row.start, row.isAllDay) }} — {{ formatDate(row.end, row.isAllDay) }}</p>
+          @if (row.isAllDay) {
+            <erp-status-badge [label]="text('allDay')" accent="var(--primary)" />
+          }
+        </ng-template>
+        <ng-template [erpCollectionCardFooter]="workspace.source()" let-row>
+          <erp-row-actions
+            [actions]="actions(row)"
+            [rowKey]="row.id"
+            (activated)="act(row, $event)"
+          />
+        </ng-template>
+      </erp-card-list>
+    }
+  </div>
+</main>
+<erp-appointment-editor />
+@if (workspace.deleteOpen()) {
+  <erp-confirmation-dialog
+    [open]="true"
+    [title]="'actions.delete' | uiText"
+    [description]="workspace.entry()?.row?.text ?? ''"
+    [confirmLabel]="'actions.delete' | uiText"
+    [cancelLabel]="'actions.cancel' | uiText"
+    severity="danger"
+    [pending]="workspace.pending()"
+    (confirmed)="workspace.confirmDelete()"
+    (cancelled)="workspace.close()"
+  >
+    @if (workspace.error(); as key) {
+      <erp-feedback-state kind="error" layout="inline" [title]="key | uiText: 'crm'" />
+    }
+  </erp-confirmation-dialog>
+}

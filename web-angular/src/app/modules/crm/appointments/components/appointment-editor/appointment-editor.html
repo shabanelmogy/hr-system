@@ -1,0 +1,89 @@
+<erp-dialog-panel
+  [open]="workspace.editorOpen()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="workspace.pending()"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (workspace.editorOpen()) {
+    <erp-form
+      appearance="dialog"
+      [form]="workspace.form"
+      [title]="title()"
+      [hideHeader]="true"
+      [submitLabel]="text('saveChanges')"
+      [showSubmit]="!viewing()"
+      [readOnly]="locked()"
+      [pending]="workspace.pending()"
+      [feedback]="workspace.error() ? (workspace.error() | uiText: 'crm') : ''"
+    >
+      <div class="fields">
+        <erp-text-field
+          [formField]="workspace.form.text"
+          [label]="text('titleLabel')"
+          [placeholder]="text('titlePlaceholder')"
+          [readOnly]="locked()"
+          [showCounter]="true"
+          [messages]="messages()"
+        />
+        <erp-boolean-field
+          [formField]="workspace.form.isAllDay"
+          [label]="text('allDay')"
+          [readOnly]="locked()"
+        />
+        <div class="date-row">
+          <erp-date-field
+            [formField]="workspace.form.startDate"
+            [label]="text('start')"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+          @if (!isAllDay()) {
+            <erp-text-field
+              [formField]="workspace.form.startTime"
+              label="HH:mm"
+              placeholder="09:00"
+              textDirection="ltr"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+          }
+        </div>
+        <div class="date-row">
+          <erp-date-field
+            [formField]="workspace.form.endDate"
+            [label]="text('end')"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+          @if (!isAllDay()) {
+            <erp-text-field
+              [formField]="workspace.form.endTime"
+              label="HH:mm"
+              placeholder="10:00"
+              textDirection="ltr"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+          }
+        </div>
+      </div>
+      <erp-button
+        formActions
+        variant="outlined"
+        [label]="(viewing() ? 'actions.close' : 'actions.cancel') | uiText"
+        [disabled]="workspace.pending()"
+        (activated)="guard().requestClose()"
+      />
+    </erp-form>
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="workspace.entry()?.token ?? ''"
+  [revision]="workspace.revision()"
+  [active]="workspace.editorOpen()"
+  [unsaved]="workspace.unsaved()"
+  [pending]="workspace.pending()"
+  (closed)="workspace.close($event)"
+/>

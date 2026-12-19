@@ -25,6 +25,7 @@ import {
 import { tenantAdminsGuard } from '../../platform/tenant-admins/policy.public-api';
 import { usersGuard, usersReadAllowed } from '../../platform/users/policy.public-api';
 import { branchesGuard } from '../../platform/branches/policy.public-api';
+import { appointmentsGuard } from '../../modules/crm/appointments/policy.public-api';
 import {
   fileManagerAllowed,
   fileManagerGuard,
@@ -598,6 +599,21 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
       data: { workspaceLayout: 'fill' },
       loadComponent: () =>
         import('../../platform/branches/public-api').then((module) => module.BranchesPage),
+    },
+    {
+      path: 'appointments',
+      canActivate: [appointmentsGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/crm/appointments/public-api').then(
+          (module) => module.AppointmentsPage,
+        ),
+    },
+    {
+      path: 'apps/crm/appointments',
+      redirectTo: 'appointments',
+      pathMatch: 'full',
     },
     {
       path: 'administration/email-templates',

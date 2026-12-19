@@ -6,6 +6,7 @@ type Area = {
   code: string;
   icon: AppIconName;
   tone: 'primary' | 'secondary' | 'info' | 'success' | 'warning';
+  entryPath?: string;
 };
 type Definition = {
   code: string;
@@ -42,7 +43,9 @@ export const moduleDefinitions: readonly Definition[] = [
     code: 'crm',
     color: 'crm',
     icon: 'handshake',
-    areas: [{ code: 'appointments', icon: 'eventNote', tone: 'secondary' }],
+    areas: [
+      { code: 'appointments', icon: 'eventNote', tone: 'secondary', entryPath: '/appointments' },
+    ],
   },
   {
     code: 'reporting',
@@ -72,9 +75,10 @@ export function knownModules(
   return serverModules.flatMap((module) => {
     const definition = moduleDefinitions.find((d) => d.code === module.code);
     if (!definition) return [];
-    const submodules = module.submodules.filter((a) =>
-      definition.areas.some((item) => item.code === a.code),
-    );
+    const submodules = module.submodules.flatMap((a) => {
+      const areaDef = definition.areas.find((item) => item.code === a.code);
+      return areaDef ? [{ ...a, entryPath: areaDef.entryPath ?? null }] : [];
+    });
     return submodules.length ? [{ ...module, submodules }] : [];
   });
 }
