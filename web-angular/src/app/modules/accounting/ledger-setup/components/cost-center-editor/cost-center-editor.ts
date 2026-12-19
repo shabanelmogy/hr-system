@@ -20,6 +20,7 @@ export class CostCenterEditor {
   readonly open = input.required<boolean>();
   readonly mode = input.required<'add' | 'edit' | 'view'>();
   readonly item = input<CostCenter | null>(null);
+  readonly initialParentId = input<number | null>(null);
   readonly parents = input<readonly CostCenterLookup[]>([]);
   readonly pending = input(false);
   readonly error = input('');
@@ -73,10 +74,15 @@ export class CostCenterEditor {
       this.nameAr.set(current && this.mode() !== 'add' ? current.nameAr : '');
       this.descriptionEn.set(current && this.mode() !== 'add' ? (current.descriptionEn ?? '') : '');
       this.descriptionAr.set(current && this.mode() !== 'add' ? (current.descriptionAr ?? '') : '');
+      const initialParent = this.initialParentId();
       this.parentCostCenterId.set(
-        current && this.mode() !== 'add' && current.parentCostCenterId !== null
-          ? String(current.parentCostCenterId)
-          : '',
+        this.mode() === 'add'
+          ? initialParent !== null
+            ? String(initialParent)
+            : ''
+          : current && current.parentCostCenterId !== null
+            ? String(current.parentCostCenterId)
+            : '',
       );
     });
   }

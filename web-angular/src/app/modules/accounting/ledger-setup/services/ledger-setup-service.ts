@@ -50,7 +50,7 @@ export class LedgerSetupService {
   private readonly costCentersUrl = () => `${this.origin}/api/v1/cost-centers`;
   private readonly currenciesUrl = () => `${this.origin}/api/v1/currencies`;
   private readonly settingsUrl = () => `${this.origin}/api/v1/accounting-settings`;
-  private readonly booksUrl = () => `${this.origin}/api/v1/books`;
+  private readonly booksUrl = () => `${this.origin}/api/v1/accounting-books`;
   private readonly accountsUrl = () => `${this.origin}/api/v1/accounts`;
 
   private send(execute: (csrf: string) => Observable<unknown>): Observable<unknown> {
@@ -76,8 +76,12 @@ export class LedgerSetupService {
     pageNumber: number;
     pageSize: number;
     search?: string;
+    searchField?: string;
+    searchOperator?: string;
     recordStatus?: string;
     lifecycleStatus?: string;
+    sortBy?: string;
+    sortDirection?: string;
   }) {
     return this.http
       .get<unknown>(this.fiscalYearsUrl(), {
@@ -85,9 +89,11 @@ export class LedgerSetupService {
         params: {
           pageNumber: params.pageNumber,
           pageSize: params.pageSize,
-          sortBy: 'startDate',
-          sortDirection: 'desc',
+          sortBy: params.sortBy ?? 'startDate',
+          sortDirection: params.sortDirection ?? 'desc',
           ...(params.search ? { search: params.search } : {}),
+          ...(params.searchField ? { searchField: params.searchField } : {}),
+          ...(params.searchOperator ? { searchOperator: params.searchOperator } : {}),
           ...(params.recordStatus ? { recordStatus: params.recordStatus } : {}),
           ...(params.lifecycleStatus && params.lifecycleStatus !== 'all'
             ? { lifecycleStatus: params.lifecycleStatus }
@@ -165,7 +171,7 @@ export class LedgerSetupService {
           pageNumber: params.pageNumber,
           pageSize: params.pageSize,
           ...(params.search ? { search: params.search } : {}),
-          ...(params.recordStatus ? { recordStatus: params.recordStatus } : {}),
+          ...(params.recordStatus ? { status: params.recordStatus } : {}),
         },
       })
       .pipe(timeout(10_000), map(parseCostCenterPage));

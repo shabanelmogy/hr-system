@@ -1,0 +1,83 @@
+<section class="workspace-hub" [attr.aria-label]="title()">
+  <erp-page-header
+    appearance="card"
+    [title]="title()"
+    [subtitle]="subtitle()"
+    [backLabel]="backLabel()"
+    [refreshable]="false"
+    [filterable]="false"
+    (backRequested)="backRequested.emit()"
+  >
+    @if (badge()) {
+      <erp-status-badge [label]="badge()" accent="var(--primary)" [pill]="true" />
+    }
+    <ng-content select="[hubHeaderActions]" />
+  </erp-page-header>
+
+  <erp-scroll-viewport [label]="title()">
+    <div class="hub-body">
+      <ng-content select="[hubSummary]" />
+
+      @if (resolvedSections().length === 0) {
+        <erp-feedback-state [title]="emptyTitle()" />
+      } @else {
+        @for (section of resolvedSections(); track section.id) {
+          <section class="hub-section" [attr.aria-label]="section.title || title()">
+            @if (section.title) {
+              <div class="section-head">
+                <div class="section-copy">
+                  <h2>{{ section.title }}</h2>
+                  @if (section.description) {
+                    <p>{{ section.description }}</p>
+                  }
+                </div>
+                <erp-status-badge
+                  [label]="'' + section.items.length"
+                  appearance="outline"
+                  accent="var(--muted-foreground)"
+                  [pill]="true"
+                />
+              </div>
+            }
+
+            <div class="hub-grid">
+              @for (item of section.items; track item.id) {
+                <a
+                  class="hub-card"
+                  [routerLink]="item.href"
+                  [attr.aria-label]="item.label"
+                  [style.--item-accent]="item.accent"
+                >
+                  <span class="card-icon" aria-hidden="true">
+                    <erp-icon [name]="item.icon" />
+                  </span>
+                  <div class="card-body">
+                    <div class="card-head">
+                      <h3>{{ item.label }}</h3>
+                      @if (item.badge) {
+                        <erp-status-badge
+                          [label]="item.badge"
+                          [accent]="item.accent"
+                          appearance="soft"
+                          [pill]="true"
+                        />
+                      }
+                    </div>
+                    @if (item.description) {
+                      <p class="card-desc">{{ item.description }}</p>
+                    } @else if (item.eyebrow) {
+                      <span class="card-eyebrow">{{ item.eyebrow }}</span>
+                    }
+                  </div>
+                  <span class="card-arrow" aria-hidden="true">
+                    <erp-icon name="forward" />
+                  </span>
+                </a>
+              }
+            </div>
+          </section>
+        }
+      }
+    </div>
+  </erp-scroll-viewport>
+</section>

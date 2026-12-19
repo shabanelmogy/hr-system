@@ -134,4 +134,35 @@ describe('Global managed Crystal contract', () => {
       NameEn: 'District',
     });
   });
+  it('enforces FiscalYears grants and maps Code only for fiscalyears reports', () => {
+    const user = {
+      roles: ['user'],
+      tenantId: 'tenant-a',
+      companyId: 1,
+      permissions: ['CrystalReports:View', 'FiscalYears:View'],
+    };
+    expect(globalReportAllowed(user, 'fiscalyears')).toBe(true);
+    expect(
+      globalReportAllowed({ ...user, permissions: ['CrystalReports:View'] }, 'fiscalyears'),
+    ).toBe(false);
+    expect(globalReportAllowed({ ...user, permissions: ['FiscalYears:View'] }, 'fiscalyears')).toBe(
+      false,
+    );
+
+    const fiscalYearReport = { ...report, entityKey: 'fiscalyears' as const };
+    const filters = {
+      code: 'FY-2027',
+      nameAr: 'السنة المالية 2027',
+      nameEn: 'Fiscal Year 2027',
+    };
+    expect(renderBody(fiscalYearReport, filters, 'en').filters).toEqual({
+      Code: 'FY-2027',
+      NameAr: 'السنة المالية 2027',
+      NameEn: 'Fiscal Year 2027',
+    });
+    expect(renderBody(report, filters, 'en').filters).toEqual({
+      NameAr: 'السنة المالية 2027',
+      NameEn: 'Fiscal Year 2027',
+    });
+  });
 });

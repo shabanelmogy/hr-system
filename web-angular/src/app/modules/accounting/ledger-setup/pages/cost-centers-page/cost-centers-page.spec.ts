@@ -73,11 +73,13 @@ describe('CostCentersPage', () => {
     http.verify();
   });
 
-  it('loads and renders Accounting-owned cost centers', async () => {
+  it('loads and renders Accounting-owned cost centers in master-detail tree view', async () => {
     const fixture = TestBed.createComponent(CostCentersPage);
     fixture.detectChanges();
     http
-      .expectOne((r) => r.url.endsWith('/api/v1/cost-centers'))
+      .expectOne(
+        (r) => r.url.endsWith('/api/v1/cost-centers') && r.params.get('status') === 'active',
+      )
       .flush({
         items: [
           {
@@ -86,19 +88,40 @@ describe('CostCentersPage', () => {
             nameEn: 'Operations',
             nameAr: 'العمليات',
             isDeleted: false,
-            descriptionEn: null,
-            descriptionAr: null,
+            descriptionEn: 'Main ops center',
+            descriptionAr: 'مركز العمليات',
             parentCostCenterId: null,
             parentNameEn: null,
             parentNameAr: null,
             managerId: null,
           },
+          {
+            id: 3,
+            code: 'CC-LOG',
+            nameEn: 'Logistics',
+            nameAr: 'اللوجستيات',
+            isDeleted: false,
+            descriptionEn: null,
+            descriptionAr: null,
+            parentCostCenterId: 2,
+            parentNameEn: 'Operations',
+            parentNameAr: 'العمليات',
+            managerId: null,
+          },
         ],
-        metaData: { currentPage: 1, pageSize: 10, totalCount: 1, totalPages: 1 },
+        metaData: { currentPage: 1, pageSize: 500, totalCount: 2, totalPages: 1 },
       });
     http.expectOne((r) => r.url.endsWith('/api/v1/cost-centers/lookup')).flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('CC-OPS');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('CC-OPS');
+    expect(el.textContent).toContain('CC-LOG');
+
+    el.querySelector<HTMLElement>('[data-tree-node-id="2"]')?.click();
+    fixture.detectChanges();
+    const detail = el.querySelector('[data-testid="cost-center-detail-panel"]');
+    expect(detail?.textContent).toContain('CC-OPS');
+    expect(detail?.textContent).toContain('Logistics');
   });
 });

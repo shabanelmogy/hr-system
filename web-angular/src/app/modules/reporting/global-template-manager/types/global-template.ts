@@ -4,6 +4,7 @@ export const globalTemplateEntities = [
   'countries',
   'states',
   'districts',
+  'fiscalyears',
   'system-error-logs',
 ] as const;
 export type GlobalTemplateEntity = (typeof globalTemplateEntities)[number];
@@ -16,6 +17,7 @@ const editPermissions: Record<GlobalTemplateEntity, string> = {
   countries: 'Countries:Edit',
   states: 'States:Edit',
   districts: 'Districts:Edit',
+  fiscalyears: 'FiscalYears:Edit',
   'system-error-logs': 'SystemErrorLogs:View',
 };
 export function globalTemplateAllowed(

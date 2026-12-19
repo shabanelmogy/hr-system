@@ -1,0 +1,25 @@
+@let body = content();
+<p-stepper
+  [value]="activeIndex()"
+  [linear]="false"
+  [dt]="tokens"
+  (valueChange)="selectIndex($event)"
+>
+  <p-step-list>
+    @for (step of steps(); track step.id; let i = $index) {
+      <p-step [value]="i + 1" [disabled]="!!step.disabled">{{ step.label }}</p-step>
+    }
+  </p-step-list>
+  <p-step-panels>
+    @for (step of steps(); track step.id; let i = $index) {
+      <p-step-panel [value]="i + 1">
+        <ng-template #content>
+          <ng-container
+            [ngTemplateOutlet]="body"
+            [ngTemplateOutletContext]="{ $implicit: step.id, index: i }"
+          />
+        </ng-template>
+      </p-step-panel>
+    }
+  </p-step-panels>
+</p-stepper>

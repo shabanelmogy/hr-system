@@ -6,7 +6,9 @@ import {
   PageHeader,
   FeedbackState,
   LauncherGrid,
+  WorkspaceHub,
   type LauncherItem,
+  type WorkspaceHubItem,
 } from '../../../../shared/ui/public-api';
 import { ThemeService } from '../../../../../theme/public-api';
 import { LocalizationRuntime, UiTextPipe } from '../../../localization/public-api';
@@ -14,7 +16,8 @@ import { ModuleCatalogState } from '../../state/module-catalog-state';
 import { areaPath, moduleDefinitions, modulePath } from '../../presentation/module-registry';
 
 @Component({
-  imports: [PageHeader, FeedbackState, LauncherGrid, UiTextPipe],
+  imports: [PageHeader, FeedbackState, LauncherGrid, WorkspaceHub, UiTextPipe],
+  host: { '[class.launcher-mode]': '!moduleCode()' },
   templateUrl: './module-browser.html',
   styleUrl: './module-browser.scss',
 })
@@ -60,26 +63,10 @@ export class ModuleBrowser {
   );
   readonly items = computed<readonly LauncherItem[]>(() => {
     const state = this.catalog.state();
-    if (state.kind !== 'ready') return [];
+    if (state.kind !== 'ready' || this.moduleCode()) return [];
     const definition = this.definition();
     if (!definition) return [];
     const theme = this.theme.theme();
-    if (this.moduleCode())
-      return (this.module()?.submodules ?? []).map((area) => {
-        const presentation = definition.areas.find((item) => item.code === area.code);
-        const accent = presentation
-          ? theme.colors[presentation.tone === 'secondary' ? 'brand2' : presentation.tone]
-          : theme.modules[definition.color];
-        return {
-          id: area.code,
-          label: this.label('modules.submodules.' + this.moduleCode() + '.' + area.code, area.name),
-          href: area.entryPath ?? areaPath(this.moduleCode(), area.code),
-          icon: presentation?.icon ?? definition.icon,
-          accent,
-          contrast: this.contrast(accent),
-          eyebrow: area.code.replaceAll('-', ' '),
-        };
-      });
     return state.modules.map((module) => {
       const d = moduleDefinitions.find((item) => item.code === module.code) ?? definition;
       const accent = theme.modules[d.color];
@@ -91,6 +78,30 @@ export class ModuleBrowser {
         accent,
         contrast: this.contrast(accent),
         eyebrow: module.code.toUpperCase(),
+      };
+    });
+  });
+  readonly hubItems = computed<readonly WorkspaceHubItem[]>(() => {
+    const state = this.catalog.state();
+    if (state.kind !== 'ready' || !this.moduleCode()) return [];
+    const definition = this.definition();
+    if (!definition) return [];
+    const theme = this.theme.theme();
+    return (this.module()?.submodules ?? []).map((area) => {
+      const presentation = definition.areas.find((item) => item.code === area.code);
+      const accent = presentation
+        ? theme.colors[presentation.tone === 'secondary' ? 'brand2' : presentation.tone]
+        : theme.modules[definition.color];
+      const descKey = 'modules.submodules.' + this.moduleCode() + '.' + area.code + 'Description';
+      const translatedDesc = this.locale.translate(descKey);
+      return {
+        id: area.code,
+        label: this.label('modules.submodules.' + this.moduleCode() + '.' + area.code, area.name),
+        href: area.entryPath ?? areaPath(this.moduleCode(), area.code),
+        icon: presentation?.icon ?? definition.icon,
+        accent,
+        ...(translatedDesc !== descKey ? { description: translatedDesc } : {}),
+        eyebrow: area.code.replaceAll('-', ' '),
       };
     });
   });

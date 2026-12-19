@@ -107,3 +107,41 @@ EN/AR RTL, desktop/compact widths, local mock draft validity and API-backed erro
 Phase 02 typed routes/forms/services/hooks and mock utility tests are implemented and
 static/focused verified. Live API-backed Phase 06 evidence remains pending; it is the
 only remaining acceptance gate for this child.
+
+## 15. Angular (`web-angular`) implementation baseline — 2026-12-19
+
+The active `web-angular` implementation follows the simplified flexible COA decisions
+(`D-035..D-044`, Slice 1 Batch 1) and serves as the primary blueprint for hierarchical
+ERP screens alongside `CostCentersPage`:
+
+- **No Hierarchy Levels screen:** Accounts are classified directly by `AccountType` (`1..6`:
+  Asset, Liability, Equity, Revenue, Expense, Off-balance) with semantic color accents
+  (`accountTypeAccent()`), optional `parentAccountId`, and server-proposed editable codes
+  (`parentAccountId` → `1 -> 11 -> 1101`).
+- **Onboarding & Excel import:** `[treeToolbarActions]` exposes **Starter template**
+  (`EgyptStandard`, `SaudiStandard`, `Blank`) via `CoaOnboardingDialog` and **Import Excel**
+  via `CoaImportDialog` (`size="wide"`, local `MyDataGrid` preview).
+- **Navigation & layout:** Registered inside `MainShell` sidebar (`accounting-navigation.ts`)
+  with no horizontal button-tab bar. `LedgerSetupHubPage` (`/finance/ledger-setup`) composes the
+  shared [`WorkspaceHub`](../../../../guides/web/architecture/ANGULAR_WORKSPACE_HUBS.md) with
+  grouped operational cards (**Foundation & Governance** and **Dimensions & Currencies**) instead of
+  the top-level `/apps` `LauncherGrid`. `AccountsPage` route sets
+  `workspaceLayout: 'fill', workspaceDensity: 'compact'`; `PageHeader` uses `variant="collection"
+  [compact]="true"` with an inline view badge and view-scoped `[total]` (`FOLLOW-028`).
+- **Master-detail tree:** Composes shared `SplitTreeView` (`erp-split-tree-view`) with
+  `AccountTreeDetailPanel` (`360px` compact default, strict width containment, pill breadcrumb
+  trail, wrapping parent link, dedicated `Sub-accounts` label hidden on posting leaf accounts).
+  Full reusable contract and checklist:
+  [`ANGULAR_SPLIT_TREE_VIEW.md`](../../../../guides/web/architecture/ANGULAR_SPLIT_TREE_VIEW.md).
+- **Cycle-safe editing & dialogs:** `AccountEditor`, `CoaOnboardingDialog`, and
+  `CoaImportDialog` follow the [`DialogPanel` containment contract](../../../../guides/web/architecture/ANGULAR_SHARED_COMPONENTS.md#modal-dialog-forms-dialogpanel-contract--2026-12-19)
+  (`inline-size: 100%; min-inline-size: 0;`, `[description]`, `[showFooter]="true"` + `dialogActions`,
+  no horizontal scroll at `390px`/`1440px`). `AccountsPage` passes `excludedParentIds` computed
+  via `buildSplitTree` + `getSplitTreeDescendantIds` so editing a summary account cannot create
+  a parent cycle.
+- **Server error surfacing & Company Accounting Settings:** `extractServerError()` extracts ProblemDetails `detail` / `message` / `title` before falling back to translated generic copy. `CompanySettingsPage` follows [`ANGULAR_SETTINGS_AND_FORM_PAGES.md`](../../../../guides/web/architecture/ANGULAR_SETTINGS_AND_FORM_PAGES.md) (card `PageHeader`, compact two-column workspace with live summary `<aside>` and compact `PopoverPanel`, 3 `ContentTabs` with `[keepAlive]="true"` and `FormSection` cross-tab focus — **Core ledger**, **GL default accounts**, and **Posting governance** — clearly separated from `Account Determination (Link Accounts)`, Angular Signal Forms + `FormContainer appearance="page" [contentScroll]="false"` sticky footer, searchable `ReferenceField` entity lookups, `UnsavedChanges` guard, and `Reset` baseline action). It loads books from `/api/v1/accounting-books`, handles unconfigured (`404`) settings cleanly, tolerates missing lookup grants (`403`) on secondary dropdowns, and checks `CommandFailure.status === 409` on optimistic-concurrency conflicts.
+- **Verification:** Covered by `split-tree-view.utils.spec.ts`, `split-tree-view.spec.ts`,
+  `accounts-page.spec.ts`, `company-settings-page.spec.ts`, `cost-centers-page.spec.ts`, `page-header.spec.ts`, and Playwright
+  `verify-accounting-slice1-batch1-browser.mjs` (EN/AR, `390`/`1440`, asserting zero outer,
+  detail-panel, Edit-dialog, and Onboarding-dialog horizontal overflow, Company Accounting Settings
+  sticky-footer visibility and zero outer overflow, and capitalized sidebar labels).

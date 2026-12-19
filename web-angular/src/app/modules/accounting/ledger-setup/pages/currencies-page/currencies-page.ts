@@ -1,4 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { createScopedRead } from '../../../../../shared/data/public-api';
@@ -21,7 +23,6 @@ import { FeedbackNotifications } from '../../../../../shared/ui/feedback/notific
 import { AuthSession } from '../../../../../platform/auth/session.public-api';
 import { LocalizationRuntime, UiTextPipe } from '../../../../../platform/localization/public-api';
 import { accountingGrants, currenciesAllowed, hasAccountingGrant } from '../../policy.public-api';
-import { LedgerSetupNav } from '../../components/ledger-setup-nav/ledger-setup-nav';
 import { CurrencyEditor } from '../../components/currency-editor/currency-editor';
 import { LedgerSetupService } from '../../services/ledger-setup-service';
 import type { Currency, CurrencyMutation } from '../../types/ledger-setup';
@@ -35,8 +36,8 @@ import type { Currency, CurrencyMutation } from '../../types/ledger-setup';
     CollectionCardTemplate,
     ConfirmationDialog,
     CurrencyEditor,
-    LedgerSetupNav,
     MyDataGrid,
+    NgTemplateOutlet,
     OptionSelect,
     PageHeader,
     RowActions,
@@ -46,6 +47,7 @@ import type { Currency, CurrencyMutation } from '../../types/ledger-setup';
   styleUrl: './currencies-page.scss',
 })
 export class CurrenciesPage {
+  private readonly router = inject(Router);
   private readonly service = inject(LedgerSetupService);
   private readonly auth = inject(AuthSession);
   private readonly locale = inject(LocalizationRuntime);
@@ -56,6 +58,7 @@ export class CurrenciesPage {
 
   readonly pageSizes = [5, 10, 25, 50] as const;
   readonly view = signal<'grid' | 'cards'>('grid');
+  readonly toolbar = signal(false);
   readonly pageNumber = signal(1);
   readonly pageSize = signal(10);
   readonly searchValue = signal('');
@@ -146,7 +149,9 @@ export class CurrenciesPage {
     { key: 'currencyCode', header: this.text('fields.currencyCode'), value: (r) => r.currencyCode },
     {
       key: 'name',
-      header: this.locale.translate('fields.nameEn'),
+      header: this.locale.translate(
+        this.locale.language().startsWith('ar') ? 'general.nameAr' : 'general.nameEn',
+      ),
       value: (r) => (this.locale.language().startsWith('ar') ? r.nameAr : r.nameEn),
     },
     { key: 'symbol', header: this.text('fields.symbol'), value: (r) => r.symbol },
@@ -304,5 +309,9 @@ export class CurrenciesPage {
     }
     this.error.set(this.text(key));
     this.notices.failure('currencies.' + key, 'accounting');
+  }
+
+  back(): void {
+    void this.router.navigateByUrl('/finance/ledger-setup');
   }
 }

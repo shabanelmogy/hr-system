@@ -20,15 +20,23 @@
   />
 } @else if (areaCode()) {
   <erp-feedback-state [title]="title()" [message]="'modules.noAvailableFeatures' | uiText" />
-} @else {
-  <erp-launcher-grid
-    [backLabel]="moduleCode() ? backLabel() : ''"
+} @else if (moduleCode()) {
+  <erp-workspace-hub
+    [backLabel]="backLabel()"
     (backRequested)="back()"
     [title]="title()"
-    [description]="(moduleCode() ? 'modules.submoduleDescription' : 'modules.description') | uiText"
+    [subtitle]="'modules.submoduleDescription' | uiText"
+    [icon]="definition()?.icon ?? 'apps'"
+    [items]="hubItems()"
+    [emptyTitle]="'modules.empty' | uiText"
+  />
+} @else {
+  <erp-launcher-grid
+    [title]="title()"
+    [description]="'modules.description' | uiText"
     [items]="items()"
-    [icon]="moduleCode() ? (definition()?.icon ?? 'apps') : 'apps'"
-    [variant]="moduleCode() ? 'area' : 'module'"
+    icon="apps"
+    variant="module"
   >
     @if (!items().length) {
       <erp-feedback-state [title]="'modules.empty' | uiText" />

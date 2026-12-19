@@ -100,6 +100,51 @@ try {
             },
           ]);
         }
+        if (p.endsWith('/fiscal-years/context')) {
+          const fy = {
+            id: 1,
+            code: 'FY-2027',
+            nameEn: 'Fiscal Year 2027',
+            nameAr: 'السنة المالية 2027',
+            startDate: '2027-01-01',
+            endDate: '2027-12-31',
+            status: 2,
+            isCurrent: true,
+          };
+          return json({
+            selectedFiscalYear: fy,
+            companyCurrentFiscalYear: fy,
+            hasUserOverride: false,
+            availableFiscalYears: [fy],
+          });
+        }
+        if (/\/fiscal-years\/\d+$/.test(p)) {
+          return json({
+            id: 1,
+            code: 'FY-2027',
+            nameEn: 'Fiscal Year 2027',
+            nameAr: 'السنة المالية 2027',
+            startDate: '2027-01-01',
+            endDate: '2027-12-31',
+            periodFrequency: 1,
+            status: 2,
+            isCurrent: true,
+            isDeleted: false,
+            rowVersion: 'rv1',
+            periods: [
+              {
+                id: 101,
+                sequence: 1,
+                code: 'FY-2027-P01',
+                nameEn: 'Period 1',
+                nameAr: 'الفترة 1',
+                startDate: '2027-01-01',
+                endDate: '2027-01-31',
+                status: 2,
+              },
+            ],
+          });
+        }
         if (p.endsWith('/fiscal-years')) {
           return json({
             items: [
@@ -133,15 +178,28 @@ try {
                 nameEn: 'Operations',
                 nameAr: 'العمليات',
                 isDeleted: false,
-                descriptionEn: null,
-                descriptionAr: null,
+                descriptionEn: 'Primary operations cost center',
+                descriptionAr: 'مركز تكلفة العمليات الرئيسي',
                 parentCostCenterId: null,
                 parentNameEn: null,
                 parentNameAr: null,
                 managerId: null,
               },
+              {
+                id: 2,
+                code: 'CC-101',
+                nameEn: 'Logistics',
+                nameAr: 'اللوجستيات',
+                isDeleted: false,
+                descriptionEn: 'Fleet and warehousing',
+                descriptionAr: 'الأسطول والمستودعات',
+                parentCostCenterId: 1,
+                parentNameEn: 'Operations',
+                parentNameAr: 'العمليات',
+                managerId: null,
+              },
             ],
-            metaData: meta(),
+            metaData: meta(2),
           });
         }
         if (p.endsWith('/currencies')) {
@@ -179,12 +237,163 @@ try {
       ).toBeVisible();
 
       await page.getByRole('link', { name: new RegExp(a['fiscalYears.title']) }).click();
-      await expect(page.getByText('FY-2027')).toBeVisible();
+      await expect(page.getByText('FY-2027').first()).toBeVisible();
+      const fyText = await page.locator('[data-testid="fiscal-years"]').innerText();
+      assert.equal(fyText.includes('fields.nameEn'), false, 'Raw fields.nameEn key leaked');
+      const overflowFy = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      assert.equal(overflowFy, false, `Overflow on fiscal-years ${language}/${width}`);
+      await page.screenshot({
+        path: path.join(output, `fiscal-years-${language}-${width}.png`),
+        fullPage: false,
+      });
+      const core = JSON.parse(
+        fs.readFileSync(path.join(root, 'src/locales/generated/core.json'), 'utf8'),
+      )[language];
+      await page.getByRole('button', { name: a['fiscalYears.actions.add'] }).click();
+      const fyDialog = page.locator('[role="dialog"]');
+      await expect(fyDialog).toBeVisible();
+      const fySteps = fyDialog.locator('erp-step-form [role="tab"]');
+      await expect(fySteps).toHaveCount(3);
+      const inspectDialogLayout = (stepName) =>
+        page.evaluate((step) => {
+          const dlg = document.querySelector('[role="dialog"]');
+          const content = dlg?.querySelector('.p-dialog-content');
+          const footer = dlg?.querySelector('.p-dialog-footer');
+          const grid = dlg?.querySelector('.periods-grid');
+          return {
+            step,
+            dialogOverflowX: dlg ? dlg.scrollWidth > dlg.clientWidth + 1 : true,
+            contentOverflowX: content ? content.scrollWidth > content.clientWidth + 1 : true,
+            contentOverflowY: content ? content.scrollHeight > content.clientHeight + 1 : true,
+            gridOverflowY: grid ? grid.scrollHeight > grid.clientHeight + 1 : false,
+            footerTop: footer ? footer.getBoundingClientRect().top : null,
+          };
+        }, stepName);
+
+      const fyStep1Layout = await inspectDialogLayout('step1');
+      assert.equal(
+        fyStep1Layout.dialogOverflowX,
+        false,
+        `Dialog overflow step1 ${language}/${width}`,
+      );
+      assert.equal(
+        fyStep1Layout.contentOverflowX,
+        false,
+        `Content overflow step1 ${language}/${width}`,
+      );
+      if (width === 1440) {
+        assert.equal(
+          fyStep1Layout.contentOverflowY,
+          false,
+          `Vertical scroll step1 ${language}/${width}`,
+        );
+      }
+      await page.screenshot({
+        path: path.join(output, `fiscal-year-dialog-step1-${language}-${width}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+
+      await fyDialog.locator('erp-text-field input').nth(0).fill('FY-2028');
+      await fyDialog.locator('erp-text-field input').nth(1).fill('Fiscal Year 2028');
+      await fyDialog.locator('erp-text-field input').nth(2).fill('السنة المالية 2028');
+      await fyDialog.getByRole('button', { name: core['actions.next'] }).click();
+      await expect(fyDialog.locator('p-step').nth(1)).toHaveAttribute('aria-current', 'step');
+      const fyStep2Layout = await inspectDialogLayout('step2');
+      assert.equal(
+        fyStep2Layout.dialogOverflowX,
+        false,
+        `Dialog overflow step2 ${language}/${width}`,
+      );
+      assert.equal(
+        fyStep2Layout.contentOverflowX,
+        false,
+        `Content overflow step2 ${language}/${width}`,
+      );
+      if (width === 1440) {
+        assert.equal(
+          fyStep2Layout.contentOverflowY,
+          false,
+          `Vertical scroll step2 ${language}/${width}`,
+        );
+        assert.ok(
+          fyStep1Layout.footerTop !== null &&
+            fyStep2Layout.footerTop !== null &&
+            Math.abs(fyStep2Layout.footerTop - fyStep1Layout.footerTop) <= 2,
+          `Footer jumped step1->step2 ${language}/${width}: ${fyStep1Layout.footerTop} -> ${fyStep2Layout.footerTop}`,
+        );
+      }
+      await page.screenshot({
+        path: path.join(output, `fiscal-year-dialog-step2-${language}-${width}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+
+      const startInput = fyDialog.locator('erp-date-field input').first();
+      await startInput.fill('2028-01-01');
+      await startInput.blur();
+      await fyDialog.getByRole('button', { name: core['actions.next'] }).click();
+      await expect(fyDialog.locator('p-step').nth(2)).toHaveAttribute('aria-current', 'step');
+      await expect(fyDialog.locator('.period-card')).toHaveCount(12);
+      await expect(fyDialog.getByText('FY-2028-P01')).toBeVisible();
+      await expect(fyDialog.getByText('FY-2028-P12')).toBeVisible();
+      const fyStep3Layout = await inspectDialogLayout('step3');
+      assert.equal(
+        fyStep3Layout.dialogOverflowX,
+        false,
+        `Dialog overflow step3 ${language}/${width}`,
+      );
+      assert.equal(
+        fyStep3Layout.contentOverflowX,
+        false,
+        `Content overflow step3 ${language}/${width}`,
+      );
+      if (width === 1440) {
+        assert.equal(
+          fyStep3Layout.contentOverflowY,
+          false,
+          `Vertical scroll step3 ${language}/${width}`,
+        );
+        assert.equal(
+          fyStep3Layout.gridOverflowY,
+          false,
+          `Periods grid vertical scroll step3 ${language}/${width}`,
+        );
+        assert.ok(
+          fyStep1Layout.footerTop !== null &&
+            fyStep3Layout.footerTop !== null &&
+            Math.abs(fyStep3Layout.footerTop - fyStep1Layout.footerTop) <= 2,
+          `Footer jumped step1->step3 ${language}/${width}: ${fyStep1Layout.footerTop} -> ${fyStep3Layout.footerTop}`,
+        );
+      }
+      await page.screenshot({
+        path: path.join(output, `fiscal-year-dialog-step3-${language}-${width}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+      await fyDialog.locator('button').first().click();
+      await expect(fyDialog).toBeHidden();
 
       await page.goto(`${origin}/finance/ledger-setup/cost-centers`, {
         waitUntil: 'domcontentloaded',
       });
       await expect(page.getByText('CC-100')).toBeVisible();
+      await expect(page.getByText('CC-101')).toBeVisible();
+      await page.locator('[data-tree-node-id="1"]').click();
+      await expect(page.locator('[data-testid="cost-center-detail-panel"]')).toBeVisible();
+      await expect(page.locator('[data-testid="cost-center-detail-panel"]')).toContainText(
+        'CC-100',
+      );
+      const overflowCostCenters = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      assert.equal(overflowCostCenters, false, `Overflow on cost-centers ${language}/${width}`);
+      await page.screenshot({
+        path: path.join(output, `cost-centers-${language}-${width}.png`),
+        fullPage: false,
+      });
 
       await page.goto(`${origin}/finance/ledger-setup/currencies`, {
         waitUntil: 'domcontentloaded',

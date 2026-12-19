@@ -1,166 +1,153 @@
 <main class="page" data-testid="accounts-page">
   <erp-page-header
     variant="collection"
+    [compact]="true"
     [title]="title()"
+    [backLabel]="'actions.back' | uiText"
     [views]="views()"
     [view]="view()"
-    [total]="accountLookups().length"
+    [total]="view() === 'tree' ? flatAccounts().length : (source().result?.total ?? 0)"
+    [filterable]="view() === 'grid'"
+    [filterVisible]="view() === 'grid' && toolbar()"
     [primaryAction]="
       canCreate()
         ? { label: ('ledgerSetup.accounts.actions.add' | uiText: 'accounting'), icon: 'add' }
         : null
     "
+    (backRequested)="back()"
     (primaryActivated)="openAdd(null)"
     (viewChange)="chooseView($event)"
+    (filterToggle)="toolbar.set(!toolbar())"
     (refresh)="refreshAll()"
   />
-
-  <div class="toolbar-row">
-    <erp-ledger-setup-nav active="accounts" />
-    <div class="toolbar-actions">
-      @if (canCreate()) {
-        <erp-button
-          variant="outlined"
-          icon="bolt"
-          [label]="copy().accounts.applyTemplate"
-          (activated)="dialogError.set(''); onboardingOpen.set(true)"
-        />
-        <erp-button
-          variant="outlined"
-          icon="upload"
-          [label]="copy().accounts.importExcel"
-          (activated)="dialogError.set(''); importOpen.set(true)"
-        />
-      }
-      @if (view() === 'grid') {
-        <erp-option-select
-          [label]="'fiscalYears.filters.recordStatus' | uiText: 'accounting'"
-          [options]="recordOptions()"
-          [value]="recordStatus()"
-          (valueChange)="recordStatus.set($event); pageNumber.set(1)"
-        />
-      }
-    </div>
-  </div>
 
   @if (!canView()) {
     <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
   } @else if (view() === 'tree') {
-    <erp-surface-card class="tree-shell" [title]="title()" [headerVisible]="false">
-      <div class="tree-toolbar">
-        <erp-text-field
-          class="tree-search"
-          [label]="'ledgerSetup.accounts.search.treePlaceholder' | uiText: 'accounting'"
-          [value]="treeSearch()"
-          (valueChange)="treeSearch.set($event)"
-        />
-        <div class="tree-buttons">
-          <erp-button
-            variant="text"
-            [label]="copy().accounts.expandAll"
-            (activated)="expandAll()"
-          />
-          <erp-button
-            variant="text"
-            [label]="copy().accounts.collapseAll"
-            (activated)="collapseAll()"
-          />
-        </div>
-      </div>
-
-      @if (treeLoading()) {
-        <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
-      } @else if (treeError()) {
-        <erp-feedback-state
-          kind="error"
-          [title]="treeError()"
-          [actionLabel]="'actions.retry' | uiText"
-          (action)="refreshTreeAndLookups()"
-        />
-      } @else if (treeNodes().length === 0) {
-        <erp-feedback-state
-          kind="empty"
-          [title]="copy().accounts.emptyTree"
-          [message]="copy().accounts.emptyTreeHint"
-          [actionLabel]="canCreate() ? copy().accounts.applyTemplate : ''"
-          (action)="onboardingOpen.set(true)"
-        />
-      } @else if (flatTreeRows().length === 0) {
-        <erp-feedback-state kind="empty" [title]="copy().accounts.noMatches" />
-      } @else {
-        <ul class="tree-list" role="tree" [attr.aria-label]="title()">
-          @for (row of flatTreeRows(); track row.node.id) {
-            <li
-              class="tree-row"
-              role="treeitem"
-              aria-selected="false"
-              [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
-              [style.padding-inline-start.rem]="0.75 + row.depth * 1.5"
+    <div class="workspace">
+      <erp-split-tree-view
+        [items]="flatAccounts()"
+        [accessors]="treeAccessors()"
+        [label]="title()"
+        [rootTitle]="'ledgerSetup.accounts.tree.rootTitle' | uiText: 'accounting'"
+        [searchPlaceholder]="'ledgerSetup.accounts.search.treePlaceholder' | uiText: 'accounting'"
+        [loading]="treeLoading()"
+        [error]="treeError()"
+        [emptyTitle]="copy().accounts.emptyTree"
+        [emptyMessage]="copy().accounts.emptyTreeHint"
+        [emptyActionLabel]="canCreate() ? copy().accounts.applyTemplate : ''"
+        [selectedId]="selectedTreeId()"
+        [showDefaultTypeBadge]="false"
+        [showQuickAddChild]="canCreate()"
+        [showQuickEdit]="canEdit()"
+        (selectedChange)="onTreeSelectionChange($event)"
+        (addChildRequested)="openAdd($event.id)"
+        (editRequested)="openEditById($event.id)"
+        (retryRequested)="refreshTreeAndLookups()"
+        (emptyActionRequested)="onboardingOpen.set(true)"
+      >
+        <div treeToolbarActions class="tree-toolbar-actions">
+          @if (canCreate()) {
+            <erp-button
+              variant="outlined"
+              [label]="copy().accounts.applyTemplate"
+              (activated)="dialogError.set(''); onboardingOpen.set(true)"
             >
-              <div class="node-main">
-                @if (row.hasChildren) {
-                  <erp-button
-                    variant="text"
-                    class="expand-btn"
-                    [label]="row.expanded ? '▾' : '▸'"
-                    (activated)="toggleExpand(row.node.id)"
-                  />
-                } @else {
-                  <span class="expand-spacer"></span>
-                }
-                <span class="node-code" dir="ltr">{{ row.node.code }}</span>
-                <span class="node-name">{{ localizedName(row.node.nameAr, row.node.nameEn) }}</span>
-                <erp-status-badge
-                  [label]="copy().accountTypes[row.node.accountType]"
-                  accent="var(--primary)"
-                />
-                <erp-status-badge
-                  [label]="
-                    (row.node.allowPosting
-                      ? 'ledgerSetup.accounts.detail.posting'
-                      : 'ledgerSetup.accounts.detail.summary'
-                    ) | uiText: 'accounting'
-                  "
-                  [accent]="row.node.allowPosting ? 'var(--success)' : 'var(--muted-foreground)'"
-                />
-              </div>
-              <div class="node-actions">
-                <erp-button
-                  variant="text"
-                  icon="view"
-                  [label]="'actions.view' | uiText"
-                  (activated)="openById(row.node.id, 'view', row.hasChildren)"
-                />
-                @if (canEdit()) {
-                  <erp-button
-                    variant="text"
-                    icon="edit"
-                    [label]="'actions.edit' | uiText"
-                    (activated)="openById(row.node.id, 'edit', row.hasChildren)"
-                  />
-                }
-                @if (canCreate() && !row.node.allowPosting) {
-                  <erp-button
-                    variant="text"
-                    icon="add"
-                    [label]="'ledgerSetup.accounts.actions.addChild' | uiText: 'accounting'"
-                    (activated)="openAdd(row.node.id)"
-                  />
-                }
-                @if (canArchive() && !row.hasChildren) {
-                  <erp-button
-                    variant="text"
-                    icon="archive"
-                    [label]="'actions.archive' | uiText"
-                    (activated)="archiveFromTree(row.node)"
-                  />
-                }
-              </div>
-            </li>
+              <erp-icon buttonIcon name="bolt" />
+            </erp-button>
+            <erp-button
+              variant="outlined"
+              [label]="copy().accounts.importExcel"
+              (activated)="dialogError.set(''); importOpen.set(true)"
+            >
+              <erp-icon buttonIcon name="upload" />
+            </erp-button>
           }
-        </ul>
-      }
-    </erp-surface-card>
+        </div>
+
+        <ng-template [erpSplitTreeNodeBadges]="flatAccounts()" let-item>
+          <erp-status-badge
+            [label]="copy().accountTypes[item.accountType]"
+            [accent]="typeAccent(item.accountType)"
+            appearance="soft"
+          />
+          <erp-status-badge
+            [label]="
+              (item.allowPosting
+                ? 'ledgerSetup.accounts.detail.posting'
+                : 'ledgerSetup.accounts.detail.summary'
+              ) | uiText: 'accounting'
+            "
+            [accent]="item.allowPosting ? 'var(--success)' : 'var(--muted-foreground)'"
+            appearance="outline"
+          />
+        </ng-template>
+
+        <ng-template
+          [erpSplitTreeDetail]="flatAccounts()"
+          let-node="node"
+          let-parent="parent"
+          let-trail="trail"
+          let-children="children"
+          let-depth="depth"
+          let-close="close"
+          let-selectNode="selectNode"
+        >
+          <erp-account-tree-detail-panel
+            [node]="node"
+            [detail]="selectedTreeDetail()?.id === node.item.id ? selectedTreeDetail() : null"
+            [loading]="selectedTreeDetailLoading()"
+            [error]="selectedTreeDetailError()"
+            [trail]="trail"
+            [children]="children"
+            [parent]="parent"
+            [depth]="depth"
+            [currencies]="currencies()"
+            [canCreate]="canCreate()"
+            [canEdit]="canEdit()"
+            [canArchive]="canArchive()"
+            [canRestore]="canRestore()"
+            (closed)="close()"
+            (selectNode)="selectNode($event)"
+            (selectRoot)="onTreeSelectionChange(null)"
+            (retry)="loadSelectedDetail(node.item.id)"
+            (addChild)="openAdd($event)"
+            (edit)="openEditById($event)"
+            (archive)="openLifecycleById($event, 'archive')"
+            (restore)="openLifecycleById($event, 'restore')"
+          />
+        </ng-template>
+
+        <ng-template erpSplitTreeEmptyDetail>
+          <div class="overview-empty">
+            <span class="overview-icon" aria-hidden="true">
+              <erp-icon name="tree" />
+            </span>
+            <h3>{{ 'ledgerSetup.accounts.tree.emptyTitle' | uiText: 'accounting' }}</h3>
+            <p>{{ 'ledgerSetup.accounts.tree.emptyPrompt' | uiText: 'accounting' }}</p>
+            <div class="overview-metrics">
+              <div class="overview-stat">
+                <strong>{{ flatAccounts().length }}</strong>
+                <span>{{ 'ledgerSetup.accounts.title' | uiText: 'accounting' }}</span>
+              </div>
+              <div class="overview-stat">
+                <strong>{{ rootAccountsCount() }}</strong>
+                <span>
+                  {{
+                    'organizationalStructure.costCenterTree.companyRoot'
+                      | uiText: 'hr-org-structure'
+                  }}
+                </span>
+              </div>
+              <div class="overview-stat">
+                <strong>{{ postingAccountsCount() }}</strong>
+                <span>{{ 'ledgerSetup.accounts.detail.posting' | uiText: 'accounting' }}</span>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </erp-split-tree-view>
+    </div>
   } @else {
     @let search =
       {
@@ -178,13 +165,39 @@
         [label]="title()"
         [pageSizes]="pageSizes"
         [search]="search"
+        [toolbarVisible]="toolbar()"
         [contextActions]="actions"
         [stickyActions]="true"
         (rowAction)="actOnGridRow($event.row, $event.action)"
         (searchChange)="changeSearch($event)"
         (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
         (retry)="read.refresh()"
-      />
+      >
+        <div toolbarFilters class="grid-filters">
+          <erp-option-select
+            [label]="'fiscalYears.filters.recordStatus' | uiText: 'accounting'"
+            [options]="recordOptions()"
+            [value]="recordStatus()"
+            (valueChange)="recordStatus.set($event); pageNumber.set(1)"
+          />
+          @if (canCreate()) {
+            <erp-button
+              variant="outlined"
+              [label]="copy().accounts.applyTemplate"
+              (activated)="dialogError.set(''); onboardingOpen.set(true)"
+            >
+              <erp-icon buttonIcon name="bolt" />
+            </erp-button>
+            <erp-button
+              variant="outlined"
+              [label]="copy().accounts.importExcel"
+              (activated)="dialogError.set(''); importOpen.set(true)"
+            >
+              <erp-icon buttonIcon name="upload" />
+            </erp-button>
+          }
+        </div>
+      </erp-data-table>
     </div>
   }
 
@@ -193,6 +206,7 @@
     [mode]="editorMode() ?? 'add'"
     [item]="editorMode() === 'add' ? null : selectedItem()"
     [initialParentId]="editorParentId()"
+    [excludedParentIds]="editorExcludedParentIds()"
     [hasChildren]="selectedHasChildren()"
     [accounts]="accountLookups()"
     [currencies]="currencies()"

@@ -1,0 +1,25 @@
+<erp-split-tree-view
+  [items]="items()"
+  [accessors]="accessors"
+  label="Sample Tree"
+  rootTitle="Root"
+  [selectedId]="selectedId()"
+  [showQuickAddChild]="true"
+  [showQuickMove]="true"
+  [showQuickEdit]="true"
+  (selectedChange)="selectedId.set($event?.id ?? null)"
+  (addChildRequested)="added.push($event.id)"
+  (moveRequested)="moved.push($event.id)"
+  (editRequested)="edited.push($event.id)"
+>
+  <ng-template [erpSplitTreeDetail]="items()" let-item let-trail="trail" let-depth="depth">
+    <div data-testid="detail-panel">
+      <span data-testid="detail-code">{{ item.code }}</span>
+      <span data-testid="detail-depth">{{ depth }}</span>
+      <span data-testid="detail-trail">{{ trail.length }}</span>
+    </div>
+  </ng-template>
+  <ng-template erpSplitTreeEmptyDetail>
+    <div data-testid="empty-detail">Empty overview</div>
+  </ng-template>
+</erp-split-tree-view>

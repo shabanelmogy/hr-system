@@ -45,5 +45,6 @@ Thumbs.db
 
 # Local license configuration and generated runtime input
 .env.local
+/certificates/
 src/config/license.generated.ts
 src/config/api.generated.ts

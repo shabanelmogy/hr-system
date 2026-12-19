@@ -103,6 +103,34 @@ public sealed class CostCenterTests
         Assert.Equal(3, page.Items.Count);
     }
 
+    [Fact]
+    public void CostCenterStore_PageAndGetByIdQueries_TranslateToSqlServer()
+    {
+        var options = new DbContextOptionsBuilder<AccountingDbContext>()
+            .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=ErpSqlTranslationCheck;Trusted_Connection=True;")
+            .Options;
+        var actor = new TestActor("tenant-1", 11);
+        using var context = new AccountingDbContext(options, actor, TimeProvider.System);
+        var store = new CostCenterStore(context, actor, TimeProvider.System);
+
+        var queries = new[]
+        {
+            new GetCostCentersQuery { PageNumber = 1, PageSize = 500, Status = "active" },
+            new GetCostCentersQuery { PageNumber = 1, PageSize = 10, Status = "archived", ParentId = 2, SortBy = "code", SortDirection = "desc" },
+            new GetCostCentersQuery { PageNumber = 1, PageSize = 10, Status = "all", Search = "OPS", SearchField = "all", SearchOperator = "contains", SortBy = "parent", SortDirection = "asc" },
+            new GetCostCentersQuery { PageNumber = 1, PageSize = 10, Search = "FIN", SearchField = "parent", SearchOperator = "doesNotContain", SortBy = "createdOn", SortDirection = "desc" }
+        };
+
+        foreach (var query in queries)
+        {
+            var sql = store.BuildPageQuery(query).ToQueryString();
+            Assert.Contains("CostCenters", sql, StringComparison.OrdinalIgnoreCase);
+        }
+
+        var byIdSql = store.BuildByIdQuery(5).ToQueryString();
+        Assert.Contains("CostCenters", byIdSql, StringComparison.OrdinalIgnoreCase);
+    }
+
     private sealed class TestActor(string? tenantId, int? companyId) : ICurrentActor
     {
         public string? UserId => "admin";

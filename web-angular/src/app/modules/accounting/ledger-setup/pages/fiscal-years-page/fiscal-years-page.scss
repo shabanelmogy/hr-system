@@ -1,26 +1,36 @@
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-  height: 100%;
-}
-
-.toolbar-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
+@use '../../../../../shared/ui/layout/collection-page';
+@include collection-page.shell;
 
 .workspace {
   flex: 1;
-  min-height: 0;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.card-name {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.confirm-code {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--foreground);
 }

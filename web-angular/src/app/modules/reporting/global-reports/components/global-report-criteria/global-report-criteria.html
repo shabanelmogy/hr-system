@@ -29,6 +29,15 @@
       [clearable]="false"
     />
     @if (entity() !== 'system-error-logs') {
+      @if (entity() === 'fiscalyears') {
+        <erp-text-field
+          data-testid="code"
+          [formField]="form().code"
+          [label]="'fiscalYears.fields.code' | uiText: 'accounting'"
+          [messages]="messages()"
+          textDirection="ltr"
+        />
+      }
       <erp-text-field
         data-testid="nameAr"
         [formField]="form().nameAr"

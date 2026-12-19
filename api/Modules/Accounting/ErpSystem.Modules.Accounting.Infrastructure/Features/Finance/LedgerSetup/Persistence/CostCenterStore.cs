@@ -74,21 +74,12 @@ public sealed class CostCenterStore(
             return new PageResponse<CostCenterResponse>(empty, empty.MetaData);
         }
 
-        var filtered = ApplyStatusFilter(ProjectCostCenters(), query.Status);
-        if (query.ParentId.HasValue)
-            filtered = filtered.Where(item => item.ParentCostCenterId == query.ParentId.Value);
-
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var search = query.Search.Trim().ToUpperInvariant();
-            filtered = ApplySearch(filtered, query.SearchField, query.SearchOperator, search);
-        }
-
-        filtered = ApplyOrdering(filtered, query.SortBy, query.SortDirection);
+        var filtered = BuildFilteredQuery(query);
         var totalCount = await filtered.CountAsync(cancellationToken);
-        var items = await filtered
-            .Skip((query.PageNumber - 1) * query.PageSize)
-            .Take(query.PageSize)
+        var items = await ProjectCostCenters(
+                filtered
+                    .Skip((query.PageNumber - 1) * query.PageSize)
+                    .Take(query.PageSize))
             .ToListAsync(cancellationToken);
 
         var page = new PagedList<CostCenterResponse>(
@@ -99,6 +90,30 @@ public sealed class CostCenterStore(
             GetCostCentersQuery.MaxPageSize);
         return new PageResponse<CostCenterResponse>(page, page.MetaData);
     }
+
+    internal IQueryable<CostCenter> BuildFilteredQuery(GetCostCentersQuery query)
+    {
+        var filtered = ApplyStatusFilter(context.CostCenters.AsNoTracking(), query.Status);
+        if (query.ParentId.HasValue)
+            filtered = filtered.Where(item => item.ParentCostCenterId == query.ParentId.Value);
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var search = query.Search.Trim().ToUpperInvariant();
+            filtered = ApplySearch(filtered, query.SearchField, query.SearchOperator, search);
+        }
+
+        return ApplyOrdering(filtered, query.SortBy, query.SortDirection);
+    }
+
+    internal IQueryable<CostCenterResponse> BuildPageQuery(GetCostCentersQuery query) =>
+        ProjectCostCenters(
+            BuildFilteredQuery(query)
+                .Skip((query.PageNumber - 1) * query.PageSize)
+                .Take(query.PageSize));
+
+    internal IQueryable<CostCenterResponse> BuildByIdQuery(int id) =>
+        ProjectCostCenters(context.CostCenters.AsNoTracking().Where(item => item.Id == id));
 
     public async Task<IReadOnlyList<CostCenterLookupResponse>> GetLookupAsync(CancellationToken cancellationToken)
     {
@@ -119,8 +134,7 @@ public sealed class CostCenterStore(
         if (!HasCompanyScope() || id <= 0)
             return null;
 
-        return await ProjectCostCenters()
-            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        return await BuildByIdQuery(id).FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<Result<CostCenterResponse>> CreateAsync(
@@ -312,23 +326,21 @@ public sealed class CostCenterStore(
         !string.IsNullOrWhiteSpace(currentActor.TenantId) &&
         currentActor.CompanyId.GetValueOrDefault() > 0;
 
-    private IQueryable<CostCenterResponse> ProjectCostCenters() =>
-        context.CostCenters
-            .AsNoTracking()
-            .Select(item => new CostCenterResponse(
-                item.Id,
-                item.CostCenterCode,
-                item.NameEn,
-                item.NameAr,
-                item.IsDeleted,
-                item.CreatedOn,
-                item.UpdatedOn,
-                item.DescriptionEn,
-                item.DescriptionAr,
-                item.ParentCostCenterId,
-                item.ParentCostCenter == null ? null : item.ParentCostCenter.NameEn,
-                item.ParentCostCenter == null ? null : item.ParentCostCenter.NameAr,
-                item.ManagerId));
+    private static IQueryable<CostCenterResponse> ProjectCostCenters(IQueryable<CostCenter> source) =>
+        source.Select(item => new CostCenterResponse(
+            item.Id,
+            item.CostCenterCode,
+            item.NameEn,
+            item.NameAr,
+            item.IsDeleted,
+            item.CreatedOn,
+            item.UpdatedOn,
+            item.DescriptionEn,
+            item.DescriptionAr,
+            item.ParentCostCenterId,
+            item.ParentCostCenter == null ? null : item.ParentCostCenter.NameEn,
+            item.ParentCostCenter == null ? null : item.ParentCostCenter.NameAr,
+            item.ManagerId));
 
     private async Task<Error?> CheckDuplicateAsync(
         CostCenterMutationRequest request,
@@ -389,8 +401,8 @@ public sealed class CostCenterStore(
         return true;
     }
 
-    private static IQueryable<CostCenterResponse> ApplyStatusFilter(
-        IQueryable<CostCenterResponse> query,
+    private static IQueryable<CostCenter> ApplyStatusFilter(
+        IQueryable<CostCenter> query,
         string status) =>
         status.ToUpperInvariant() switch
         {
@@ -399,8 +411,8 @@ public sealed class CostCenterStore(
             _ => query.Where(item => !item.IsDeleted)
         };
 
-    private static IQueryable<CostCenterResponse> ApplyOrdering(
-        IQueryable<CostCenterResponse> query,
+    private static IQueryable<CostCenter> ApplyOrdering(
+        IQueryable<CostCenter> query,
         string sortBy,
         string sortDirection)
     {
@@ -409,50 +421,54 @@ public sealed class CostCenterStore(
         {
             ("NAMEAR", true) => query.OrderByDescending(item => item.NameAr).ThenByDescending(item => item.Id),
             ("NAMEAR", false) => query.OrderBy(item => item.NameAr).ThenBy(item => item.Id),
-            ("CODE", true) => query.OrderByDescending(item => item.Code).ThenByDescending(item => item.Id),
-            ("CODE", false) => query.OrderBy(item => item.Code).ThenBy(item => item.Id),
+            ("CODE", true) => query.OrderByDescending(item => item.CostCenterCode).ThenByDescending(item => item.Id),
+            ("CODE", false) => query.OrderBy(item => item.CostCenterCode).ThenBy(item => item.Id),
             ("CREATEDON", true) => query.OrderByDescending(item => item.CreatedOn).ThenByDescending(item => item.Id),
             ("CREATEDON", false) => query.OrderBy(item => item.CreatedOn).ThenBy(item => item.Id),
-            ("PARENT", true) => query.OrderByDescending(item => item.ParentNameEn ?? string.Empty).ThenByDescending(item => item.Id),
-            ("PARENT", false) => query.OrderBy(item => item.ParentNameEn ?? string.Empty).ThenBy(item => item.Id),
+            ("PARENT", true) => query.OrderByDescending(item => item.ParentCostCenter == null ? string.Empty : item.ParentCostCenter.NameEn).ThenByDescending(item => item.Id),
+            ("PARENT", false) => query.OrderBy(item => item.ParentCostCenter == null ? string.Empty : item.ParentCostCenter.NameEn).ThenBy(item => item.Id),
             ("NAMEEN", true) => query.OrderByDescending(item => item.NameEn).ThenByDescending(item => item.Id),
             _ => query.OrderBy(item => item.NameEn).ThenBy(item => item.Id)
         };
     }
 
-    private static IQueryable<CostCenterResponse> ApplySearch(
-        IQueryable<CostCenterResponse> query,
+    private static IQueryable<CostCenter> ApplySearch(
+        IQueryable<CostCenter> query,
         string field,
         string searchOperator,
         string search)
     {
         var normalizedField = field.ToUpperInvariant();
         var normalizedOperator = searchOperator.ToUpperInvariant();
-        string[] properties = normalizedField switch
+        Expression<Func<CostCenter, string?>>[] selectors = normalizedField switch
         {
-            "NAMEAR" => [nameof(CostCenterResponse.NameAr)],
-            "NAMEEN" => [nameof(CostCenterResponse.NameEn)],
-            "CODE" => [nameof(CostCenterResponse.Code)],
-            "PARENT" => [nameof(CostCenterResponse.ParentNameEn), nameof(CostCenterResponse.ParentNameAr)],
+            "NAMEAR" => [item => item.NameAr],
+            "NAMEEN" => [item => item.NameEn],
+            "CODE" => [item => item.CostCenterCode],
+            "PARENT" =>
+            [
+                item => item.ParentCostCenter == null ? null : item.ParentCostCenter.NameEn,
+                item => item.ParentCostCenter == null ? null : item.ParentCostCenter.NameAr
+            ],
             _ =>
             [
-                nameof(CostCenterResponse.Code),
-                nameof(CostCenterResponse.NameEn),
-                nameof(CostCenterResponse.NameAr),
-                nameof(CostCenterResponse.ParentNameEn),
-                nameof(CostCenterResponse.ParentNameAr)
+                item => item.CostCenterCode,
+                item => item.NameEn,
+                item => item.NameAr,
+                item => item.ParentCostCenter == null ? null : item.ParentCostCenter.NameEn,
+                item => item.ParentCostCenter == null ? null : item.ParentCostCenter.NameAr
             ]
         };
 
-        var parameter = Expression.Parameter(typeof(CostCenterResponse), "item");
+        var parameter = Expression.Parameter(typeof(CostCenter), "item");
         var searchValue = Expression.Constant(search);
         var negative = normalizedOperator is "DOESNOTCONTAIN" or "DOESNOTEQUAL";
         Expression? predicate = null;
 
-        foreach (var propertyName in properties)
+        foreach (var selector in selectors)
         {
-            var property = Expression.Property(parameter, propertyName);
-            var value = Expression.Coalesce(property, Expression.Constant(string.Empty));
+            var body = new ParameterReplaceVisitor(selector.Parameters[0], parameter).Visit(selector.Body);
+            var value = Expression.Coalesce(body, Expression.Constant(string.Empty));
             var normalizedValue = Expression.Call(value, nameof(string.ToUpper), Type.EmptyTypes);
             Expression comparison = normalizedOperator switch
             {
@@ -472,7 +488,13 @@ public sealed class CostCenterStore(
         }
 
         predicate ??= Expression.Constant(negative);
-        return query.Where(Expression.Lambda<Func<CostCenterResponse, bool>>(predicate, parameter));
+        return query.Where(Expression.Lambda<Func<CostCenter, bool>>(predicate, parameter));
+    }
+
+    private sealed class ParameterReplaceVisitor(ParameterExpression source, ParameterExpression target) : ExpressionVisitor
+    {
+        protected override Expression VisitParameter(ParameterExpression node) =>
+            node == source ? target : base.VisitParameter(node);
     }
 
     private static bool IsDomainValidation(Exception exception) =>

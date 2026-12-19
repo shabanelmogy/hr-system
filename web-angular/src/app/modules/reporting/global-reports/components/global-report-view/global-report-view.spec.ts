@@ -67,7 +67,13 @@ describe('Managed report shared-form composition', () => {
     owner.form.nameEn().value.set('Countries draft');
     fixture.componentRef.setInput('entity', 'states');
     await fixture.whenStable();
-    expect(owner.form().value()).toEqual({ nameAr: '', nameEn: '', stateAr: '', stateEn: '' });
+    expect(owner.form().value()).toEqual({
+      code: '',
+      nameAr: '',
+      nameEn: '',
+      stateAr: '',
+      stateEn: '',
+    });
     expect(owner.state.applied()).toEqual({ nameAr: '', nameEn: '' });
     expect(service.catalog).toHaveBeenLastCalledWith('states');
     expect(owner.fileName()).toBe('states-' + report.id.slice(0, 16) + '.pdf');
@@ -87,7 +93,13 @@ describe('Managed report shared-form composition', () => {
     fixture.componentRef.setInput('entity', 'countries');
     await fixture.whenStable();
     expect(root.querySelector('[data-testid=stateAr]')).toBeNull();
-    expect(owner.form().value()).toEqual({ nameAr: '', nameEn: '', stateAr: '', stateEn: '' });
+    expect(owner.form().value()).toEqual({
+      code: '',
+      nameAr: '',
+      nameEn: '',
+      stateAr: '',
+      stateEn: '',
+    });
     expect(owner.state.applied()).toEqual({ nameAr: '', nameEn: '' });
   });
   it('shows Summary Info Subject in English and Title in Arabic in the report selector', async () => {
@@ -169,7 +181,13 @@ describe('Managed report shared-form composition', () => {
     expect(service.render).toHaveBeenLastCalledWith(report, { nameAr: 'مصر', nameEn: '' }, 'ar');
     owner.reset();
     await fixture.whenStable();
-    expect(owner.form().value()).toEqual({ nameAr: '', nameEn: '', stateAr: '', stateEn: '' });
+    expect(owner.form().value()).toEqual({
+      code: '',
+      nameAr: '',
+      nameEn: '',
+      stateAr: '',
+      stateEn: '',
+    });
     expect(service.render).toHaveBeenLastCalledWith(report, { nameAr: '', nameEn: '' }, 'ar');
   });
   it('renders owned server field errors beneath shared inputs and clears the old PDF', async () => {
@@ -291,7 +309,13 @@ describe('Managed report shared-form composition', () => {
     owner.form.nameEn().value.set('Private draft');
     identity.set({ ...identity(), companyId: 42 });
     await fixture.whenStable();
-    expect(owner.form().value()).toEqual({ nameAr: '', nameEn: '', stateAr: '', stateEn: '' });
+    expect(owner.form().value()).toEqual({
+      code: '',
+      nameAr: '',
+      nameEn: '',
+      stateAr: '',
+      stateEn: '',
+    });
   });
   it('exposes header actions only for the current document and keeps the embedded viewer free of duplicate links', async () => {
     const { fixture, owner, root, service } = await setup(true);

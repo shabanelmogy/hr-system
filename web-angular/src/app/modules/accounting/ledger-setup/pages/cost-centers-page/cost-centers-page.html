@@ -1,31 +1,129 @@
 <main class="page">
   <erp-page-header
     variant="collection"
+    [compact]="true"
     [title]="title()"
+    [backLabel]="'actions.back' | uiText"
     [views]="views()"
     [view]="view()"
     [total]="source().result?.total ?? 0"
+    [filterable]="view() !== 'tree'"
+    [filterVisible]="view() !== 'tree' && toolbar()"
     [primaryAction]="
       canCreate() && source().kind === 'ready'
         ? { label: ('actions.add' | uiText), icon: 'add' }
         : null
     "
-    (primaryActivated)="openAdd()"
+    (backRequested)="back()"
+    (primaryActivated)="openAdd(null)"
     (viewChange)="chooseView($event)"
+    (filterToggle)="toolbar.set(!toolbar())"
     (refresh)="read.refresh()"
   />
-  <div class="toolbar-row">
-    <erp-ledger-setup-nav active="cost-centers" />
+  <ng-template #criteria>
     <erp-option-select
       [label]="'fiscalYears.filters.recordStatus' | uiText: 'accounting'"
       [options]="recordOptions()"
       [value]="recordStatus()"
       (valueChange)="recordStatus.set($event); pageNumber.set(1)"
     />
-  </div>
+  </ng-template>
   @let search = { value: searchValue(), placeholder: ('actions.search' | uiText), maxLength: 200 };
   <div class="workspace" data-testid="cost-centers">
-    @if (view() === 'grid') {
+    @if (view() === 'tree') {
+      <erp-split-tree-view
+        [items]="treeItems()"
+        [accessors]="treeAccessors()"
+        [label]="title()"
+        [rootTitle]="
+          'organizationalStructure.costCenterTree.companyTopLevelCostCenter'
+            | uiText: 'hr-org-structure'
+        "
+        [loading]="treeLoading()"
+        [error]="treeError()"
+        [emptyTitle]="'common.noData' | uiText"
+        [selectedId]="selectedTreeId()"
+        [showQuickAddChild]="canCreate()"
+        [showQuickMove]="canEdit()"
+        [showQuickEdit]="canEdit()"
+        (selectedChange)="selectedTreeId.set($event?.id ?? null)"
+        (addChildRequested)="openAdd($event.id)"
+        (moveRequested)="openMove($event)"
+        (editRequested)="act($event, 'edit')"
+        (retryRequested)="read.refresh()"
+      >
+        <div treeToolbarActions class="tree-status-filter">
+          <ng-container [ngTemplateOutlet]="criteria" />
+        </div>
+
+        <ng-template
+          [erpSplitTreeDetail]="treeItems()"
+          let-node="node"
+          let-parent="parent"
+          let-trail="trail"
+          let-children="children"
+          let-depth="depth"
+          let-close="close"
+          let-selectNode="selectNode"
+        >
+          <erp-cost-center-tree-detail-panel
+            [node]="node"
+            [parent]="parent"
+            [trail]="trail"
+            [children]="children"
+            [depth]="depth"
+            [canCreate]="canCreate()"
+            [canEdit]="canEdit()"
+            [canArchive]="canArchive()"
+            [canRestore]="canRestore()"
+            (closed)="close()"
+            (selectNode)="selectNode($event)"
+            (selectRoot)="selectedTreeId.set(null)"
+            (addChild)="openAdd($event.id)"
+            (move)="openMove($event)"
+            (edit)="act($event, 'edit')"
+            (archive)="act($event, 'archive')"
+            (restore)="act($event, 'restore')"
+          />
+        </ng-template>
+
+        <ng-template erpSplitTreeEmptyDetail>
+          <div class="overview-empty">
+            <span class="overview-icon" aria-hidden="true">
+              <erp-icon name="tree" />
+            </span>
+            <h3>
+              {{
+                'organizationalStructure.costCenterTree.costCentersTree'
+                  | uiText: 'hr-org-structure'
+              }}
+            </h3>
+            <p>
+              {{
+                'organizationalStructure.costCenterTree.instructions' | uiText: 'hr-org-structure'
+              }}
+            </p>
+            <div class="overview-metrics">
+              <div class="overview-stat">
+                <strong>{{ activeCount() }}</strong>
+                <span>
+                  {{ 'organizationalStructure.costCenterTree.active' | uiText: 'hr-org-structure' }}
+                </span>
+              </div>
+              <div class="overview-stat">
+                <strong>{{ rootCount() }}</strong>
+                <span>
+                  {{
+                    'organizationalStructure.costCenterTree.companyRoot'
+                      | uiText: 'hr-org-structure'
+                  }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </erp-split-tree-view>
+    } @else if (view() === 'grid') {
       <erp-data-table
         appearance="reference"
         [source]="source()"
@@ -35,13 +133,16 @@
         [label]="title()"
         [pageSizes]="pageSizes"
         [search]="search"
+        [toolbarVisible]="toolbar()"
         [contextActions]="actions"
         [stickyActions]="true"
         (rowAction)="act($event.row, $event.action)"
         (searchChange)="changeSearch($event)"
         (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
         (retry)="read.refresh()"
-      />
+      >
+        <div toolbarFilters><ng-container [ngTemplateOutlet]="criteria" /></div>
+      </erp-data-table>
     } @else {
       <erp-card-list
         appearance="entity"
@@ -52,10 +153,12 @@
         [label]="title()"
         [pageSizes]="pageSizes"
         [search]="search"
+        [toolbarVisible]="toolbar()"
         (searchChange)="changeSearch($event)"
         (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
         (retry)="read.refresh()"
       >
+        <div toolbarFilters><ng-container [ngTemplateOutlet]="criteria" /></div>
         <ng-template [erpCollectionCardHeader]="source()" let-row>
           <strong>{{ row.code }}</strong>
         </ng-template>
@@ -76,11 +179,21 @@
     [open]="editorMode() !== null"
     [mode]="editorMode() ?? 'add'"
     [item]="editorMode() === 'add' ? null : selected()"
+    [initialParentId]="editorInitialParentId()"
     [parents]="parents()"
     [pending]="pending()"
     [error]="error()"
     (submitted)="save($event)"
     (closed)="closeEditor()"
+  />
+  <erp-cost-center-move-dialog
+    [open]="moveTarget() !== null"
+    [item]="moveTarget()"
+    [items]="treeItems()"
+    [pending]="pending()"
+    [error]="moveError()"
+    (confirmed)="confirmMove($event)"
+    (closed)="moveTarget.set(null)"
   />
   <erp-confirmation-dialog
     [open]="confirmMode() !== null"

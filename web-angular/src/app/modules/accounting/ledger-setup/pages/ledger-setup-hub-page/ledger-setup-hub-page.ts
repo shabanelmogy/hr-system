@@ -1,11 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { contrastRatio } from '@app/tokens';
 import {
-  LauncherGrid,
-  PageHeader,
-  type AppIconName,
-  type LauncherItem,
+  WorkspaceHub,
+  type WorkspaceHubItem,
+  type WorkspaceHubSection,
 } from '../../../../../shared/ui/public-api';
 import { AuthSession } from '../../../../../platform/auth/session.public-api';
 import { ThemeService } from '../../../../../../theme/public-api';
@@ -17,11 +15,11 @@ import {
   currenciesAllowed,
   fiscalYearsAllowed,
 } from '../../policy.public-api';
-import { LedgerSetupNav } from '../../components/ledger-setup-nav/ledger-setup-nav';
+import { ledgerSetupSliceCopy } from '../../types/ledger-setup-copy';
 
 @Component({
   selector: 'erp-ledger-setup-hub-page',
-  imports: [LauncherGrid, LedgerSetupNav, PageHeader, UiTextPipe],
+  imports: [WorkspaceHub, UiTextPipe],
   templateUrl: './ledger-setup-hub-page.html',
   styleUrl: './ledger-setup-hub-page.scss',
 })
@@ -31,74 +29,94 @@ export class LedgerSetupHubPage {
   private readonly locale = inject(LocalizationRuntime);
   private readonly theme = inject(ThemeService);
 
-  readonly items = computed<readonly LauncherItem[]>(() => {
+  readonly copy = computed(() => ledgerSetupSliceCopy(this.locale.language()));
+
+  readonly sections = computed<readonly WorkspaceHubSection[]>(() => {
     const actor = this.auth.readIdentity();
-    const accent = this.theme.theme().modules.accounting;
-    const contrast =
-      contrastRatio(accent, '#FFFFFF') >= contrastRatio(accent, '#000000') ? '#FFFFFF' : '#000000';
-    const entries: {
-      id: string;
-      label: string;
-      href: string;
-      icon: AppIconName;
-      eyebrow: string;
-      allowed: boolean;
-    }[] = [
-      {
+    const hub = this.copy().hub;
+    const primary = this.theme.theme().modules.accounting;
+    const secondary = this.theme.theme().colors.info;
+
+    const foundation: WorkspaceHubItem[] = [];
+    if (accountingSettingsAllowed(actor)) {
+      foundation.push({
         id: 'company-settings',
         label: this.locale.translate('ledgerSetup.companySettings.title', 'accounting'),
+        description: hub.companySettingsDesc,
         href: '/finance/ledger-setup/company-settings',
         icon: 'settings',
-        eyebrow: 'accounting',
-        allowed: accountingSettingsAllowed(actor),
-      },
-      {
+        accent: primary,
+        badge: hub.badgeStep1,
+      });
+    }
+    if (accountsAllowed(actor)) {
+      foundation.push({
         id: 'accounts',
         label: this.locale.translate('ledgerSetup.accounts.title', 'accounting'),
+        description: hub.accountsDesc,
         href: '/finance/ledger-setup/accounts',
         icon: 'dataset',
-        eyebrow: 'accounting',
-        allowed: accountsAllowed(actor),
-      },
-      {
+        accent: primary,
+        badge: hub.badgeStep2,
+      });
+    }
+    if (fiscalYearsAllowed(actor)) {
+      foundation.push({
         id: 'fiscal-years',
         label: this.locale.translate('fiscalYears.title', 'accounting'),
+        description: hub.fiscalYearsDesc,
         href: '/finance/ledger-setup/fiscal-years',
         icon: 'eventNote',
-        eyebrow: 'accounting',
-        allowed: fiscalYearsAllowed(actor),
-      },
-      {
+        accent: primary,
+        badge: hub.badgeCalendar,
+      });
+    }
+
+    const masterData: WorkspaceHubItem[] = [];
+    if (costCentersAllowed(actor)) {
+      masterData.push({
         id: 'cost-centers',
         label: this.locale.translate(
           'organizationalStructure.resources.cost-centers',
           'hr-org-structure',
         ),
+        description: hub.costCentersDesc,
         href: '/finance/ledger-setup/cost-centers',
         icon: 'category',
-        eyebrow: 'accounting',
-        allowed: costCentersAllowed(actor),
-      },
-      {
+        accent: secondary,
+        badge: hub.badgeHierarchy,
+      });
+    }
+    if (currenciesAllowed(actor)) {
+      masterData.push({
         id: 'currencies',
         label: this.locale.translate('currencies.title', 'accounting'),
+        description: hub.currenciesDesc,
         href: '/finance/ledger-setup/currencies',
         icon: 'paid',
-        eyebrow: 'accounting',
-        allowed: currenciesAllowed(actor),
-      },
-    ];
-    return entries
-      .filter((entry) => entry.allowed)
-      .map((entry) => ({
-        id: entry.id,
-        label: entry.label,
-        href: entry.href,
-        icon: entry.icon,
-        accent,
-        contrast,
-        eyebrow: entry.eyebrow,
-      }));
+        accent: secondary,
+        badge: hub.badgeMasterData,
+      });
+    }
+
+    const result: WorkspaceHubSection[] = [];
+    if (foundation.length > 0) {
+      result.push({
+        id: 'foundation',
+        title: hub.foundationSection,
+        description: hub.foundationDescription,
+        items: foundation,
+      });
+    }
+    if (masterData.length > 0) {
+      result.push({
+        id: 'master-data',
+        title: hub.masterDataSection,
+        description: hub.masterDataDescription,
+        items: masterData,
+      });
+    }
+    return result;
   });
 
   constructor() {

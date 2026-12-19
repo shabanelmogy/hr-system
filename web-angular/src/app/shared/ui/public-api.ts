@@ -64,10 +64,12 @@ export { PageHeader } from './layout/page-header/page-header';
 export { WorkspacePageTitle } from './layout/workspace-page-title';
 export type { WorkspacePageTitleRegistration } from './layout/workspace-page-title';
 export { ContentTabs } from './navigation/content-tabs/content-tabs';
+export { StepForm } from './navigation/step-form/step-form';
 export { FormSection } from './forms/public-api';
 export { RecordSummary } from './data-display/record-summary/record-summary';
 export type { RecordSummaryField } from './data-display/record-summary/record-summary';
 export type { ContentTab } from './navigation/content-tabs/content-tabs';
+export type { FormStep } from './navigation/step-form/step-form';
 export type { PageViewOption, PageHeaderAction } from './layout/page-header/page-header';
 export { ContextMenuPanel } from './overlays/context-menu-panel/context-menu-panel';
 export type { ContextMenuAction } from './overlays/context-menu-panel/context-menu-panel';
@@ -102,6 +104,24 @@ export {
   SelectionWorkspace,
   type SelectionWorkspaceEntry,
 } from './layout/selection-workspace/selection-workspace';
+export {
+  SplitTreeView,
+  SplitTreeDetailTemplate,
+  SplitTreeEmptyDetailTemplate,
+  SplitTreeNodeBadgesTemplate,
+  buildSplitTree,
+  findMatchingAndAncestorIds,
+  flattenSplitTree,
+  getSplitTreeDescendantIds,
+  getSplitTreeTrail,
+  type SplitTreeBuildResult,
+  type SplitTreeDetailContext,
+  type SplitTreeItemAccessors,
+  type SplitTreeItemId,
+  type SplitTreeNode,
+  type SplitTreeNodeBadgeContext,
+  type SplitTreeRow,
+} from './tree-view/public-api';
 export { ScrollViewport } from './layout/scroll-viewport/scroll-viewport';
 export { SurfaceCard } from './layout/surface-card/surface-card';
 export { SpreadsheetImportPanel } from './imports/spreadsheet-import-panel/spreadsheet-import-panel';
@@ -109,6 +129,11 @@ export { PalettePicker } from './controls/palette-picker/palette-picker';
 export type { NavigationEntry } from './layout/navigation-list/navigation-list';
 export { LauncherGrid } from './layout/launcher-grid/launcher-grid';
 export type { LauncherItem } from './layout/launcher-grid/launcher-grid';
+export {
+  WorkspaceHub,
+  type WorkspaceHubItem,
+  type WorkspaceHubSection,
+} from './layout/workspace-hub/workspace-hub';
 export { FeedbackState } from './feedback/feedback-state/feedback-state';
 export { FeedbackNotifications } from './feedback/feedback-notifications';
 export { NotificationToast } from './feedback/notification-toast/notification-toast';

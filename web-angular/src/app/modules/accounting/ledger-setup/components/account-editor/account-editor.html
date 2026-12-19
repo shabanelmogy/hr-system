@@ -1,14 +1,14 @@
 <erp-dialog-panel
   [open]="open()"
   [title]="title()"
+  [description]="text('accounts.form.subtitle')"
   [closeLabel]="'actions.close' | uiText"
-  [showFooter]="false"
+  [showFooter]="true"
   [pending]="pending()"
   (closeRequested)="closed.emit()"
 >
   @if (open()) {
     <div class="editor">
-      <p class="subtitle">{{ text('accounts.form.subtitle') }}</p>
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       }
@@ -115,23 +115,23 @@
           <p class="error" role="alert">{{ specificCurrencyErrors()[0]?.message }}</p>
         }
       }
-
-      <div class="actions">
-        <erp-button
-          variant="outlined"
-          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
-          [disabled]="pending()"
-          (activated)="closed.emit()"
-        />
-        @if (mode() !== 'view') {
-          <erp-button
-            variant="contained"
-            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
-            [disabled]="pending()"
-            (activated)="save()"
-          />
-        }
-      </div>
     </div>
   }
+
+  <ng-container dialogActions>
+    <erp-button
+      variant="outlined"
+      [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+      [disabled]="pending()"
+      (activated)="closed.emit()"
+    />
+    @if (mode() !== 'view') {
+      <erp-button
+        variant="contained"
+        [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+        [disabled]="pending()"
+        (activated)="save()"
+      />
+    }
+  </ng-container>
 </erp-dialog-panel>

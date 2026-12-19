@@ -14,6 +14,7 @@ export const moduleRoutes: Routes = [
       },
       {
         path: ':moduleCode',
+        data: { workspaceLayout: 'fill', workspaceDensity: 'compact' },
         loadComponent: () =>
           import('./pages/module-browser/module-browser').then((m) => m.ModuleBrowser),
       },

@@ -109,14 +109,17 @@ export class GlobalReportView {
       .filter((entity) => globalReportAllowed(this.auth.readIdentity(), entity))
       .map((value) => ({
         value,
-        label: this.locale.translate('globalTemplates.entities.' + value, 'reporting'),
+        label:
+          value === 'fiscalyears'
+            ? this.locale.translate('fiscalYears.title', 'accounting')
+            : this.locale.translate('globalTemplates.entities.' + value, 'reporting'),
       })),
   );
   readonly limit = reportFilterLimit;
   readonly form = form(
     signal<ReportFilterForm>({ ...emptyReportFilterForm }),
     (path) => {
-      for (const field of ['nameAr', 'nameEn', 'stateAr', 'stateEn'] as const) {
+      for (const field of ['code', 'nameAr', 'nameEn', 'stateAr', 'stateEn'] as const) {
         metadata(path[field], MAX_LENGTH, () => reportFilterLimit);
         validate(path[field], ({ value }) => reportFilterErrors(value()));
       }
@@ -198,6 +201,12 @@ export class GlobalReportView {
     void this.locale.loadNamespace('core');
     effect(() => {
       if (this.entity() === 'districts') void this.locale.loadNamespace('reference-districts');
+      if (
+        this.entity() === 'fiscalyears' ||
+        (this.chooseEntity() && this.entityOptions().some((opt) => opt.value === 'fiscalyears'))
+      ) {
+        void this.locale.loadNamespace('accounting');
+      }
     });
     effect(() => {
       const actor = this.auth.readIdentity();
@@ -237,6 +246,7 @@ export class GlobalReportView {
     fields: Readonly<Record<string, string>>,
   ): Readonly<Record<string, string>> {
     const aliases: Readonly<Record<string, keyof ReportFilterForm>> = {
+      Code: 'code',
       NameAr: 'nameAr',
       NameEn: 'nameEn',
       StateAr: 'stateAr',
@@ -245,6 +255,7 @@ export class GlobalReportView {
     const mapped: Record<string, string> = {};
     for (const [key, value] of Object.entries(fields)) {
       const field = aliases[key] ?? (key as keyof ReportFilterForm);
+      if (field === 'code' && this.entity() !== 'fiscalyears') continue;
       if (field === 'stateAr' || field === 'stateEn') {
         if (this.entity() !== 'districts') continue;
       }

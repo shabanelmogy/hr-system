@@ -34,6 +34,7 @@ export class AccountEditor {
   readonly mode = input.required<'add' | 'edit' | 'view'>();
   readonly item = input<AccountItem | null>(null);
   readonly initialParentId = input<number | null>(null);
+  readonly excludedParentIds = input<ReadonlySet<number>>(new Set<number>());
   readonly hasChildren = input(false);
   readonly accounts = input<readonly AccountLookup[]>([]);
   readonly currencies = input<readonly Currency[]>([]);
@@ -72,8 +73,9 @@ export class AccountEditor {
 
   readonly parentOptions = computed(() => {
     const currentId = this.mode() === 'add' ? null : (this.item()?.id ?? null);
+    const excluded = this.excludedParentIds();
     const items = this.accounts().filter(
-      (account) => !account.allowPosting && account.id !== currentId,
+      (account) => !account.allowPosting && account.id !== currentId && !excluded.has(account.id),
     );
     return [
       { value: '0', label: this.copy().accounts.noParent },

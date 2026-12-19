@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+:host ::ng-deep .p-steplist {
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+:host ::ng-deep .p-step {
+  min-inline-size: 0;
+}
+
+:host ::ng-deep .p-step:has(~ .p-step-active) .p-step-number {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+:host ::ng-deep .p-step:has(~ .p-step-active) .p-step-title {
+  color: var(--foreground);
+}
+
+:host ::ng-deep .p-stepper-separator {
+  min-inline-size: 1.25rem;
+}
+
+@media (max-width: 599px) {
+  :host ::ng-deep .p-step-header {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    text-align: center;
+  }
+
+  :host ::ng-deep .p-step-title {
+    font-size: 0.75rem;
+  }
+
+  :host ::ng-deep .p-stepper-separator {
+    min-inline-size: 0.75rem;
+    margin-block-end: 1rem;
+  }
+}

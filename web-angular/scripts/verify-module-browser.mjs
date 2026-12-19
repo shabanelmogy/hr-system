@@ -153,8 +153,9 @@ try {
           });
           await p.locator('.launcher-tile[href="/apps/hr"]').click();
           await expect(p).toHaveURL(origin + '/apps/hr');
-          await expect(p.locator('.launcher-tile')).toHaveCount(1);
-          await p.locator('.launcher-tile').click();
+          await expect(p.locator('erp-workspace-hub .hub-card')).toHaveCount(1);
+          await expect(p.locator('.launcher-tile')).toHaveCount(0);
+          await p.locator('erp-workspace-hub .hub-card').click();
           await expect(p).toHaveURL(origin + '/apps/hr/basic-data');
           await expect(p.locator('main')).toContainText(
             text(language, 'modules.noAvailableFeatures'),
@@ -166,7 +167,7 @@ try {
           );
           await p.locator('erp-page-header erp-back-button button').click();
           await expect(p).toHaveURL(origin + '/apps/hr');
-          await p.locator('erp-launcher-grid erp-back-button button').click();
+          await p.locator('erp-workspace-hub erp-back-button button').click();
           await expect(p).toHaveURL(origin + '/apps');
           await p.goto(origin + '/apps/hr/denied-area');
           await expect(

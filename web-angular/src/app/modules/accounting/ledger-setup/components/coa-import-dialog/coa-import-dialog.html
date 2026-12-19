@@ -1,14 +1,15 @@
 <erp-dialog-panel
   [open]="open()"
   [title]="copy().importDialog.title"
+  [description]="copy().importDialog.subtitle"
   [closeLabel]="'actions.close' | uiText"
-  [showFooter]="false"
+  [showFooter]="true"
+  size="wide"
   [pending]="pending()"
   (closeRequested)="close()"
 >
   @if (open()) {
     <div class="import-dialog">
-      <p class="subtitle">{{ copy().importDialog.subtitle }}</p>
       @if (error() || parseError()) {
         <p class="error" role="alert">{{ error() || parseError() }}</p>
       }
@@ -16,11 +17,12 @@
       <div class="controls">
         <erp-button
           variant="outlined"
-          icon="download"
           [label]="copy().importDialog.downloadTemplate"
           [disabled]="pending()"
           (activated)="downloadTemplate()"
-        />
+        >
+          <erp-icon buttonIcon name="download" />
+        </erp-button>
         <erp-file-field
           [label]="copy().importDialog.selectFile"
           [chooseLabel]="copy().importDialog.selectFile"
@@ -47,22 +49,23 @@
           />
         </div>
       }
-
-      <div class="actions">
-        <erp-button
-          variant="outlined"
-          [label]="'actions.cancel' | uiText"
-          [disabled]="pending()"
-          (activated)="close()"
-        />
-        <erp-button
-          variant="contained"
-          icon="upload"
-          [label]="copy().importDialog.importAction"
-          [disabled]="pending() || rows().length === 0"
-          (activated)="importRows()"
-        />
-      </div>
     </div>
   }
+
+  <ng-container dialogActions>
+    <erp-button
+      variant="outlined"
+      [label]="'actions.cancel' | uiText"
+      [disabled]="pending()"
+      (activated)="close()"
+    />
+    <erp-button
+      variant="contained"
+      [label]="copy().importDialog.importAction"
+      [disabled]="pending() || rows().length === 0"
+      (activated)="importRows()"
+    >
+      <erp-icon buttonIcon name="upload" />
+    </erp-button>
+  </ng-container>
 </erp-dialog-panel>

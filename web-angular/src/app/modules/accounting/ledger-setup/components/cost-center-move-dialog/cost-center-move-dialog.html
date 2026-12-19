@@ -1,0 +1,42 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open() && item(); as current) {
+    <div class="move-body">
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <p class="summary">
+        <strong dir="ltr">{{ current.code }}</strong> — {{ current.nameEn }} / {{ current.nameAr }}
+      </p>
+      <erp-option-select
+        [label]="
+          'organizationalStructure.costCenterTree.newParentCostCenter' | uiText: 'hr-org-structure'
+        "
+        [options]="parentOptions()"
+        [value]="targetParentId()"
+        [disabled]="pending()"
+        (valueChange)="targetParentId.set($event)"
+      />
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="'organizationalStructure.costCenterTree.move' | uiText: 'hr-org-structure'"
+          [disabled]="pending()"
+          (activated)="submit()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

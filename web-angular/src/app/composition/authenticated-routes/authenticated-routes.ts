@@ -1,6 +1,10 @@
 import { ModuleContextControl } from '../../platform/modules/controls.public-api';
 import { groupAdministrationNavigation } from './administration-navigation';
 import {
+  accountingNavigationEntries,
+  resolveAccountingNavigationPath,
+} from './accounting-navigation';
+import {
   languageTranslationGuard,
   translationAllowed,
 } from '../../platform/language-translation/policy.public-api';
@@ -147,6 +151,8 @@ import {
       ): ShellNavigationContribution => {
         void locale.loadNamespace('reporting');
         void locale.loadNamespace('platform-advanced-tools');
+        void locale.loadNamespace('accounting');
+        void locale.loadNamespace('hr-org-structure');
         const currentPath = toSignal(
           router.events.pipe(
             filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -367,8 +373,18 @@ import {
                   },
                 ]
               : []),
+            ...accountingNavigationEntries(
+              auth.readIdentity(),
+              (key, namespace) => locale.translate(key, namespace),
+              currentPath(),
+            ),
           ]),
           activate: (id) => {
+            const accountingTarget = resolveAccountingNavigationPath(id, auth.readIdentity());
+            if (accountingTarget) {
+              void router.navigateByUrl(accountingTarget);
+              return true;
+            }
             if (id === 'company-file-manager' && fileManagerAllowed(auth.readIdentity())) {
               void router.navigateByUrl('/files');
               return true;
@@ -777,7 +793,7 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'finance/ledger-setup',
       canActivate: [ledgerSetupHubGuard],
-      data: { workspaceLayout: 'fill' },
+      data: { workspaceLayout: 'fill', workspaceDensity: 'compact' },
       loadComponent: () =>
         import('../../modules/accounting/ledger-setup/public-api').then(
           (module) => module.LedgerSetupHubPage,
@@ -786,7 +802,8 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'finance/ledger-setup/company-settings',
       canActivate: [accountingSettingsGuard],
-      data: { workspaceLayout: 'fill' },
+      canDeactivate: [unsavedNavigationGuard],
+      data: { workspaceLayout: 'fill', workspaceDensity: 'compact' },
       loadComponent: () =>
         import('../../modules/accounting/ledger-setup/public-api').then(
           (module) => module.CompanySettingsPage,
@@ -795,7 +812,7 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'finance/ledger-setup/accounts',
       canActivate: [accountsGuard],
-      data: { workspaceLayout: 'fill' },
+      data: { workspaceLayout: 'fill', workspaceDensity: 'compact' },
       loadComponent: () =>
         import('../../modules/accounting/ledger-setup/public-api').then(
           (module) => module.AccountsPage,
@@ -804,7 +821,7 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'finance/ledger-setup/fiscal-years',
       canActivate: [fiscalYearsGuard],
-      data: { workspaceLayout: 'fill' },
+      data: { workspaceLayout: 'fill', workspaceDensity: 'compact' },
       loadComponent: () =>
         import('../../modules/accounting/ledger-setup/public-api').then(
           (module) => module.FiscalYearsPage,
@@ -813,7 +830,7 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'finance/ledger-setup/cost-centers',
       canActivate: [costCentersGuard],
-      data: { workspaceLayout: 'fill' },
+      data: { workspaceLayout: 'fill', workspaceDensity: 'compact' },
       loadComponent: () =>
         import('../../modules/accounting/ledger-setup/public-api').then(
           (module) => module.CostCentersPage,

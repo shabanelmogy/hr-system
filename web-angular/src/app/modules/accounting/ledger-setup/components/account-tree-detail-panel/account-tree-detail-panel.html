@@ -1,0 +1,258 @@
+<div class="detail-panel" data-testid="account-detail-panel">
+  <header class="panel-header">
+    <div class="identity">
+      <span class="icon-box" aria-hidden="true">
+        <erp-icon [name]="node().item.allowPosting ? 'wallet' : 'folderOpen'" />
+      </span>
+      <div class="identity-text">
+        <div class="title-row">
+          <h3>{{ primaryName() }}</h3>
+          <erp-status-badge
+            [label]="
+              (isDeleted() ? 'ledgerSetup.status.archived' : 'ledgerSetup.status.active')
+                | uiText: 'accounting'
+            "
+            [accent]="isDeleted() ? 'var(--destructive)' : 'var(--success)'"
+            appearance="soft"
+            [pill]="true"
+          />
+        </div>
+        <div class="meta-row">
+          <span class="code-text" dir="ltr">{{ node().item.code }}</span>
+          @if (secondaryName() && secondaryName() !== primaryName()) {
+            <span class="secondary-name">{{ secondaryName() }}</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <erp-button
+      appearance="icon"
+      variant="text"
+      severity="secondary"
+      [label]="'actions.close' | uiText"
+      [accessibleLabel]="'actions.close' | uiText"
+      (activated)="closed.emit()"
+    >
+      <erp-icon buttonIcon name="close" />
+    </erp-button>
+  </header>
+
+  @if (loading() && !detail()) {
+    <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+  } @else if (error()) {
+    <erp-feedback-state
+      kind="error"
+      [title]="error()"
+      [actionLabel]="'actions.retry' | uiText"
+      (action)="retry.emit()"
+    />
+  } @else {
+    @if (canCreate() || canEdit() || canArchive() || canRestore()) {
+      <div class="action-bar">
+        @if (canEdit() && !isDeleted()) {
+          <erp-button
+            variant="contained"
+            [label]="'actions.edit' | uiText"
+            (activated)="edit.emit(node().item.id)"
+          >
+            <erp-icon buttonIcon name="edit" />
+          </erp-button>
+        }
+        @if (canCreate() && !node().item.allowPosting && !isDeleted()) {
+          <erp-button
+            variant="outlined"
+            [label]="'ledgerSetup.accounts.actions.addChild' | uiText: 'accounting'"
+            (activated)="addChild.emit(node().item.id)"
+          >
+            <erp-icon buttonIcon name="add" />
+          </erp-button>
+        }
+        @if (canArchive() && !isDeleted() && children().length === 0) {
+          <erp-button
+            variant="outlined"
+            severity="warn"
+            [label]="'actions.archive' | uiText"
+            (activated)="archive.emit(node().item.id)"
+          >
+            <erp-icon buttonIcon name="archive" />
+          </erp-button>
+        }
+        @if (canRestore() && isDeleted()) {
+          <erp-button
+            variant="outlined"
+            severity="success"
+            [label]="'actions.restore' | uiText"
+            (activated)="restore.emit(node().item.id)"
+          >
+            <erp-icon buttonIcon name="restore" />
+          </erp-button>
+        }
+      </div>
+    }
+
+    <section class="panel-section">
+      <h4>
+        {{ 'organizationalStructure.costCenterTree.hierarchyTrail' | uiText: 'hr-org-structure' }}
+      </h4>
+      <div class="trail-box">
+        <span
+          class="trail-chip"
+          role="button"
+          tabindex="0"
+          (click)="selectRoot.emit()"
+          (keydown.enter)="selectRoot.emit()"
+          (keydown.space)="$event.preventDefault(); selectRoot.emit()"
+        >
+          {{ 'ledgerSetup.accounts.tree.rootTitle' | uiText: 'accounting' }}
+        </span>
+        @for (crumb of trail(); track crumb.id) {
+          <erp-icon class="trail-chevron" [class.rtl-mirror]="isRtl()" name="chevron" />
+          <span
+            class="trail-chip"
+            role="button"
+            tabindex="0"
+            [class.active]="crumb.id === node().id"
+            [attr.title]="crumb.code + ' — ' + localizedName(crumb.item)"
+            (click)="selectNode.emit(crumb.item)"
+            (keydown.enter)="selectNode.emit(crumb.item)"
+            (keydown.space)="$event.preventDefault(); selectNode.emit(crumb.item)"
+          >
+            {{ crumb.code }} — {{ localizedName(crumb.item) }}
+          </span>
+        }
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h4>
+        {{
+          'organizationalStructure.costCenterTree.hierarchyAndRelationships'
+            | uiText: 'hr-org-structure'
+        }}
+      </h4>
+      <div class="info-card">
+        <div class="info-row">
+          <span class="info-label">{{ copy().accounts.accountType }}</span>
+          <erp-status-badge
+            [label]="copy().accountTypes[node().item.accountType]"
+            [accent]="typeAccent()"
+            appearance="soft"
+          />
+        </div>
+        <div class="info-row">
+          <span class="info-label">{{
+            'ledgerSetup.fields.allowPosting' | uiText: 'accounting'
+          }}</span>
+          <erp-status-badge
+            [label]="
+              (node().item.allowPosting
+                ? 'ledgerSetup.accounts.detail.posting'
+                : 'ledgerSetup.accounts.detail.summary'
+              ) | uiText: 'accounting'
+            "
+            [accent]="node().item.allowPosting ? 'var(--success)' : 'var(--muted-foreground)'"
+            appearance="outline"
+          />
+        </div>
+        <div class="info-row">
+          <span class="info-label">
+            <erp-icon class="inline-icon" name="layers" />
+            {{ 'organizationalStructure.costCenterTree.depthLevel' | uiText: 'hr-org-structure' }}
+          </span>
+          <erp-status-badge
+            [label]="
+              (depth() === 1
+                ? 'organizationalStructure.costCenterTree.rootDepthLabel'
+                : 'organizationalStructure.costCenterTree.depthLabel'
+              ) | uiText: 'hr-org-structure' : { depth: depth() }
+            "
+            [accent]="depth() === 1 ? 'var(--primary)' : 'var(--muted-foreground)'"
+            appearance="soft"
+          />
+        </div>
+        <div class="info-row">
+          <span class="info-label">
+            {{ 'ledgerSetup.fields.manualPostingPolicy' | uiText: 'accounting' }}
+          </span>
+          <strong class="info-value">{{ manualPostingKey() | uiText: 'accounting' }}</strong>
+        </div>
+        <div class="info-row">
+          <span class="info-label">
+            {{ 'ledgerSetup.fields.currencyPolicy' | uiText: 'accounting' }}
+          </span>
+          <strong class="info-value">{{ currencyPolicyKey() | uiText: 'accounting' }}</strong>
+        </div>
+        @if (specificCurrencyLabel(); as currencyLabel) {
+          <div class="info-row">
+            <span class="info-label">
+              {{ 'ledgerSetup.fields.specificCurrencyId' | uiText: 'accounting' }}
+            </span>
+            <strong class="info-value">{{ currencyLabel }}</strong>
+          </div>
+        }
+        <div class="info-row">
+          <span class="info-label">
+            {{ 'ledgerSetup.fields.parentAccountId' | uiText: 'accounting' }}
+          </span>
+          @if (parent(); as parentNode) {
+            <span
+              class="parent-link"
+              role="button"
+              tabindex="0"
+              [attr.title]="parentNode.code + ' — ' + localizedName(parentNode.item)"
+              (click)="selectNode.emit(parentNode.item)"
+              (keydown.enter)="selectNode.emit(parentNode.item)"
+              (keydown.space)="$event.preventDefault(); selectNode.emit(parentNode.item)"
+            >
+              {{ parentNode.code }} — {{ localizedName(parentNode.item) }}
+            </span>
+          } @else {
+            <strong class="info-value primary-text">
+              {{ 'ledgerSetup.accounts.tree.rootTitle' | uiText: 'accounting' }}
+            </strong>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (!node().item.allowPosting || children().length > 0) {
+      <section class="panel-section">
+        <div class="section-heading">
+          <h4>{{ copy().accounts.subAccounts }}</h4>
+          <erp-status-badge
+            [label]="'' + children().length"
+            accent="var(--primary)"
+            appearance="outline"
+            [pill]="true"
+          />
+        </div>
+
+        @if (children().length === 0) {
+          <p class="empty-note">
+            {{ 'organizationalStructure.costCenterTree.noSubCenters' | uiText: 'hr-org-structure' }}
+          </p>
+        } @else {
+          <div class="children-list">
+            @for (child of children(); track child.id) {
+              <div
+                class="child-card"
+                role="button"
+                tabindex="0"
+                (click)="selectNode.emit(child.item)"
+                (keydown.enter)="selectNode.emit(child.item)"
+                (keydown.space)="$event.preventDefault(); selectNode.emit(child.item)"
+              >
+                <div class="child-text">
+                  <strong>{{ localizedName(child.item) }}</strong>
+                  <span class="code-text" dir="ltr">{{ child.code }}</span>
+                </div>
+                <erp-icon class="child-chevron" [class.rtl-mirror]="isRtl()" name="chevron" />
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

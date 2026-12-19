@@ -145,6 +145,7 @@ online docs include newer additions.
 - [Angular custom controls](https://angular.dev/guide/forms/signals/custom-controls).
 - [Angular cross-field logic](https://angular.dev/guide/forms/signals/cross-field-logic).
 - [Angular schemas](https://angular.dev/guide/forms/signals/schemas).
+- [Settings & Routed Form Pages](ANGULAR_SETTINGS_AND_FORM_PAGES.md) (routed settings layout, `ReferenceField`, sticky footer, and live summary sidebar).
 
 PrimeNG MCP metadata/examples were consulted for InputText, Select, DatePicker,
 Checkbox and ToggleSwitch. Final DatePicker usage validation accepted its generated

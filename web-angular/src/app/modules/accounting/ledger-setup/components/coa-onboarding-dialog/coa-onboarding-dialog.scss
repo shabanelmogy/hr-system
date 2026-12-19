@@ -1,15 +1,16 @@
 .onboarding {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  min-width: min(34rem, 86vw);
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
-.subtitle,
 .hint {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .options {
@@ -22,11 +23,4 @@
   margin: 0;
   color: var(--destructive);
   font-size: 0.875rem;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.5rem;
 }

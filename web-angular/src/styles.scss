@@ -23,6 +23,12 @@ body {
   font-size: 1rem;
   line-height: 1.5;
 }
+// Shared heading & tab title policy: capitalize the first letter of each word
+// across page/card/dialog/section headings and tab labels (preserves uppercase
+// acronyms like API/HR/GL/FX and leaves unicameral scripts like Arabic unchanged).
+:where(h1, h2, h3, h4, [role='tab'], .p-dialog-title) {
+  text-transform: capitalize;
+}
 *,
 *::before,
 *::after {

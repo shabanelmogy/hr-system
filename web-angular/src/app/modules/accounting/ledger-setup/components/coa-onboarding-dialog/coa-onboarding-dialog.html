@@ -1,14 +1,14 @@
 <erp-dialog-panel
   [open]="open()"
   [title]="copy().onboarding.title"
+  [description]="copy().onboarding.subtitle"
   [closeLabel]="'actions.close' | uiText"
-  [showFooter]="false"
+  [showFooter]="true"
   [pending]="pending()"
   (closeRequested)="closed.emit()"
 >
   @if (open()) {
     <div class="onboarding">
-      <p class="subtitle">{{ copy().onboarding.subtitle }}</p>
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       }
@@ -39,21 +39,21 @@
           (valueChange)="seedDefaultMappings.set($event)"
         />
       </div>
-
-      <div class="actions">
-        <erp-button
-          variant="outlined"
-          [label]="'actions.cancel' | uiText"
-          [disabled]="pending()"
-          (activated)="closed.emit()"
-        />
-        <erp-button
-          variant="contained"
-          [label]="copy().onboarding.apply"
-          [disabled]="pending()"
-          (activated)="apply()"
-        />
-      </div>
     </div>
   }
+
+  <ng-container dialogActions>
+    <erp-button
+      variant="outlined"
+      [label]="'actions.cancel' | uiText"
+      [disabled]="pending()"
+      (activated)="closed.emit()"
+    />
+    <erp-button
+      variant="contained"
+      [label]="copy().onboarding.apply"
+      [disabled]="pending()"
+      (activated)="apply()"
+    />
+  </ng-container>
 </erp-dialog-panel>

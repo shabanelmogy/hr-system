@@ -13,7 +13,10 @@ viewport or available toolbar is at most1199px. See the current
 
 | Document | Use it for |
 | --- | --- |
-| [architecture/ANGULAR_COLLECTION_VIEWS.md](architecture/ANGULAR_COLLECTION_VIEWS.md) | Current Grid/Cards/Chart/Report/Import design contract, intentional differences and open findings |
+| [architecture/ANGULAR_COLLECTION_VIEWS.md](architecture/ANGULAR_COLLECTION_VIEWS.md) | Current Grid/Cards/Chart/Report/Import/Tree design contract, intentional differences and open findings |
+| [architecture/ANGULAR_SPLIT_TREE_VIEW.md](architecture/ANGULAR_SPLIT_TREE_VIEW.md) | Mandatory Master-Detail TreeView (`SplitTreeView`) contract, anatomy, API and reference consumers |
+| [architecture/ANGULAR_SETTINGS_AND_FORM_PAGES.md](architecture/ANGULAR_SETTINGS_AND_FORM_PAGES.md) | Mandatory routed settings & full-page form workspace contract (two-column layout, Signal Forms, sticky footer, live summary) |
+| [architecture/ANGULAR_WORKSPACE_HUBS.md](architecture/ANGULAR_WORKSPACE_HUBS.md) | Mandatory `WorkspaceHub` contract distinguishing operational module/submodule hubs from the top-level `/apps` `LauncherGrid` |
 | [ANGULAR_ENVIRONMENT.md](ANGULAR_ENVIRONMENT.md) | Angular `.env` API selection: local or hosted test API |
 | [architecture/ANGULAR_CODE_STYLE.md](architecture/ANGULAR_CODE_STYLE.md) | Mandatory Angular Clean Code, external HTML/SCSS, formatting and checks |
 | [ANGULAR_AGENT_SKILLS.md](ANGULAR_AGENT_SKILLS.md) | Official Angular developer skill: usage, ERP integration, pinned source and updates |
@@ -34,6 +37,9 @@ Feature-specific books live with their module: `../../modules/<module>/features/
 ## Angular implementation references
 
 - [Shared components](architecture/ANGULAR_SHARED_COMPONENTS.md).
+- [Master-Detail TreeView (`SplitTreeView`)](architecture/ANGULAR_SPLIT_TREE_VIEW.md).
+- [Settings & Routed Form Pages](architecture/ANGULAR_SETTINGS_AND_FORM_PAGES.md).
+- [Workspace Hubs (`WorkspaceHub`)](architecture/ANGULAR_WORKSPACE_HUBS.md).
 - [Signal Forms and lightweight form utilities](architecture/ANGULAR_SIGNAL_FORMS.md).
 - [Component composition and extraction rules](architecture/ANGULAR_COMPONENT_COMPOSITION.md).
 - [Current component decomposition and verification — 2026-11-05](architecture/ANGULAR_COMPONENT_DECOMPOSITION_2026-11-05.md).

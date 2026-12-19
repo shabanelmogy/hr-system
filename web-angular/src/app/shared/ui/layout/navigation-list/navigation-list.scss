@@ -25,6 +25,8 @@ erp-button {
   --action-quiet-background: transparent;
   --action-border-width: 0px;
   --action-padding-x: 12px;
+  --action-text-transform: capitalize;
+  text-transform: capitalize;
   color: var(--foreground);
 }
 .navigation-children {

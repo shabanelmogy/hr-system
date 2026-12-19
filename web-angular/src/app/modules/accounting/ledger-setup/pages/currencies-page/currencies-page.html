@@ -2,25 +2,28 @@
   <erp-page-header
     variant="collection"
     [title]="text('title')"
+    [backLabel]="'actions.back' | uiText"
     [views]="views()"
     [view]="view()"
     [total]="source().result?.total ?? 0"
+    [filterVisible]="toolbar()"
     [primaryAction]="
       canCreate() && source().kind === 'ready' ? { label: text('actions.add'), icon: 'add' } : null
     "
+    (backRequested)="back()"
     (primaryActivated)="openAdd()"
     (viewChange)="chooseView($event)"
+    (filterToggle)="toolbar.set(!toolbar())"
     (refresh)="read.refresh()"
   />
-  <div class="toolbar-row">
-    <erp-ledger-setup-nav active="currencies" />
+  <ng-template #criteria>
     <erp-option-select
       [label]="text('filters.recordStatus')"
       [options]="recordOptions()"
       [value]="recordStatus()"
       (valueChange)="recordStatus.set($event); pageNumber.set(1)"
     />
-  </div>
+  </ng-template>
   @let search = { value: searchValue(), placeholder: text('search.placeholder'), maxLength: 200 };
   <div class="workspace" data-testid="currencies">
     @if (view() === 'grid') {
@@ -33,13 +36,16 @@
         [label]="text('title')"
         [pageSizes]="pageSizes"
         [search]="search"
+        [toolbarVisible]="toolbar()"
         [contextActions]="actions"
         [stickyActions]="true"
         (rowAction)="act($event.row, $event.action)"
         (searchChange)="changeSearch($event)"
         (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
         (retry)="read.refresh()"
-      />
+      >
+        <div toolbarFilters><ng-container [ngTemplateOutlet]="criteria" /></div>
+      </erp-data-table>
     } @else {
       <erp-card-list
         appearance="entity"
@@ -50,10 +56,12 @@
         [label]="text('title')"
         [pageSizes]="pageSizes"
         [search]="search"
+        [toolbarVisible]="toolbar()"
         (searchChange)="changeSearch($event)"
         (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
         (retry)="read.refresh()"
       >
+        <div toolbarFilters><ng-container [ngTemplateOutlet]="criteria" /></div>
         <ng-template [erpCollectionCardHeader]="source()" let-row>
           <strong>{{ row.currencyCode }}</strong>
         </ng-template>

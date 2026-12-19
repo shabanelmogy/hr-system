@@ -1,12 +1,40 @@
-<main class="page" data-testid="company-settings-page">
+<div class="settings-workspace" data-testid="company-settings-page">
   <erp-page-header
+    appearance="card"
     [title]="title()"
     [subtitle]="copy().companySettings.subtitle"
-    (refresh)="loadAll()"
-  />
-  <div class="toolbar-row">
-    <erp-ledger-setup-nav active="company-settings" />
-  </div>
+    [backLabel]="'actions.back' | uiText"
+    [backDisabled]="saving()"
+    [refreshable]="false"
+    [filterable]="false"
+    (backRequested)="back()"
+  >
+    @if (canView() && !loading() && !loadError()) {
+      <erp-status-badge
+        [label]="
+          unconfigured()
+            ? copy().companySettings.statusUnconfigured
+            : copy().companySettings.statusConfigured
+        "
+        [accent]="unconfigured() ? 'var(--warning)' : 'var(--success)'"
+        [pill]="true"
+      />
+      <erp-popover-panel class="compact-summary" [label]="copy().companySettings.summaryTitle">
+        <erp-icon popoverTrigger name="settings" />
+        <ng-container [ngTemplateOutlet]="summaryBody" />
+      </erp-popover-panel>
+    }
+    @if (canView()) {
+      <erp-button
+        appearance="icon"
+        [label]="'actions.refresh' | uiText"
+        [disabled]="loading() || saving()"
+        (activated)="loadAll()"
+      >
+        <erp-icon buttonIcon name="refresh" />
+      </erp-button>
+    }
+  </erp-page-header>
 
   @if (!canView()) {
     <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
@@ -20,110 +48,295 @@
       (action)="loadAll()"
     />
   } @else {
-    <div class="settings-grid">
-      @if (unconfigured()) {
-        <p class="notice" role="status">{{ copy().companySettings.unconfiguredHint }}</p>
-      }
-      @if (saveError()) {
-        <p class="error" role="alert">{{ saveError() }}</p>
-      }
+    <div class="editor-layout">
+      <erp-surface-card
+        class="editor-card"
+        [title]="title()"
+        [headerVisible]="false"
+        [fill]="true"
+        [compact]="true"
+      >
+        <erp-form
+          appearance="page"
+          [fillContent]="true"
+          [contentScroll]="false"
+          [hideHeader]="true"
+          [form]="form"
+          [title]="title()"
+          [submitLabel]="'actions.save' | uiText"
+          [showSubmit]="canEdit()"
+          [pending]="saving()"
+          [readOnly]="!canEdit() || saving()"
+          [feedback]="saveError()"
+          (sectionFocusRequested)="chooseTab($event)"
+        >
+          @if (unconfigured()) {
+            <div class="notice-banner" role="status">
+              <erp-icon name="warning" />
+              <span>{{ copy().companySettings.unconfiguredHint }}</span>
+            </div>
+          }
 
-      <erp-surface-card class="section-card" [title]="copy().companySettings.coreSection">
-        <div class="pair">
-          <erp-option-select
-            [label]="'ledgerSetup.fields.functionalCurrencyId' | uiText: 'accounting'"
-            labelPlacement="above"
-            [options]="currencyOptions()"
-            [value]="functionalCurrencyId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="functionalCurrencyId.set($event)"
+          <erp-content-tabs
+            [tabs]="tabs()"
+            [selected]="selectedTab()"
+            [keepAlive]="true"
+            [fill]="true"
+            contentPadding="compact"
+            [content]="tabContent"
+            (selectedChange)="chooseTab($event)"
           />
-          <erp-option-select
-            [label]="'ledgerSetup.fields.primaryBookId' | uiText: 'accounting'"
-            labelPlacement="above"
-            [options]="bookOptions()"
-            [value]="primaryBookId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="primaryBookId.set($event)"
-          />
-        </div>
+
+          <ng-template #tabContent let-tab>
+            <erp-scroll-viewport [label]="tabLabel(tab)">
+              @switch (tab) {
+                @case ('core') {
+                  <section class="settings-section" formSection="core">
+                    <div class="section-head">
+                      <span class="section-icon" aria-hidden="true"><erp-icon name="paid" /></span>
+                      <div class="section-title">
+                        <h3>{{ copy().companySettings.coreSection }}</h3>
+                        <p>{{ copy().companySettings.coreSectionHint }}</p>
+                      </div>
+                    </div>
+                    <div class="field-pair">
+                      <erp-reference-field
+                        [formField]="form.functionalCurrencyId"
+                        [label]="'ledgerSetup.fields.functionalCurrencyId' | uiText: 'accounting'"
+                        [placeholder]="copy().companySettings.selectCurrencyPlaceholder"
+                        [source]="currencySource()"
+                        [selection]="currencySelection()"
+                        [searchText]="currencySearch()"
+                        [clearable]="false"
+                        [messages]="messages()"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="currencySearch.set($event)"
+                      />
+                      <erp-reference-field
+                        [formField]="form.primaryBookId"
+                        [label]="'ledgerSetup.fields.primaryBookId' | uiText: 'accounting'"
+                        [placeholder]="copy().companySettings.selectBookPlaceholder"
+                        [source]="bookSource()"
+                        [selection]="bookSelection()"
+                        [searchText]="bookSearch()"
+                        [clearable]="false"
+                        [messages]="messages()"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="bookSearch.set($event)"
+                      />
+                    </div>
+                  </section>
+                }
+                @case ('accounts') {
+                  <section class="settings-section" formSection="accounts">
+                    <div class="section-head">
+                      <span class="section-icon" aria-hidden="true">
+                        <erp-icon name="dataset" />
+                      </span>
+                      <div class="section-title">
+                        <h3>{{ copy().companySettings.defaultsSection }}</h3>
+                        <p>{{ copy().companySettings.defaultsSectionHint }}</p>
+                      </div>
+                    </div>
+                    <div class="field-pair">
+                      <erp-reference-field
+                        [formField]="form.fxGainAccountId"
+                        [label]="copy().companySettings.fxGainAccount"
+                        [placeholder]="copy().companySettings.noneSelected"
+                        [source]="accountSource('fxGainAccountId')"
+                        [selection]="accountSelection('fxGainAccountId')"
+                        [searchText]="accountSearchText('fxGainAccountId')"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="setAccountSearch('fxGainAccountId', $event)"
+                      />
+                      <erp-reference-field
+                        [formField]="form.fxLossAccountId"
+                        [label]="copy().companySettings.fxLossAccount"
+                        [placeholder]="copy().companySettings.noneSelected"
+                        [source]="accountSource('fxLossAccountId')"
+                        [selection]="accountSelection('fxLossAccountId')"
+                        [searchText]="accountSearchText('fxLossAccountId')"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="setAccountSearch('fxLossAccountId', $event)"
+                      />
+                      <erp-reference-field
+                        [formField]="form.unrealizedFxGainAccountId"
+                        [label]="copy().companySettings.unrealizedFxGainAccount"
+                        [placeholder]="copy().companySettings.noneSelected"
+                        [source]="accountSource('unrealizedFxGainAccountId')"
+                        [selection]="accountSelection('unrealizedFxGainAccountId')"
+                        [searchText]="accountSearchText('unrealizedFxGainAccountId')"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="setAccountSearch('unrealizedFxGainAccountId', $event)"
+                      />
+                      <erp-reference-field
+                        [formField]="form.unrealizedFxLossAccountId"
+                        [label]="copy().companySettings.unrealizedFxLossAccount"
+                        [placeholder]="copy().companySettings.noneSelected"
+                        [source]="accountSource('unrealizedFxLossAccountId')"
+                        [selection]="accountSelection('unrealizedFxLossAccountId')"
+                        [searchText]="accountSearchText('unrealizedFxLossAccountId')"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="setAccountSearch('unrealizedFxLossAccountId', $event)"
+                      />
+                      <erp-reference-field
+                        [formField]="form.retainedEarningsAccountId"
+                        [label]="copy().companySettings.retainedEarningsAccount"
+                        [placeholder]="copy().companySettings.noneSelected"
+                        [source]="accountSource('retainedEarningsAccountId')"
+                        [selection]="accountSelection('retainedEarningsAccountId')"
+                        [searchText]="accountSearchText('retainedEarningsAccountId')"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="setAccountSearch('retainedEarningsAccountId', $event)"
+                      />
+                      <erp-reference-field
+                        [formField]="form.roundingAccountId"
+                        [label]="copy().companySettings.roundingAccount"
+                        [placeholder]="copy().companySettings.noneSelected"
+                        [source]="accountSource('roundingAccountId')"
+                        [selection]="accountSelection('roundingAccountId')"
+                        [searchText]="accountSearchText('roundingAccountId')"
+                        [readOnly]="!canEdit() || saving()"
+                        (searchChange)="setAccountSearch('roundingAccountId', $event)"
+                      />
+                    </div>
+                    <div class="scope-note" role="note">
+                      <erp-icon name="layers" />
+                      <span>{{ copy().companySettings.linkAccountsNote }}</span>
+                    </div>
+                  </section>
+                }
+                @case ('governance') {
+                  <section class="settings-section" formSection="governance">
+                    <div class="section-head">
+                      <span class="section-icon" aria-hidden="true"><erp-icon name="lock" /></span>
+                      <div class="section-title">
+                        <h3>{{ copy().companySettings.governanceSection }}</h3>
+                        <p>{{ copy().companySettings.governanceSectionHint }}</p>
+                      </div>
+                    </div>
+                    <div class="governance-card">
+                      <div class="governance-row">
+                        <erp-boolean-field
+                          kind="switch"
+                          density="compact"
+                          [formField]="form.strictImmutableMode"
+                          [label]="copy().companySettings.strictImmutableMode"
+                          [readOnly]="!canEdit() || saving()"
+                        />
+                        <erp-status-badge
+                          [label]="
+                            draft().strictImmutableMode
+                              ? copy().companySettings.policyStrict
+                              : copy().companySettings.policyStandard
+                          "
+                          [accent]="
+                            draft().strictImmutableMode ? 'var(--primary)' : 'var(--success)'
+                          "
+                          [pill]="true"
+                        />
+                      </div>
+                      <p class="governance-hint">
+                        {{ copy().companySettings.strictImmutableModeHint }}
+                      </p>
+                    </div>
+                  </section>
+                }
+              }
+            </erp-scroll-viewport>
+          </ng-template>
+
+          @if (form().dirty()) {
+            <erp-status-badge
+              formTools
+              [label]="copy().companySettings.unsavedChanges"
+              accent="var(--warning)"
+              [pill]="true"
+            />
+          }
+          @if (canEdit()) {
+            <erp-button
+              formActions
+              variant="outlined"
+              [label]="copy().companySettings.resetChanges"
+              [disabled]="!form().dirty() || saving()"
+              (activated)="resetDraft()"
+            >
+              <erp-icon buttonIcon name="reset" />
+            </erp-button>
+          }
+          <erp-icon formSubmitIcon name="save" />
+        </erp-form>
       </erp-surface-card>
 
-      <erp-surface-card class="section-card" [title]="copy().companySettings.defaultsSection">
-        <div class="pair">
-          <erp-option-select
-            [label]="copy().companySettings.fxGainAccount"
-            labelPlacement="above"
-            [options]="accountOptions()"
-            [value]="fxGainAccountId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="fxGainAccountId.set($event)"
-          />
-          <erp-option-select
-            [label]="copy().companySettings.fxLossAccount"
-            labelPlacement="above"
-            [options]="accountOptions()"
-            [value]="fxLossAccountId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="fxLossAccountId.set($event)"
-          />
-          <erp-option-select
-            [label]="copy().companySettings.unrealizedFxGainAccount"
-            labelPlacement="above"
-            [options]="accountOptions()"
-            [value]="unrealizedFxGainAccountId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="unrealizedFxGainAccountId.set($event)"
-          />
-          <erp-option-select
-            [label]="copy().companySettings.unrealizedFxLossAccount"
-            labelPlacement="above"
-            [options]="accountOptions()"
-            [value]="unrealizedFxLossAccountId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="unrealizedFxLossAccountId.set($event)"
-          />
-          <erp-option-select
-            [label]="copy().companySettings.retainedEarningsAccount"
-            labelPlacement="above"
-            [options]="accountOptions()"
-            [value]="retainedEarningsAccountId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="retainedEarningsAccountId.set($event)"
-          />
-          <erp-option-select
-            [label]="copy().companySettings.roundingAccount"
-            labelPlacement="above"
-            [options]="accountOptions()"
-            [value]="roundingAccountId()"
-            [disabled]="!canEdit() || saving()"
-            (valueChange)="roundingAccountId.set($event)"
-          />
-        </div>
-      </erp-surface-card>
-
-      <erp-surface-card class="section-card" [title]="copy().companySettings.governanceSection">
-        <erp-boolean-field
-          kind="switch"
-          [label]="copy().companySettings.strictImmutableMode"
-          [value]="strictImmutableMode()"
-          [disabled]="!canEdit() || saving()"
-          (valueChange)="strictImmutableMode.set($event)"
-        />
-        <p class="hint">{{ copy().companySettings.strictImmutableModeHint }}</p>
-      </erp-surface-card>
-
-      @if (canEdit()) {
-        <div class="save-bar">
-          <erp-button
-            variant="contained"
-            icon="save"
-            [label]="'actions.save' | uiText"
-            [disabled]="saving()"
-            (activated)="save()"
-          />
-        </div>
-      }
+      <aside [attr.aria-label]="copy().companySettings.summaryTitle">
+        <erp-surface-card
+          [title]="copy().companySettings.summaryTitle"
+          [subtitle]="copy().companySettings.summarySubtitle"
+          icon="settings"
+          [compact]="true"
+          [fill]="true"
+        >
+          <erp-scroll-viewport [label]="copy().companySettings.summaryTitle">
+            <ng-container [ngTemplateOutlet]="summaryBody" />
+          </erp-scroll-viewport>
+        </erp-surface-card>
+      </aside>
     </div>
   }
-</main>
+</div>
+
+<ng-template #summaryBody>
+  <div class="summary-content">
+    <div class="summary-badges">
+      <erp-status-badge
+        [label]="
+          unconfigured()
+            ? copy().companySettings.statusUnconfigured
+            : copy().companySettings.statusConfigured
+        "
+        [accent]="unconfigured() ? 'var(--warning)' : 'var(--success)'"
+        [pill]="true"
+      />
+      <erp-status-badge
+        appearance="outline"
+        [label]="
+          draft().strictImmutableMode
+            ? copy().companySettings.policyStrict
+            : copy().companySettings.policyStandard
+        "
+        [accent]="draft().strictImmutableMode ? 'var(--primary)' : 'var(--muted-foreground)'"
+        [pill]="true"
+      />
+    </div>
+
+    <div class="summary-metrics">
+      <erp-metric-card
+        [compact]="true"
+        [label]="copy().companySettings.metricCurrency"
+        [value]="selectedCurrencySummary()"
+        icon="paid"
+      />
+      <erp-metric-card
+        [compact]="true"
+        [label]="copy().companySettings.metricBook"
+        [value]="selectedBookSummary()"
+        icon="layers"
+      />
+      <erp-metric-card
+        [compact]="true"
+        [label]="copy().companySettings.metricLinkedAccounts"
+        [value]="linkedAccountsCount() + ' / 6'"
+        icon="dataset"
+      />
+      <erp-metric-card
+        [compact]="true"
+        [label]="copy().companySettings.metricLastUpdated"
+        [value]="lastUpdatedSummary()"
+        icon="history"
+      />
+    </div>
+
+    <p class="summary-note">{{ copy().companySettings.summaryNote }}</p>
+  </div>
+</ng-template>

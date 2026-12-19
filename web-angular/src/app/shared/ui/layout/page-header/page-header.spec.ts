@@ -44,6 +44,20 @@ describe('Shared page title and back navigation', () => {
     await fixture.whenStable();
     expect(root.querySelector('.view-badge')?.textContent).toContain('Cards');
   });
+  it('applies compact-header class with title and view badge inside title-block', async () => {
+    TestBed.configureTestingModule({ providers: [provideAppTheme()] });
+    const fixture = TestBed.createComponent(PageHeader);
+    fixture.componentRef.setInput('title', 'Chart of accounts');
+    fixture.componentRef.setInput('variant', 'collection');
+    fixture.componentRef.setInput('compact', true);
+    fixture.componentRef.setInput('views', [{ id: 'tree', label: 'Hierarchy', icon: 'tree' }]);
+    fixture.componentRef.setInput('view', 'tree');
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList.contains('compact-header')).toBe(true);
+    expect(host.querySelector('.title-block h1')?.textContent).toContain('Chart of accounts');
+    expect(host.querySelector('.title-block .view-badge')?.textContent).toContain('Hierarchy');
+  });
   it('omits a fabricated count when a cursor collection has no known total', async () => {
     TestBed.configureTestingModule({ providers: [provideAppTheme()] });
     const fixture = TestBed.createComponent(PageHeader);

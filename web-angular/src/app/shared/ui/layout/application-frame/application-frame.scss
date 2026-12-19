@@ -178,6 +178,7 @@
     font-weight: 700;
     line-height: 1.3;
     text-overflow: ellipsis;
+    text-transform: capitalize;
     white-space: nowrap;
   }
   :host(.has-page-title) .toolbar-spacer {

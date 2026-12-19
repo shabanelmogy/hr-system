@@ -1,0 +1,12 @@
+<erp-step-form
+  [steps]="steps"
+  [activeStep]="active()"
+  [commitMode]="mode()"
+  [content]="stepBody"
+  (activeStepChange)="active.set($event)"
+  (stepRequested)="requested.set($event)"
+/>
+
+<ng-template #stepBody let-step let-index="index">
+  <div [attr.data-testid]="'step-panel-' + step">Step {{ index + 1 }}: {{ step }}</div>
+</ng-template>

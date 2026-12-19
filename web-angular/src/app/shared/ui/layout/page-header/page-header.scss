@@ -108,24 +108,39 @@ p {
   font-size: 0.875rem;
   line-height: 1.4;
 }
-:host(.collection-header) header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding: 10px;
-  column-gap: 8px;
-  row-gap: 2px;
-  min-height: 70px;
-  box-sizing: border-box;
-}
 :host(.collection-header) {
   container: collection-header / inline-size;
-}
-:host(.collection-header) h1 {
-  color: var(--foreground);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.333;
-  margin-bottom: 0;
+
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px;
+    column-gap: 8px;
+    row-gap: 2px;
+    min-height: 70px;
+    box-sizing: border-box;
+  }
+  h1 {
+    color: var(--foreground);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.333;
+    margin-bottom: 0;
+  }
+  &.compact-header {
+    margin-block-end: 10px;
+    header {
+      min-height: 0;
+      padding: 6px 12px;
+      align-items: center;
+    }
+    .title-block {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+  }
 }
 .header-badges {
   display: flex;
@@ -183,7 +198,6 @@ p {
 }
 @media (min-width: 900px) {
   .header-controls {
-    gap: 8px;
     flex-shrink: 0;
   }
 }
@@ -203,16 +217,11 @@ p {
   }
   :host(.collection-header) header {
     padding: 10px;
-    column-gap: 4px;
-    row-gap: 4px;
+    gap: 4px;
     min-height: 0;
   }
   :host(.collection-header) h1 {
     font-size: 16px;
-    margin-bottom: 0;
-  }
-  :host(.collection-header) .title-block {
-    min-width: 0;
   }
   :host(.collection-header) .header-controls {
     --header-action-size: 32px;
@@ -222,9 +231,6 @@ p {
   }
   .header-actions {
     gap: 4px;
-  }
-  .view-toggles erp-button {
-    --action-min-height: 32px;
   }
 }
 
@@ -357,15 +363,8 @@ p {
   :host(.collection-header) header {
     .header-controls {
       --header-action-size: 44px;
-      --action-icon-size: 44px;
-      --action-menu-icon-size: 44px;
-      --action-min-height: 44px;
-    }
-    .primary-action {
-      --action-icon-size: 44px;
     }
     .view-toggles erp-button {
-      --action-min-height: 44px;
       --action-toggle-min-width: 44px;
     }
   }

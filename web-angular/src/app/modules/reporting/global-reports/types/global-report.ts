@@ -5,6 +5,7 @@ export const globalReportEntities = [
   'countries',
   'states',
   'districts',
+  'fiscalyears',
   'system-error-logs',
 ] as const;
 export type GlobalReportEntity = (typeof globalReportEntities)[number];
@@ -49,6 +50,7 @@ const systemErrorLogReportCriteriaSchema = z.strictObject({
 export type SystemErrorLogReportCriteria = z.infer<typeof systemErrorLogReportCriteriaSchema>;
 export const reportFiltersSchema = z.strictObject({
   systemErrorLogs: z.optional(systemErrorLogReportCriteriaSchema),
+  code: z.optional(reportFilterText),
   nameAr: reportFilterText,
   nameEn: reportFilterText,
   stateAr: z.optional(reportFilterText),
@@ -56,12 +58,14 @@ export const reportFiltersSchema = z.strictObject({
 });
 export interface ReportFilters {
   readonly systemErrorLogs?: SystemErrorLogReportCriteria;
+  readonly code?: string;
   readonly nameAr: string;
   readonly nameEn: string;
   readonly stateAr?: string;
   readonly stateEn?: string;
 }
 export interface ReportFilterForm {
+  readonly code: string;
   readonly nameAr: string;
   readonly nameEn: string;
   readonly stateAr: string;
@@ -69,13 +73,20 @@ export interface ReportFilterForm {
 }
 export const emptyReportFilters: ReportFilters = Object.freeze({ nameAr: '', nameEn: '' });
 export const emptyReportFilterForm: ReportFilterForm = Object.freeze({
+  code: '',
   nameAr: '',
   nameEn: '',
   stateAr: '',
   stateEn: '',
 });
 export function emptyReportFiltersForEntity(_entity: GlobalReportEntity): ReportFilters {
-  return _entity === 'districts' ? { ...emptyReportFilterForm } : { ...emptyReportFilters };
+  if (_entity === 'districts') {
+    return { nameAr: '', nameEn: '', stateAr: '', stateEn: '' };
+  }
+  if (_entity === 'fiscalyears') {
+    return { nameAr: '', nameEn: '', code: '' };
+  }
+  return { ...emptyReportFilters };
 }
 export function parseReportFilters(entity: GlobalReportEntity, input: unknown): ReportFilters {
   const values = reportFiltersSchema.parse(input);
@@ -84,6 +95,13 @@ export function parseReportFilters(entity: GlobalReportEntity, input: unknown): 
     if (criteria.fromUtc && criteria.toUtc && criteria.fromUtc > criteria.toUtc)
       throw new Error('Invalid report date range');
     return { nameAr: '', nameEn: '', systemErrorLogs: criteria };
+  }
+  if (entity === 'fiscalyears') {
+    return {
+      nameAr: values.nameAr,
+      nameEn: values.nameEn,
+      code: values.code ?? '',
+    };
   }
   return entity === 'districts'
     ? {
@@ -112,6 +130,9 @@ export function renderBody(report: GlobalReport, filters: unknown, language: 'en
     for (const [key, value] of Object.entries(values.systemErrorLogs ?? {})) {
       if (value !== undefined && value !== '') wire[keys[key as keyof typeof keys]] = String(value);
     }
+  }
+  if (report.entityKey === 'fiscalyears' && values.code) {
+    wire['Code'] = values.code;
   }
   if (values.nameAr !== '') wire['NameAr'] = values.nameAr;
   if (values.nameEn !== '') wire['NameEn'] = values.nameEn;
@@ -153,9 +174,12 @@ export function globalReportAllowed(
         (user.companyId ?? 0) > 0 &&
         user.permissions.includes('CrystalReports:View') &&
         user.permissions.includes(
-          { countries: 'Countries:View', states: 'States:View', districts: 'Districts:View' }[
-            entity
-          ],
+          {
+            countries: 'Countries:View',
+            states: 'States:View',
+            districts: 'Districts:View',
+            fiscalyears: 'FiscalYears:View',
+          }[entity],
         )))
   );
 }

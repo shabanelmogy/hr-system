@@ -32,7 +32,10 @@ button {
   line-height: var(--action-line-height, 1.5);
   white-space: nowrap;
   padding-block: var(--action-padding-y, var(--p-button-padding-y));
+  padding-inline: var(--action-padding-x, var(--p-button-padding-x));
+  border-radius: var(--action-radius, var(--p-button-border-radius));
   border-width: var(--action-border-width, 1px);
+  text-transform: var(--action-text-transform, inherit);
 }
 button:focus-visible {
   outline: 2px solid var(--ring);

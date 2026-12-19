@@ -102,6 +102,59 @@ row below the writing area, inside the same outline. The count aligns at logical
 start and clear at logical end, respecting RTL; neither consumes textarea width.
 Single-line tools remain inline. Clear retains the existing value/focus behavior.
 
+### Modal dialog forms (`DialogPanel`) contract — 2026-12-19
+
+`DialogPanel` (`erp-dialog-panel`) exclusively owns modal dimensions: `default` width is
+`37.5rem`, `wide` width is `76rem`, and viewport clamping is `maxWidth: calc(100vw - 2rem)` and
+`maxHeight: calc(100dvh - 2rem)`. After PrimeNG Dialog's `1.5rem` horizontal padding on each side,
+the inner content box is `34.5rem` (`552px`) on desktop and `calc(100vw - 5rem)` on mobile.
+
+- **Never set `min-width` in `rem`, `vw`, or `px`** on projected dialog content (`.editor`,
+  `.import-dialog`, etc.). Always use `inline-size: 100%; min-inline-size: 0;` so content fits
+  inside the modal without forcing a horizontal scrollbar or right-edge clipping.
+- **Two-column field pairs** must use `grid-template-columns: repeat(2, minmax(0, 1fr))` with
+  `> * { min-inline-size: 0; }` (collapsing to `minmax(0, 1fr)` below `600px`). Never use
+  `minmax(14rem, 1fr)` pairs that exceed the padded content box.
+- Pass dialog subtitles through `[description]`, enable `[showFooter]="true"` with
+  `<ng-container dialogActions>` for primary/cancel buttons so actions stay anchored cleanly in
+  the shared footer, and select `size="wide"` for dialogs hosting a preview `MyDataGrid` (such as
+  Excel import).
+- Verify both `[role="dialog"]` and `.p-dialog-content` satisfy
+  `scrollWidth <= clientWidth + 1` in EN/AR and at both `390px` and `1440px`.
+
+### Step Form / Wizard (`StepForm`) contract — 2026-12-19
+
+Multi-step modal wizards and guided workflows use the shared `StepForm` (`erp-step-form`) from
+`shared/ui/public-api`, owned at `src/app/shared/ui/navigation/step-form/`. It wraps PrimeNG
+`StepperModule` (`p-stepper`, `p-step-list`, `p-step`, `p-step-panels`, `p-step-panel`) with theme
+design tokens (`--primary`, `--surface`, `--border`, `--muted-foreground`), completed-step styling,
+RTL-safe separators, and stacked compact headers below `600px` so 3 steps fit comfortably on `390px`
+dialogs without horizontal scrolling.
+
+- Keep PrimeNG `p-stepper` `[linear]="false"` and pass `commitMode="external"` when forward jumps
+  must validate the current step first; `StepForm` emits `(stepRequested)` and restores the
+  committed step index until the owner updates `[activeStep]`, allowing Back clicks freely.
+- PrimeNG MCP metadata was unavailable in this environment; installed PrimeNG `22.2.3`
+  `primeng-stepper.mjs` / `primeng-stepper.d.ts` declarations were inspected directly and verified
+  by Angular gates, unit tests, and Playwright EN/AR checks.
+- First reviewed consumer: `FiscalYearEditor` (3-step wizard: Identity, Calendar, Periods review).
+
+### Master-Detail TreeView (`SplitTreeView`) contract — 2026-12-19
+
+Hierarchical master-data screens (Chart of Accounts, Cost Centers, Departments, Divisions, and
+similar parent/child records) must compose the shared `SplitTreeView` (`erp-split-tree-view`) from
+`shared/ui/public-api` instead of building a local tree list or split pane. It mirrors the
+`web-next` `SplitTreeView` / `HierarchicalTreeList` visual design with a unified search/action
+toolbar, root drop/overview anchor, indented guide-line rows, folder/leaf icons, monospace code
+pills, matching/selected visual states, quick actions, and a compact bounded 360px detail inspector pane
+that stacks vertically below 760px of container width. Features supply typed accessors, permissions,
+API hydration, and projected `[erpSplitTreeNodeBadges]`, `[erpSplitTreeDetail]`,
+`[erpSplitTreeEmptyDetail]`, and `[treeToolbarActions]` content. Pure helpers
+(`buildSplitTree`, `getSplitTreeTrail`, `getSplitTreeDescendantIds`) live in the same shared
+owner for reuse in cycle-safe Move/Reparent dialogs. Reviewed consumers: `AccountsPage` and
+`CostCentersPage`. Full visual anatomy, responsive, RTL, keyboard, and acceptance rules live in
+[Angular Master-Detail TreeView](ANGULAR_SPLIT_TREE_VIEW.md).
+
 ### Selection workspace contract — 2026-11-07
 
 Screens that browse a parent collection and its related records should compose the
@@ -272,6 +325,7 @@ record-feedback decisions and criteria normalizers retain their existing owners.
 | Public API | Generic responsibility | Caller responsibility |
 | --- | --- | --- |
 | ActionButton | Native button type, busy/disabled/selected state, focus, translated label, full-width | Domain callback, permission, actual operation pending |
+| SplitTreeView | Master-detail hierarchical tree, search with ancestor reveal, expand/collapse all, guide lines, keyboard tree navigation, responsive split/stack viewports, detail toggle, pure tree helpers | Domain data, typed accessors, permissions, action handlers, projected badges/detail/overview templates |
 | ActionMenuButton | Anchored PrimeNG popup menu, one named non-submit trigger, icons, keyboard/focus, unique menu IDs and current disabled guards | Translated label, unique action IDs/labels/icons, permission-filtered actions, pending and action callback |
 | TextField | Text/email/password CVA, label/help/error IDs, clear/reveal, readonly/disabled, IME and zoneless control updates | Typed control, validators and translated error messages, required label marker, autocomplete policy |
 | FormContainer | Projected header/content/footer, native noValidate, touched errors and summary links, first invalid rendered focus, pending/read-only submit guard | Typed form, feature title/action/feedback, save pending and actual authorized submit |
@@ -541,13 +595,13 @@ open for those independently scoped controls.
 
 ## Authenticated frame and PrimeNG preferences
 
-ApplicationFrame owns responsive 64/280 navigation, 64/56 header and mobile Drawer lifecycle; NavigationList owns accessible generic search/actions. Shell supplies identity, translated labels, entries and slots. Shared PopoverPanel owns opening/dismissal/focus; PalettePicker owns native radio semantics for the five public token palettes. IdentityAvatar, ContextBadge, PageHeader and SurfaceCard are reusable presentation. ActionButton supports generic aria-expanded/controls/hasPopup; TextField supports generic hidden label and placeholder. Feature pages must consume these public exports.
+ApplicationFrame owns responsive 64/280 navigation, 64/56 header and mobile Drawer lifecycle; NavigationList owns accessible generic search/actions. Global Title Case policy: `web-angular/src/styles.scss` applies `:where(h1, h2, h3, h4, [role='tab'], .p-dialog-title) { text-transform: capitalize; }` (zero specificity so small uppercase eyebrows keep winning), while `ApplicationFrame` (mobile `.page-title`), `LauncherTile` (`strong`), `SplitTreeView` (`.root-label`), and `NavigationList` (`--action-text-transform: capitalize`) apply the same rule — keeping all English headings, tabs, dialog titles, cards, and sidebar items capitalized while preserving acronyms (e.g., `API`, `HR`, `GL`, `FX`) and leaving Arabic text untouched. Shell supplies identity, translated labels, entries and slots. Shared PopoverPanel owns opening/dismissal/focus; PalettePicker owns native radio semantics for the five public token palettes. IdentityAvatar, ContextBadge, PageHeader and SurfaceCard are reusable presentation. ActionButton supports generic aria-expanded/controls/hasPopup; TextField supports generic hidden label and placeholder. Feature pages must consume these public exports.
 
 OptionSelect now wraps actual PrimeNG Select with controlled readonly option/value input and registered value emission, accessible label and body overlay. It is a personal-preference control, not a general business select CVA. Scoped currentColor keeps the closed selected value correct on colored headers and neutral surfaces; global tokens own overlay/selected colors. Shared partial theme must retain mask.transitionDuration so leave animation releases overlays and scroll locks. See angular-application-shell/IMPLEMENTATION_REPORT.md for 24 shell and 20 selector cases.
 
 ## Shared application discovery
 
-LauncherGrid/LauncherTile provide generic translated navigation cards with native links, icon/accent/contrast input, responsive module/area variants and RTL arrows. Platform supplies only known permitted internal hrefs; Shared never calls the catalog or inspects permissions. FeedbackState supplies generic loading/status, empty, error/forbidden and action presentation; callers own retry/navigation. ApplicationFrame.navigationVisible is generic and defaults true. ModuleWorkspace owns component-scoped catalog state/cancellation, not Shared. See angular-module-navigation/IMPLEMENTATION_REPORT.md for source geometry, actual API and scope tests.
+LauncherGrid/LauncherTile provide generic translated navigation cards with native links, icon/accent/contrast input, responsive module/area variants and RTL arrows. `LauncherGrid` is reserved exclusively for the top-level `/apps` Modules Browser; module sub-layouts (`/apps/:moduleCode`) and submodule hubs (such as `LedgerSetupHubPage`) MUST use shared `WorkspaceHub` (`erp-workspace-hub` — horizontal operational cards inside grouped sections with `PageHeader appearance="card"` and internal `ScrollViewport`, see [ANGULAR_WORKSPACE_HUBS.md](ANGULAR_WORKSPACE_HUBS.md)). Platform supplies only known permitted internal hrefs; Shared never calls the catalog or inspects permissions. FeedbackState supplies generic loading/status, empty, error/forbidden and action presentation; callers own retry/navigation. ApplicationFrame.navigationVisible is generic and defaults true. ModuleWorkspace owns component-scoped catalog state/cancellation, not Shared. See angular-module-navigation/IMPLEMENTATION_REPORT.md for source geometry, actual API and scope tests.
 
 ## Scoped reads and dashboard presentation
 
@@ -1320,6 +1374,9 @@ with PageHeader/SurfaceCard and an owner-supplied summary when a full page is
 required by C-01. Keep the same form tree, field groups, validation focus and
 submission owner when adapting a dialog to a page. Add an explicit route
 canDeactivate unsaved guard and use current authority at direct-link entry.
+See [ANGULAR_SETTINGS_AND_FORM_PAGES.md](ANGULAR_SETTINGS_AND_FORM_PAGES.md) for the
+mandatory two-column routed settings/form workspace anatomy, searchable `ReferenceField`
+rule, sticky footer, and live summary sidebar contract.
 
 ## Viewport workspaces and consistent back navigation — 2026-11-06
 

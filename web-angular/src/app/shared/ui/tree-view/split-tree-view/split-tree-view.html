@@ -1,0 +1,292 @@
+<section class="split-tree-shell" [attr.aria-label]="label()">
+  @if (loading() && items().length > 0) {
+    <div
+      class="loading-strip"
+      role="progressbar"
+      [attr.aria-label]="'common.loading' | uiText"
+    ></div>
+  }
+
+  <div class="split-tree-toolbar">
+    <div class="toolbar-search">
+      <erp-text-field
+        [label]="resolvedSearchPlaceholder()"
+        labelVisibility="sr-only"
+        [placeholder]="resolvedSearchPlaceholder()"
+        inputMode="search"
+        [(value)]="searchQuery"
+      >
+        <erp-icon fieldIcon name="search" />
+      </erp-text-field>
+    </div>
+
+    <div class="toolbar-actions">
+      <ng-content select="[treeToolbarActions]" />
+
+      <erp-status-badge
+        [label]="itemCountLabel()"
+        appearance="outline"
+        accent="var(--foreground)"
+        [pill]="true"
+      />
+
+      <erp-button
+        appearance="icon"
+        variant="text"
+        severity="secondary"
+        [label]="'treeView.expandAll' | uiText"
+        [accessibleLabel]="'treeView.expandAll' | uiText"
+        (activated)="expandAll()"
+      >
+        <erp-icon buttonIcon name="unfoldMore" />
+      </erp-button>
+
+      <erp-button
+        appearance="icon"
+        variant="text"
+        severity="secondary"
+        [label]="'treeView.collapseAll' | uiText"
+        [accessibleLabel]="'treeView.collapseAll' | uiText"
+        (activated)="collapseAll()"
+      >
+        <erp-icon buttonIcon name="unfoldLess" />
+      </erp-button>
+
+      @if (hasDetailPanel()) {
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <erp-button
+          appearance="icon"
+          variant="text"
+          [severity]="detailOpen() ? 'primary' : 'secondary'"
+          [pressed]="detailOpen()"
+          [label]="(detailOpen() ? 'treeView.hideDetails' : 'treeView.showDetails') | uiText"
+          [accessibleLabel]="
+            (detailOpen() ? 'treeView.hideDetails' : 'treeView.showDetails') | uiText
+          "
+          (activated)="toggleDetailPanel()"
+        >
+          <erp-icon buttonIcon name="sidebar" />
+        </erp-button>
+      }
+    </div>
+  </div>
+
+  <div class="split-tree-body" [class.detail-open]="isDetailVisible()">
+    <div class="tree-pane">
+      <erp-scroll-viewport [label]="label()" [fillContent]="true">
+        @if (loading() && items().length === 0) {
+          <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+        } @else if (error()) {
+          <erp-feedback-state
+            kind="error"
+            [title]="error()"
+            [actionLabel]="'actions.retry' | uiText"
+            (action)="retryRequested.emit()"
+          />
+        } @else {
+          <div class="tree-inner">
+            <div
+              class="root-anchor"
+              data-tree-root="true"
+              role="button"
+              tabindex="0"
+              [class.selected]="activeSelectedId() === null"
+              (click)="selectRoot()"
+              (keydown.enter)="selectRoot()"
+              (keydown.space)="$event.preventDefault(); selectRoot()"
+            >
+              <erp-icon class="root-icon" name="folderOpen" />
+              <span class="root-label">{{ resolvedRootTitle() }}</span>
+            </div>
+
+            @if (items().length === 0) {
+              <erp-feedback-state
+                kind="empty"
+                [title]="resolvedEmptyTitle()"
+                [message]="emptyMessage()"
+                [actionLabel]="emptyActionLabel()"
+                (action)="emptyActionRequested.emit()"
+              />
+            } @else if (rows().length === 0) {
+              <erp-feedback-state kind="empty" [title]="'common.noOptionsFound' | uiText" />
+            } @else {
+              <ul class="tree-list" role="tree" [attr.aria-label]="label()">
+                @for (row of rows(); track row.node.id; let i = $index) {
+                  <li
+                    class="tree-row"
+                    role="treeitem"
+                    tabindex="0"
+                    [attr.data-tree-node-id]="row.node.id"
+                    [attr.aria-selected]="row.selected"
+                    [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
+                    [attr.aria-level]="row.depth + 1"
+                    [class.selected]="row.selected"
+                    [class.matching]="row.matching"
+                    [class.archived]="row.node.isDeleted"
+                    [style.--row-depth]="row.depth"
+                    (click)="selectItem(row.node.item)"
+                    (keydown)="onNodeKeydown($event, row, i)"
+                  >
+                    @for (guideDepth of row.guideDepths; track guideDepth) {
+                      <span
+                        class="guide-line"
+                        aria-hidden="true"
+                        [style.--guide-depth]="guideDepth"
+                      ></span>
+                    }
+
+                    <div class="node-main">
+                      @if (row.hasChildren) {
+                        <erp-button
+                          class="expand-toggle"
+                          appearance="icon"
+                          variant="text"
+                          severity="secondary"
+                          [label]="
+                            (row.expanded ? 'treeView.collapseAll' : 'treeView.expandAll') | uiText
+                          "
+                          [accessibleLabel]="row.node.name"
+                          [expanded]="row.expanded"
+                          (activated)="toggleExpand(row.node.id, $event)"
+                        >
+                          <erp-icon
+                            buttonIcon
+                            [class.chevron-collapsed]="!row.expanded"
+                            [class.rtl-mirror]="!row.expanded && isRtl()"
+                            [name]="row.expanded ? 'chevronDown' : 'chevron'"
+                          />
+                        </erp-button>
+                      } @else {
+                        <span class="leaf-marker" aria-hidden="true">
+                          <span class="leaf-dot"></span>
+                        </span>
+                      }
+
+                      <erp-icon
+                        class="node-icon"
+                        [class.folder-icon]="!row.node.isLeafStyle"
+                        [class.leaf-icon]="row.node.isLeafStyle"
+                        [name]="
+                          row.node.isLeafStyle ? 'wallet' : row.expanded ? 'folderOpen' : 'folder'
+                        "
+                      />
+
+                      <span class="code-pill" dir="ltr">{{ row.node.code }}</span>
+
+                      <span class="name-group">
+                        <span class="node-name" [title]="row.node.name">{{ row.node.name }}</span>
+                        @if (row.node.secondaryName && row.node.secondaryName !== row.node.name) {
+                          <span class="node-secondary" [title]="row.node.secondaryName">
+                            ({{ row.node.secondaryName }})
+                          </span>
+                        }
+                      </span>
+                    </div>
+
+                    <div class="node-trailing">
+                      @if (nodeBadgesTemplate(); as badgesTpl) {
+                        <ng-container
+                          [ngTemplateOutlet]="badgesTpl.template"
+                          [ngTemplateOutletContext]="badgeContext(row)"
+                        />
+                      } @else if (showDefaultTypeBadge()) {
+                        <erp-status-badge
+                          class="type-badge"
+                          [label]="(row.hasChildren ? 'treeView.parent' : 'treeView.sub') | uiText"
+                          [accent]="row.hasChildren ? 'var(--muted-foreground)' : 'var(--primary)'"
+                          appearance="soft"
+                        />
+                      }
+
+                      @if (row.hasChildren) {
+                        <erp-status-badge
+                          [label]="'' + row.childCount"
+                          accent="var(--warning)"
+                          appearance="outline"
+                          [pill]="true"
+                        />
+                      }
+
+                      @if (row.node.isDeleted) {
+                        <erp-status-badge
+                          [label]="'treeView.archived' | uiText"
+                          accent="var(--destructive)"
+                          appearance="outline"
+                          [pill]="true"
+                        />
+                      }
+
+                      @if (
+                        canAddChildFor(row.node) || canMoveFor(row.node) || canEditFor(row.node)
+                      ) {
+                        <div class="node-actions">
+                          @if (canAddChildFor(row.node)) {
+                            <erp-button
+                              appearance="icon"
+                              variant="text"
+                              severity="primary"
+                              [label]="'treeView.addSubItem' | uiText"
+                              [accessibleLabel]="'treeView.addSubItem' | uiText"
+                              (activated)="requestAddChild(row.node, $event)"
+                            >
+                              <erp-icon buttonIcon name="add" />
+                            </erp-button>
+                          }
+                          @if (canMoveFor(row.node)) {
+                            <erp-button
+                              appearance="icon"
+                              variant="text"
+                              severity="secondary"
+                              [label]="'treeView.moveItem' | uiText"
+                              [accessibleLabel]="'treeView.moveItem' | uiText"
+                              (activated)="requestMove(row.node, $event)"
+                            >
+                              <erp-icon buttonIcon name="swapVert" />
+                            </erp-button>
+                          }
+                          @if (canEditFor(row.node)) {
+                            <erp-button
+                              appearance="icon"
+                              variant="text"
+                              severity="secondary"
+                              [label]="'treeView.edit' | uiText"
+                              [accessibleLabel]="'treeView.edit' | uiText"
+                              (activated)="requestEdit(row.node, $event)"
+                            >
+                              <erp-icon buttonIcon name="edit" />
+                            </erp-button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </erp-scroll-viewport>
+    </div>
+
+    @if (isDetailVisible()) {
+      <aside class="detail-pane" [attr.aria-label]="label()">
+        <erp-scroll-viewport [label]="label()" [fillContent]="true">
+          @if (detailContext(); as ctx) {
+            @if (detailTemplate(); as detailTpl) {
+              <ng-container
+                [ngTemplateOutlet]="detailTpl.template"
+                [ngTemplateOutletContext]="ctx"
+              />
+            }
+          } @else if (emptyDetailTemplate(); as emptyTpl) {
+            <ng-container [ngTemplateOutlet]="emptyTpl.template" />
+          } @else {
+            <div class="detail-empty">
+              <p>{{ 'treeView.selectItemPrompt' | uiText }}</p>
+            </div>
+          }
+        </erp-scroll-viewport>
+      </aside>
+    }
+  </div>
+</section>

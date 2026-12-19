@@ -50,4 +50,6 @@ p {
   gap: 8px;
   min-width: 0;
   width: 100%;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--border);
 }

@@ -1,107 +1,273 @@
 <erp-dialog-panel
   [open]="open()"
   [title]="title()"
+  [description]="text('form.subtitle')"
+  size="wide"
   [closeLabel]="'actions.close' | uiText"
-  [showFooter]="false"
+  [showFooter]="true"
   [pending]="pending()"
   (closeRequested)="closed.emit()"
 >
   @if (open()) {
-    <div class="editor">
-      <p class="subtitle">{{ text('form.subtitle') }}</p>
-      @if (error()) {
-        <p class="error" role="alert">{{ error() }}</p>
-      }
-      <div class="pair">
-        <erp-text-field
-          [label]="text('fields.code')"
-          [value]="code()"
-          [readOnly]="readOnly()"
-          [required]="true"
-          [touched]="touched()"
-          [errors]="requiredErrors(code())"
-          textDirection="ltr"
-          (valueChange)="code.set($event)"
-        />
-        <erp-option-select
-          [label]="text('fields.frequency')"
-          [options]="frequencyOptions()"
-          [value]="periodFrequency()"
-          [disabled]="readOnly()"
-          (valueChange)="periodFrequency.set($event)"
-        />
-      </div>
-      <div class="pair">
-        <erp-text-field
-          [label]="'fields.nameEn' | uiText"
-          [value]="nameEn()"
-          [readOnly]="readOnly()"
-          [required]="true"
-          [touched]="touched()"
-          [errors]="requiredErrors(nameEn())"
-          (valueChange)="nameEn.set($event)"
-        />
-        <erp-text-field
-          [label]="'fields.nameAr' | uiText"
-          [value]="nameAr()"
-          [readOnly]="readOnly()"
-          [required]="true"
-          [touched]="touched()"
-          [errors]="requiredErrors(nameAr())"
-          (valueChange)="nameAr.set($event)"
-        />
-      </div>
-      <div class="pair">
-        <erp-date-field
-          [label]="text('fields.startDate')"
-          [value]="startDate()"
-          [readOnly]="readOnly()"
-          [required]="true"
-          [touched]="touched()"
-          [errors]="requiredErrors(startDate())"
-          (valueChange)="startDate.set($event)"
-        />
-        <erp-date-field
-          [label]="text('fields.endDate')"
-          [value]="endDate()"
-          [readOnly]="readOnly()"
-          [required]="true"
-          [touched]="touched()"
-          [errors]="requiredErrors(endDate())"
-          (valueChange)="endDate.set($event)"
-        />
-      </div>
-      @if (item(); as detail) {
-        @if (detail.periods.length > 0 && mode() !== 'add') {
-          <section class="periods">
-            <strong>{{ text('periods.title') }} ({{ detail.periods.length }})</strong>
-            <div class="chips">
-              @for (period of detail.periods; track period.id) {
-                <erp-status-badge
-                  [label]="period.code + ' · ' + period.startDate"
-                  accent="var(--info)"
-                />
-              }
-            </div>
-          </section>
+    @if (loadingDetail()) {
+      <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+    } @else if (detailError()) {
+      <erp-feedback-state
+        kind="error"
+        [title]="detailError()"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="retryDetail.emit()"
+      />
+    } @else {
+      <div class="editor">
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
         }
-      }
-      <div class="actions">
+        @if (item()?.isCurrent && mode() !== 'add') {
+          <div class="current-banner" role="status">
+            <erp-icon name="award" />
+            <span>{{ text('context.companyCurrent') }}</span>
+          </div>
+        }
+
+        <erp-step-form
+          [steps]="steps()"
+          [activeStep]="activeStep()"
+          commitMode="external"
+          [content]="stepContent"
+          (stepRequested)="requestStep($event)"
+        />
+
+        <ng-template #stepContent let-step>
+          @switch (step) {
+            @case ('identity') {
+              <section class="step-body">
+                <div class="section-head">
+                  <span class="section-icon" aria-hidden="true">
+                    <erp-icon name="badge" />
+                  </span>
+                  <div class="section-title">
+                    <h3>{{ copy().fiscalYearEditor.identitySection }}</h3>
+                    <p>{{ copy().fiscalYearEditor.identityHint }}</p>
+                  </div>
+                </div>
+                <div class="pair">
+                  <erp-text-field
+                    [label]="text('fields.code')"
+                    [value]="code()"
+                    [readOnly]="readOnly()"
+                    [required]="true"
+                    [touched]="identityTouched()"
+                    [errors]="fieldErrors(code(), identityTouched())"
+                    textDirection="ltr"
+                    (valueChange)="code.set($event)"
+                  />
+                  <erp-option-select
+                    class="frequency-select"
+                    labelPlacement="above"
+                    [controlHeight]="44"
+                    [label]="text('fields.frequency')"
+                    [options]="frequencyOptions()"
+                    [value]="periodFrequency()"
+                    [disabled]="readOnly()"
+                    (valueChange)="periodFrequency.set($event)"
+                  />
+                </div>
+                <div class="pair">
+                  <erp-text-field
+                    [label]="'general.nameEn' | uiText"
+                    [value]="nameEn()"
+                    [readOnly]="readOnly()"
+                    [required]="true"
+                    [touched]="identityTouched()"
+                    [errors]="fieldErrors(nameEn(), identityTouched())"
+                    (valueChange)="nameEn.set($event)"
+                  />
+                  <erp-text-field
+                    [label]="'general.nameAr' | uiText"
+                    [value]="nameAr()"
+                    [readOnly]="readOnly()"
+                    [required]="true"
+                    [touched]="identityTouched()"
+                    [errors]="fieldErrors(nameAr(), identityTouched())"
+                    (valueChange)="nameAr.set($event)"
+                  />
+                </div>
+              </section>
+            }
+            @case ('schedule') {
+              <section class="step-body">
+                <div class="section-head">
+                  <span class="section-icon" aria-hidden="true">
+                    <erp-icon name="calendar" />
+                  </span>
+                  <div class="section-title">
+                    <h3>{{ copy().fiscalYearEditor.scheduleSection }}</h3>
+                    <p>{{ copy().fiscalYearEditor.scheduleHint }}</p>
+                  </div>
+                </div>
+                <div class="pair">
+                  <erp-date-field
+                    [label]="text('fields.startDate')"
+                    [value]="startDate()"
+                    [readOnly]="readOnly()"
+                    [required]="true"
+                    [touched]="scheduleTouched()"
+                    [errors]="fieldErrors(startDate(), scheduleTouched())"
+                    (valueChange)="onStartDateChange($event)"
+                  />
+                  <erp-date-field
+                    [label]="text('fields.endDate')"
+                    [help]="text('form.endDateHelper')"
+                    [value]="endDate()"
+                    [readOnly]="true"
+                    [required]="true"
+                    [touched]="scheduleTouched()"
+                    [errors]="fieldErrors(endDate(), scheduleTouched())"
+                  />
+                </div>
+                <div class="schedule-strip" role="status">
+                  <erp-icon name="eventNote" />
+                  <span>
+                    @if (previewPeriods().length > 0 && endDate()) {
+                      {{
+                        copy().fiscalYearEditor.scheduleReady(previewPeriods().length, endDate())
+                      }}
+                    } @else {
+                      {{ copy().fiscalYearEditor.schedulePrompt }}
+                    }
+                  </span>
+                </div>
+              </section>
+            }
+            @case ('periods') {
+              <section class="step-body">
+                <div class="review-summary">
+                  <div class="review-identity">
+                    <span class="section-icon" aria-hidden="true">
+                      <erp-icon name="eventNote" />
+                    </span>
+                    <erp-status-badge
+                      [label]="code().trim().toUpperCase() || '—'"
+                      accent="var(--primary)"
+                      appearance="soft"
+                    />
+                    <strong>{{
+                      (isArabic() ? nameAr() : nameEn()) || nameEn() || nameAr()
+                    }}</strong>
+                  </div>
+                  <div class="review-meta">
+                    <erp-status-badge
+                      [label]="selectedFrequencyLabel()"
+                      accent="var(--muted-foreground)"
+                      appearance="outline"
+                      [pill]="true"
+                    />
+                    @if (startDate() && endDate()) {
+                      <span class="review-dates" dir="ltr"
+                        >{{ startDate() }} — {{ endDate() }}</span
+                      >
+                    }
+                    <erp-status-badge
+                      [label]="'' + previewPeriods().length"
+                      accent="var(--primary)"
+                      appearance="outline"
+                      [pill]="true"
+                    />
+                  </div>
+                </div>
+
+                <div class="helper-note" role="note">
+                  <erp-icon name="eventNote" />
+                  <span>{{ text('form.periodsHelper') }}</span>
+                </div>
+
+                @if (previewPeriods().length === 0) {
+                  <erp-feedback-state
+                    kind="empty"
+                    layout="inline"
+                    [compact]="true"
+                    icon="calendar"
+                    [title]="copy().fiscalYearEditor.emptyPeriodsTitle"
+                    [message]="copy().fiscalYearEditor.emptyPeriodsMessage"
+                    [actionLabel]="copy().fiscalYearEditor.backToScheduleAction"
+                    (action)="requestStep('schedule')"
+                  />
+                } @else {
+                  <div class="periods-grid">
+                    @for (period of previewPeriods(); track period.key) {
+                      <div class="period-card">
+                        <div class="period-card-head">
+                          <erp-status-badge
+                            [label]="period.code"
+                            accent="var(--primary)"
+                            appearance="soft"
+                          />
+                          <span class="period-name" [title]="period.label">{{ period.label }}</span>
+                          @if (period.status !== null) {
+                            <erp-status-badge
+                              [label]="text('status.' + periodStatusKey(period.status))"
+                              [accent]="periodStatusAccent(period.status)"
+                              [pill]="true"
+                            />
+                          }
+                        </div>
+                        <span class="period-dates" dir="ltr">
+                          {{ period.startDate }} — {{ period.endDate }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                }
+              </section>
+            }
+          }
+        </ng-template>
+      </div>
+    }
+  }
+
+  <div dialogActions class="dialog-actions">
+    @if (!loadingDetail() && !detailError()) {
+      <span class="step-progress">{{
+        copy().fiscalYearEditor.stepProgress(stepIndex() + 1, 3)
+      }}</span>
+    }
+    <div class="dialog-actions-end">
+      <erp-button
+        variant="outlined"
+        [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+        [disabled]="pending()"
+        (activated)="closed.emit()"
+      />
+      @if (!loadingDetail() && !detailError() && stepIndex() > 0) {
         <erp-button
           variant="outlined"
-          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [label]="'actions.back' | uiText"
           [disabled]="pending()"
-          (activated)="closed.emit()"
+          (activated)="previousStep()"
         />
-        @if (mode() !== 'view') {
-          <erp-button
-            variant="contained"
-            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
-            [disabled]="pending()"
-            (activated)="save()"
-          />
-        }
-      </div>
+      }
+      @if (!loadingDetail() && !detailError() && stepIndex() < 2) {
+        <erp-button
+          variant="contained"
+          [label]="'actions.next' | uiText"
+          [disabled]="pending()"
+          (activated)="nextStep()"
+        >
+          <erp-icon buttonIcon name="forward" />
+        </erp-button>
+      }
+      @if (!loadingDetail() && !detailError() && stepIndex() === 2 && mode() !== 'view') {
+        <erp-button
+          variant="contained"
+          [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+          [disabled]="pending()"
+          (activated)="save()"
+        >
+          <erp-icon buttonIcon name="save" />
+        </erp-button>
+      }
     </div>
-  }
+  </div>
 </erp-dialog-panel>

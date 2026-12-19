@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "node scripts/run-angular.mjs",
-    "start": "node scripts/run-angular.mjs serve --port 4210 --ssl --ssl-cert ../web-next/certificates/localhost.pem --ssl-key ../web-next/certificates/localhost-key.pem",
+    "start": "node scripts/run-angular.mjs serve --port 4210 --ssl --ssl-cert certificates/localhost.pem --ssl-key certificates/localhost.key",
     "start:local": "npm start -- --api-target=local",
     "start:host": "npm start -- --api-target=host",
     "build": "node scripts/run-angular.mjs build",

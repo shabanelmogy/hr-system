@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import * as XLSX from 'xlsx';
 import {
   ActionButton,
+  AppIcon,
   createLocalCollection,
   DialogPanel,
   FileField,
@@ -19,7 +20,7 @@ import { ledgerSetupSliceCopy } from '../../types/ledger-setup-copy';
 
 @Component({
   selector: 'erp-coa-import-dialog',
-  imports: [ActionButton, DialogPanel, FileField, MyDataGrid, UiTextPipe],
+  imports: [ActionButton, AppIcon, DialogPanel, FileField, MyDataGrid, UiTextPipe],
   templateUrl: './coa-import-dialog.html',
   styleUrl: './coa-import-dialog.scss',
 })

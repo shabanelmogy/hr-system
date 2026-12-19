@@ -1,13 +1,9 @@
-<main class="hub">
-  <erp-page-header
-    [title]="'modules.submodules.acc.ledger-setup' | uiText"
-    [backLabel]="'actions.back' | uiText"
-    (back)="back()"
-  />
-  <erp-ledger-setup-nav active="hub" />
-  <erp-launcher-grid
-    [title]="'modules.submodules.acc.ledger-setup' | uiText"
-    [description]="'modules.acc' | uiText"
-    [items]="items()"
-  />
-</main>
+<erp-workspace-hub
+  [title]="'modules.submodules.acc.ledger-setup' | uiText"
+  [subtitle]="copy().hub.subtitle"
+  icon="finance"
+  [backLabel]="'actions.back' | uiText"
+  [sections]="sections()"
+  [emptyTitle]="'modules.empty' | uiText"
+  (backRequested)="back()"
+/>

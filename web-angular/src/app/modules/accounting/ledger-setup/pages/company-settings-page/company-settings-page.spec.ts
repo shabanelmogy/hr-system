@@ -81,7 +81,7 @@ describe('CompanySettingsPage', () => {
     http.verify();
   });
 
-  it('loads settings, default accounts, and strict immutable mode', async () => {
+  it('loads settings, default accounts, summary count, and strict immutable mode', async () => {
     const fixture = TestBed.createComponent(CompanySettingsPage);
     fixture.detectChanges();
 
@@ -102,7 +102,7 @@ describe('CompanySettingsPage', () => {
         metaData: { currentPage: 1, pageSize: 100, totalCount: 1, totalPages: 1 },
       });
     http
-      .expectOne((r) => r.url.endsWith('/api/v1/books'))
+      .expectOne((r) => r.url.endsWith('/api/v1/accounting-books'))
       .flush([
         {
           id: 2,
@@ -146,11 +146,106 @@ describe('CompanySettingsPage', () => {
 
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(fixture.componentInstance.functionalCurrencyId()).toBe('1');
-      expect(fixture.componentInstance.fxGainAccountId()).toBe('10');
-      expect(fixture.componentInstance.strictImmutableMode()).toBe(true);
+      expect(fixture.componentInstance.draft().functionalCurrencyId).toBe(1);
+      expect(fixture.componentInstance.draft().primaryBookId).toBe(2);
+      expect(fixture.componentInstance.draft().fxGainAccountId).toBe(10);
+      expect(fixture.componentInstance.draft().strictImmutableMode).toBe(true);
+      expect(fixture.componentInstance.linkedAccountsCount()).toBe(1);
       const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
       expect(text).toContain('FX Gain');
+      expect(text).toContain('1 / 6');
     });
+  });
+
+  it('opens in unconfigured mode on 404 settings and tolerates 403 account lookup', async () => {
+    const fixture = TestBed.createComponent(CompanySettingsPage);
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url.endsWith('/api/v1/currencies'))
+      .flush({
+        items: [
+          {
+            id: 5,
+            currencyCode: 'SAR',
+            nameEn: 'Saudi Riyal',
+            nameAr: 'ريال سعودي',
+            symbol: '﷼',
+            isDeleted: false,
+            rowVersion: 'rv1',
+          },
+        ],
+        metaData: { currentPage: 1, pageSize: 100, totalCount: 1, totalPages: 1 },
+      });
+    http
+      .expectOne((r) => r.url.endsWith('/api/v1/accounting-books'))
+      .flush([
+        {
+          id: 7,
+          code: 'MAIN',
+          nameEn: 'Primary Book',
+          nameAr: 'الدفتر الرئيسي',
+          isPrimary: true,
+          isDeleted: false,
+          rowVersion: 'rv1',
+        },
+      ]);
+    http
+      .expectOne((r) => r.url.endsWith('/api/v1/accounts/lookup'))
+      .flush({ title: 'Forbidden' }, { status: 403, statusText: 'Forbidden' });
+    http
+      .expectOne((r) => r.url.endsWith('/api/v1/accounting-settings'))
+      .flush({ title: 'Not Found' }, { status: 404, statusText: 'Not Found' });
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.componentInstance.loading()).toBe(false);
+      expect(fixture.componentInstance.loadError()).toBe('');
+      expect(fixture.componentInstance.unconfigured()).toBe(true);
+      expect(fixture.componentInstance.draft().functionalCurrencyId).toBe(5);
+      expect(fixture.componentInstance.draft().primaryBookId).toBe(7);
+    });
+  });
+
+  it('blocks submission and surfaces validation errors when required fields are missing', async () => {
+    const fixture = TestBed.createComponent(CompanySettingsPage);
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url.endsWith('/api/v1/currencies'))
+      .flush({
+        items: [],
+        metaData: { currentPage: 1, pageSize: 100, totalCount: 0, totalPages: 0 },
+      });
+    http.expectOne((r) => r.url.endsWith('/api/v1/accounting-books')).flush([]);
+    http.expectOne((r) => r.url.endsWith('/api/v1/accounts/lookup')).flush([]);
+    http
+      .expectOne((r) => r.url.endsWith('/api/v1/accounting-settings'))
+      .flush({ title: 'Not Found' }, { status: 404, statusText: 'Not Found' });
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.componentInstance.loading()).toBe(false);
+    });
+
+    fixture.componentInstance.chooseTab('governance');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selectedTab()).toBe('governance');
+
+    const submit = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'erp-form footer button[type="submit"]',
+    );
+    expect(submit).not.toBeNull();
+    submit!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    http.expectNone((r) => r.method === 'PUT' && r.url.endsWith('/api/v1/accounting-settings'));
+    expect(fixture.componentInstance.selectedTab()).toBe('core');
+    expect(fixture.componentInstance.form.functionalCurrencyId().invalid()).toBe(true);
+    expect(fixture.componentInstance.form.primaryBookId().invalid()).toBe(true);
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Select a functional currency.');
+    expect(text).toContain('Select a primary accounting book.');
   });
 });

@@ -1,11 +1,11 @@
 .import-dialog {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  min-width: min(44rem, 88vw);
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
-.subtitle,
 .status {
   margin: 0;
   color: var(--muted-foreground);
@@ -22,16 +22,11 @@
 .preview-wrap {
   max-height: 20rem;
   overflow: auto;
+  min-inline-size: 0;
 }
 
 .error {
   margin: 0;
   color: var(--destructive);
   font-size: 0.875rem;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
 }

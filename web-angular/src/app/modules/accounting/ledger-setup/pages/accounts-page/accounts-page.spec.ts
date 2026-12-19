@@ -140,5 +140,41 @@ describe('AccountsPage', () => {
       expect(text).toContain('Current Assets');
       expect(text).toContain('11');
     });
+
+    const nodeRow = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '[data-tree-node-id="2"]',
+    );
+    expect(nodeRow).not.toBeNull();
+    nodeRow?.click();
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url.endsWith('/api/v1/accounts/2'))
+      .flush({
+        id: 2,
+        code: '11',
+        nameEn: 'Current Assets',
+        nameAr: 'الأصول المتداولة',
+        accountType: 1,
+        accountHierarchyLevelId: null,
+        parentAccountId: 1,
+        allowPosting: true,
+        manualPostingPolicy: 1,
+        currencyPolicy: 1,
+        specificCurrencyId: null,
+        isDeleted: false,
+        createdOn: '2026-12-19T00:00:00Z',
+        updatedOn: null,
+        rowVersion: 'rv1',
+      });
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const panel = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="account-detail-panel"]',
+      );
+      expect(panel?.textContent).toContain('Current Assets');
+      expect(panel?.textContent).toContain('11');
+    });
   });
 });

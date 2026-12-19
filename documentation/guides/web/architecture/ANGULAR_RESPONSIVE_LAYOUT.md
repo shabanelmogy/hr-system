@@ -90,6 +90,12 @@ Do not assign a desktop height merely because the width is large.
 - Dialogs/menus: fit within the current viewport, retain focus/keyboard access,
   and use theme surface/foreground tokens in Light/Dark instead of inverse TopBar
   colors. Do not hide validation or primary actions to make an overlay fit.
+  `DialogPanel` owns modal width (`37.5rem` default, `76rem` wide, clamped to
+  `calc(100vw - 2rem)`). Projected form/content containers must use
+  `inline-size: 100%; min-inline-size: 0;` without hardcoded `min-width` values,
+  and pair grids must use `repeat(2, minmax(0, 1fr))` collapsing to one column
+  below `600px`, ensuring zero horizontal scroll inside `[role="dialog"]` and
+  `.p-dialog-content`. See the [DialogPanel contract](ANGULAR_SHARED_COMPONENTS.md#modal-dialog-forms-dialogpanel-contract--2026-12-19).
 - Typography: fluid sizing has readable lower/upper bounds. Compact KPI 11px is a
   short auxiliary label, not a universal body/form font. Preserve text enlargement.
 - Touch/keyboard: keep targets accessible, visible focus and logical tab order;

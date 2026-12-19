@@ -122,6 +122,7 @@ duplicate controls or positive tabindex to implement the placement.
 | Chart | CollectionChartView / ChartPanel / MetricCard | Metrics plus named plots; distinguish matching total from loaded rows and label page-scoped figures | One shared scroll viewport for metrics and plots; no collection pager |
 | Report | GlobalReportView / ReportWorkspace / PdfViewer | Current PDF Open/Download in the existing PageHeader; criteria/source operations in the bounded panel | Document fills available height; criteria viewport scrolls; PDF's own navigation is distinct from collection paging |
 | Import | SpreadsheetImportPanel / MyDataGrid / shared fields/feedback | File/template/clear/submit in PageHeader, requirements disclosure, row diagnostics and a five-tile status row | Shared preview grid and batch page navigation; layout is a workflow-specific composition |
+| Tree | SplitTreeView (`erp-split-tree-view`) / ScrollViewport | Unified search & expand/collapse toolbar, root anchor, indented guide-line rows, folder/leaf icons, code pills, badges, quick actions, and compact bounded 360px detail inspector with breadcrumb trail | Dual bounded scroll viewports (side-by-side `>= 760px`, stacked `< 760px`); no collection pager. Contract: [ANGULAR_SPLIT_TREE_VIEW.md](ANGULAR_SPLIT_TREE_VIEW.md) |
 
 ### Grid and Cards
 

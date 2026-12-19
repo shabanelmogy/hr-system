@@ -1,35 +1,59 @@
 <main class="page">
   <erp-page-header
     variant="collection"
+    [compact]="true"
     [title]="text('title')"
+    [backLabel]="'actions.back' | uiText"
     [views]="views()"
     [view]="view()"
-    [total]="source().result?.total ?? 0"
+    [total]="view() === 'report' ? null : (source().result?.total ?? 0)"
+    [filterVisible]="filtersVisible()"
     [primaryAction]="
-      canCreate() && source().kind === 'ready' ? { label: text('actions.add'), icon: 'add' } : null
+      canCreate() && view() !== 'report' && source().kind === 'ready'
+        ? { label: text('actions.add'), icon: 'add' }
+        : null
     "
+    (backRequested)="back()"
     (primaryActivated)="openAdd()"
     (viewChange)="chooseView($event)"
-    (refresh)="read.refresh()"
-  />
-  <div class="toolbar-row">
-    <erp-ledger-setup-nav active="fiscal-years" />
-    <div class="filters">
+    (filterToggle)="toggleFilters()"
+    (refresh)="refreshCurrent()"
+  >
+    <ng-container [ngTemplateOutlet]="reportHeaderActions()" />
+  </erp-page-header>
+  <ng-template #criteria>
+    <erp-option-select
+      [label]="text('filters.lifecycle')"
+      [options]="lifecycleOptions()"
+      [value]="lifecycleFilter()"
+      (valueChange)="lifecycleFilter.set($event); pageNumber.set(1)"
+    />
+    <erp-option-select
+      [label]="text('filters.recordStatus')"
+      [options]="recordOptions()"
+      [value]="recordStatus()"
+      (valueChange)="recordStatus.set($event); pageNumber.set(1)"
+    />
+    @if (view() === 'cards') {
       <erp-option-select
-        [label]="text('filters.lifecycle')"
-        [options]="lifecycleOptions()"
-        [value]="lifecycleFilter()"
-        (valueChange)="lifecycleFilter.set($event); pageNumber.set(1)"
+        [label]="'general.sortBy' | uiText"
+        [options]="sortOptions()"
+        [value]="sortBy()"
+        (valueChange)="chooseSortField($event)"
       />
-      <erp-option-select
-        [label]="text('filters.recordStatus')"
-        [options]="recordOptions()"
-        [value]="recordStatus()"
-        (valueChange)="recordStatus.set($event); pageNumber.set(1)"
+      <erp-sort-direction-button
+        [compactOnSmallScreens]="true"
+        [direction]="sortDirection()"
+        (directionChange)="chooseSortDirection($event)"
       />
-    </div>
-  </div>
-  @let search = { value: searchValue(), placeholder: text('search.placeholder'), maxLength: 200 };
+    }
+    <erp-button
+      variant="outlined"
+      [label]="text('actions.reset')"
+      [disabled]="!hasActiveFilters()"
+      (activated)="resetFilters()"
+    />
+  </ng-template>
   <div class="workspace" data-testid="fiscal-years">
     @if (view() === 'grid') {
       <erp-data-table
@@ -40,22 +64,40 @@
         [rowLabel]="label"
         [label]="text('title')"
         [pageSizes]="pageSizes"
-        [search]="search"
+        [search]="search()"
+        [sort]="currentSort()"
+        [recordNavigation]="true"
+        [toolbarVisible]="toolbar()"
         [contextActions]="actions"
         [stickyActions]="true"
         (rowAction)="act($event.row, $event.action)"
+        (rowActivated)="act($event, 'view')"
         (searchChange)="changeSearch($event)"
+        (sortChange)="changeSort($event)"
         (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
         (retry)="read.refresh()"
       >
+        <div toolbarFilters><ng-container [ngTemplateOutlet]="criteria" /></div>
         <ng-template [erpCollectionCell]="columns() | collectionColumn: 'status'" let-row>
           <erp-status-badge
             [label]="text('status.' + statusKey(row.status))"
             [accent]="statusAccent(row.status)"
+            [pill]="true"
           />
         </ng-template>
+        <ng-template [erpCollectionCell]="columns() | collectionColumn: 'current'" let-row>
+          @if (row.isCurrent) {
+            <erp-status-badge
+              [label]="text('fields.current')"
+              accent="var(--warning)"
+              [pill]="true"
+            />
+          } @else {
+            <span>—</span>
+          }
+        </ng-template>
       </erp-data-table>
-    } @else {
+    } @else if (view() === 'cards') {
       <erp-card-list
         appearance="entity"
         layout="responsive"
@@ -64,20 +106,43 @@
         [rowLabel]="label"
         [label]="text('title')"
         [pageSizes]="pageSizes"
-        [search]="search"
+        [search]="search()"
+        [recordNavigation]="true"
+        [toolbarVisible]="toolbar()"
+        (rowActivated)="act($event, 'view')"
         (searchChange)="changeSearch($event)"
         (pageChange)="pageNumber.set($event.pageIndex + 1); pageSize.set($event.pageSize)"
         (retry)="read.refresh()"
       >
+        <div toolbarFilters><ng-container [ngTemplateOutlet]="criteria" /></div>
         <ng-template [erpCollectionCardHeader]="source()" let-row>
-          <strong>{{ row.code }}</strong>
+          <div class="card-head">
+            <strong dir="ltr">{{ row.code }}</strong>
+            @if (row.isCurrent) {
+              <erp-status-badge
+                [label]="text('fields.current')"
+                accent="var(--warning)"
+                [pill]="true"
+              />
+            }
+          </div>
         </ng-template>
         <ng-template [erpCollectionCard]="source()" let-row>
-          <p>{{ row.startDate }} → {{ row.endDate }}</p>
-          <erp-status-badge
-            [label]="text('status.' + statusKey(row.status))"
-            [accent]="statusAccent(row.status)"
-          />
+          <p class="card-name">{{ localizedName(row) }}</p>
+          <div class="card-meta">
+            <span dir="ltr">{{ row.startDate }} → {{ row.endDate }}</span>
+            <erp-status-badge
+              [label]="periodsCountLabel(row.periodsCount)"
+              accent="var(--primary)"
+              appearance="outline"
+              [pill]="true"
+            />
+            <erp-status-badge
+              [label]="text('status.' + statusKey(row.status))"
+              [accent]="statusAccent(row.status)"
+              [pill]="true"
+            />
+          </div>
         </ng-template>
         <ng-template [erpCollectionCardFooter]="source()" let-row>
           <erp-row-actions
@@ -87,15 +152,32 @@
           />
         </ng-template>
       </erp-card-list>
+    } @else if (view() === 'report' && canReport()) {
+      @defer (on immediate) {
+        <erp-global-report-view
+          #fiscalYearReport
+          entity="fiscalyears"
+          [embedded]="true"
+          [externalActions]="true"
+          [showFilterBar]="reportFiltersVisible()"
+          [catalogErrorMessage]="text('report.catalogError')"
+          [unavailableMessage]="text('report.unavailable')"
+        />
+      } @placeholder {
+        <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+      }
     }
   </div>
   <erp-fiscal-year-editor
     [open]="editorMode() !== null"
     [mode]="editorMode() ?? 'add'"
     [item]="editorMode() === 'add' ? null : detail()"
+    [loadingDetail]="loadingDetail()"
+    [detailError]="detailError()"
     [pending]="pending()"
     [error]="error()"
     (submitted)="save($event)"
+    (retryDetail)="retryDetail()"
     (closed)="closeEditor()"
   />
   <erp-confirmation-dialog
@@ -108,5 +190,9 @@
     [pending]="pending()"
     (confirmed)="confirm()"
     (cancelled)="confirmMode.set(null)"
-  />
+  >
+    @if (selected(); as current) {
+      <strong class="confirm-code" dir="ltr">{{ current.code }}</strong>
+    }
+  </erp-confirmation-dialog>
 </main>

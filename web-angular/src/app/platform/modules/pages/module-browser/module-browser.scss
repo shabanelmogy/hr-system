@@ -1,8 +1,17 @@
 :host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+:host(.launcher-mode) {
   display: block;
+  overflow: visible;
 }
 @media (min-width: 900px) {
-  :host {
+  :host(.launcher-mode) {
     padding: 16px;
   }
 }

@@ -10,7 +10,7 @@ import { AppIcon, type AppIconName } from '../../icons/app-icon/app-icon';
     '[class.inline-feedback]': "layout()==='inline'",
     '[class.compact-feedback]': 'compact()',
     '[style.--feedback-color]':
-      "tone()==='success'?'var(--success)':tone()==='warning'?'var(--warning)':'var(--destructive)'",
+      "tone()==='success'?'var(--success)':tone()==='warning'?'var(--warning)':kind()==='empty'?'var(--muted-foreground)':'var(--destructive)'",
   },
   styleUrl: './feedback-state.scss',
 })
