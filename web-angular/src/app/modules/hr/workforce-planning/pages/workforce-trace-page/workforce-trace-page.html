@@ -1,0 +1,121 @@
+<main class="page">
+  <erp-page-header [title]="text('title')" />
+  <erp-workforce-nav active="trace" />
+
+  <section class="panel">
+    <p class="subtitle">{{ text('subtitle') }}</p>
+    <div class="controls">
+      <erp-option-select
+        [label]="text('rootType')"
+        [options]="rootOptions()"
+        [value]="rootKind()"
+        (valueChange)="setRootKind($event)"
+      />
+      <erp-numeric-field
+        [label]="text('rootId')"
+        [value]="rootId()"
+        mode="integer"
+        (valueChange)="rootId.set($event)"
+      />
+      <erp-button
+        variant="contained"
+        [label]="text('loadTrace')"
+        [disabled]="traceLoading() || !rootId().trim()"
+        (activated)="loadTrace()"
+      />
+    </div>
+    @if (traceError()) {
+      <p class="error" role="alert">{{ traceError() }}</p>
+    }
+    @if (trace(); as current) {
+      @if (current.nodes.length === 0 && traceLoaded()) {
+        <p class="subtitle">{{ text('empty') }}</p>
+      } @else {
+        <ol class="timeline" [attr.aria-label]="text('timelineAriaLabel')">
+          @for (node of current.nodes; track node.key) {
+            <li class="card">
+              <div class="card-head">
+                <erp-status-badge [label]="node.kind" accent="var(--primary)" />
+                <strong>{{ node.title }}</strong>
+                <span class="muted">{{ node.status ?? text('noStatus') }}</span>
+              </div>
+              @if (node.fiscalCost !== null) {
+                <p class="muted">{{ node.fiscalCost }} {{ node.currencyCode ?? '' }}</p>
+              }
+            </li>
+          }
+        </ol>
+        <div class="card">
+          <strong>{{ text('relationships') }}</strong>
+          @if (current.edges.length === 0) {
+            <p class="muted">{{ text('noRelationships') }}</p>
+          } @else {
+            <ul class="edges">
+              @for (edge of current.edges; track edge.fromKey + edge.toKey + edge.relation) {
+                <li>
+                  {{ nodeTitles().get(edge.fromKey) ?? edge.fromKey }} — {{ edge.relation }} →
+                  {{ nodeTitles().get(edge.toKey) ?? edge.toKey }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <section class="panel">
+    <h2>{{ text('commitmentTitle') }}</h2>
+    <div class="controls">
+      <erp-option-select
+        [label]="text('fiscalYear')"
+        [options]="fiscalOptions()"
+        [value]="fiscalYearId()"
+        (valueChange)="fiscalYearId.set($event)"
+      />
+      <erp-button
+        variant="outlined"
+        [label]="text('loadCommitment')"
+        [disabled]="commitmentLoading() || !fiscalYearId()"
+        (activated)="loadCommitment(1)"
+      />
+    </div>
+    @if (commitmentError()) {
+      <p class="error" role="alert">{{ commitmentError() }}</p>
+    }
+    @if (commitmentRows().length > 0) {
+      <div class="rows">
+        @for (row of commitmentRows(); track row.positionEnvelopeId) {
+          <article class="card">
+            <strong>{{ row.envelopeCode }} · {{ row.planCode }} · {{ row.budgetCode }}</strong>
+            <p class="muted">
+              {{ row.availableHeadcount }} / {{ row.authorizedHeadcount }} ·
+              {{ row.staffingRequests }} / {{ row.requisitions }} / {{ row.offers }} /
+              {{ row.hires }}
+            </p>
+            @if (row.availableSalaryCost !== null) {
+              <p class="muted">
+                {{ row.availableSalaryCost.toLocaleString() }} {{ row.currencyCode ?? '' }}
+              </p>
+            }
+          </article>
+        }
+      </div>
+      <div class="pager">
+        <erp-button
+          variant="outlined"
+          label="←"
+          [disabled]="!hasPrev() || commitmentLoading()"
+          (activated)="loadCommitment(commitmentPage() - 1)"
+        />
+        <span>{{ commitmentPage() }} · {{ commitmentTotal() }}</span>
+        <erp-button
+          variant="outlined"
+          label="→"
+          [disabled]="!hasNext() || commitmentLoading()"
+          (activated)="loadCommitment(commitmentPage() + 1)"
+        />
+      </div>
+    }
+  </section>
+</main>

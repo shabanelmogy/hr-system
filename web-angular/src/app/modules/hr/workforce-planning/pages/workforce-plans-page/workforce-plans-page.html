@@ -1,0 +1,135 @@
+<main class="page">
+  <erp-page-header
+    variant="collection"
+    [title]="text('title')"
+    [views]="views()"
+    [view]="view()"
+    [total]="source().result?.total ?? 0"
+    [primaryAction]="
+      canCreate() && source().kind === 'ready' ? { label: text('actions.add'), icon: 'add' } : null
+    "
+    (primaryActivated)="openAdd()"
+    (viewChange)="chooseView($event)"
+    (refresh)="read.refresh()"
+  />
+  <div class="toolbar-row">
+    <erp-workforce-nav active="plans" />
+    <div class="filters">
+      <erp-option-select
+        [label]="text('filters.status')"
+        [options]="statusOptions()"
+        [value]="criteria().status ?? 'all'"
+        (valueChange)="patch({ status: $event, pageNumber: 1 })"
+      />
+      <erp-option-select
+        [label]="text('filters.recordStatus')"
+        [options]="recordOptions()"
+        [value]="criteria().recordStatus ?? 'active'"
+        (valueChange)="setRecordStatus($event)"
+      />
+    </div>
+  </div>
+  @let search =
+    { value: criteria().search ?? '', placeholder: text('search.placeholder'), maxLength: 200 };
+  <div class="workspace" data-testid="workforce-plans">
+    @if (view() === 'grid') {
+      <erp-data-table
+        appearance="reference"
+        [source]="source()"
+        [columns]="columns()"
+        [rowId]="id"
+        [rowLabel]="label"
+        [label]="text('title')"
+        [pageSizes]="pageSizes"
+        [search]="search"
+        [contextActions]="actions"
+        [stickyActions]="true"
+        (rowAction)="act($event.row, $event.action)"
+        (searchChange)="changeSearch($event)"
+        (pageChange)="patch({ pageNumber: $event.pageIndex + 1, pageSize: $event.pageSize })"
+        (retry)="read.refresh()"
+      >
+        <ng-template [erpCollectionCell]="columns() | collectionColumn: 'status'" let-row>
+          <erp-status-badge
+            [label]="text('status.' + statusKey(row.status))"
+            [accent]="statusAccent(row.status)"
+          />
+        </ng-template>
+      </erp-data-table>
+    } @else {
+      <erp-card-list
+        appearance="entity"
+        layout="responsive"
+        [source]="source()"
+        [rowId]="id"
+        [rowLabel]="label"
+        [label]="text('title')"
+        [pageSizes]="pageSizes"
+        [search]="search"
+        (searchChange)="changeSearch($event)"
+        (pageChange)="patch({ pageNumber: $event.pageIndex + 1, pageSize: $event.pageSize })"
+        (retry)="read.refresh()"
+      >
+        <ng-template [erpCollectionCardHeader]="source()" let-row>
+          <strong>{{ row.planCode }}</strong>
+        </ng-template>
+        <ng-template [erpCollectionCard]="source()" let-row>
+          <p>{{ row.titleEn }} · {{ row.plannedHiringSlots }}</p>
+          <erp-status-badge
+            [label]="text('status.' + statusKey(row.status))"
+            [accent]="statusAccent(row.status)"
+          />
+        </ng-template>
+        <ng-template [erpCollectionCardFooter]="source()" let-row>
+          <erp-row-actions
+            [actions]="actions(row)"
+            [rowKey]="row.id"
+            (activated)="act(row, $event)"
+          />
+        </ng-template>
+      </erp-card-list>
+    }
+  </div>
+  <erp-workforce-plan-editor
+    [open]="dialog() === 'add' || dialog() === 'edit' || dialog() === 'view'"
+    [mode]="editorMode()"
+    [item]="dialog() === 'add' ? null : detail()"
+    [fiscalYears]="fiscalYears()"
+    [positions]="positions()"
+    [branches]="branches()"
+    [pending]="pending()"
+    [error]="error()"
+    (submitted)="save($event)"
+    (closed)="closeDialog()"
+  />
+  @if (confirmMode(); as mode) {
+    <erp-confirmation-dialog
+      [open]="true"
+      [title]="text('confirm.' + mode + 'Title')"
+      [description]="text('confirm.' + mode + 'Description')"
+      [confirmLabel]="text('actions.' + mode)"
+      [cancelLabel]="'actions.cancel' | uiText"
+      [severity]="
+        mode === 'archive'
+          ? 'danger'
+          : mode === 'approve' || mode === 'restore'
+            ? 'success'
+            : 'info'
+      "
+      [pending]="pending()"
+      (confirmed)="confirm()"
+      (cancelled)="closeDialog()"
+    />
+  }
+  <erp-workforce-reason-dialog
+    [open]="dialog() === 'reject'"
+    [title]="text('confirm.rejectTitle')"
+    [description]="text('confirm.rejectDescription')"
+    [confirmLabel]="text('actions.reject')"
+    [fieldLabel]="text('fields.decisionReason')"
+    [pending]="pending()"
+    [errorKey]="error() ? 'workforcePlanning.messages.lifecycleError' : ''"
+    (confirmed)="confirmReject($event)"
+    (closed)="closeDialog()"
+  />
+</main>

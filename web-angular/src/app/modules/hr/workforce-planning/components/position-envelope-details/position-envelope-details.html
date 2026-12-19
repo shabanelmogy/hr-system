@@ -1,0 +1,81 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="text('details.title')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="loading()"
+  (closeRequested)="closed.emit()"
+>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (item(); as env) {
+    <div class="details">
+      <div class="chips">
+        <erp-status-badge [label]="env.envelopeCode" accent="var(--primary)" />
+        <erp-status-badge [label]="env.currencyCode" accent="var(--info)" />
+        <erp-status-badge [label]="env.calculationPolicyVersion" accent="var(--text-muted)" />
+      </div>
+      <div class="meter-group">
+        <div class="meter-header">
+          <strong>{{ text('fields.headcountCapacity') }}</strong>
+          <span>{{ env.availableHeadcount }} / {{ env.authorizedHeadcount }}</span>
+        </div>
+        <erp-progress-meter
+          [label]="text('fields.headcountCapacity')"
+          [description]="env.availableHeadcount + ' / ' + env.authorizedHeadcount"
+          [used]="headcountUsed()"
+          [limit]="env.authorizedHeadcount"
+        />
+      </div>
+      <div class="meter-group">
+        <div class="meter-header">
+          <strong>{{ text('fields.salaryCapacity') }}</strong>
+          <span>
+            {{ env.availableSalaryBudget.toLocaleString() }} /
+            {{ env.authorizedSalaryBudget.toLocaleString() }} {{ env.currencyCode }}
+          </span>
+        </div>
+        <erp-progress-meter
+          [label]="text('fields.salaryCapacity')"
+          [description]="
+            env.availableSalaryBudget.toLocaleString() +
+            ' / ' +
+            env.authorizedSalaryBudget.toLocaleString() +
+            ' ' +
+            env.currencyCode
+          "
+          [used]="salaryUsed()"
+          [limit]="env.authorizedSalaryBudget"
+        />
+      </div>
+      <dl class="facts">
+        <div>
+          <dt>{{ text('fields.fiscalYear') }}</dt>
+          <dd>{{ env.fiscalYearId }}</dd>
+        </div>
+        <div>
+          <dt>{{ text('fields.position') }}</dt>
+          <dd>{{ env.positionId }}</dd>
+        </div>
+        <div>
+          <dt>{{ text('fields.department') }}</dt>
+          <dd>{{ env.departmentId }}</dd>
+        </div>
+        <div>
+          <dt>{{ text('fields.division') }}</dt>
+          <dd>{{ env.divisionId }}</dd>
+        </div>
+      </dl>
+      <div class="footer">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.close' | uiText"
+          (activated)="closed.emit()"
+        />
+      </div>
+    </div>
+  } @else if (loading()) {
+    <p>{{ text('details.loading') }}</p>
+  }
+</erp-dialog-panel>

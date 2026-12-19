@@ -1,0 +1,169 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('form.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="pair">
+        <erp-text-field
+          [label]="text('fields.planCode')"
+          [value]="planCode()"
+          [readOnly]="readOnly() || editing()"
+          [touched]="touched()"
+          [errors]="codeError() ? [{ kind: 'custom', message: codeError() }] : []"
+          textDirection="ltr"
+          (valueChange)="planCode.set($event)"
+        />
+        <erp-option-select
+          [label]="text('fields.fiscalYear')"
+          [options]="fiscalOptions()"
+          [value]="fiscalYearId()"
+          [disabled]="readOnly() || editing()"
+          (valueChange)="fiscalYearId.set($event)"
+        />
+      </div>
+      @if (fiscalYearError()) {
+        <p class="field-error" role="alert">{{ fiscalYearError() }}</p>
+      }
+      <div class="pair">
+        <erp-text-field
+          [label]="text('fields.titleEn')"
+          [value]="titleEn()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="titleEnError() ? [{ kind: 'custom', message: titleEnError() }] : []"
+          (valueChange)="titleEn.set($event)"
+        />
+        <erp-text-field
+          [label]="text('fields.titleAr')"
+          [value]="titleAr()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="titleArError() ? [{ kind: 'custom', message: titleArError() }] : []"
+          (valueChange)="titleAr.set($event)"
+        />
+      </div>
+      <erp-text-field
+        [label]="text('fields.description')"
+        [value]="description()"
+        [readOnly]="readOnly()"
+        (valueChange)="description.set($event)"
+      />
+      <section class="lines">
+        <div class="section-header">
+          <strong>{{ text('lines.title') }}</strong>
+          @if (!readOnly()) {
+            <erp-button variant="outlined" [label]="text('lines.add')" (activated)="addLine()" />
+          }
+        </div>
+        @if (linesError()) {
+          <p class="field-error" role="alert">{{ linesError() }}</p>
+        }
+        @for (line of lines(); track $index; let li = $index) {
+          <div class="line-card">
+            <div class="pair">
+              <erp-option-select
+                [label]="text('fields.position')"
+                [options]="positionOptions()"
+                [value]="line.positionId"
+                [disabled]="readOnly()"
+                (valueChange)="updateLine(li, { positionId: $event })"
+              />
+              <erp-option-select
+                [label]="text('fields.targetBranch')"
+                [options]="branchOptions()"
+                [value]="line.targetBranchId"
+                [disabled]="readOnly()"
+                (valueChange)="updateLine(li, { targetBranchId: $event })"
+              />
+            </div>
+            <div class="grid-3">
+              <erp-numeric-field
+                [label]="text('fields.newHireSlots')"
+                [value]="'' + line.newHireSlots"
+                [readOnly]="readOnly()"
+                (valueChange)="updateLine(li, { newHireSlots: +$event || 0 })"
+              />
+              <erp-numeric-field
+                [label]="text('fields.replacementSlots')"
+                [value]="'' + line.replacementSlots"
+                [readOnly]="readOnly()"
+                (valueChange)="updateLine(li, { replacementSlots: +$event || 0 })"
+              />
+              <erp-text-field
+                [label]="text('fields.justification')"
+                [value]="line.justification"
+                [readOnly]="readOnly()"
+                (valueChange)="updateLine(li, { justification: $event })"
+              />
+            </div>
+            <div class="periods">
+              @for (period of line.periodTargets; track $index; let pi = $index) {
+                <div class="grid-3">
+                  <erp-numeric-field
+                    [label]="text('fields.fiscalPeriod')"
+                    [value]="'' + period.fiscalPeriodId"
+                    [readOnly]="readOnly()"
+                    (valueChange)="updatePeriod(li, pi, { fiscalPeriodId: +$event || 0 })"
+                  />
+                  <erp-numeric-field
+                    [label]="text('fields.newHireSlots')"
+                    [value]="'' + period.newHireSlots"
+                    [readOnly]="readOnly()"
+                    (valueChange)="updatePeriod(li, pi, { newHireSlots: +$event || 0 })"
+                  />
+                  <erp-numeric-field
+                    [label]="text('fields.replacementSlots')"
+                    [value]="'' + period.replacementSlots"
+                    [readOnly]="readOnly()"
+                    (valueChange)="updatePeriod(li, pi, { replacementSlots: +$event || 0 })"
+                  />
+                </div>
+              }
+              @if (!readOnly()) {
+                <div class="line-actions">
+                  <erp-button
+                    variant="text"
+                    [label]="text('periodTargets.add')"
+                    (activated)="addPeriod(li)"
+                  />
+                  @if (lines().length > 1) {
+                    <erp-button
+                      variant="text"
+                      [label]="'actions.remove' | uiText"
+                      (activated)="removeLine(li)"
+                    />
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (mode() !== 'view') {
+          <erp-button
+            variant="contained"
+            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

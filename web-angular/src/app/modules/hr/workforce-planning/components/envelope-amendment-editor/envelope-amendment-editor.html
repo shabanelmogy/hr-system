@@ -1,0 +1,69 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('amendments.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <erp-option-select
+        [label]="text('fields.envelope')"
+        [options]="envelopeOptions()"
+        [value]="envelopeId()"
+        [disabled]="readOnly()"
+        (valueChange)="envelopeId.set($event)"
+      />
+      @if (envelopeError()) {
+        <p class="field-error" role="alert">{{ envelopeError() }}</p>
+      }
+      <div class="pair">
+        <erp-numeric-field
+          [label]="text('fields.additionalHeadcount')"
+          [value]="'' + additionalHeadcount()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="headcountError() ? [{ kind: 'custom', message: headcountError() }] : []"
+          (valueChange)="additionalHeadcount.set(+$event || 0)"
+        />
+        <erp-numeric-field
+          [label]="text('fields.additionalSalaryCost')"
+          [value]="'' + additionalSalaryCost()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="costError() ? [{ kind: 'custom', message: costError() }] : []"
+          (valueChange)="additionalSalaryCost.set(+$event || 0)"
+        />
+      </div>
+      <erp-text-field
+        [label]="text('fields.justification')"
+        [value]="justification()"
+        [readOnly]="readOnly()"
+        [touched]="touched()"
+        [errors]="justificationError() ? [{ kind: 'custom', message: justificationError() }] : []"
+        (valueChange)="justification.set($event)"
+      />
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(item() ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (!item()) {
+          <erp-button
+            variant="contained"
+            [label]="'actions.create' | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

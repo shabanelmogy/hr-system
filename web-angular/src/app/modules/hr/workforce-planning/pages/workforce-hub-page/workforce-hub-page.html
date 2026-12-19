@@ -1,0 +1,13 @@
+<main class="hub">
+  <erp-page-header
+    [title]="'workforcePlanning.overview.title' | uiText: 'hr-workforce'"
+    [backLabel]="'actions.back' | uiText"
+    (back)="back()"
+  />
+  <erp-workforce-nav active="hub" />
+  <erp-launcher-grid
+    [title]="'workforcePlanning.overview.title' | uiText: 'hr-workforce'"
+    [description]="'workforcePlanning.overview.description' | uiText: 'hr-workforce'"
+    [items]="items()"
+  />
+</main>

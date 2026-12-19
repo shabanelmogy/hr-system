@@ -1,0 +1,103 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('requests.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <erp-option-select
+        [label]="text('fields.envelope')"
+        [options]="envelopeOptions()"
+        [value]="envelopeId()"
+        [disabled]="readOnly()"
+        (valueChange)="envelopeId.set($event)"
+      />
+      @if (envelopeError()) {
+        <p class="field-error" role="alert">{{ envelopeError() }}</p>
+      }
+      <div class="grid-3">
+        <erp-numeric-field
+          [label]="text('fields.requestedHeadcount')"
+          [value]="'' + requestedHeadcount()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="headcountError() ? [{ kind: 'custom', message: headcountError() }] : []"
+          (valueChange)="requestedHeadcount.set(+$event || 0)"
+        />
+        <erp-numeric-field
+          [label]="text('fields.annualSalary')"
+          [value]="'' + estimatedAnnualSalaryPerSlot()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="salaryError() ? [{ kind: 'custom', message: salaryError() }] : []"
+          (valueChange)="estimatedAnnualSalaryPerSlot.set(+$event || 0)"
+        />
+        <erp-date-field
+          [label]="text('fields.targetStartDate')"
+          [value]="targetStartDate()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="dateError() ? [{ kind: 'custom', message: dateError() }] : []"
+          (valueChange)="targetStartDate.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-option-select
+          [label]="text('fields.requestType')"
+          [options]="typeOptions()"
+          [value]="requestType()"
+          [disabled]="readOnly()"
+          (valueChange)="requestType.set($event)"
+        />
+        <erp-option-select
+          [label]="text('fields.priority')"
+          [options]="priorityOptions()"
+          [value]="priority()"
+          [disabled]="readOnly()"
+          (valueChange)="priority.set($event)"
+        />
+      </div>
+      <erp-text-field
+        [label]="text('fields.justification')"
+        [value]="justification()"
+        [readOnly]="readOnly()"
+        [touched]="touched()"
+        [errors]="justificationError() ? [{ kind: 'custom', message: justificationError() }] : []"
+        (valueChange)="justification.set($event)"
+      />
+      @if (item(); as detail) {
+        <div class="chips">
+          <erp-status-badge [label]="detail.remainingAllocatable + ''" accent="var(--info)" />
+          <erp-status-badge [label]="detail.remainingToHire + ''" accent="var(--primary)" />
+          <erp-status-badge
+            [label]="detail.totalReservedCost.toLocaleString() + ' ' + detail.currencyCode"
+            accent="var(--success)"
+          />
+        </div>
+      }
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(item() ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (!item()) {
+          <erp-button
+            variant="contained"
+            [label]="'actions.create' | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

@@ -1,0 +1,52 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="cancel()"
+>
+  @if (open()) {
+    <div class="reason-dialog">
+      @if (description()) {
+        <p class="description">{{ description() }}</p>
+      }
+      @if (options(); as list) {
+        <erp-option-select
+          [label]="fieldLabel()"
+          [options]="list"
+          [value]="value()"
+          [disabled]="pending()"
+          (valueChange)="onValueChange($event)"
+        />
+      } @else {
+        <erp-text-field
+          [label]="fieldLabel()"
+          [value]="value()"
+          [readOnly]="pending()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="errors()"
+          (valueChange)="onValueChange($event)"
+        />
+      }
+      @if (errorKey()) {
+        <p class="error" role="alert">{{ errorKey() | uiText: 'hr-workforce' }}</p>
+      }
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="cancel()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="confirmLabel()"
+          [disabled]="pending()"
+          (activated)="submit()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

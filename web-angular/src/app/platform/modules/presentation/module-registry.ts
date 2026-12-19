@@ -34,7 +34,12 @@ export const moduleDefinitions: readonly Definition[] = [
         entryPath: '/basic-data/organizational-structure',
       },
       { code: 'recruitment', icon: 'personSearch', tone: 'secondary' },
-      { code: 'workforce', icon: 'badge', tone: 'primary' },
+      {
+        code: 'workforce',
+        icon: 'badge',
+        tone: 'primary',
+        entryPath: '/workforce-planning',
+      },
       {
         code: 'attendance',
         icon: 'fingerprint',

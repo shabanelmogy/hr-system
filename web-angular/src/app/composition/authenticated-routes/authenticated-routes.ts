@@ -32,6 +32,15 @@ import {
   attendanceRawGuard,
 } from '../../modules/hr/attendance-devices/policy.public-api';
 import {
+  envelopeAmendmentsGuard,
+  positionEnvelopesGuard,
+  staffingRequestsGuard,
+  workforceBudgetsGuard,
+  workforceHubGuard,
+  workforcePlansGuard,
+  workforceTraceGuard,
+} from '../../modules/hr/workforce-planning/policy.public-api';
+import {
   fileManagerAllowed,
   fileManagerGuard,
 } from '../../platform/file-manager/policy.public-api';
@@ -674,6 +683,74 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'apps/hr/attendance',
       redirectTo: 'attendance-devices',
+      pathMatch: 'full',
+    },
+    {
+      path: 'workforce-planning',
+      canActivate: [workforceHubGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/workforce-planning/public-api').then(
+          (module) => module.WorkforcePlanningHubPage,
+        ),
+    },
+    {
+      path: 'workforce-planning/plans',
+      canActivate: [workforcePlansGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/workforce-planning/public-api').then(
+          (module) => module.WorkforcePlansPage,
+        ),
+    },
+    {
+      path: 'workforce-planning/budgets',
+      canActivate: [workforceBudgetsGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/workforce-planning/public-api').then(
+          (module) => module.WorkforceBudgetsPage,
+        ),
+    },
+    {
+      path: 'workforce-planning/position-envelopes',
+      canActivate: [positionEnvelopesGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/workforce-planning/public-api').then(
+          (module) => module.PositionEnvelopesPage,
+        ),
+    },
+    {
+      path: 'workforce-planning/envelope-amendments',
+      canActivate: [envelopeAmendmentsGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/workforce-planning/public-api').then(
+          (module) => module.EnvelopeAmendmentsPage,
+        ),
+    },
+    {
+      path: 'workforce-planning/staffing-requests',
+      canActivate: [staffingRequestsGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/workforce-planning/public-api').then(
+          (module) => module.StaffingRequestsPage,
+        ),
+    },
+    {
+      path: 'workforce-planning/trace',
+      canActivate: [workforceTraceGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/workforce-planning/public-api').then(
+          (module) => module.WorkforceTracePage,
+        ),
+    },
+    {
+      path: 'apps/hr/workforce',
+      redirectTo: 'workforce-planning',
       pathMatch: 'full',
     },
     {

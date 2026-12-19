@@ -1,0 +1,121 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('form.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="grid-3">
+        <erp-text-field
+          [label]="text('fields.budgetCode')"
+          [value]="budgetCode()"
+          [readOnly]="readOnly() || editing()"
+          [touched]="touched()"
+          [errors]="codeError() ? [{ kind: 'custom', message: codeError() }] : []"
+          textDirection="ltr"
+          (valueChange)="budgetCode.set($event)"
+        />
+        <erp-option-select
+          [label]="text('fields.plan')"
+          [options]="planOptions()"
+          [value]="workforcePlanId()"
+          [disabled]="readOnly() || editing()"
+          (valueChange)="selectPlan($event)"
+        />
+        <erp-text-field
+          [label]="text('fields.currency')"
+          [value]="currencyCode()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="currencyError() ? [{ kind: 'custom', message: currencyError() }] : []"
+          textDirection="ltr"
+          (valueChange)="currencyCode.set($event)"
+        />
+      </div>
+      @if (planError()) {
+        <p class="field-error" role="alert">{{ planError() }}</p>
+      }
+      @if (lines().length === 0) {
+        <p class="subtitle">{{ text('form.selectPlanFirst') }}</p>
+      } @else {
+        <section class="lines">
+          <strong>{{ text('lines.title') }}</strong>
+          @for (line of lines(); track line.workforcePlanLineId; let li = $index) {
+            <div class="line-card">
+              <div class="grid-3">
+                <erp-numeric-field
+                  [label]="text('fields.headcount')"
+                  [value]="'' + line.authorizedHeadcount"
+                  [readOnly]="readOnly()"
+                  (valueChange)="updateLine(li, { authorizedHeadcount: +$event || 0 })"
+                />
+                <erp-numeric-field
+                  [label]="text('fields.salary')"
+                  [value]="'' + line.allocatedSalaryBudget"
+                  [readOnly]="readOnly()"
+                  (valueChange)="updateLine(li, { allocatedSalaryBudget: +$event || 0 })"
+                />
+                <erp-numeric-field
+                  [label]="text('fields.recruitment')"
+                  [value]="'' + line.allocatedRecruitmentBudget"
+                  [readOnly]="readOnly()"
+                  (valueChange)="updateLine(li, { allocatedRecruitmentBudget: +$event || 0 })"
+                />
+              </div>
+              @for (alloc of line.periodAllocations; track alloc.fiscalPeriodId; let ai = $index) {
+                <div class="grid-4">
+                  <span class="period-label">
+                    {{ text('fields.fiscalPeriod') }} #{{ alloc.fiscalPeriodId }}
+                  </span>
+                  <erp-numeric-field
+                    [label]="text('fields.headcount')"
+                    [value]="'' + alloc.targetHeadcount"
+                    [readOnly]="readOnly()"
+                    (valueChange)="updateAllocation(li, ai, { targetHeadcount: +$event || 0 })"
+                  />
+                  <erp-numeric-field
+                    [label]="text('fields.salary')"
+                    [value]="'' + alloc.allocatedSalaryCost"
+                    [readOnly]="readOnly()"
+                    (valueChange)="updateAllocation(li, ai, { allocatedSalaryCost: +$event || 0 })"
+                  />
+                  <erp-numeric-field
+                    [label]="text('fields.recruitment')"
+                    [value]="'' + alloc.allocatedRecruitmentCost"
+                    [readOnly]="readOnly()"
+                    (valueChange)="
+                      updateAllocation(li, ai, { allocatedRecruitmentCost: +$event || 0 })
+                    "
+                  />
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (mode() !== 'view') {
+          <erp-button
+            variant="contained"
+            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>
