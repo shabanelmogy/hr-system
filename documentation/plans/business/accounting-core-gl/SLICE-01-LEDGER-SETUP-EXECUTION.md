@@ -1,12 +1,16 @@
 # Accounting Core GL — Slice 1 Ledger Setup Execution Decomposition
 
-> **Planning review hold — 2026-11-04.** The requester is reviewing the plan from
-> zero accepted implementation, targeting Angular. The existing active marker is
-> retained as the single preparation owner, not permission to implement Fiscal
-> Years or to continue the historical execution ledger. Existing child statuses,
-> Next references and previous verification are historical review inputs. Runtime
-> work remains blocked until the reopened discovery, exact child contract and
-> applicable gates are reconciled. See `DISCOVERY.md` section 15.
+> **Grill-Me decisions recorded — 2026-12-19 (`D-035..D-044`).** Seven setup
+> screens remain after `Fiscal Years`, `Cost Centers`, and `Currencies` (Wave 7
+> in `web-angular`): unified `Company Settings`, flexible `Accounts` (no
+> separate `AccountHierarchyLevels`, `D-036..D-038`), unified `Dimensions`
+> (`Branch` + `CostCenter` + custom + 100% percentage distribution, `D-039`),
+> visible `Books`, seeded standard `Journals` (`D-040`), `Spot`-default
+> `Exchange Rates` (`D-040`), and unified 2-tab `Account Determination`
+> (`Link Accounts` + `Posting Profiles & Preview`, `D-041`). Vertical delivery
+> targets `API → web-angular → mobile-react` (`D-044`; `web-next/` read-only).
+> External ETA/ZATCA integration is deferred (`D-035`). Formal G0–G4 re-scoring
+> precedes runtime implementation.
 
 ## 0. Authority and purpose
 
@@ -106,13 +110,13 @@ does not itself constitute a pass.
 | Order | Package ID | Child feature | Depends on | Primary outcome |
 | ---: | --- | --- | --- | --- |
 | 1A | `ledger-setup-currency` | Currency | existing Accounting foundation | one Accounting-owned currency master + active lookup/catalog |
-| 1B | `ledger-setup-coa-hierarchy` | COA & Hierarchy | Currency | first-class account tree, level policy, account detail/lifecycle |
-| 1C | `ledger-setup-dimensions` | Dimensions | COA account identity for account policies | typed dimensions/values + account dimension constraints |
-| 1D | `ledger-setup-books-journals` | Books & Journal Definitions | existing Accounting foundation | one primary-capable Book model + journal definition/numbering setup |
-| 1E | `ledger-setup-company-settings` | Company Settings | Currency + Book | functional currency + primary book singleton configured explicitly |
-| 1F | `ledger-setup-exchange-rates` | Exchange Rates | Currency | historical FX types/rates with effective/versioned history |
-| 1G | `ledger-setup-link-accounts` | Link Accounts | Book + Account | direct effective purpose mappings with only available typed sources |
-| 1H | `ledger-setup-posting-profiles` | Posting Profiles | Book + Account + account-determination vocabulary | deterministic conditional resolution + resolve preview |
+| 1B | `ledger-setup-coa-hierarchy` | COA (simplified tree, no separate levels) | Currency | flexible parent/child account tree (`D-036`), numeric hierarchical code proposal (`D-037`), EG/SA/blank/Excel onboarding (`D-038`) |
+| 1C | `ledger-setup-dimensions` | Dimensions (unified) | COA account identity for account policies | built-in `Branch`+`CostCenter`+custom dimensions, inheritance + overrides, 100% percentage distribution (`D-039`) |
+| 1D | `ledger-setup-books-journals` | Books & Journal Definitions | existing Accounting foundation | visible `Books` screen (primary auto-created) + seeded starter journals with approval policy (`D-040`) |
+| 1E | `ledger-setup-company-settings` | Company Settings (unified) | Currency + Book | functional currency, primary book, default accounts, posting & `StrictImmutableMode` (`D-040`, `D-042`) |
+| 1F | `ledger-setup-exchange-rates` | Exchange Rates | Currency | direct `Spot`-default rate series + optional advanced rate-types tab (`D-040`) |
+| 1G | `ledger-setup-link-accounts` | Account Determination (Tab 1: Link Accounts) | Book + Account | unified screen quick defaults seeded by template (`D-041`) |
+| 1H | `ledger-setup-posting-profiles` | Account Determination (Tab 2: Posting Profiles) | Book + Account + account-determination vocabulary | optional conditional rules + resolve preview inside unified screen (`D-041`) |
 | 1V | `ledger-setup-integration-verification` | Integration & Verification | 1A–1H | one coherent Ledger Setup workspace, cross-package journeys and Phase 06 evidence |
 
 The order is dependency-driven. It does not change business priority or ownership.

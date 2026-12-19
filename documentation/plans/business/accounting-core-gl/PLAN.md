@@ -1,19 +1,14 @@
 # Accounting Core GL — Master Build Plan
 
-> **Review reopened — 2026-11-04.** The requester has restarted business review
-> with zero accepted implementation of this plan and Angular as the target Web
-> client. Historical source, approval, readiness and closure claims below are
-> review inputs; they do not authorize runtime work in this review cycle. See
-> `DISCOVERY.md` section 15 and the comparison sources in `RESEARCH.md`. Reconcile
-> the business decisions and Angular contracts before re-evaluating the gates.
-> **Review order corrected:** fiscal localization/DEC-007 comes before freezing
-> country-dependent COA/setup details. Earlier release-only descriptions of
-> DEC-007 are historical. Subsequent discovery requires multiple activities,
-> B2B/B2C and Egyptian eInvoice/eReceipt for the first operational release, with
-> Egypt and Saudi Arabia as initial design targets (D-030–D-033). The historical
-> Core GL scope below is a foundation input; it does not defer required launch
-> channels. Exact coverage/rollout/decomposition remains DEC-032. See
-> `FISCAL_LOCALIZATION_REVIEW.md`; proposals there await discussion.
+> **Grill-Me business review completed — 2026-12-19 (`D-035..D-044`).**
+> Decisions `DEC-029`, `DEC-030`, and `DEC-031` are resolved; `DEC-007`,
+> `DEC-032`, `DEC-033`, and `DEC-034` are deferred for Core GL screens because
+> external ETA/ZATCA submission is handled by the requester's separate platforms
+> and will connect later via `External Posting API` + optional `TaxMetadata`
+> (`D-035`). Web target is `web-angular` (`web-next/` is read-only reference);
+> vertical delivery covers `API → web-angular → mobile-react` (`D-044`).
+> Formal G0–G4 re-scoring precedes runtime implementation of Slices 1–3.
+> See [`DECISIONS.md`](DECISIONS.md) (`D-035..D-044`).
 
 ## 0. Plan metadata
 
@@ -167,21 +162,21 @@ Every server operation re-evaluates current tenant/company and permission state.
 
 | Concept | Type | Owner | Identifier/business key | Notes |
 | --- | --- | --- | --- | --- |
-| Account | Aggregate | Accounting | stable ID + company-scoped code | Company-owned hierarchy; level policy + AllowPosting; archive after use |
-| AccountHierarchyLevel | Entity/config | Accounting | company + level number | Name + CanPost; depth configured per company |
-| DimensionDefinition | Aggregate | Accounting | company + code | Configurable analysis axis with typed value source |
-| DimensionValue | Entity/reference | Accounting | definition + code/reference | Accounting-owned value or typed reference to owning module |
-| Currency | Aggregate/reference | Accounting | company + ISO code | Accounting-owned from the clean development baseline; identity/metadata only, not a single mutable FX truth |
-| AccountingCompanySettings | Company singleton | Accounting | tenant + company | FunctionalCurrencyId + PrimaryBookId + RowVersion; one row per company |
-| Book | Aggregate | Accounting | company + code | Exactly one primary book in V1; additional adjustment books Deferred |
-| Journal | Aggregate | Accounting | company/book + code | Category/numbering policy |
-| ExchangeRateType | Aggregate/config | Accounting | scope + code | Built-in behavior + configurable business series |
-| ExchangeRate | Aggregate | Accounting | rate type + pair + effective/version | Historical/versioned rate series |
-| AccountMapping | Aggregate/config | Accounting | company/book/purpose/reference/effective range | Typed direct Link Account mapping |
-| PostingProfile | Aggregate | Accounting | purpose/context + effective range/version | Conditional deterministic account resolution |
+| Account | Aggregate | Accounting | stable ID + company-scoped hierarchical numeric code | Flexible parent/child tree (`ParentAccountId` + `AccountType` + `AllowPosting`, no separate `AccountHierarchyLevels` per `D-036`); editable numeric code proposal (`D-037`); onboarding templates EG/SA/blank/Excel (`D-038`); archive after use |
+| DimensionDefinition | Aggregate | Accounting | company + code | Built-in `Branch` (`Platform`) & `CostCenter` (`Accounting`) plus custom dimensions (`D-039`); parent/type inheritance with per-account overrides |
+| DimensionValue | Entity/reference | Accounting | definition + code/reference | Accounting-owned value or typed reference to owning module (`Branch`/`CostCenter`) |
+| AnalyticDistribution | Child value/entity | Accounting | journal line + dimension + target | Percentage-based split summing to 100% per used dimension on journal lines from V1 (`D-039`) |
+| Currency | Aggregate/reference | Accounting | company + ISO code | Accounting-owned (`D-020`); identity/metadata only, not a single mutable FX truth |
+| AccountingCompanySettings | Company singleton | Accounting | tenant + company | Unified settings (`D-040`): `FunctionalCurrencyId`, `PrimaryBookId`, default accounts (FX gain/loss, retained earnings, rounding), posting & `StrictImmutableMode` (`D-042`), `RowVersion` |
+| Book | Aggregate | Accounting | company + code | Visible `Books` screen in V1 with one auto-created primary book (`D-040`); additional adjustment books Deferred |
+| Journal | Aggregate | Accounting | company/book + code | Seeded standard starter journals (`General`, `Sales`, `Purchases`, `Cash`, `Bank`, `FX Diff`) with numbering prefixes, default account & approval policy (`D-040`) |
+| ExchangeRateType | Aggregate/config | Accounting | scope + code | Optional advanced tab; `Spot` is default automatically (`D-040`) |
+| ExchangeRate | Aggregate | Accounting | rate type + pair + effective/version | Direct historical/versioned rate series (`Spot` default per `D-040`) |
+| AccountMapping | Aggregate/config | Accounting | company/book/purpose/reference/effective range | Fast `Link Accounts` tab inside unified `Account Determination` (`D-041`), seeded by onboarding template |
+| PostingProfile | Aggregate | Accounting | purpose/context + effective range/version | Optional conditional rules + preview tab inside unified `Account Determination` (`D-041`) |
 | ApprovalPolicy | Aggregate/config | Accounting | company + code/version | None/Single/MultiLevel + flexible rules; used from Slice 2 |
-| JournalEntry | Aggregate | Accounting | company + ID + final journal number | Owns workflow/posting state |
-| JournalLine | Child entity | Accounting | entry + sequence | Sole financial line truth; immutable after post |
+| JournalEntry | Aggregate | Accounting | company + ID + final journal number | Owns workflow/posting/hybrid-void state, optional `Auto-Reverse` date & optional `TaxMetadata` hook (`D-035`, `D-042`) |
+| JournalLine | Child entity | Accounting | entry + sequence | Sole financial line truth; line-level FX + analytic percentage distribution (`D-039`, `D-042`) |
 | PostingReceipt | Idempotency/trace | Accounting | operation + key | Prevents duplicate effect |
 | PeriodCloseRun | Aggregate/audit | Accounting | period + run number | New additive Month Closing evidence; Slice 3 |
 | FiscalYear/FiscalPeriod | Existing aggregate | Accounting | current IDs | Reused |
@@ -225,9 +220,10 @@ second ledger table.
 | Approved | Post | Posted | Poster | Eligible period + valid profiles + idempotency | Atomic ledger + receipt + audit |
 | Posted | Reverse | Posted | Controller | Valid reversal period/reason | Linked reversal effect |
 | Posted | Correct | Posted | Controller | Valid correction policy | Linked reversal + corrected effect |
-| Posted | Void | Posted + void marker | Authorized controller | Posted-void policy + valid reversal period + reason | Exact linked reversal + void audit; original remains posted history |
+| Posted | Void (Hard Void — Option B, `D-042`) | Voided | Authorized controller (`JournalEntries:VoidPosted`) | Manual source ONLY + `Open` period + `StrictImmutableMode = false` + mandatory reason | Persisted as `Status = Voided` in audit/register; excluded from active GL/Trial Balance balances; immutable audit log |
+| Posted | Void (Strict/Closed/External, `D-042`) | Posted + void marker | Authorized controller | Period not `Open`, OR `StrictImmutableMode = true`, OR non-manual source | Exact linked reversal entry in eligible open period + void audit; original remains posted history |
 
-Posted is terminal for the original effect.
+Posted history is never deleted; cross-period accruals (`Auto-Reverse`), closed periods, external sources, and `StrictImmutableMode = true` companies always use linked `Reverse`/`Correct` entries (`D-042`).
 
 Approval is configurable per Journal: `None`, `SingleApproval`, or `MultiLevel`.
 Self-approval defaults to `Blocked`, with optional `Allowed` or
@@ -637,19 +633,24 @@ remains Platform-owned. Jurisdiction-specific financial obligations remain DEC-0
 
 ## 21. Decision log
 
-See `DECISIONS.md`. Earlier DEC-008/009/010 outcomes remain comparison inputs.
-The reopened review starts with fiscal localization under DEC-007, which blocks
-country-dependent COA/setup design and jurisdiction-dependent release. Earlier
-Slice 1 execution authorization is on hold. DEC-029/030/031 remain queued.
+See `DECISIONS.md` (`D-035..D-044` record the completed 2026-12-19 Grill-Me
+outcomes, including Option B hybrid `Void` + `Reverse`, removal of separate
+`AccountHierarchyLevels`, unified `Account Determination`, unified
+`AccountingCompanySettings`, built-in `Branch`/`CostCenter` dimensions with
+percentage distribution, starter templates/journals, and `API → web-angular →
+mobile-react` vertical delivery).
 
 ## 22. Open questions
 
 | Question | Owner | Blocking? | Due | Resolution |
 | --- | --- | --- | --- | --- |
-| DEC-007 jurisdiction/localization/retention | Product + Finance + Compliance | Country-dependent COA/setup design and release | First reopened-review topic; before dependent contracts are frozen | Open |
-| DEC-008 book/currency model | Product + Architecture | No | Reopen only for parallel/stored-reporting requirement | Resolved |
+| DEC-007/032/033/034 external tax/e-invoicing integration | Product + Finance + Compliance | No for Core GL screens; Yes for external tax integration slice | External tax-platform integration slice | Deferred (`D-035`) |
+| DEC-029 hierarchy simplification | ERP owner + Accounting | No | Resolved 2026-12-19 | Resolved (`D-036`) |
+| DEC-030 account-code experience | ERP owner + Accounting | No | Resolved 2026-12-19 | Resolved (`D-037`) |
+| DEC-031 new-company COA onboarding | ERP owner + Accounting | No | Resolved 2026-12-19 | Resolved (`D-038`) |
+| DEC-008 book/currency model | Product + Architecture | No | Updated 2026-12-19 (`D-040`) | Resolved |
 | DEC-009 branch/intercompany | Product + Architecture | No; capability Deferred | Before enabling | Resolved/Deferred |
-| DEC-010 SoD/override/reopen | Product + Security + Finance | No for baseline | Reopen only for stricter policy | Resolved |
+| DEC-010 SoD/override/reopen & hybrid Void | Product + Security + Finance | No for baseline | Updated 2026-12-19 (`D-042`) | Resolved |
 | Representative scale | Accounting + Performance | Yes for production G4 | Before Slice 4 exit | RISK-007 |
 
 ## 23. Implementation phases
