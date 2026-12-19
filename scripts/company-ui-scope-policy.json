@@ -150,6 +150,7 @@
       "UserCreatedNotificationMessage",
       "UserDisabledNotificationMessage",
       "UserEnabledNotificationMessage",
+      "userBranchAccess",
       "userManagement",
       "UserNotificationTitle",
       "userPermissions",

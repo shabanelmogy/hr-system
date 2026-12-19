@@ -71,6 +71,11 @@
               [messages]="captions.messages()"
               [readOnly]="editor.locked()"
             />
+            @if (branchAdminSelected()) {
+              <div class="wide" role="status" data-testid="branch-admin-scope-notice">
+                {{ branchAdminNotice() }}
+              </div>
+            }
           </div>
           <h3 class="section-title">{{ captions.text('companyAccessSection') }}</h3>
           <div class="user-fields">

@@ -197,6 +197,16 @@ public static class DependencyInjection
             Features.Branches.BranchStore>();
         services.AddScoped<ErpSystem.Modules.Platform.Contracts.Branches.IBranchDirectory,
             Features.Branches.PlatformBranchDirectory>();
+        services.AddMemoryCache();
+        services.AddSingleton<ErpSystem.BuildingBlocks.Context.IUserBranchScopeResolver,
+            Features.Security.UserBranchAccess.UserBranchScopeCache>();
+        services.AddScoped<Features.Security.UserBranchAccess.CurrentBranchScope>();
+        services.AddScoped<ErpSystem.BuildingBlocks.Context.ICurrentBranchScope>(provider =>
+            provider.GetRequiredService<Features.Security.UserBranchAccess.CurrentBranchScope>());
+        services.AddScoped<ErpSystem.BuildingBlocks.Context.ICurrentBranchScopeAccessor>(provider =>
+            provider.GetRequiredService<Features.Security.UserBranchAccess.CurrentBranchScope>());
+        services.AddScoped<ErpSystem.Modules.Platform.Application.Features.Security.UserBranchAccess.IUserBranchAccessStore,
+            Features.Security.UserBranchAccess.UserBranchAccessStore>();
         services.AddScoped<CurrentActor>();
         services.AddScoped<ICurrentActor>(provider =>
             provider.GetRequiredService<CurrentActor>());

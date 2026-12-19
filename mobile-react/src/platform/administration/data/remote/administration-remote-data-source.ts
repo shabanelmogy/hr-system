@@ -15,6 +15,8 @@ import type {
   UserInvitation,
   UserCompanyPermissions,
   ReplaceUserPermissions,
+  UserBranchAccess,
+  ReplaceUserBranchAccessRequest,
 } from '../../domain/models/administration';
 import { administrationEndpoints as endpoints } from './administration-endpoints';
 import {
@@ -25,6 +27,7 @@ import {
   roleWithClaimsSchema,
   userInvitationSchema,
   userCompanyPermissionsSchema,
+  userBranchAccessSchema,
 } from './administration-schemas';
 import { z } from 'zod';
 
@@ -40,6 +43,8 @@ export interface AdministrationRemoteDataSource {
   getRoleClaims(id: string): Promise<RoleWithClaims>;
   getUserPermissions(userId: string, companyId: number): Promise<UserCompanyPermissions>;
   replaceUserPermissions(userId: string, request: ReplaceUserPermissions): Promise<void>;
+  getUserBranchAccess(userId: string, companyId: number): Promise<UserBranchAccess>;
+  replaceUserBranchAccess(userId: string, request: ReplaceUserBranchAccessRequest): Promise<void>;
   updateRoleClaims(request: UpdateRoleRequest): Promise<void>;
   getInvitations(): Promise<UserInvitation[]>;
   createInvitation(request: CreateUserInvitationRequest): Promise<UserInvitation>;
@@ -100,6 +105,18 @@ export const administrationRemoteDataSource: AdministrationRemoteDataSource = {
   },
   async replaceUserPermissions(userId, request) {
     await apiService.put<void, ReplaceUserPermissions>(endpoints.userPermissions(userId), request);
+  },
+  async getUserBranchAccess(userId, companyId) {
+    const response = userBranchAccessSchema.parse(
+      await apiService.get<unknown>(endpoints.userBranchAccess(userId)),
+    );
+    if (response.userId !== userId || response.companyId !== companyId) {
+      throw new Error('User branch access response does not match the active company scope.');
+    }
+    return response;
+  },
+  async replaceUserBranchAccess(userId, request) {
+    await apiService.put<void, ReplaceUserBranchAccessRequest>(endpoints.userBranchAccess(userId), request);
   },
   async updateRoleClaims(request) {
     await apiService.put<void, UpdateRoleRequest>(endpoints.updateRoleClaims, request);

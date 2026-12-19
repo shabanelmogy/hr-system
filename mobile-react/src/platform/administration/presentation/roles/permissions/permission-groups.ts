@@ -84,6 +84,7 @@ const screenTranslationKeys: Record<string, string> = {
   States: 'states',
   SubCategories: 'subCategories',
   UserInvitations: 'userInvitations',
+  UserBranchAccess: 'userBranchAccess',
   Users: 'users',
   WorkforceBudgets: 'workforceBudgets',
   WorkforcePlanning: 'workforcePlanning',

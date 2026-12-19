@@ -22,6 +22,8 @@ export class DefaultAdministrationRepository implements AdministrationRepository
   getRoleClaims(id: string) { this.requireOnline(); return this.remote.getRoleClaims(id); }
   getUserPermissions(userId: string, companyId: number) { this.requireOnline(); return this.remote.getUserPermissions(userId, companyId); }
   replaceUserPermissions(userId: string, request: Parameters<AdministrationRepository['replaceUserPermissions']>[1]) { this.requireOnline(); return this.remote.replaceUserPermissions(userId, request); }
+  getUserBranchAccess(userId: string, companyId: number) { this.requireOnline(); return this.remote.getUserBranchAccess(userId, companyId); }
+  replaceUserBranchAccess(userId: string, request: Parameters<AdministrationRepository['replaceUserBranchAccess']>[1]) { this.requireOnline(); return this.remote.replaceUserBranchAccess(userId, request); }
   updateRoleClaims(request: Parameters<AdministrationRepository['updateRoleClaims']>[0]) { this.requireOnline(); return this.remote.updateRoleClaims(request); }
   getInvitations() { this.requireOnline(); return this.remote.getInvitations(); }
   createInvitation(request: Parameters<AdministrationRepository['createInvitation']>[0]) { this.requireOnline(); return this.remote.createInvitation(request); }

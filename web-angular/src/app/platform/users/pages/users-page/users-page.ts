@@ -9,9 +9,11 @@ import {
 } from '../../../../shared/ui/public-api';
 import { AuthSession } from '../../../auth/session.public-api';
 import { LocalizationRuntime, UiTextPipe } from '../../../localization/public-api';
+import { UserBranchAccessDialog } from '../../components/user-branch-access-dialog/user-branch-access-dialog';
 import { UserCollectionView } from '../../components/user-collection-view/user-collection-view';
 import { UserCommandDialogs } from '../../components/user-command-dialogs/user-command-dialogs';
 import { UserEditor } from '../../components/user-editor/user-editor';
+import { UserBranchAccessState } from '../../state/user-branch-access-state';
 import { UserChoices } from '../../state/user-choices';
 import { UserCommandState } from '../../state/user-command-state';
 import { UserEditorState } from '../../state/user-editor-state';
@@ -28,12 +30,14 @@ type UserView = 'grid' | 'cards';
     UserChoices,
     UserEditorState,
     UserCommandState,
+    UserBranchAccessState,
     CollectionRecordFeedback,
   ],
   imports: [
     FeedbackState,
     PageHeader,
     UiTextPipe,
+    UserBranchAccessDialog,
     UserCollectionView,
     UserCommandDialogs,
     UserEditor,
@@ -47,6 +51,7 @@ export class UsersPage {
   readonly choices = inject(UserChoices);
   readonly editor = inject(UserEditorState);
   readonly commands = inject(UserCommandState);
+  readonly branchAccess = inject(UserBranchAccessState);
   readonly locale = inject(LocalizationRuntime);
   private readonly drafts = inject(UnsavedChanges);
   private readonly preference = createViewPreference<UserView>({
@@ -56,6 +61,7 @@ export class UsersPage {
     canSynchronize: () =>
       !this.editor.active() &&
       !this.commands.active() &&
+      !this.branchAccess.active() &&
       !this.drafts.busy() &&
       !this.drafts.dirty(),
   });
@@ -77,12 +83,17 @@ export class UsersPage {
   }
 
   choose(value: string): void {
-    if ((value === 'grid' || value === 'cards') && !this.editor.active() && !this.commands.active())
+    if (
+      (value === 'grid' || value === 'cards') &&
+      !this.editor.active() &&
+      !this.commands.active() &&
+      !this.branchAccess.active()
+    )
       this.preference.choose(value);
   }
 
   create(): void {
-    if (!this.commands.active()) this.editor.create();
+    if (!this.commands.active() && !this.branchAccess.active()) this.editor.create();
   }
 
   refresh(): void {

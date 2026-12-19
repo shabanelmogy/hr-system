@@ -24,6 +24,11 @@ import {
   type UserQuery,
   type UserRecord,
 } from '../types/user';
+import {
+  parseUserBranchAccess,
+  type ReplaceUserBranchAccessPayload,
+  type UserBranchAccessRecord,
+} from '../types/user-branch-access';
 import { userFields, type UserMutation } from '../validation/user-mutation';
 
 /** Domain codes the Users API reports as `errors` keys, with the field each one belongs to. */
@@ -79,6 +84,24 @@ export class UserService {
     return this.http
       .get<unknown>(this.origin + '/api/v1/roles/getAll', { withCredentials: true })
       .pipe(timeout(10000), map(parseRoleOptions));
+  }
+
+  branchAccess(userId: string): Observable<UserBranchAccessRecord> {
+    return defer(() => {
+      const id = encodeURIComponent(parseUserId(userId));
+      return this.http
+        .get<unknown>(this.origin + '/api/v1/user-branch-access/' + id, { withCredentials: true })
+        .pipe(timeout(10000), map(parseUserBranchAccess));
+    });
+  }
+
+  replaceBranchAccess(userId: string, payload: ReplaceUserBranchAccessPayload): Observable<void> {
+    return defer(() => {
+      const id = encodeURIComponent(parseUserId(userId));
+      return this.send('PUT', '/api/v1/user-branch-access/' + id, payload, 204).pipe(
+        map(() => undefined),
+      );
+    });
   }
 
   create(payload: UserMutation & { readonly password: string }): Observable<UserRecord> {

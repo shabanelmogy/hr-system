@@ -1,9 +1,11 @@
 using ErpSystem.Modules.HR.Application.Abstractions.Persistence;
 using System.Reflection;
 using ErpSystem.BuildingBlocks.Application.Abstractions.Persistence;
+using ErpSystem.BuildingBlocks.Context;
 using ErpSystem.BuildingBlocks.Context.Authentication;
 using ErpSystem.BuildingBlocks.Domain.Abstractions;
 using ErpSystem.BuildingBlocks.Domain.Entities;
+using ErpSystem.BuildingBlocks.Domain.Exceptions;
 using ErpSystem.Modules.HR.Domain.Attendance.Devices.Entities;
 using ErpSystem.Modules.HR.Domain.Employees.Entities;
 using ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities;
@@ -16,14 +18,19 @@ namespace ErpSystem.Modules.HR.Infrastructure.Persistence;
 public sealed class HrDbContext(
     DbContextOptions<HrDbContext> options,
     ICurrentActor currentActor,
-    TimeProvider timeProvider) : DbContext(options), IHrUnitOfWork
+    TimeProvider timeProvider,
+    ICurrentBranchScope? currentBranchScope = null) : DbContext(options), IHrUnitOfWork
 {
     public const string Schema = "hr";
 
     private readonly ICurrentActor _currentActor = currentActor;
     private readonly TimeProvider _timeProvider = timeProvider;
+    private readonly ICurrentBranchScope? _currentBranchScope = currentBranchScope;
     private string? CurrentTenantId => _currentActor.TenantId;
     private int? CurrentCompanyId => _currentActor.CompanyId;
+    private bool IsAllBranches => _currentBranchScope?.IsAllBranches ?? true;
+    private IReadOnlyCollection<int> AllowedBranchIds =>
+        _currentBranchScope?.AllowedBranchIds ?? Array.Empty<int>();
 
     public DbSet<AttendanceDevice> AttendanceDevices => Set<AttendanceDevice>();
     public DbSet<AttendanceAgent> AttendanceAgents => Set<AttendanceAgent>();
@@ -79,6 +86,7 @@ public sealed class HrDbContext(
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         ConfigureRowVersion(modelBuilder);
         ConfigureTenantIsolation(modelBuilder);
+        ConfigureBranchIsolation(modelBuilder);
         RestrictCascadeDelete(modelBuilder);
     }
 
@@ -140,6 +148,54 @@ public sealed class HrDbContext(
         builder.HasIndex(entity => new { entity.TenantId, entity.CompanyId });
         builder.HasQueryFilter("CompanyFilter", entity =>
             CurrentCompanyId != null && entity.CompanyId == CurrentCompanyId);
+    }
+
+    private void ConfigureBranchIsolation(ModelBuilder modelBuilder)
+    {
+        var requiredMethod = typeof(HrDbContext)
+            .GetMethod(nameof(ConfigureRequiredBranchEntity), BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var optionalMethod = typeof(HrDbContext)
+            .GetMethod(nameof(ConfigureOptionalBranchEntity), BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(entity => !entity.IsOwned()))
+        {
+            if (typeof(IBranchScoped).IsAssignableFrom(entityType.ClrType))
+                requiredMethod.MakeGenericMethod(entityType.ClrType).Invoke(this, [modelBuilder]);
+            else if (typeof(IOptionalBranchScoped).IsAssignableFrom(entityType.ClrType))
+                optionalMethod.MakeGenericMethod(entityType.ClrType).Invoke(this, [modelBuilder]);
+        }
+
+        // Owner-derived branch scoping (D-008 & D-014).
+        modelBuilder.Entity<Division>()
+            .HasQueryFilter("BranchFilter", division =>
+                IsAllBranches ||
+                (division.Department.BranchId.HasValue && AllowedBranchIds.Contains(division.Department.BranchId.Value)));
+
+        modelBuilder.Entity<Employee>()
+            .HasQueryFilter("BranchFilter", employee =>
+                IsAllBranches ||
+                employee.Assignments.Any(assignment =>
+                    !assignment.IsDeleted &&
+                    assignment.EffectiveTo == null &&
+                    AllowedBranchIds.Contains(assignment.BranchId)));
+    }
+
+    private void ConfigureRequiredBranchEntity<TEntity>(ModelBuilder modelBuilder)
+        where TEntity : class, IBranchScoped
+    {
+        modelBuilder.Entity<TEntity>()
+            .HasQueryFilter("BranchFilter", entity =>
+                IsAllBranches || AllowedBranchIds.Contains(entity.BranchId));
+    }
+
+    private void ConfigureOptionalBranchEntity<TEntity>(ModelBuilder modelBuilder)
+        where TEntity : class, IOptionalBranchScoped
+    {
+        // D-014: BranchId = null (company-level) records are hidden from restricted users.
+        modelBuilder.Entity<TEntity>()
+            .HasQueryFilter("BranchFilter", entity =>
+                IsAllBranches || (entity.BranchId.HasValue && AllowedBranchIds.Contains(entity.BranchId.Value)));
     }
 
     private static void RestrictCascadeDelete(ModelBuilder modelBuilder)
@@ -240,6 +296,7 @@ public sealed class HrDbContext(
     private void PrepareChanges()
     {
         ApplyTenantIsolation();
+        ApplyBranchScopeGuard();
         var actorId = _currentActor.UserId;
         var machineName = Environment.MachineName;
         var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -344,6 +401,41 @@ public sealed class HrDbContext(
                 var originalCompany = entry.Property(nameof(ICompanyScoped.CompanyId)).OriginalValue;
                 if (originalCompany is not int originalCompanyId || originalCompanyId != entry.Entity.CompanyId)
                     throw new InvalidOperationException("Company scope cannot be changed on existing HR data.");
+            }
+        }
+    }
+
+    private void ApplyBranchScopeGuard()
+    {
+        if (IsAllBranches)
+            return;
+
+        foreach (var entry in ChangeTracker.Entries<IBranchScoped>()
+                     .Where(item => item.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+        {
+            if (!AllowedBranchIds.Contains(entry.Entity.BranchId))
+                throw new BranchScopeViolationException("The target branch is outside your allowed branch scope.");
+
+            if (entry.State is EntityState.Modified or EntityState.Deleted)
+            {
+                var originalBranch = entry.Property(nameof(IBranchScoped.BranchId)).OriginalValue;
+                if (originalBranch is not int originalBranchId || !AllowedBranchIds.Contains(originalBranchId))
+                    throw new BranchScopeViolationException("The source branch is outside your allowed branch scope.");
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<IOptionalBranchScoped>()
+                     .Where(item => item.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+        {
+            // D-014: restricted users cannot create, edit, or delete BranchId = null records.
+            if (!entry.Entity.BranchId.HasValue || !AllowedBranchIds.Contains(entry.Entity.BranchId.Value))
+                throw new BranchScopeViolationException("Company-level or out-of-scope branch records are forbidden.");
+
+            if (entry.State is EntityState.Modified or EntityState.Deleted)
+            {
+                var originalBranch = entry.Property(nameof(IOptionalBranchScoped.BranchId)).OriginalValue;
+                if (originalBranch is not int originalBranchId || !AllowedBranchIds.Contains(originalBranchId))
+                    throw new BranchScopeViolationException("Company-level or out-of-scope branch records are forbidden.");
             }
         }
     }

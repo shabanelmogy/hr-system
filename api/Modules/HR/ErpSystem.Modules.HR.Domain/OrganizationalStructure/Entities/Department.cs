@@ -5,7 +5,7 @@ using static ErpSystem.BuildingBlocks.Domain.Guards.DomainGuard;
 
 namespace ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities;
 
-public class Department : CompanyAuditableEntity
+public class Department : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IOptionalBranchScoped
 {
     private Department()
     {

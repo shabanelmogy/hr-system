@@ -4,6 +4,7 @@ import type {
   AdministrationPageQuery,
   CreateManagedUserRequest,
   ReplaceUserPermissions,
+  ReplaceUserBranchAccessRequest,
 } from '../../domain/models/administration';
 import type {
   SaveManagedUserInput,
@@ -20,6 +21,8 @@ export const administrationKeys = {
   roleClaims: (roleId: string) => ['administration', 'roles', roleId, 'claims'] as const,
   userPermissions: (scope: { tenantId: string; companyId: number; userId: string }, targetUserId: string) =>
     ['administration', 'user-permissions', scope.tenantId, scope.companyId, scope.userId, targetUserId] as const,
+  userBranchAccess: (scope: { tenantId: string; companyId: number; userId: string }, targetUserId: string) =>
+    ['administration', 'user-branch-access', scope.tenantId, scope.companyId, scope.userId, targetUserId] as const,
 };
 
 export function useManagedUsers(includeArchived = false) {
@@ -154,6 +157,40 @@ export function useReplaceUserPermissions(
     onSuccess: async () => {
       if (scope && targetUserId) {
         await queryClient.invalidateQueries({ queryKey: administrationKeys.userPermissions(scope, targetUserId) });
+      }
+    },
+  });
+}
+
+export function useUserBranchAccess(
+  scope: { tenantId: string; companyId: number; userId: string } | null,
+  targetUserId: string | null,
+) {
+  const useCases = useAdministrationUseCases();
+  return useQuery({
+    queryKey: scope && targetUserId
+      ? administrationKeys.userBranchAccess(scope, targetUserId)
+      : ['administration', 'user-branch-access', 'inactive'],
+    queryFn: () => useCases.getUserBranchAccess(targetUserId!, scope!.companyId),
+    enabled: Boolean(scope && scope.companyId > 0 && targetUserId),
+  });
+}
+
+export function useReplaceUserBranchAccess(
+  scope: { tenantId: string; companyId: number; userId: string } | null,
+  targetUserId: string | null,
+) {
+  const queryClient = useQueryClient();
+  const useCases = useAdministrationUseCases();
+  return useMutation({
+    mutationFn: (request: ReplaceUserBranchAccessRequest) =>
+      useCases.replaceUserBranchAccess(targetUserId!, request),
+    networkMode: 'always',
+    onSuccess: async () => {
+      if (scope && targetUserId) {
+        await queryClient.invalidateQueries({
+          queryKey: administrationKeys.userBranchAccess(scope, targetUserId),
+        });
       }
     },
   });

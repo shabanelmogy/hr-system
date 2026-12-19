@@ -256,6 +256,9 @@ export function ManagedUserForm({
             />
           )}
         />
+        {selectedRoles.some((role) => role.trim().toLowerCase() === 'branch admin') ? (
+          <AppText variant="bodySmall">{t('userBranchAccess.branchAdminPrompt')}</AppText>
+        ) : null}
         <Controller
           control={control}
           name="companyIds"

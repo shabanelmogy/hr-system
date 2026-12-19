@@ -14,6 +14,8 @@ import type {
   UserInvitation,
   UserCompanyPermissions,
   ReplaceUserPermissions,
+  UserBranchAccess,
+  ReplaceUserBranchAccessRequest,
 } from '../models/administration';
 
 export interface AdministrationRepository {
@@ -28,6 +30,8 @@ export interface AdministrationRepository {
   getRoleClaims(id: string): Promise<RoleWithClaims>;
   getUserPermissions(userId: string, companyId: number): Promise<UserCompanyPermissions>;
   replaceUserPermissions(userId: string, request: ReplaceUserPermissions): Promise<void>;
+  getUserBranchAccess(userId: string, companyId: number): Promise<UserBranchAccess>;
+  replaceUserBranchAccess(userId: string, request: ReplaceUserBranchAccessRequest): Promise<void>;
   updateRoleClaims(request: UpdateRoleRequest): Promise<void>;
   getInvitations(): Promise<UserInvitation[]>;
   createInvitation(request: CreateUserInvitationRequest): Promise<UserInvitation>;

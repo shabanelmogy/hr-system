@@ -46,9 +46,13 @@ internal sealed class PlatformAuthorizationSource(PlatformDbContext context) : I
         CancellationToken cancellationToken = default)
     {
         var normalizedAdminRoleName = PlatformRoleNames.Admin.ToUpperInvariant();
+        var normalizedBranchAdminRoleName = PlatformRoleNames.BranchAdmin.ToUpperInvariant();
         return await context.Roles.AsNoTracking()
             .Where(role => !role.IsDeleted &&
-                (role.TenantId == tenantId || role.IsSystem && role.NormalizedName == normalizedAdminRoleName))
+                (role.TenantId == tenantId ||
+                 (role.IsSystem &&
+                  (role.NormalizedName == normalizedAdminRoleName ||
+                   role.NormalizedName == normalizedBranchAdminRoleName))))
             .OrderBy(role => role.Name)
             .Select(role => new PlatformRoleOption(role.Id, role.Name!))
             .ToArrayAsync(cancellationToken);
@@ -60,9 +64,13 @@ internal sealed class PlatformAuthorizationSource(PlatformDbContext context) : I
             return true;
         var distinct = roleIds.Distinct(StringComparer.Ordinal).ToArray();
         var normalizedAdminRoleName = PlatformRoleNames.Admin.ToUpperInvariant();
+        var normalizedBranchAdminRoleName = PlatformRoleNames.BranchAdmin.ToUpperInvariant();
         var count = await context.Roles.AsNoTracking().CountAsync(role =>
             distinct.Contains(role.Id) && !role.IsDeleted &&
-            (role.TenantId == tenantId || role.IsSystem && role.NormalizedName == normalizedAdminRoleName), cancellationToken);
+            (role.TenantId == tenantId ||
+             (role.IsSystem &&
+              (role.NormalizedName == normalizedAdminRoleName ||
+               role.NormalizedName == normalizedBranchAdminRoleName))), cancellationToken);
         return count == distinct.Length;
     }
 }

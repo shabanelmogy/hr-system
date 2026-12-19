@@ -164,7 +164,8 @@ public sealed class RealtimeEntityPublisherTests
                     userId,
                     tenantId,
                     companyId,
-                    new HashSet<string>([PlatformPermissions.ViewRoles], StringComparer.Ordinal)
+                    new HashSet<string>([PlatformPermissions.ViewRoles], StringComparer.Ordinal),
+                    null
                 ]));
 
     private sealed class TestHubContext(IHubClients<IGeneralHubClient> clients)

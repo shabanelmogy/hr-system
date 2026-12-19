@@ -1,14 +1,18 @@
+using ErpSystem.BuildingBlocks.Context;
 using ErpSystem.Modules.Platform.Application.Modules;
 
 namespace ErpSystem.Modules.Platform.Infrastructure.Realtime;
 
 [Authorize(AuthenticationSchemes = JwtAuthenticationSchemes.Realtime)]
-public class GeneralHub(IModuleCatalogPolicy moduleCatalog) : Hub<IGeneralHubClient>
+public class GeneralHub(
+    IModuleCatalogPolicy moduleCatalog,
+    IUserBranchScopeResolver? branchScopeResolver = null) : Hub<IGeneralHubClient>
 {
     private static readonly HashSet<string> SystemRoles = new(StringComparer.OrdinalIgnoreCase)
     {
         PlatformRoleNames.SuperAdmin,
         PlatformRoleNames.Admin,
+        PlatformRoleNames.BranchAdmin,
         PlatformRoleNames.User
     };
 
@@ -27,12 +31,17 @@ public class GeneralHub(IModuleCatalogPolicy moduleCatalog) : Hub<IGeneralHubCli
             return;
         }
 
+        var branchScope = branchScopeResolver is null
+            ? BranchScopeSnapshot.AllBranches
+            : await branchScopeResolver.ResolveAsync(tenantId, companyId, userId, Context.ConnectionAborted);
+
         var groups = ResolveGroups(
             Context.User!,
             userId,
             tenantId,
             companyId,
-            moduleCatalog.GetKnownPermissions());
+            moduleCatalog.GetKnownPermissions(),
+            branchScope);
         await Task.WhenAll(groups.Select(group =>
             Groups.AddToGroupAsync(Context.ConnectionId, group)));
 
@@ -44,7 +53,8 @@ public class GeneralHub(IModuleCatalogPolicy moduleCatalog) : Hub<IGeneralHubCli
         string userId,
         string tenantId,
         int companyId,
-        IReadOnlySet<string> knownPermissions)
+        IReadOnlySet<string> knownPermissions,
+        BranchScopeSnapshot? branchScope = null)
     {
         ArgumentNullException.ThrowIfNull(principal);
         ArgumentNullException.ThrowIfNull(knownPermissions);
@@ -78,11 +88,21 @@ public class GeneralHub(IModuleCatalogPolicy moduleCatalog) : Hub<IGeneralHubCli
         groups.EnsureCapacity(
             3 + permissions.Length * 3 + systemRoles.Length + tenantRoleIds.Length);
 
+        var effectiveBranchScope = branchScope ?? BranchScopeSnapshot.AllBranches;
         foreach (var permission in permissions)
         {
             groups.Add(GeneralHubGroups.ForPermission(permission));
             groups.Add(GeneralHubGroups.ForTenantPermission(tenantId, permission));
             groups.Add(GeneralHubGroups.ForCompanyPermission(tenantId, companyId, permission));
+            if (effectiveBranchScope.IsAllBranches)
+            {
+                groups.Add(GeneralHubGroups.ForAllBranchesPermission(tenantId, companyId, permission));
+            }
+            else
+            {
+                foreach (var branchId in effectiveBranchScope.AllowedBranchIds)
+                    groups.Add(GeneralHubGroups.ForBranchPermission(tenantId, companyId, branchId, permission));
+            }
         }
 
         foreach (var role in systemRoles)

@@ -1,0 +1,97 @@
+<erp-dialog-panel
+  [open]="state.active()"
+  [title]="label('title')"
+  [description]="description()"
+  [closeLabel]="'actions.close' | uiText"
+  [pending]="state.pending()"
+  [showFooter]="true"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (state.active()) {
+    @switch (state.status()) {
+      @case ('error') {
+        <erp-feedback-state
+          kind="error"
+          layout="inline"
+          [title]="label('loadFailed')"
+          [actionLabel]="'actions.retry' | uiText"
+          (action)="state.reload()"
+        />
+      }
+      @case ('ready') {
+        <div class="branch-access-body" data-testid="user-branch-access-form">
+          @if (state.conflict()) {
+            <div class="branch-access-alert branch-access-conflict" role="alert">
+              <span>{{ label('conflict') }}</span>
+              <erp-button
+                variant="outlined"
+                [label]="label('reload')"
+                [disabled]="state.pending()"
+                (activated)="state.reload()"
+              />
+            </div>
+          }
+          @if (state.saveError()) {
+            <div class="branch-access-alert branch-access-error" role="alert">
+              {{ label('saveFailed') }}
+            </div>
+          }
+          <erp-option-select
+            [label]="label('modeLabel')"
+            labelPlacement="above"
+            [options]="modeOptions()"
+            [value]="state.mode()"
+            [disabled]="locked()"
+            (valueChange)="changeMode($event)"
+          />
+          @if (state.mode() === 'SelectedBranches') {
+            <div class="branch-access-notice" role="status">
+              {{ label('nullBranchNotice') }}
+            </div>
+            @if (branchOptions().length === 0) {
+              <div class="branch-access-alert branch-access-error" role="status">
+                {{ label('noBranches') }}
+              </div>
+            } @else {
+              <erp-multi-reference-field
+                [formField]="branchForm.branchIds"
+                [options]="branchOptions()"
+                [label]="label('branchesLabel')"
+                [messages]="messages()"
+                [readOnly]="locked()"
+                (valueChange)="changeBranches($event)"
+              />
+              @if (state.validationError() === 'branchesRequired') {
+                <small class="branch-access-field-error" role="alert">
+                  {{ label('branchesRequired') }}
+                </small>
+              }
+            }
+          }
+        </div>
+      }
+      @default {
+        <erp-feedback-state kind="loading" layout="inline" [title]="'common.loading' | uiText" />
+      }
+    }
+  }
+  <div dialogFooter class="branch-access-footer">
+    <erp-button
+      variant="outlined"
+      [label]="label('cancel')"
+      [disabled]="state.pending()"
+      (activated)="guard().requestClose()"
+    />
+    @if (state.status() === 'ready' && state.canEdit()) {
+      <erp-button [label]="label('save')" [disabled]="state.pending()" (activated)="onSave()" />
+    }
+  </div>
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="identity()"
+  [revision]="revision()"
+  [active]="state.active()"
+  [unsaved]="state.dirty()"
+  [pending]="state.pending()"
+  (closed)="onClosed($event)"
+/>

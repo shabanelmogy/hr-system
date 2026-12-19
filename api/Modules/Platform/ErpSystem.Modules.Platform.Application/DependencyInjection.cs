@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<ApiKeyErrors>();
         services.AddScoped<RoleErrors>();
         services.AddScoped<Features.Security.UserPermissions.UserPermissionErrors>();
+        services.AddScoped<Features.Security.UserBranchAccess.UserBranchAccessErrors>();
         services.AddScoped<Features.CompanyLocalization.CompanyLocalizationErrors>();
         services.AddScoped<Features.SystemLocalization.SystemLocalizationErrors>();
         services.AddScoped<UserErrors>();

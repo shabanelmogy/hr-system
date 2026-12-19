@@ -49,8 +49,18 @@ public sealed class SystemRoleSeedTests
         await startupTask.ExecuteAsync();
 
         var roles = await roleManager.Roles.OrderBy(role => role.NormalizedName).ToListAsync();
-        Assert.Equal(4, roles.Count);
-        Assert.Equal(3, roles.Count(role => role.IsSystem));
+        Assert.Equal(5, roles.Count);
+        Assert.Equal(4, roles.Count(role => role.IsSystem));
+
+        var branchAdminRole = Assert.Single(roles, role => role.NormalizedName == "BRANCH ADMIN");
+        var branchAdminClaims = await roleManager.GetClaimsAsync(branchAdminRole);
+        Assert.Contains(branchAdminClaims, claim =>
+            claim.Type == PermissionClaimNames.Permission && claim.Value == "FutureInventory:View");
+        Assert.Contains(branchAdminClaims, claim =>
+            claim.Type == PermissionClaimNames.Permission && claim.Value == PlatformPermissions.ViewBranches);
+        Assert.DoesNotContain(branchAdminClaims, claim => claim.Value == PlatformPermissions.CreateBranches);
+        Assert.DoesNotContain(branchAdminClaims, claim => claim.Value == PlatformPermissions.ViewUsers);
+        Assert.DoesNotContain(branchAdminClaims, claim => claim.Value == PlatformPermissions.EditUserBranchAccess);
 
         var adminRole = Assert.Single(roles, role => role.NormalizedName == "ADMIN");
         var adminClaims = await roleManager.GetClaimsAsync(adminRole);

@@ -11,6 +11,8 @@ export const permissions = {
   SetCompanyLocalizationDefault: 'CompanyLocalizations:SetDefault',
   ViewUserPermissions: 'UserPermissions:View',
   EditUserPermissions: 'UserPermissions:Edit',
+  ViewUserBranchAccess: 'UserBranchAccess:View',
+  EditUserBranchAccess: 'UserBranchAccess:Edit',
   ViewAddresses: 'Addresses:View',
   CreateAddresses: 'Addresses:Create',
   EditAddresses: 'Addresses:Edit',

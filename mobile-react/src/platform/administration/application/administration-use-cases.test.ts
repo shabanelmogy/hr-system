@@ -15,6 +15,8 @@ function repositoryMock(): jest.Mocked<AdministrationRepository> {
     getRoleClaims: jest.fn(),
     getUserPermissions: jest.fn(),
     replaceUserPermissions: jest.fn(),
+    getUserBranchAccess: jest.fn(),
+    replaceUserBranchAccess: jest.fn(),
     updateRoleClaims: jest.fn(),
     getInvitations: jest.fn(),
     createInvitation: jest.fn(),

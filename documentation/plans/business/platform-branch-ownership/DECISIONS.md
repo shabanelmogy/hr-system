@@ -17,11 +17,12 @@
 | D-011 | 2026-11-12 | Active clients are web-angular and mobile-react only; web-next is being retired and receives no changes (its HR branch screens may stop working after S1, accepted). The Branches workspace is built on web-angular; mobile-react switches its branch lookups to the Platform endpoint. Branch management leaves HR organizational structure on both clients (see D-012). Resolves OD-1. | User 2026-11-12 |
 | D-012 | 2026-11-12 | Client parity: every screen exists on both web-angular and mobile-react, and every change to a screen lands on both in the same feature. Nothing is Deferred for mobile only. For this plan: the Branches workspace and the user Branch Access editor are Required on both clients; the mobile `BranchesScreen` moves from `hr/basic-data/organizational-structure` to `modules/platform`. Recorded exception: the Super Admin Global Crystal template manager is web-only (`web-angular-migration` D48). | User 2026-11-12 |
 | D-013 | 2026-11-12 | web-next is the read-only reference for the migration: when a screen is missing in web-angular, its web-next version is studied first (fields, columns, validation, actions, views, import, journeys) and ported, then improved only where a decision says so. web-next code is never changed (D-011). Each UI Pattern Gate row names the web-next source it ports. | User 2026-11-12 |
+| D-014 | 2026-12-18 | For branch-restricted users (`Mode = SelectedBranches`), company-level records with `BranchId = null` (e.g. centralized departments, unassigned devices/envelopes/budget lines) are **completely hidden** on reads and forbidden on writes (`BranchScopeViolationException`). Only `AllBranches` users can view or modify `BranchId = null` records. Resolves OD-2. | User 2026-12-18 |
+| D-015 | 2026-12-18 | `web-angular` already owns `/administration/users` (`src/app/platform/users/`, D50) and `mobile-react` owns `src/platform/administration/presentation/users/`. The User Branch Access editor attaches directly to Users on both clients (`web-next` excluded per D-011). Resolves OD-6. | User 2026-12-18 |
 
 ## Open (block the named slice)
 
 | ID | Question | Recommendation | Blocks |
 | --- | --- | --- | --- |
-| OD-2 | For a restricted user, are company-level records with `BranchId = null` (e.g. centralized departments) visible? | Visible read-only; writes to company-level records require AllBranches. | S2 G1 |
-| OD-6 | The User Branch Access editor belongs in the tenant Users screen, which exists in web-next and mobile-react but not in web-angular (E-019). Is porting Users (with Roles and Invitations) to web-angular a prerequisite slice of S2? | Yes: port Users/Roles from web-next (D-013) as a separate feature before S2, then add the Branch access tab on both clients (D-012). | S2 G3 |
+| — | None — all S1 and S2 blockers resolved. | — | — |
 

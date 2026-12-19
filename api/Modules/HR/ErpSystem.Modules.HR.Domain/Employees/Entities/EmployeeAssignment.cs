@@ -4,7 +4,7 @@ using static ErpSystem.BuildingBlocks.Domain.Guards.DomainGuard;
 
 namespace ErpSystem.Modules.HR.Domain.Employees.Entities;
 
-public class EmployeeAssignment : CompanyAuditableEntity
+public class EmployeeAssignment : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IBranchScoped
 {
     private EmployeeAssignment()
     {

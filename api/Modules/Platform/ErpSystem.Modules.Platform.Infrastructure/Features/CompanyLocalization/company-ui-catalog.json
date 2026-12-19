@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "versions": {
     "web": "d2fbac590d91bb3697077bb3b5f7e8bbc2795ad4d494b17ca2b94e1e61d4eba4",
-    "mobile": "da3392fd354b8d4c737e64b8fbde8be9edb9baf7a5603c985872e07a78c548ce"
+    "mobile": "ab6253bb283776d721a1f1b68b54954b708363bea293cdfb0dfd373986c8e0f3"
   },
   "sources": [
     {
@@ -19904,6 +19904,118 @@
           "en": "View",
           "ar": "عرض",
           "scope": "shared",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.action",
+          "en": "Branch access",
+          "ar": "فروع المستخدم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.allBranches",
+          "en": "All branches",
+          "ar": "جميع الفروع",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.branchAdminPrompt",
+          "en": "Assigning the Branch Admin role does not restrict branch access automatically. Use Branch access on the Users list to assign allowed branches.",
+          "ar": "تعيين دور مدير الفرع لا يقيّد الفروع تلقائيًا. استخدم خيار فروع المستخدم من قائمة المستخدمين لتحديد الفروع المسموح بها.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.branches",
+          "en": "Allowed branches",
+          "ar": "الفروع المسموح بها",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.branchesRequired",
+          "en": "Select at least one active branch.",
+          "ar": "يجب اختيار فرع نشط واحد على الأقل.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.conflict",
+          "en": "Branch access changed while you were editing. Reload the latest state before saving.",
+          "ar": "تم تعديل فروع المستخدم أثناء التحرير. أعد التحميل قبل الحفظ.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.loadFailed",
+          "en": "Unable to load user branch access.",
+          "ar": "تعذر تحميل صلاحية فروع المستخدم.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.mode",
+          "en": "Access mode",
+          "ar": "نطاق الفروع",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.noBranches",
+          "en": "No active branches are available for this company.",
+          "ar": "لا توجد فروع نشطة متاحة لهذه الشركة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.nullBranchNotice",
+          "en": "In Selected branches mode, company-level records without a branch are hidden and cannot be modified.",
+          "ar": "في وضع الفروع المحددة، تكون السجلات العامة على مستوى الشركة بدون فرع مخفية وغير قابلة للتعديل.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.reload",
+          "en": "Reload latest branch access",
+          "ar": "إعادة تحميل أحدث نطاق للفروع",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.saveFailed",
+          "en": "Unable to save user branch access.",
+          "ar": "تعذر حفظ صلاحية فروع المستخدم.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.saved",
+          "en": "User branch access saved.",
+          "ar": "تم حفظ صلاحية فروع المستخدم.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.selectedBranches",
+          "en": "Selected branches",
+          "ar": "فروع محددة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.subtitle",
+          "en": "Control which company branches this user can access.",
+          "ar": "تحديد فروع الشركة التي يمكن لهذا المستخدم الوصول إليها.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "userBranchAccess.title",
+          "en": "User branch access",
+          "ar": "صلاحية فروع المستخدم",
+          "scope": "company",
           "systemPermissions": null
         },
         {

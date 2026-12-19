@@ -64,6 +64,33 @@ export interface ReplaceUserPermissions {
   expectedRevision: number;
 }
 
+export type UserBranchAccessMode = 'AllBranches' | 'SelectedBranches';
+
+export interface UserBranchAccessBranchOption {
+  branchId: number;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  isActive: boolean;
+}
+
+export interface UserBranchAccess {
+  userId: string;
+  userName: string;
+  companyId: number;
+  companyName: string;
+  mode: UserBranchAccessMode;
+  selectedBranchIds: number[];
+  revision: number;
+  availableBranches: UserBranchAccessBranchOption[];
+}
+
+export interface ReplaceUserBranchAccessRequest {
+  mode: UserBranchAccessMode;
+  branchIds: number[];
+  expectedRevision: number;
+}
+
 export interface CreateRoleRequest {
   name: string;
   roleClaims?: RoleClaim[] | null;

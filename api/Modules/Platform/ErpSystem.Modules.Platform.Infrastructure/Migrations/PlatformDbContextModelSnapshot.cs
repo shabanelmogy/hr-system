@@ -771,6 +771,50 @@ namespace ErpSystem.Modules.Platform.Infrastructure.Migrations
                     b.ToTable("ApiKeys", "platform");
                 });
 
+            modelBuilder.Entity("ErpSystem.Modules.Platform.Domain.Security.Users.Entities.UserBranchAccess", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TenantId", "CompanyId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserBranchAccesses", "platform");
+                });
+
             modelBuilder.Entity("ErpSystem.Modules.Platform.Domain.Security.Users.Entities.UserCompanyPermissionGrantSet", b =>
                 {
                     b.Property<int>("Id")
@@ -1850,6 +1894,49 @@ namespace ErpSystem.Modules.Platform.Infrastructure.Migrations
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ErpSystem.Modules.Platform.Domain.Security.Users.Entities.UserBranchAccess", b =>
+                {
+                    b.HasOne("ErpSystem.Modules.Platform.Infrastructure.Identity.PlatformApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ErpSystem.Modules.Platform.Infrastructure.Identity.PlatformCompany", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("ErpSystem.Modules.Platform.Domain.Security.Users.Entities.UserBranchAccessBranch", "Branches", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("BranchId")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("UserBranchAccessId")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("UserBranchAccessId", "BranchId")
+                                .IsUnique();
+
+                            b1.ToTable("UserBranchAccessBranches", "platform");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserBranchAccessId");
+                        });
+
+                    b.Navigation("Branches");
                 });
 
             modelBuilder.Entity("ErpSystem.Modules.Platform.Domain.Security.Users.Entities.UserCompanyPermissionGrantSet", b =>

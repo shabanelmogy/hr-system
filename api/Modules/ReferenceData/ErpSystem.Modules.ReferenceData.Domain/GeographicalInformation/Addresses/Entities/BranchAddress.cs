@@ -1,6 +1,6 @@
 namespace ErpSystem.Modules.ReferenceData.Domain.GeographicalInformation.Addresses.Entities;
 
-public sealed class BranchAddress : CompanyAuditableEntity
+public sealed class BranchAddress : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IBranchScoped
 {
     private BranchAddress()
     {

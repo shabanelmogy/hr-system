@@ -6,7 +6,7 @@ using static ErpSystem.BuildingBlocks.Domain.Guards.DomainGuard;
 
 namespace ErpSystem.Modules.HR.Domain.Recruitment.Entities;
 
-public sealed class JobRequisition : CompanyAuditableEntity
+public sealed class JobRequisition : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IBranchScoped
 {
     private JobRequisition()
     {

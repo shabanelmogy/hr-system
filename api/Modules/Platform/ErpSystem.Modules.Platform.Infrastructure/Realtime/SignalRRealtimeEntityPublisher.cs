@@ -15,7 +15,7 @@ public sealed class SignalRRealtimeEntityPublisher(
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var group = ResolveGroup(request.Audience, moduleCatalog.GetKnownPermissions());
+        var knownPermissions = moduleCatalog.GetKnownPermissions();
         var change = new RealtimeEntityChanged(
             request.EventId,
             timeProvider.GetUtcNow().UtcDateTime,
@@ -23,6 +23,19 @@ public sealed class SignalRRealtimeEntityPublisher(
             Required(request.Action, nameof(request.Action)),
             request.EntityId);
 
+        if (request.Audience.Kind == RealtimeAudienceKind.BranchPermission)
+        {
+            var tenantId = Required(request.Audience.TenantId, nameof(request.Audience.TenantId));
+            var companyId = PositiveCompanyId(request.Audience.CompanyId);
+            var branchId = PositiveBranchId(request.Audience.BranchId);
+            var permission = KnownPermission(request.Audience.Permission, knownPermissions);
+            return hubContext.Clients.Groups(
+                GeneralHubGroups.ForAllBranchesPermission(tenantId, companyId, permission),
+                GeneralHubGroups.ForBranchPermission(tenantId, companyId, branchId, permission))
+                .ReceiveEntityChanged(change);
+        }
+
+        var group = ResolveGroup(request.Audience, knownPermissions);
         return hubContext.Clients.Group(group).ReceiveEntityChanged(change);
     }
 
@@ -63,6 +76,12 @@ public sealed class SignalRRealtimeEntityPublisher(
                     Required(audience.RoleId, nameof(audience.RoleId))),
             RealtimeAudienceKind.Tenant =>
                 GeneralHubGroups.ForTenant(Required(audience.TenantId, nameof(audience.TenantId))),
+            RealtimeAudienceKind.BranchPermission =>
+                GeneralHubGroups.ForBranchPermission(
+                    Required(audience.TenantId, nameof(audience.TenantId)),
+                    PositiveCompanyId(audience.CompanyId),
+                    PositiveBranchId(audience.BranchId),
+                    KnownPermission(audience.Permission, knownPermissions)),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(audience), audience.Kind, "Unsupported realtime audience kind.")
         };
@@ -85,4 +104,9 @@ public sealed class SignalRRealtimeEntityPublisher(
         companyId is > 0
             ? companyId.Value
             : throw new ArgumentOutOfRangeException(nameof(companyId), "Company ID must be positive.");
+
+    private static int PositiveBranchId(int? branchId) =>
+        branchId is > 0
+            ? branchId.Value
+            : throw new ArgumentOutOfRangeException(nameof(branchId), "Branch ID must be positive.");
 }

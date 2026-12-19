@@ -53,6 +53,8 @@ export function createAdministrationUseCases(repository: AdministrationRepositor
     getRoleClaims: repository.getRoleClaims.bind(repository),
     getUserPermissions: repository.getUserPermissions.bind(repository),
     replaceUserPermissions: repository.replaceUserPermissions.bind(repository),
+    getUserBranchAccess: repository.getUserBranchAccess.bind(repository),
+    replaceUserBranchAccess: repository.replaceUserBranchAccess.bind(repository),
     updateRoleClaims: repository.updateRoleClaims.bind(repository),
     getInvitations: repository.getInvitations.bind(repository),
     saveManagedUser: async (input: SaveManagedUserInput) => {

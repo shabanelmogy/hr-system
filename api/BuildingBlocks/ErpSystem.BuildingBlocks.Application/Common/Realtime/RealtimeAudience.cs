@@ -9,7 +9,8 @@ public enum RealtimeAudienceKind
     Role,
     Tenant,
     TenantPermission,
-    TenantRole
+    TenantRole,
+    BranchPermission
 }
 
 public sealed record RealtimeAudience(
@@ -19,7 +20,8 @@ public sealed record RealtimeAudience(
     int? CompanyId = null,
     string? UserId = null,
     string? Role = null,
-    string? RoleId = null)
+    string? RoleId = null,
+    int? BranchId = null)
 {
     public static RealtimeAudience ForPermission(string permission) =>
         new(RealtimeAudienceKind.Permission, Permission: Required(permission, nameof(permission)));
@@ -39,6 +41,18 @@ public sealed record RealtimeAudience(
             Required(permission, nameof(permission)),
             Required(tenantId, nameof(tenantId)),
             Positive(companyId));
+
+    public static RealtimeAudience ForBranchPermission(
+        string tenantId,
+        int companyId,
+        int branchId,
+        string permission) =>
+        new(
+            RealtimeAudienceKind.BranchPermission,
+            Required(permission, nameof(permission)),
+            Required(tenantId, nameof(tenantId)),
+            Positive(companyId),
+            BranchId: PositiveBranch(branchId));
 
     public static RealtimeAudience ForCompany(string tenantId, int companyId) =>
         new(
@@ -77,4 +91,9 @@ public sealed record RealtimeAudience(
         value > 0
             ? value
             : throw new ArgumentOutOfRangeException(nameof(value), "Company ID must be positive.");
+
+    private static int PositiveBranch(int value) =>
+        value > 0
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value), "Branch ID must be positive.");
 }

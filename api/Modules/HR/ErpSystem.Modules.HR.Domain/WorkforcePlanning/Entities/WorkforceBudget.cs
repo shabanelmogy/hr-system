@@ -158,7 +158,7 @@ public sealed class WorkforceBudget : CompanyAuditableEntity
         decimal.Round(value, 2, MidpointRounding.AwayFromZero);
 }
 
-public sealed class WorkforceBudgetLine : CompanyAuditableEntity
+public sealed class WorkforceBudgetLine : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IOptionalBranchScoped
 {
     private readonly List<WorkforceBudgetPeriodAllocation> _periodAllocations = [];
 

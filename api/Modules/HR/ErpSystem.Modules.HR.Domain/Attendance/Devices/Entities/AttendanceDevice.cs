@@ -2,7 +2,7 @@ using ErpSystem.BuildingBlocks.Domain.Auditing;
 namespace ErpSystem.Modules.HR.Domain.Attendance.Devices.Entities;
 
 /// <summary>Company-owned connection metadata for a read-only attendance device.</summary>
-public sealed class AttendanceDevice : CompanyAuditableEntity
+public sealed class AttendanceDevice : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IOptionalBranchScoped
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;

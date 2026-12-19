@@ -49,7 +49,7 @@ Typical examples:
 | DEF-002 | Deferred | Reporting/charts | Whole-dataset contracts reopen only when a real client/reporting need proves them necessary. | API + Web | `DEFERRED_ITEMS.md` |
 | DEF-008 | Deferred | Workforce governance | Delegated SoD affects API authorization and both client action visibility. | API + Web + Mobile | `DEFERRED_ITEMS.md` |
 | DEF-017 | Deferred | Work Location | Separate Work Location ownership waits for a lifecycle that Branch/BranchAddress cannot represent. | API + Web + Mobile | `DEFERRED_ITEMS.md` |
-| DEF-018 | Deferred | Branch authorization | Branch/location target access waits for a branch-restricted business workflow. | API + Web + Mobile | `DEFERRED_ITEMS.md` |
+| DEF-018 | Closed | Branch authorization | Implemented and verified in `platform-branch-ownership` S2 (`UserBranchAccess`, automatic branch scope, `Branch Admin`, Web/Mobile editors). | API + Web + Mobile | `DEFERRED_ITEMS.md` |
 | DEF-019 | Deferred | Geographic effective dating | Temporal relationships are added only when a workflow requires historical truth. | API + Web + Mobile | `DEFERRED_ITEMS.md` |
 | DEF-020 | Deferred | Employee/emergency addresses | Privacy-governed employee address surfaces wait for the owning HR feature. | API + Web + Mobile | `DEFERRED_ITEMS.md` |
 | DEF-021 | Deferred | Address formatting | Country-specific formatting/validation waits for country rollout requirements. | API + Web + Mobile | `DEFERRED_ITEMS.md` |

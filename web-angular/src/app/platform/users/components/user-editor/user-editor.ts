@@ -14,6 +14,7 @@ import {
 } from '../../../../shared/ui/public-api';
 import { UiTextPipe } from '../../../localization/public-api';
 import { UserFormPresentation } from '../../presentation/user-form-presentation';
+import { branchAccessText } from '../../presentation/user-branch-access-presentation';
 import { UserEditorState } from '../../state/user-editor-state';
 
 @Component({
@@ -105,4 +106,13 @@ export class UserEditor {
         : '')
     );
   });
+  readonly branchAdminSelected = computed(() =>
+    this.editor.form
+      .roles()
+      .value()
+      .some((role) => role.trim().toLowerCase() === 'branch admin'),
+  );
+  readonly branchAdminNotice = computed(() =>
+    branchAccessText(this.captions.locale.language(), 'branchAdminPrompt'),
+  );
 }

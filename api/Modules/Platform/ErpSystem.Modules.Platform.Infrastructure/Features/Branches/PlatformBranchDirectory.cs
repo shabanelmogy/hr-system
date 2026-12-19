@@ -1,3 +1,4 @@
+using ErpSystem.BuildingBlocks.Context;
 using ErpSystem.Modules.Platform.Contracts.Branches;
 using ErpSystem.Modules.Platform.Domain.Companies.Entities;
 
@@ -5,11 +6,12 @@ namespace ErpSystem.Modules.Platform.Infrastructure.Features.Branches;
 
 internal sealed class PlatformBranchDirectory(
     PlatformDbContext context,
-    ICurrentActor currentActor) : IBranchDirectory
+    ICurrentActor currentActor,
+    ICurrentBranchScope? currentBranchScope = null) : IBranchDirectory
 {
     public async Task<bool> IsActiveAsync(int branchId, CancellationToken cancellationToken = default)
     {
-        if (branchId <= 0 || !HasCompanyScope())
+        if (branchId <= 0 || !HasCompanyScope() || (currentBranchScope is not null && !currentBranchScope.Allows(branchId)))
             return false;
 
         return await context.Branches

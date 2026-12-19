@@ -23,6 +23,12 @@ public static class GeneralHubGroups
     public static string ForCompanyPermission(string tenantId, int companyId, string permission) =>
         $"{ForCompany(tenantId, companyId)}:{ForPermission(permission)}";
 
+    public static string ForAllBranchesPermission(string tenantId, int companyId, string permission) =>
+        $"{ForCompany(tenantId, companyId)}:branches:all:{ForPermission(permission)}";
+
+    public static string ForBranchPermission(string tenantId, int companyId, int branchId, string permission) =>
+        $"{ForCompany(tenantId, companyId)}:branch:{branchId}:{ForPermission(permission)}";
+
     public static string ForUserCompany(string tenantId, int companyId, string userId) =>
         $"{ForCompany(tenantId, companyId)}:user:{userId}";
 }

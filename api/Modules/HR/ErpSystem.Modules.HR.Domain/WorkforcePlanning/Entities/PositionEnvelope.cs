@@ -10,7 +10,7 @@ namespace ErpSystem.Modules.HR.Domain.WorkforcePlanning.Entities;
 /// ConsumeReserved, and Expand. Every mutation keeps headcount and money
 /// consistent and never clamps with Math.Max or allows negative capacity.
 /// </summary>
-public sealed class PositionEnvelope : CompanyAuditableEntity
+public sealed class PositionEnvelope : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IOptionalBranchScoped
 {
     private PositionEnvelope()
     {

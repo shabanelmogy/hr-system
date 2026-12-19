@@ -5,7 +5,7 @@ using static ErpSystem.BuildingBlocks.Domain.Guards.DomainGuard;
 namespace ErpSystem.Modules.HR.Domain.OrganizationalStructure.Entities;
 
 /// <summary>HR-owned assignment of an employee manager to a Platform branch identity.</summary>
-public sealed class BranchManagerAssignment : CompanyAuditableEntity
+public sealed class BranchManagerAssignment : CompanyAuditableEntity, ErpSystem.BuildingBlocks.Domain.Abstractions.IBranchScoped
 {
     private BranchManagerAssignment()
     {

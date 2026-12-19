@@ -12,10 +12,13 @@ public sealed class PlatformSystemRoleStartupTask(
     {
         await EnsureSystemRoleAsync(PlatformRoleNames.SuperAdmin, cancellationToken: cancellationToken);
         await EnsureSystemRoleAsync(PlatformRoleNames.Admin, cancellationToken: cancellationToken);
+        await EnsureSystemRoleAsync(PlatformRoleNames.BranchAdmin, cancellationToken: cancellationToken);
         await EnsureSystemRoleAsync(PlatformRoleNames.User, isDefault: true, cancellationToken: cancellationToken);
 
         var adminRole = await FindSystemRoleAsync(PlatformRoleNames.Admin, cancellationToken)
             ?? throw new InvalidOperationException("The administrator role was not created.");
+        var branchAdminRole = await FindSystemRoleAsync(PlatformRoleNames.BranchAdmin, cancellationToken)
+            ?? throw new InvalidOperationException("The branch administrator role was not created.");
         var superAdminRole = await FindSystemRoleAsync(PlatformRoleNames.SuperAdmin, cancellationToken)
             ?? throw new InvalidOperationException("The platform administrator role was not created.");
         var userRole = await FindSystemRoleAsync(PlatformRoleNames.User, cancellationToken)
@@ -31,6 +34,11 @@ public sealed class PlatformSystemRoleStartupTask(
             .Where(permission => !string.IsNullOrWhiteSpace(permission))
             .Distinct(StringComparer.Ordinal)
             .ToArray();
+        var branchAdminExcluded = PlatformPermissions.BranchAdminExcludedPermissions
+            .ToHashSet(StringComparer.Ordinal);
+        var branchAdminPermissions = tenantPermissions
+            .Where(permission => !branchAdminExcluded.Contains(permission))
+            .ToArray();
         var globalPermissions = PlatformPermissions.GlobalOperations
             .Concat(catalogSubmodules
                 .Where(submodule => submodule.PermissionAccessMode == PermissionAccessMode.Global)
@@ -40,6 +48,7 @@ public sealed class PlatformSystemRoleStartupTask(
             .ToArray();
 
         await SynchronizeClaimsAsync(adminRole, tenantPermissions, cancellationToken);
+        await SynchronizeClaimsAsync(branchAdminRole, branchAdminPermissions, cancellationToken);
         await SynchronizeClaimsAsync(superAdminRole, globalPermissions, cancellationToken);
         await SynchronizeClaimsAsync(userRole, [], cancellationToken);
         await RemoveUnknownCustomRoleClaimsAsync(

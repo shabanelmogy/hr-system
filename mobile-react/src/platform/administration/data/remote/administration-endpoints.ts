@@ -22,4 +22,5 @@ export const administrationEndpoints = {
   roleClaims: (id: string) => `roles/getRoleClaims?roleId=${encodeURIComponent(id)}`,
   updateRoleClaims: 'roles/updateRoleClaims',
   userPermissions: (userId: string) => `user-permissions/${encodeURIComponent(userId)}`,
+  userBranchAccess: (userId: string) => `user-branch-access/${encodeURIComponent(userId)}`,
 } as const;

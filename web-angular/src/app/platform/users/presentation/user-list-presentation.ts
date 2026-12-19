@@ -79,6 +79,7 @@ export function userColumns(
 
 export interface UserActionGrants {
   readonly permissions?: boolean;
+  readonly branchAccess?: boolean;
   readonly edit: boolean;
   readonly command: (command: UserCommand) => boolean;
 }
@@ -102,6 +103,8 @@ export function userRowActions(
   if (grants.edit) add({ id: 'edit', label: text('actions.edit'), icon: 'edit' });
   if (grants.permissions)
     add({ id: 'permissions', label: text('userPermissions.title'), icon: 'admin' });
+  if (grants.branchAccess)
+    add({ id: 'branchAccess', label: text('userBranchAccess.action'), icon: 'building' });
   if (grants.command('toggle'))
     add(
       row.isDisabled

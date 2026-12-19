@@ -1,5 +1,6 @@
 using FluentValidation;
 using ErpSystem.BuildingBlocks.Application;
+using ErpSystem.BuildingBlocks.Domain.Exceptions;
 using ErpSystem.Modules.Platform.Contracts.Files;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -59,6 +60,25 @@ public sealed class HostGlobalExceptionHandler(ILogger<HostGlobalExceptionHandle
                 }
             };
             problem.Extensions["code"] = fileSecurityException.Code;
+            await HostProblemDetails.WriteAsync(httpContext, problem, cancellationToken);
+            return true;
+        }
+
+        if (exception is BranchScopeViolationException branchScopeException)
+        {
+            logger.LogWarning(
+                "Branch scope policy rejected a request. Code: {Code}, TraceId: {TraceId}",
+                branchScopeException.Code,
+                httpContext.TraceIdentifier);
+
+            var problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status403Forbidden,
+                Title = "Branch Access Forbidden",
+                Detail = branchScopeException.Message,
+                Type = "https://tools.ietf.org/html/rfc9110#section-15.5.4"
+            };
+            problem.Extensions["code"] = branchScopeException.Code;
             await HostProblemDetails.WriteAsync(httpContext, problem, cancellationToken);
             return true;
         }

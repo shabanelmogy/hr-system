@@ -11,10 +11,12 @@ interface ManagedUserActionsProps {
   canRestore: boolean;
   canManage: boolean;
   canManagePermissions: boolean;
+  canManageBranchAccess?: boolean;
   onEdit: (user: ManagedUser) => void;
   onArchive: (user: ManagedUser) => void;
   onRestore: (user: ManagedUser) => void;
   onManagePermissions: (user: ManagedUser) => void;
+  onManageBranchAccess?: (user: ManagedUser) => void;
   onRevokeSessions: (user: ManagedUser) => void;
   onToggle: (user: ManagedUser) => void;
   onUnlock: (user: ManagedUser) => void;
@@ -27,10 +29,12 @@ export function ManagedUserActions({
   canRestore,
   canManage,
   canManagePermissions,
+  canManageBranchAccess,
   onEdit,
   onArchive,
   onRestore,
   onManagePermissions,
+  onManageBranchAccess,
   onRevokeSessions,
   onToggle,
   onUnlock,
@@ -59,6 +63,9 @@ export function ManagedUserActions({
       ) : null}
       {canManagePermissions ? (
         <AppIconButton color={theme.colors.primary} icon="key-outline" label={t('userPermissions.action')} onPress={() => onManagePermissions(user)} />
+      ) : null}
+      {canManageBranchAccess && onManageBranchAccess ? (
+        <AppIconButton color={theme.colors.primary} icon="git-branch-outline" label={t('userBranchAccess.action')} onPress={() => onManageBranchAccess(user)} />
       ) : null}
       {canManage && user.isLocked ? (
         <AppIconButton

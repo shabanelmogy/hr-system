@@ -1,8 +1,11 @@
 using ErpSystem.Modules.ReferenceData.Application.Abstractions.Persistence;
 using Microsoft.EntityFrameworkCore;
 using ErpSystem.BuildingBlocks.Application.Abstractions.Persistence;
+using ErpSystem.BuildingBlocks.Context;
 using ErpSystem.BuildingBlocks.Context.Authentication;
+using ErpSystem.BuildingBlocks.Domain.Abstractions;
 using ErpSystem.BuildingBlocks.Domain.Entities;
+using ErpSystem.BuildingBlocks.Domain.Exceptions;
 using ErpSystem.Modules.ReferenceData.Domain.GeographicalInformation.Addresses.Entities;
 using ErpSystem.Modules.ReferenceData.Domain.GeographicalInformation.AddressTypes.Entities;
 using ErpSystem.Modules.ReferenceData.Domain.GeographicalInformation.Countries.Entities;
@@ -22,9 +25,13 @@ public sealed class ReferenceDataDbContext : DbContext, IReferenceDataUnitOfWork
     public const string Schema = "ref";
 
     private readonly ICurrentActor? _currentActor;
+    private readonly ICurrentBranchScope? _currentBranchScope;
     private readonly TimeProvider _timeProvider;
     private string? CurrentTenantId => _currentActor?.TenantId;
     private int? CurrentCompanyId => _currentActor?.CompanyId;
+    private bool IsAllBranches => _currentBranchScope?.IsAllBranches ?? true;
+    private IReadOnlyCollection<int> AllowedBranchIds =>
+        _currentBranchScope?.AllowedBranchIds ?? Array.Empty<int>();
 
     public DbSet<Country> Countries => Set<Country>();
     public DbSet<State> States => Set<State>();
@@ -48,10 +55,12 @@ public sealed class ReferenceDataDbContext : DbContext, IReferenceDataUnitOfWork
     public ReferenceDataDbContext(
         DbContextOptions<ReferenceDataDbContext> options,
         ICurrentActor? currentActor = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        ICurrentBranchScope? currentBranchScope = null)
         : base(options)
     {
         _currentActor = currentActor;
+        _currentBranchScope = currentBranchScope;
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
@@ -85,7 +94,8 @@ public sealed class ReferenceDataDbContext : DbContext, IReferenceDataUnitOfWork
         modelBuilder.Entity<BranchAddress>()
             .HasQueryFilter(address => !address.IsDeleted &&
                                        address.TenantId == CurrentTenantId &&
-                                       address.CompanyId == CurrentCompanyId);
+                                       address.CompanyId == CurrentCompanyId &&
+                                       (IsAllBranches || AllowedBranchIds.Contains(address.BranchId)));
     }
 
     public async Task<TResult> ExecuteAtomicallyAsync<TResult>(
@@ -122,11 +132,18 @@ public sealed class ReferenceDataDbContext : DbContext, IReferenceDataUnitOfWork
         }
     }
 
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ApplyBranchScopeGuard();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         SaveChangesAsync(true, cancellationToken);
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        ApplyBranchScopeGuard();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         foreach (var entry in ChangeTracker.Entries<AuditableEntity>().Where(item => item.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
@@ -169,5 +186,25 @@ public sealed class ReferenceDataDbContext : DbContext, IReferenceDataUnitOfWork
             }
         }
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void ApplyBranchScopeGuard()
+    {
+        if (IsAllBranches)
+            return;
+
+        foreach (var entry in ChangeTracker.Entries<IBranchScoped>()
+                     .Where(item => item.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+        {
+            if (!AllowedBranchIds.Contains(entry.Entity.BranchId))
+                throw new BranchScopeViolationException("The target branch is outside your allowed branch scope.");
+
+            if (entry.State is EntityState.Modified or EntityState.Deleted)
+            {
+                var originalBranch = entry.Property(nameof(IBranchScoped.BranchId)).OriginalValue;
+                if (originalBranch is not int originalBranchId || !AllowedBranchIds.Contains(originalBranchId))
+                    throw new BranchScopeViolationException("The source branch is outside your allowed branch scope.");
+            }
+        }
     }
 }

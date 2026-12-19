@@ -8113,6 +8113,41 @@
           "offlineMode": "online-only",
           "status": "aligned",
           "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform UserPermissionsController: TenantMember; GET UserPermissions:View; PUT UserPermissions:Edit; trusted current Tenant/company; additive direct grants only."
+        },
+        {
+          "key": "userBranchAccess",
+          "pattern": "(userId: string) => `user-branch-access/${encodeURIComponent(userId)}`",
+          "verb": [
+            "GET",
+            "PUT"
+          ],
+          "operations": [
+            {
+              "verb": [
+                "GET"
+              ],
+              "caller": "src/platform/administration/data/remote/administration-remote-data-source.ts#getUserBranchAccess",
+              "requestBoundary": "none",
+              "responseBoundary": "userBranchAccessSchema",
+              "permissionAuthority": "Platform UserBranchAccessController: TenantMember; GET UserBranchAccess:View; PUT UserBranchAccess:Edit; trusted current Tenant/company"
+            },
+            {
+              "verb": [
+                "PUT"
+              ],
+              "caller": "src/platform/administration/data/remote/administration-remote-data-source.ts#replaceUserBranchAccess",
+              "requestBoundary": "request",
+              "responseBoundary": "void",
+              "permissionAuthority": "Platform UserBranchAccessController: TenantMember; GET UserBranchAccess:View; PUT UserBranchAccess:Edit; trusted current Tenant/company"
+            }
+          ],
+          "currentOwner": "Platform/tenant-administration",
+          "targetOwner": "Platform/tenant-administration",
+          "permissionAuthority": "Platform UserBranchAccessController: TenantMember; GET UserBranchAccess:View; PUT UserBranchAccess:Edit; trusted current Tenant/company",
+          "scope": "tenant/company",
+          "offlineMode": "online-only",
+          "status": "aligned",
+          "note": "Verb and request/response boundaries are traced from non-test callers; permission authority: Platform UserBranchAccessController uses UserBranchAccess:View/Edit."
         }
       ]
     },

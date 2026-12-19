@@ -11,6 +11,7 @@ public static class PlatformRoleNames
 {
     public const string SuperAdmin = "super_admin";
     public const string Admin = "admin";
+    public const string BranchAdmin = "Branch Admin";
     public const string User = "user";
 }
 
@@ -76,6 +77,9 @@ public static class PlatformPermissions
     public const string ViewUserPermissions = "UserPermissions:View";
     public const string EditUserPermissions = "UserPermissions:Edit";
 
+    public const string ViewUserBranchAccess = "UserBranchAccess:View";
+    public const string EditUserBranchAccess = "UserBranchAccess:Edit";
+
     public const string ViewOfflineOperations = "OfflineOperations:View";
     public const string EditOfflineOperations = "OfflineOperations:Edit";
 
@@ -108,6 +112,7 @@ public static class PlatformPermissions
         ViewRoles, CreateRoles, EditRoles, SetRoleStatus,
         ViewRolePermissions, EditRolePermissions,
         ViewUserPermissions, EditUserPermissions,
+        ViewUserBranchAccess, EditUserBranchAccess,
         ViewOfflineOperations, EditOfflineOperations,
         ViewUsers, CreateUsers, EditUsers, ResetUserPasswords, SetUserStatus, UnlockUsers,
         ArchiveUsers, RestoreUsers,
@@ -126,4 +131,16 @@ public static class PlatformPermissions
 
     public static IReadOnlyList<string> All { get; } =
         TenantAdministration.Concat(GlobalOperations).ToArray();
+
+    /// <summary>
+    /// Tenant/company platform administration permissions excluded from the seeded
+    /// <see cref="PlatformRoleNames.BranchAdmin"/> role template (<c>D-010</c>).
+    /// Only <see cref="ViewBranches"/> is retained for branch visibility.
+    /// </summary>
+    public static IReadOnlyList<string> BranchAdminExcludedPermissions { get; } =
+        TenantAdministration
+            .Where(permission => !string.Equals(permission, ViewBranches, StringComparison.Ordinal))
+            .Concat(GlobalOperations)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
 }

@@ -8,6 +8,7 @@ import type {
   UserCompanyOption,
   UserInvitation,
   UserCompanyPermissions,
+  UserBranchAccess,
 } from '../../domain/models/administration';
 
 export const managedUserSchema: z.ZodType<ManagedUser> = z.object({
@@ -78,4 +79,21 @@ export const managedUserPageSchema = z.object({
 export const userCompanyPermissionsSchema: z.ZodType<UserCompanyPermissions> = z.object({
   userId: z.string().min(1), userName: z.string(), companyId: z.number().int().positive(), companyName: z.string(), revision: z.number().int().nonnegative(),
   permissions: z.array(z.object({ permission: z.string().min(1), moduleCode: z.string(), submoduleCode: z.string(), isDirect: z.boolean(), inheritedFrom: z.array(z.string()), isEffective: z.boolean(), canGrant: z.boolean() })),
+});
+
+export const userBranchAccessSchema: z.ZodType<UserBranchAccess> = z.object({
+  userId: z.string().min(1),
+  userName: z.string(),
+  companyId: z.number().int().positive(),
+  companyName: z.string(),
+  mode: z.enum(['AllBranches', 'SelectedBranches']),
+  selectedBranchIds: z.array(z.number().int().positive()),
+  revision: z.number().int().nonnegative(),
+  availableBranches: z.array(z.object({
+    branchId: z.number().int().positive(),
+    code: z.string(),
+    nameEn: z.string(),
+    nameAr: z.string(),
+    isActive: z.boolean(),
+  })),
 });

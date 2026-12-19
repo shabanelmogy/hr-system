@@ -3,9 +3,11 @@ using ErpSystem.Modules.Platform.Infrastructure.Identity;
 using ErpSystem.Modules.Platform.Domain.Companies.Entities;
 using ErpSystem.Modules.Platform.Domain.Security.Users.Entities;
 using ErpSystem.BuildingBlocks.Application.Abstractions.Persistence;
+using ErpSystem.BuildingBlocks.Context;
 using ErpSystem.BuildingBlocks.Context.Authentication;
 using ErpSystem.BuildingBlocks.Domain.Abstractions;
 using ErpSystem.BuildingBlocks.Domain.Entities;
+using ErpSystem.BuildingBlocks.Domain.Exceptions;
 using ErpSystem.Modules.Platform.Domain.Platform.Files.Entities;
 using ErpSystem.Modules.Platform.Domain.Platform.SecurityAudits.Entities;
 using ErpSystem.Modules.Platform.Domain.Platform.ErrorLogs;
@@ -40,16 +42,22 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
                 interfaceType.GetGenericTypeDefinition() == typeof(IEntityTypeConfiguration<>)));
 
     private readonly ICurrentActor? _currentActor;
+    private readonly ICurrentBranchScope? _currentBranchScope;
 
     private string? CurrentTenantId => _currentActor?.TenantId;
     internal int? CurrentCompanyId => _currentActor?.CompanyId;
+    private bool IsAllBranches => _currentBranchScope?.IsAllBranches ?? true;
+    private IReadOnlyCollection<int> AllowedBranchIds =>
+        _currentBranchScope?.AllowedBranchIds ?? Array.Empty<int>();
 
     public PlatformDbContext(
         DbContextOptions<PlatformDbContext> options,
-        ICurrentActor? currentActor = null)
+        ICurrentActor? currentActor = null,
+        ICurrentBranchScope? currentBranchScope = null)
         : base(options)
     {
         _currentActor = currentActor;
+        _currentBranchScope = currentBranchScope;
     }
 
     public DbSet<ErpSystem.Modules.Platform.Domain.Platform.MessageLogs.MessageLogEntry> MessageLogEntries => Set<ErpSystem.Modules.Platform.Domain.Platform.MessageLogs.MessageLogEntry>();
@@ -61,6 +69,7 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
     public DbSet<PlatformUserTenantAccess> UserTenantAccesses => Set<PlatformUserTenantAccess>();
     public DbSet<PlatformUserCompanyAccess> UserCompanyAccesses => Set<PlatformUserCompanyAccess>();
     public DbSet<UserCompanyPermissionGrantSet> UserCompanyPermissionGrantSets => Set<UserCompanyPermissionGrantSet>();
+    public DbSet<UserBranchAccess> UserBranchAccesses => Set<UserBranchAccess>();
     public DbSet<ErpSystem.Modules.Platform.Domain.Platform.Localization.SystemLocalizationSettings> SystemLocalizationSettings => Set<ErpSystem.Modules.Platform.Domain.Platform.Localization.SystemLocalizationSettings>();
     public DbSet<CompanyEmailTemplateSettings> CompanyEmailTemplateSettings => Set<CompanyEmailTemplateSettings>();
     public DbSet<CompanyLocalizationSettings> CompanyLocalizationSettings => Set<CompanyLocalizationSettings>();
@@ -92,7 +101,9 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
         modelBuilder.Entity<PlatformCompany>()
             .HasQueryFilter(company => company.TenantId == CurrentTenantId && company.DeletedOn == null);
         modelBuilder.Entity<ErpSystem.Modules.Platform.Domain.Companies.Entities.Branch>()
-            .HasQueryFilter(branch => branch.TenantId == CurrentTenantId && branch.CompanyId == CurrentCompanyId);
+            .HasQueryFilter(branch => branch.TenantId == CurrentTenantId &&
+                                      branch.CompanyId == CurrentCompanyId &&
+                                      (IsAllBranches || AllowedBranchIds.Contains(branch.Id)));
         modelBuilder.Entity<CompanyCountry>()
             .HasQueryFilter(link => link.TenantId == CurrentTenantId &&
                                     link.CompanyId == CurrentCompanyId &&
@@ -105,6 +116,9 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
         modelBuilder.Entity<UserCompanyPermissionGrantSet>()
             .HasQueryFilter(set => set.TenantId == CurrentTenantId &&
                                    set.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<UserBranchAccess>()
+            .HasQueryFilter(access => access.TenantId == CurrentTenantId &&
+                                      access.CompanyId == CurrentCompanyId);
         modelBuilder.Entity<ErpSystem.Modules.Platform.Domain.Platform.MessageLogs.MessageLogEntry>()
             .HasQueryFilter(entry => entry.TenantId == CurrentTenantId && entry.CompanyId == CurrentCompanyId);
         modelBuilder.Entity<CompanyEmailTemplateSettings>()
@@ -282,6 +296,33 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
             });
         });
 
+        modelBuilder.Entity<UserBranchAccess>(builder =>
+        {
+            builder.ToTable("UserBranchAccesses", Schema);
+            builder.HasKey(access => access.Id);
+            builder.HasIndex(access => new { access.TenantId, access.CompanyId, access.UserId }).IsUnique();
+            builder.Property(access => access.TenantId).HasMaxLength(32).IsRequired();
+            builder.Property(access => access.UserId).HasMaxLength(450).IsRequired();
+            builder.Property(access => access.Mode).HasConversion<int>().IsRequired();
+            builder.Property(access => access.Revision).IsConcurrencyToken();
+            builder.Property(access => access.RowVersion).IsRowVersion();
+            builder.HasOne<PlatformApplicationUser>().WithMany()
+                .HasForeignKey(access => access.UserId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<PlatformCompany>().WithMany()
+                .HasForeignKey(access => new { access.TenantId, access.CompanyId })
+                .HasPrincipalKey(company => new { company.TenantId, company.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.OwnsMany(access => access.Branches, branch =>
+            {
+                branch.ToTable("UserBranchAccessBranches", Schema);
+                branch.WithOwner().HasForeignKey("UserBranchAccessId");
+                branch.Property<int>("Id").ValueGeneratedOnAdd();
+                branch.HasKey("Id");
+                branch.Property(item => item.BranchId).IsRequired();
+                branch.HasIndex("UserBranchAccessId", nameof(UserBranchAccessBranch.BranchId)).IsUnique();
+            });
+        });
+
         modelBuilder.Entity<CompanyLocalizationSettings>(builder =>
         {
             builder.ToTable("CompanyLocalizationSettings", Schema);
@@ -371,6 +412,7 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         ApplyScopeAndAuditRules();
+        ApplyBranchScopeGuard();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
@@ -379,7 +421,24 @@ public sealed class PlatformDbContext : IdentityDbContext<PlatformApplicationUse
         CancellationToken cancellationToken = default)
     {
         ApplyScopeAndAuditRules();
+        ApplyBranchScopeGuard();
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void ApplyBranchScopeGuard()
+    {
+        if (IsAllBranches)
+            return;
+
+        foreach (var entry in ChangeTracker.Entries<Branch>()
+                     .Where(item => item.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+        {
+            if (entry.State == EntityState.Added)
+                throw new BranchScopeViolationException("Creating branches requires AllBranches access.");
+
+            if (!AllowedBranchIds.Contains(entry.Entity.Id))
+                throw new BranchScopeViolationException("The target branch is outside your allowed branch scope.");
+        }
     }
 
     private void ApplyScopeAndAuditRules()

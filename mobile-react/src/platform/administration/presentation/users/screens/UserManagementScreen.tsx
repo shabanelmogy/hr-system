@@ -15,6 +15,8 @@ import {
   useUnlockManagedUser,
   useReplaceUserPermissions,
   useUserPermissions,
+  useReplaceUserBranchAccess,
+  useUserBranchAccess,
 } from '../../queries/use-administration';
 import type {
   CreateManagedUserRequest,
@@ -29,6 +31,7 @@ import { ManagedUserActions } from '../components/ManagedUserActions';
 import { ManagedUserCard } from '../components/ManagedUserCard';
 import { UserManagementStats } from '../components/UserManagementStats';
 import { UserPermissionsForm } from '../components/UserPermissionsForm';
+import { UserBranchAccessForm } from '../components/UserBranchAccessForm';
 import { permissions, useAuth, useAuthorization } from '@/src/platform/auth';
 import {
   AppDataTable,
@@ -73,6 +76,8 @@ export function UserManagementScreen() {
   });
   const { allowed: canViewPermissions } = useAuthorization({ requiredPermissions: [permissions.ViewUserPermissions] });
   const { allowed: canEditPermissions } = useAuthorization({ requiredPermissions: [permissions.EditUserPermissions] });
+  const { allowed: canViewBranchAccess } = useAuthorization({ requiredPermissions: [permissions.ViewUserBranchAccess] });
+  const { allowed: canEditBranchAccess } = useAuthorization({ requiredPermissions: [permissions.EditUserBranchAccess] });
   const { allowed: canArchive } = useAuthorization({ requiredPermissions: [permissions.ArchiveUsers] });
   const { allowed: canRestore } = useAuthorization({ requiredPermissions: [permissions.RestoreUsers] });
   const canLoadRoles = canCreate || canEdit;
@@ -96,9 +101,12 @@ export function UserManagementScreen() {
   const [pendingAction, setPendingAction] = useState<PendingAccountAction | null>(null);
   const [cardsModalOpen, setCardsModalOpen] = useState(false);
   const [permissionsUser, setPermissionsUser] = useState<ManagedUser | null>(null);
+  const [branchAccessUser, setBranchAccessUser] = useState<ManagedUser | null>(null);
   const permissionScope = session ? { tenantId: session.tenantId, companyId: session.companyId, userId: session.userId } : null;
   const userPermissionsQuery = useUserPermissions(permissionScope, permissionsUser?.id ?? null);
   const replacePermissionsMutation = useReplaceUserPermissions(permissionScope, permissionsUser?.id ?? null);
+  const userBranchAccessQuery = useUserBranchAccess(permissionScope, branchAccessUser?.id ?? null);
+  const replaceBranchAccessMutation = useReplaceUserBranchAccess(permissionScope, branchAccessUser?.id ?? null);
 
   const scopeKey = session ? JSON.stringify([session.tenantId, session.companyId, session.userId]) : null;
   const canChangeLifecycle = useCallback((user: ManagedUser, permission: boolean) =>
@@ -142,10 +150,12 @@ export function UserManagementScreen() {
         canRestore={archived && canChangeLifecycle(user, canRestore)}
         canManage={canManageUser}
         canManagePermissions={canViewPermissions && !archived}
+        canManageBranchAccess={canViewBranchAccess && !archived && !user.isDisabled && user.id !== session?.userId}
         onArchive={selectLifecycleTarget}
         onRestore={selectLifecycleTarget}
         onEdit={(selected) => openUserForm('edit', selected)}
         onManagePermissions={setPermissionsUser}
+        onManageBranchAccess={setBranchAccessUser}
         onRevokeSessions={(selected) => setPendingAction({ type: 'revoke', user: selected })}
         onToggle={(selected) => setPendingAction({ type: 'toggle', user: selected })}
         onUnlock={(selected) => void unlockUser(selected)}
@@ -154,7 +164,7 @@ export function UserManagementScreen() {
       />
     );
   }, [
-    canArchive, canChangeLifecycle, canEdit, canRestore, canViewPermissions, isReadOnly,
+    canArchive, canChangeLifecycle, canEdit, canRestore, canViewBranchAccess, canViewPermissions, isReadOnly,
     openUserForm, selectLifecycleTarget, session?.userId, unlockUser,
   ]);
 
@@ -580,6 +590,21 @@ export function UserManagementScreen() {
         }}
         value={userPermissionsQuery.data}
         visible={permissionsUser !== null}
+      /> : null}
+      {branchAccessUser && canViewBranchAccess ? <UserBranchAccessForm
+        key={`branch-access:${permissionScope?.tenantId}:${permissionScope?.companyId}:${branchAccessUser.id}`}
+        canEdit={canEditBranchAccess}
+        error={userBranchAccessQuery.error}
+        loading={userBranchAccessQuery.isLoading || replaceBranchAccessMutation.isPending}
+        onClose={() => setBranchAccessUser(null)}
+        onReload={async () => (await userBranchAccessQuery.refetch()).data}
+        onSave={async (mode, branchIds, expectedRevision) => {
+          if (!canViewBranchAccess || !canEditBranchAccess) return;
+          await replaceBranchAccessMutation.mutateAsync({ mode, branchIds, expectedRevision });
+          await userBranchAccessQuery.refetch();
+        }}
+        value={userBranchAccessQuery.data}
+        visible={branchAccessUser !== null}
       /> : null}
 
       <ConfirmationDialog
