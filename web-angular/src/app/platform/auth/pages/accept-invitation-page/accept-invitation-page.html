@@ -1,0 +1,38 @@
+<erp-auth-layout>
+  <erp-form
+    [form]="form"
+    [title]="'auth.acceptInvitation' | uiText: 'platform-auth'"
+    [submitLabel]="'auth.activateAccount' | uiText: 'platform-auth'"
+    appearance="plain"
+    [submitFullWidth]="true"
+    [showSubmit]="linkValid && !completed()"
+    [pending]="pending()"
+    [feedbackKind]="feedbackKind()"
+    [feedback]="feedback() ? (feedback() | uiText: 'platform-auth') : ''"
+  >
+    <p class="auth-description">
+      {{ 'auth.acceptInvitationDescription' | uiText: 'platform-auth' }}
+    </p>
+    @if (linkValid && !completed()) {
+      <erp-text-field
+        [formField]="form.password"
+        [label]="'auth.newPassword' | uiText: 'platform-auth'"
+        type="password"
+        autocomplete="new-password"
+        [revealOnlyWithValue]="true"
+        [messages]="messages()"
+      />
+      <erp-text-field
+        [formField]="form.confirmPassword"
+        [label]="'auth.confirmPassword' | uiText: 'platform-auth'"
+        type="password"
+        autocomplete="new-password"
+        [revealOnlyWithValue]="true"
+        [messages]="messages()"
+      />
+    }
+  </erp-form>
+  <p class="auth-footer-link">
+    <a routerLink="/login">{{ 'angularAuth.backToLogin' | uiText: 'platform-auth' }}</a>
+  </p>
+</erp-auth-layout>

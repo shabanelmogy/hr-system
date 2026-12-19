@@ -7,7 +7,11 @@ import {
   loginResultSchema,
   realtimeTokenSchema,
   sessionSchema,
+  type AcceptInvitationRequest,
+  type ConfirmEmailRequest,
   type Credentials,
+  type RegisterAccountRequest,
+  type ResetPasswordRequest,
 } from '../types/auth-contracts';
 
 @Injectable({ providedIn: 'root' })
@@ -84,6 +88,39 @@ export class BrowserAuthService {
   async requestPasswordReset(email: string): Promise<void> {
     await firstValueFrom(
       this.http.post(this.origin + '/api/v1/auth/forgetPassword', { email }).pipe(timeout(10_000)),
+    );
+  }
+  async acceptInvitation(request: AcceptInvitationRequest): Promise<void> {
+    await firstValueFrom(
+      this.http
+        .post(this.origin + '/api/v1/account-invitations/accept', request)
+        .pipe(timeout(10_000)),
+    );
+  }
+  async resetPassword(request: ResetPasswordRequest): Promise<void> {
+    await firstValueFrom(
+      this.http.post(this.origin + '/api/v1/auth/resetPassword', request).pipe(timeout(10_000)),
+    );
+  }
+  async confirmEmail(request: ConfirmEmailRequest): Promise<void> {
+    await firstValueFrom(
+      this.http.post(this.origin + '/api/v1/auth/confirmEmail', request).pipe(timeout(10_000)),
+    );
+  }
+  async resendEmailConfirmation(email: string): Promise<void> {
+    await firstValueFrom(
+      this.http
+        .post(
+          this.origin + '/api/v1/auth/resendConfirmationEmail',
+          { email },
+          { headers: { ReturnUrl: 'emailConfirmed' } },
+        )
+        .pipe(timeout(10_000)),
+    );
+  }
+  async register(request: RegisterAccountRequest): Promise<void> {
+    await firstValueFrom(
+      this.http.post(this.origin + '/api/v1/auth/register', request).pipe(timeout(10_000)),
     );
   }
   private async post(action: string, body: object): Promise<unknown> {

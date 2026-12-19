@@ -1,0 +1,26 @@
+<erp-auth-layout>
+  <erp-form
+    [form]="form"
+    [title]="'auth.resendConfirmation' | uiText: 'platform-auth'"
+    [submitLabel]="'auth.resendConfirmation' | uiText: 'platform-auth'"
+    appearance="plain"
+    [submitFullWidth]="true"
+    [pending]="pending()"
+    [feedbackKind]="feedback() === 'auth.confirmationEmailSent' ? 'success' : 'error'"
+    [feedback]="feedback() ? (feedback() | uiText: 'platform-auth') : ''"
+  >
+    <p class="auth-description">
+      {{ 'auth.emailConfirmationResendDescription' | uiText: 'platform-auth' }}
+    </p>
+    <erp-text-field
+      [formField]="form.email"
+      [label]="'auth.email' | uiText: 'platform-auth'"
+      type="email"
+      autocomplete="email"
+      [messages]="messages()"
+    />
+  </erp-form>
+  <p class="auth-footer-link">
+    <a routerLink="/login">{{ 'angularAuth.backToLogin' | uiText: 'platform-auth' }}</a>
+  </p>
+</erp-auth-layout>

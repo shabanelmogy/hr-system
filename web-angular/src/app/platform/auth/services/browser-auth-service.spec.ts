@@ -100,6 +100,56 @@ describe('Browser authentication transport', () => {
     await pending;
   });
 
+  it('dispatches anonymous public auth flows to their exact existing endpoints', async () => {
+    const invitation = service.acceptInvitation({
+      invitationId: '11111111-1111-1111-1111-111111111111',
+      token: 'tok',
+      password: 'Password!1',
+    });
+    const invReq = http.expectOne('https://localhost:7037/api/v1/account-invitations/accept');
+    expect(invReq.request.method).toBe('POST');
+    expect(invReq.request.withCredentials).toBe(false);
+    invReq.flush(null);
+    await invitation;
+
+    const reset = service.resetPassword({
+      email: 'fixture@example.test',
+      code: 'reset-code',
+      newPassword: 'Password!1',
+    });
+    const resetReq = http.expectOne('https://localhost:7037/api/v1/auth/resetPassword');
+    expect(resetReq.request.method).toBe('POST');
+    resetReq.flush(null);
+    await reset;
+
+    const confirm = service.confirmEmail({ userId: 'u-1', code: 'confirm-code' });
+    const confirmReq = http.expectOne('https://localhost:7037/api/v1/auth/confirmEmail');
+    expect(confirmReq.request.method).toBe('POST');
+    confirmReq.flush(null);
+    await confirm;
+
+    const resend = service.resendEmailConfirmation('fixture@example.test');
+    const resendReq = http.expectOne('https://localhost:7037/api/v1/auth/resendConfirmationEmail');
+    expect(resendReq.request.method).toBe('POST');
+    expect(resendReq.request.headers.get('ReturnUrl')).toBe('emailConfirmed');
+    expect(resendReq.request.body).toEqual({ email: 'fixture@example.test' });
+    resendReq.flush(null);
+    await resend;
+
+    const register = service.register({
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      userName: 'adalovelace',
+      email: 'ada@example.test',
+      password: 'Password!1',
+      profilePicture: null,
+    });
+    const regReq = http.expectOne('https://localhost:7037/api/v1/auth/register');
+    expect(regReq.request.method).toBe('POST');
+    regReq.flush(null);
+    await register;
+  });
+
   it('rejects an insecure or path-bearing API origin', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

@@ -1,0 +1,11 @@
+<erp-auth-layout>
+  <erp-feedback-state
+    layout="inline"
+    [kind]="feedbackKind()"
+    [tone]="tone()"
+    [title]="'auth.emailConfirmation' | uiText: 'platform-auth'"
+    [message]="messageKey() | uiText: 'platform-auth'"
+    [actionLabel]="status() === 'loading' ? '' : ('auth.returnToLogin' | uiText: 'platform-auth')"
+    (action)="returnToLogin()"
+  />
+</erp-auth-layout>

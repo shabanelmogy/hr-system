@@ -69,3 +69,25 @@ export const realtimeTokenSchema = z.strictObject({
   token: z.string().check(z.minLength(1), z.maxLength(16_384)),
 });
 export type Credentials = { userName: string; password: string };
+export type AcceptInvitationRequest = {
+  invitationId: string;
+  token: string;
+  password: string;
+};
+export type ResetPasswordRequest = {
+  email: string;
+  code: string;
+  newPassword: string;
+};
+export type ConfirmEmailRequest = {
+  userId: string;
+  code: string;
+};
+export type RegisterAccountRequest = {
+  firstName: string;
+  lastName: string;
+  userName: string;
+  email: string;
+  password: string;
+  profilePicture: string | null;
+};

@@ -1,0 +1,62 @@
+<erp-auth-layout>
+  <erp-form
+    [form]="form"
+    [title]="'auth.register' | uiText: 'platform-auth'"
+    [submitLabel]="'auth.register' | uiText: 'platform-auth'"
+    appearance="plain"
+    [submitFullWidth]="true"
+    [pending]="pending()"
+    [feedbackKind]="feedback() === 'auth.registerSuccess' ? 'success' : 'error'"
+    [feedback]="feedback() ? (feedback() | uiText: 'platform-auth') : ''"
+  >
+    <div class="name-row">
+      <erp-text-field
+        [formField]="form.firstName"
+        [label]="'auth.firstName' | uiText: 'platform-auth'"
+        autocomplete="given-name"
+        [messages]="messages()"
+      />
+      <erp-text-field
+        [formField]="form.lastName"
+        [label]="'auth.lastName' | uiText: 'platform-auth'"
+        autocomplete="family-name"
+        [messages]="messages()"
+      />
+    </div>
+    <erp-text-field
+      [formField]="form.userName"
+      [label]="'auth.userName' | uiText: 'platform-auth'"
+      autocomplete="username"
+      [messages]="messages()"
+    />
+    <erp-text-field
+      [formField]="form.email"
+      [label]="'auth.email' | uiText: 'platform-auth'"
+      type="email"
+      autocomplete="email"
+      [messages]="messages()"
+    />
+    <erp-text-field
+      [formField]="form.password"
+      [label]="'auth.password' | uiText: 'platform-auth'"
+      type="password"
+      autocomplete="new-password"
+      [revealOnlyWithValue]="true"
+      [messages]="messages()"
+    />
+    <erp-text-field
+      [formField]="form.confirmPassword"
+      [label]="'auth.confirmPassword' | uiText: 'platform-auth'"
+      type="password"
+      autocomplete="new-password"
+      [revealOnlyWithValue]="true"
+      [messages]="messages()"
+    />
+  </erp-form>
+  <div class="auth-footer-links">
+    <a routerLink="/resend-email-confirmation">{{
+      'auth.resendConfirmation' | uiText: 'platform-auth'
+    }}</a>
+    <a routerLink="/login">{{ 'angularAuth.backToLogin' | uiText: 'platform-auth' }}</a>
+  </div>
+</erp-auth-layout>
