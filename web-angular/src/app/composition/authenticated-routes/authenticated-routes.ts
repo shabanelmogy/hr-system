@@ -42,6 +42,8 @@ import {
 } from '../../modules/hr/workforce-planning/policy.public-api';
 import { recruitmentGuard } from '../../modules/hr/recruitment/policy.public-api';
 import {
+  accountingSettingsGuard,
+  accountsGuard,
   costCentersGuard,
   currenciesGuard,
   fiscalYearsGuard,
@@ -779,6 +781,24 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
       loadComponent: () =>
         import('../../modules/accounting/ledger-setup/public-api').then(
           (module) => module.LedgerSetupHubPage,
+        ),
+    },
+    {
+      path: 'finance/ledger-setup/company-settings',
+      canActivate: [accountingSettingsGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/accounting/ledger-setup/public-api').then(
+          (module) => module.CompanySettingsPage,
+        ),
+    },
+    {
+      path: 'finance/ledger-setup/accounts',
+      canActivate: [accountsGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/accounting/ledger-setup/public-api').then(
+          (module) => module.AccountsPage,
         ),
     },
     {

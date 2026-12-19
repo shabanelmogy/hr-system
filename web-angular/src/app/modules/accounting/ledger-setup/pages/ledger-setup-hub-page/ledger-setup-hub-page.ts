@@ -10,7 +10,13 @@ import {
 import { AuthSession } from '../../../../../platform/auth/session.public-api';
 import { ThemeService } from '../../../../../../theme/public-api';
 import { LocalizationRuntime, UiTextPipe } from '../../../../../platform/localization/public-api';
-import { costCentersAllowed, currenciesAllowed, fiscalYearsAllowed } from '../../policy.public-api';
+import {
+  accountingSettingsAllowed,
+  accountsAllowed,
+  costCentersAllowed,
+  currenciesAllowed,
+  fiscalYearsAllowed,
+} from '../../policy.public-api';
 import { LedgerSetupNav } from '../../components/ledger-setup-nav/ledger-setup-nav';
 
 @Component({
@@ -38,6 +44,22 @@ export class LedgerSetupHubPage {
       eyebrow: string;
       allowed: boolean;
     }[] = [
+      {
+        id: 'company-settings',
+        label: this.locale.translate('ledgerSetup.companySettings.title', 'accounting'),
+        href: '/finance/ledger-setup/company-settings',
+        icon: 'settings',
+        eyebrow: 'accounting',
+        allowed: accountingSettingsAllowed(actor),
+      },
+      {
+        id: 'accounts',
+        label: this.locale.translate('ledgerSetup.accounts.title', 'accounting'),
+        href: '/finance/ledger-setup/accounts',
+        icon: 'dataset',
+        eyebrow: 'accounting',
+        allowed: accountsAllowed(actor),
+      },
       {
         id: 'fiscal-years',
         label: this.locale.translate('fiscalYears.title', 'accounting'),

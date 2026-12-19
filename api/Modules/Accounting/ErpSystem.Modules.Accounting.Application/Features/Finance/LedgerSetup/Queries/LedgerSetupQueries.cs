@@ -66,7 +66,7 @@ public sealed class GetAccountsQueryHandler(IAccountReadStore store, ICurrentAct
             cancellationToken);
     }
 }
-public sealed record GetAccountCodeProposalQuery : IQuery<Result<AccountCodeProposalResponse>>;
+public sealed record GetAccountCodeProposalQuery(int? ParentAccountId = null) : IQuery<Result<AccountCodeProposalResponse>>;
 public sealed class GetAccountCodeProposalQueryHandler(IAccountReadStore store, ICurrentActor actor, LedgerSetupErrors errors)
     : IQueryHandler<GetAccountCodeProposalQuery, Result<AccountCodeProposalResponse>>
 {
@@ -74,7 +74,12 @@ public sealed class GetAccountCodeProposalQueryHandler(IAccountReadStore store, 
     {
         if (!LedgerSetupCommandSupport.Scope(actor, out _, out _))
             return Result.Failure<AccountCodeProposalResponse>(errors.ScopeRequired);
-        return Result.Success(await store.GetCodeProposalAsync(cancellationToken));
+        if (request.ParentAccountId is <= 0)
+            return Result.Failure<AccountCodeProposalResponse>(errors.InvalidReference("ParentAccount"));
+        var proposal = await store.GetCodeProposalAsync(request.ParentAccountId, cancellationToken);
+        return proposal is null
+            ? Result.Failure<AccountCodeProposalResponse>(errors.InvalidReference("ParentAccount"))
+            : Result.Success(proposal);
     }
 }
 public sealed record GetAccountByIdQuery(int Id) : IQuery<Result<AccountResponse>>;

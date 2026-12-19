@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "versions": {
     "web": "d2fbac590d91bb3697077bb3b5f7e8bbc2795ad4d494b17ca2b94e1e61d4eba4",
-    "mobile": "ab6253bb283776d721a1f1b68b54954b708363bea293cdfb0dfd373986c8e0f3"
+    "mobile": "e554838c173896d5d497ef125870b4c13d061802dfcd060970c137703400d0a2"
   },
   "sources": [
     {
@@ -2538,6 +2538,48 @@
           "systemPermissions": null
         },
         {
+          "key": "coaHierarchy.accountTypes.1",
+          "en": "Asset",
+          "ar": "أصول",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.accountTypes.2",
+          "en": "Liability",
+          "ar": "التزامات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.accountTypes.3",
+          "en": "Equity",
+          "ar": "حقوق ملكية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.accountTypes.4",
+          "en": "Revenue",
+          "ar": "إيرادات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.accountTypes.5",
+          "en": "Expense",
+          "ar": "مصروفات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.accountTypes.6",
+          "en": "Off-balance",
+          "ar": "خارج الميزانية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "coaHierarchy.accounts.actions.add",
           "en": "Add account",
           "ar": "إضافة حساب",
@@ -2723,6 +2765,13 @@
           "key": "coaHierarchy.currencyPolicy.3",
           "en": "Specific currency",
           "ar": "عملة محددة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.fields.accountType",
+          "en": "Account type",
+          "ar": "نوع الحساب",
           "scope": "company",
           "systemPermissions": null
         },
@@ -3024,6 +3073,62 @@
           "key": "coaHierarchy.messages.saveFailed",
           "en": "Unable to save the record.",
           "ar": "تعذر حفظ السجل.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.applied",
+          "en": "Seeded {{accounts}} accounts, {{journals}} journals, and {{mappings}} mappings.",
+          "ar": "تم إنشاء {{accounts}} حسابًا، و{{journals}} يومية، و{{mappings}} رابطًا.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.apply",
+          "en": "Apply template",
+          "ar": "تطبيق القالب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.applyFailed",
+          "en": "Unable to apply the starter template.",
+          "ar": "تعذر تطبيق القالب الابتدائي.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.confirmEgypt",
+          "en": "Seed the Egypt standard chart, starter journals, and default account mappings.",
+          "ar": "إنشاء القالب المصري القياسي واليوميات والروابط الافتراضية.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.confirmSaudi",
+          "en": "Seed the Saudi standard chart, starter journals, and default account mappings.",
+          "ar": "إنشاء القالب السعودي القياسي واليوميات والروابط الافتراضية.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.confirmTitle",
+          "en": "Apply starter chart of accounts?",
+          "ar": "تطبيق قالب شجرة حسابات ابتدائي؟",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.egypt",
+          "en": "Egypt template",
+          "ar": "قالب مصر",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "coaHierarchy.onboarding.saudi",
+          "en": "Saudi template",
+          "ar": "قالب السعودية",
           "scope": "company",
           "systemPermissions": null
         },
@@ -8447,6 +8552,13 @@
           "systemPermissions": null
         },
         {
+          "key": "ledgerSetup.fields.accountType",
+          "en": "Account type",
+          "ar": "نوع الحساب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "ledgerSetup.fields.allowPosting",
           "en": "Allow posting",
           "ar": "السماح بالترحيل",
@@ -8541,6 +8653,20 @@
           "key": "ledgerSetup.fields.functionalCurrencyId",
           "en": "Functional currency",
           "ar": "العملة الوظيفية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.fields.fxGainAccountId",
+          "en": "FX gain account",
+          "ar": "حساب أرباح فروق العملة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.fields.fxLossAccountId",
+          "en": "FX loss account",
+          "ar": "حساب خسائر فروق العملة",
           "scope": "company",
           "systemPermissions": null
         },
@@ -8650,6 +8776,20 @@
           "systemPermissions": null
         },
         {
+          "key": "ledgerSetup.fields.retainedEarningsAccountId",
+          "en": "Retained earnings account",
+          "ar": "حساب الأرباح المحتجزة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.fields.roundingAccountId",
+          "en": "Rounding differences account",
+          "ar": "حساب فروق التقريب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "ledgerSetup.fields.sourceReferenceId",
           "en": "Source reference",
           "ar": "مرجع المصدر",
@@ -8678,9 +8818,30 @@
           "systemPermissions": null
         },
         {
+          "key": "ledgerSetup.fields.strictImmutableMode",
+          "en": "Strict immutable mode",
+          "ar": "وضع الثبات الصارم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "ledgerSetup.fields.toCurrencyId",
           "en": "To currency",
           "ar": "إلى العملة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.fields.unrealizedFxGainAccountId",
+          "en": "Unrealized FX gain account",
+          "ar": "حساب أرباح عملة غير محققة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.fields.unrealizedFxLossAccountId",
+          "en": "Unrealized FX loss account",
+          "ar": "حساب خسائر عملة غير محققة",
           "scope": "company",
           "systemPermissions": null
         },

@@ -13,31 +13,34 @@ public sealed class Account : CompanyAuditableEntity
         string code,
         string nameAr,
         string nameEn,
-        int hierarchyLevelId,
+        AccountType accountType,
         int? parentAccountId,
         bool allowPosting,
         ManualPostingPolicy manualPostingPolicy,
         AccountCurrencyPolicy currencyPolicy,
-        int? specificCurrencyId)
+        int? specificCurrencyId,
+        int? hierarchyLevelId = null)
     {
         Update(
             code,
             nameAr,
             nameEn,
-            hierarchyLevelId,
+            accountType,
             parentAccountId,
             allowPosting,
             manualPostingPolicy,
             currencyPolicy,
-            specificCurrencyId);
+            specificCurrencyId,
+            hierarchyLevelId);
     }
 
     public int Id { get; private set; }
     public string Code { get; private set; } = string.Empty;
     public string NameAr { get; private set; } = string.Empty;
     public string NameEn { get; private set; } = string.Empty;
-    public int AccountHierarchyLevelId { get; private set; }
-    public AccountHierarchyLevel AccountHierarchyLevel { get; private set; } = null!;
+    public AccountType AccountType { get; private set; }
+    public int? AccountHierarchyLevelId { get; private set; }
+    public AccountHierarchyLevel? AccountHierarchyLevel { get; private set; }
     public int? ParentAccountId { get; private set; }
     public Account? ParentAccount { get; private set; }
     public bool AllowPosting { get; private set; }
@@ -50,17 +53,19 @@ public sealed class Account : CompanyAuditableEntity
         string code,
         string nameAr,
         string nameEn,
-        int hierarchyLevelId,
+        AccountType accountType,
         int? parentAccountId,
         bool allowPosting,
         ManualPostingPolicy manualPostingPolicy,
         AccountCurrencyPolicy currencyPolicy,
-        int? specificCurrencyId)
+        int? specificCurrencyId,
+        int? hierarchyLevelId = null)
     {
         Code = Required(code, nameof(code)).ToUpperInvariant();
         NameAr = Required(nameAr, nameof(nameAr));
         NameEn = Required(nameEn, nameof(nameEn));
-        AccountHierarchyLevelId = Positive(hierarchyLevelId, nameof(hierarchyLevelId));
+        AccountType = Defined(accountType, nameof(accountType));
+        AccountHierarchyLevelId = PositiveOrNull(hierarchyLevelId, nameof(hierarchyLevelId));
         ParentAccountId = PositiveOrNull(parentAccountId, nameof(parentAccountId));
         AllowPosting = allowPosting;
         ManualPostingPolicy = Defined(manualPostingPolicy, nameof(manualPostingPolicy));

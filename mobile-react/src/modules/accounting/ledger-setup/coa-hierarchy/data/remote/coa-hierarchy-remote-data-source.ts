@@ -8,6 +8,8 @@ import type {
   AccountPageQuery,
   AccountRecordStatus,
   AccountRequest,
+  ApplyCoaTemplateRequest,
+  ApplyCoaTemplateResponse,
   ProposedAccountCode,
 } from '../../domain/models/coa-hierarchy';
 import { coaHierarchyEndpoints } from './coa-hierarchy-endpoints';
@@ -19,6 +21,7 @@ import {
   accountSchema,
   accountTreeSchema,
   type AccountTreeTransport,
+  applyCoaTemplateResponseSchema,
   proposedAccountCodeSchema,
 } from './coa-hierarchy-schemas';
 
@@ -27,7 +30,8 @@ export interface CoaHierarchyRemoteDataSource {
   getAccountTree(): Promise<AccountTreeTransport[]>;
   getAccount(id: number): Promise<Account>;
   getAccountLookup(): Promise<AccountLookup[]>;
-  getAccountCodeProposal(): Promise<ProposedAccountCode>;
+  getAccountCodeProposal(parentAccountId?: number | null): Promise<ProposedAccountCode>;
+  applyCoaTemplate(request: ApplyCoaTemplateRequest): Promise<ApplyCoaTemplateResponse>;
   createAccount(request: AccountRequest): Promise<Account>;
   updateAccount(id: number, request: AccountRequest, rowVersion: string): Promise<Account>;
   archiveAccount(id: number, rowVersion: string): Promise<void>;
@@ -58,7 +62,11 @@ export const coaHierarchyRemoteDataSource: CoaHierarchyRemoteDataSource = {
   async getAccountTree() { return accountTreeSchema.parse(await apiService.get<unknown>(coaHierarchyEndpoints.accountTree)); },
   async getAccount(id) { return accountSchema.parse(await apiService.get<unknown>(coaHierarchyEndpoints.account(id))); },
   async getAccountLookup() { return accountLookupSchema.parse(await apiService.get<unknown>(coaHierarchyEndpoints.accountLookup)); },
-  async getAccountCodeProposal() { return proposedAccountCodeSchema.parse(await apiService.get<unknown>(coaHierarchyEndpoints.accountCodeProposal)); },
+  async getAccountCodeProposal(parentAccountId) {
+    const query = parentAccountId && parentAccountId > 0 ? `?parentAccountId=${parentAccountId}` : '';
+    return proposedAccountCodeSchema.parse(await apiService.get<unknown>(`${coaHierarchyEndpoints.accountCodeProposal}${query}`));
+  },
+  async applyCoaTemplate(request) { return applyCoaTemplateResponseSchema.parse(await apiService.post<unknown, ApplyCoaTemplateRequest>(coaHierarchyEndpoints.applyCoaTemplate, request)); },
   async createAccount(request) { return accountSchema.parse(await apiService.post<unknown, AccountRequest>(coaHierarchyEndpoints.accounts, request)); },
   async updateAccount(id, request, rowVersion) { return accountSchema.parse(await apiService.put<unknown, AccountRequest & { rowVersion: string }>(coaHierarchyEndpoints.account(id), { ...request, rowVersion })); },
   async archiveAccount(id, rowVersion) { await apiService.delete<unknown>(coaHierarchyEndpoints.account(id), { data: { rowVersion } }); },

@@ -82,7 +82,19 @@ export function LedgerSetupForm({ definition, item, lookups, mode, loading, onCl
   const submit = form.handleSubmit(async (values) => {
     setServerError(null);
     try {
-      await onSave({ ...values, ...(definition.entity === 'accounts' && values.currencyPolicy !== 3 ? { specificCurrencyId: null } : {}), rowVersion: item?.rowVersion });
+      const normalized = definition.entity === 'settings'
+        ? {
+            ...values,
+            fxGainAccountId: values.fxGainAccountId ? Number(values.fxGainAccountId) : null,
+            fxLossAccountId: values.fxLossAccountId ? Number(values.fxLossAccountId) : null,
+            unrealizedFxGainAccountId: values.unrealizedFxGainAccountId ? Number(values.unrealizedFxGainAccountId) : null,
+            unrealizedFxLossAccountId: values.unrealizedFxLossAccountId ? Number(values.unrealizedFxLossAccountId) : null,
+            retainedEarningsAccountId: values.retainedEarningsAccountId ? Number(values.retainedEarningsAccountId) : null,
+            roundingAccountId: values.roundingAccountId ? Number(values.roundingAccountId) : null,
+            strictImmutableMode: Boolean(values.strictImmutableMode),
+          }
+        : values;
+      await onSave({ ...normalized, ...(definition.entity === 'accounts' && values.currencyPolicy !== 3 ? { specificCurrencyId: null } : {}), rowVersion: item?.rowVersion });
     } catch (error) {
       if (!applyApiFieldErrors(form, error)) setServerError(error instanceof Error ? error.message : t('ledgerSetup.messages.saveFailed'));
     }

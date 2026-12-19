@@ -10,13 +10,13 @@ public sealed class LedgerSetupDomainTests
     [Fact]
     public void SpecificCurrencyPolicyRequiresCurrency()
     {
-        Assert.Throws<DomainRuleException>(() => new Account("1000", "حساب", "Account", 1, null, true, ManualPostingPolicy.Allowed, AccountCurrencyPolicy.SpecificCurrency, null));
+        Assert.Throws<DomainRuleException>(() => new Account("1000", "حساب", "Account", AccountType.Asset, null, true, ManualPostingPolicy.Allowed, AccountCurrencyPolicy.SpecificCurrency, null));
     }
 
     [Fact]
     public void PostingAccountCannotAcceptChildren()
     {
-        var account = new Account("1000", "حساب", "Account", 1, null, true, ManualPostingPolicy.Allowed, AccountCurrencyPolicy.Any, null);
+        var account = new Account("1000", "حساب", "Account", AccountType.Asset, null, true, ManualPostingPolicy.Allowed, AccountCurrencyPolicy.Any, null);
         Assert.Throws<DomainRuleException>(account.EnsureCanAcceptChild);
     }
 

@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IAccountHierarchyLevelStore, AccountHierarchyLevelStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IAccountReadStore, AccountReadStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IAccountWriteStore, AccountWriteStore>();
+        services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IAccountOnboardingStore, AccountOnboardingStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IDimensionReadStore, DimensionReadStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IDimensionWriteStore, DimensionWriteStore>();
         services.AddScoped<ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Abstractions.IBookReadStore, BookReadStore>();

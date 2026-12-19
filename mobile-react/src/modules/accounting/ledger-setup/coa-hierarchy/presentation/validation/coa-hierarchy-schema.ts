@@ -5,7 +5,7 @@ export const createAccountFormSchema = (t: TFunction) => z.object({
   code: z.string().trim().min(1, t('validation.required')).max(50, t('coaHierarchy.validation.codeLength')),
   nameAr: z.string().trim().min(1, t('validation.required')).max(200, t('coaHierarchy.validation.accountNameLength')),
   nameEn: z.string().trim().min(1, t('validation.required')).max(200, t('coaHierarchy.validation.accountNameLength')),
-  accountHierarchyLevelId: z.number().int().positive(t('validation.required')),
+  accountType: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]),
   parentAccountId: z.number().int().nonnegative(),
   allowPosting: z.boolean(),
   manualPostingPolicy: z.union([z.literal(1), z.literal(2), z.literal(3)]),

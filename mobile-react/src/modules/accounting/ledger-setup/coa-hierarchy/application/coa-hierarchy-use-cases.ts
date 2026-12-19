@@ -8,6 +8,8 @@ import type {
   AccountRecordStatus,
   AccountRequest,
   AccountTreeNode,
+  ApplyCoaTemplateRequest,
+  ApplyCoaTemplateResponse,
   ProposedAccountCode,
 } from '../domain/models/coa-hierarchy';
 import { normalizeAccountRequest, normalizeHierarchyLevelRequest } from '../domain/policies/coa-hierarchy-request-policy';
@@ -21,7 +23,8 @@ export interface CoaHierarchyUseCases {
   getAccountTree(): Promise<AccountTreeNode[]>;
   getAccount(id: number): Promise<Account>;
   getAccountLookup(): Promise<AccountLookup[]>;
-  getAccountCodeProposal(): Promise<ProposedAccountCode>;
+  getAccountCodeProposal(parentAccountId?: number | null): Promise<ProposedAccountCode>;
+  applyCoaTemplate(request: ApplyCoaTemplateRequest): Promise<ApplyCoaTemplateResponse>;
   saveAccount(input: SaveAccountInput): Promise<Account>;
   archiveAccount(id: number, rowVersion: string): Promise<void>;
   restoreAccount(id: number, rowVersion: string): Promise<Account>;
@@ -37,7 +40,8 @@ export function createCoaHierarchyUseCases(repository: CoaHierarchyRepository): 
     getAccountTree: () => repository.getAccountTree(),
     getAccount: id => repository.getAccount(id),
     getAccountLookup: () => repository.getAccountLookup(),
-    getAccountCodeProposal: () => repository.getAccountCodeProposal(),
+    getAccountCodeProposal: (parentAccountId) => repository.getAccountCodeProposal(parentAccountId),
+    applyCoaTemplate: request => repository.applyCoaTemplate(request),
     saveAccount: ({ id, request, rowVersion }) => {
       const normalized = normalizeAccountRequest(request);
       if (id === null) return repository.createAccount(normalized);

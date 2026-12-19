@@ -374,8 +374,13 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AccountHierarchyLevelId")
+                    b.Property<int?>("AccountHierarchyLevelId")
                         .HasColumnType("int");
+
+                    b.Property<int>("AccountType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<bool>("AllowPosting")
                         .HasColumnType("bit");
@@ -772,10 +777,22 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                     b.Property<int>("FunctionalCurrencyId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("FxGainAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FxLossAccountId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<int>("PrimaryBookId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RetainedEarningsAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RoundingAccountId")
                         .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
@@ -784,11 +801,22 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<bool>("StrictImmutableMode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("TenantId")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
+
+                    b.Property<int?>("UnrealizedFxGainAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UnrealizedFxLossAccountId")
+                        .HasColumnType("int");
 
                     b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(max)");
@@ -810,7 +838,19 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "CompanyId", "FunctionalCurrencyId");
 
+                    b.HasIndex("TenantId", "CompanyId", "FxGainAccountId");
+
+                    b.HasIndex("TenantId", "CompanyId", "FxLossAccountId");
+
                     b.HasIndex("TenantId", "CompanyId", "PrimaryBookId");
+
+                    b.HasIndex("TenantId", "CompanyId", "RetainedEarningsAccountId");
+
+                    b.HasIndex("TenantId", "CompanyId", "RoundingAccountId");
+
+                    b.HasIndex("TenantId", "CompanyId", "UnrealizedFxGainAccountId");
+
+                    b.HasIndex("TenantId", "CompanyId", "UnrealizedFxLossAccountId");
 
                     b.ToTable("AccountingCompanySettings", "acc");
                 });
@@ -1880,8 +1920,7 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "AccountHierarchyLevelId")
                         .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "ParentAccount")
                         .WithMany()
@@ -1953,6 +1992,18 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "FxGainAccount")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId", "FxGainAccountId")
+                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "FxLossAccount")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId", "FxLossAccountId")
+                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Book", "PrimaryBook")
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "PrimaryBookId")
@@ -1960,9 +2011,45 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "RetainedEarningsAccount")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId", "RetainedEarningsAccountId")
+                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "RoundingAccount")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId", "RoundingAccountId")
+                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "UnrealizedFxGainAccount")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId", "UnrealizedFxGainAccountId")
+                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "UnrealizedFxLossAccount")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CompanyId", "UnrealizedFxLossAccountId")
+                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("FunctionalCurrency");
 
+                    b.Navigation("FxGainAccount");
+
+                    b.Navigation("FxLossAccount");
+
                     b.Navigation("PrimaryBook");
+
+                    b.Navigation("RetainedEarningsAccount");
+
+                    b.Navigation("RoundingAccount");
+
+                    b.Navigation("UnrealizedFxGainAccount");
+
+                    b.Navigation("UnrealizedFxLossAccount");
                 });
 
             modelBuilder.Entity("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.CostCenter", b =>

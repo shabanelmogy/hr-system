@@ -72,4 +72,39 @@ describe('LedgerSetupService', () => {
     });
     expect((await promise).status).toBe(2);
   });
+
+  it('requests hierarchical account code proposal with optional parentAccountId', async () => {
+    const promise = firstValueFrom(service.accountCodeProposal(11));
+    const req = http.expectOne(
+      (r) =>
+        r.url === 'https://api.example.test/api/v1/accounts/code-proposal' &&
+        r.params.get('parentAccountId') === '11',
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush({ code: '1103' });
+    expect(await promise).toBe('1103');
+  });
+
+  it('sends CSRF token when applying a COA starter template', async () => {
+    const promise = firstValueFrom(
+      service.applyCoaTemplate({
+        template: 2,
+        seedStarterJournals: true,
+        seedDefaultMappings: true,
+      }),
+    );
+    await Promise.resolve();
+    const req = http.expectOne(
+      'https://api.example.test/api/v1/accounts/onboarding/apply-template',
+    );
+    expect(req.request.headers.get('X-ERP-XSRF')).toBe('acc-csrf');
+    req.flush({
+      template: 2,
+      accountsCreated: 30,
+      journalsCreated: 6,
+      mappingsCreated: 10,
+      settingsUpdated: true,
+    });
+    expect((await promise).accountsCreated).toBe(30);
+  });
 });

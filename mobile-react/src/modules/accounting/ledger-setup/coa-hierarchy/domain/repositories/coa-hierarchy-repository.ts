@@ -8,6 +8,8 @@ import type {
   AccountRecordStatus,
   AccountRequest,
   AccountTreeNode,
+  ApplyCoaTemplateRequest,
+  ApplyCoaTemplateResponse,
   ProposedAccountCode,
 } from '../models/coa-hierarchy';
 
@@ -16,7 +18,8 @@ export interface CoaHierarchyRepository {
   getAccountTree(): Promise<AccountTreeNode[]>;
   getAccount(id: number): Promise<Account>;
   getAccountLookup(): Promise<AccountLookup[]>;
-  getAccountCodeProposal(): Promise<ProposedAccountCode>;
+  getAccountCodeProposal(parentAccountId?: number | null): Promise<ProposedAccountCode>;
+  applyCoaTemplate(request: ApplyCoaTemplateRequest): Promise<ApplyCoaTemplateResponse>;
   createAccount(request: AccountRequest): Promise<Account>;
   updateAccount(id: number, request: AccountRequest, rowVersion: string): Promise<Account>;
   archiveAccount(id: number, rowVersion: string): Promise<void>;

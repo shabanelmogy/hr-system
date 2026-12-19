@@ -70,34 +70,48 @@ public sealed class LedgerSetupCoaHierarchyTests
     }
 
     [Fact]
-    public async Task CodeProposal_UsesNextReservedSuffixAcrossActiveAndArchivedAccounts()
+    public async Task CodeProposal_ProposesHierarchicalNumericCodesAndSkipsArchivedCollisions()
     {
         await using var context = CreateContext();
-        context.Accounts.AddRange(
-            Account("ACC-0001", "One"),
-            Account("ACC-0010", "Ten", isDeleted: true),
-            Account("ACC-9999", "Nine Thousand"),
-            Account("ACC-10000", "Ten Thousand", isDeleted: true),
-            Account("ACC-ABC", "Ignored Text"),
-            Account("ACC-012", "Ignored Short"),
-            Account("CUSTOM", "Ignored Custom"));
+        var root1 = Account("1", "Assets", allowPosting: false);
+        var root2 = Account("2", "Liabilities", isDeleted: true, allowPosting: false);
+        context.Accounts.AddRange(root1, root2);
         await context.SaveChangesAsync();
 
-        var proposal = await new AccountReadStore(context).GetCodeProposalAsync(CancellationToken.None);
+        var store = new AccountReadStore(context);
+        Assert.Equal("3", (await store.GetCodeProposalAsync(null, CancellationToken.None))?.Code);
 
-        Assert.Equal("ACC-10001", proposal.Code);
+        var child11 = Account("11", "Current Assets", parentAccountId: root1.Id, allowPosting: false);
+        context.Accounts.Add(child11);
+        await context.SaveChangesAsync();
+        Assert.Equal("12", (await store.GetCodeProposalAsync(root1.Id, CancellationToken.None))?.Code);
+
+        var child1101 = Account("1101", "Cash", parentAccountId: child11.Id, allowPosting: false);
+        var child1102Archived = Account("1102", "Archived Child", parentAccountId: child11.Id, isDeleted: true, allowPosting: false);
+        context.Accounts.AddRange(child1101, child1102Archived);
+        await context.SaveChangesAsync();
+        Assert.Equal("1103", (await store.GetCodeProposalAsync(child11.Id, CancellationToken.None))?.Code);
+
+        var leaf110101 = Account("110101", "Main Cash", parentAccountId: child1101.Id, allowPosting: true);
+        context.Accounts.Add(leaf110101);
+        await context.SaveChangesAsync();
+        Assert.Equal("110102", (await store.GetCodeProposalAsync(child1101.Id, CancellationToken.None))?.Code);
     }
 
     [Fact]
-    public async Task CodeProposal_WhenNoReservedCodes_StartsAtOne()
+    public async Task CodeProposal_WhenEmpty_StartsAtOne_AndHandlesNonNumericParent()
     {
         await using var context = CreateContext();
-        context.Accounts.Add(Account("CUSTOM", "Custom"));
+        var store = new AccountReadStore(context);
+        Assert.Equal("1", (await store.GetCodeProposalAsync(null, CancellationToken.None))?.Code);
+
+        var custom = Account("CUSTOM", "Custom", allowPosting: false);
+        context.Accounts.Add(custom);
         await context.SaveChangesAsync();
 
-        var proposal = await new AccountReadStore(context).GetCodeProposalAsync(CancellationToken.None);
-
-        Assert.Equal("ACC-0001", proposal.Code);
+        Assert.Equal("1", (await store.GetCodeProposalAsync(null, CancellationToken.None))?.Code);
+        Assert.Equal("CUSTOM-01", (await store.GetCodeProposalAsync(custom.Id, CancellationToken.None))?.Code);
+        Assert.Null(await store.GetCodeProposalAsync(99999, CancellationToken.None));
     }
 
     [Fact]
@@ -106,17 +120,17 @@ public sealed class LedgerSetupCoaHierarchyTests
         await using var context = CreateContext();
         var store = new AccountReadStore(context);
 
-        var first = await store.GetCodeProposalAsync(CancellationToken.None);
-        var concurrentHint = await store.GetCodeProposalAsync(CancellationToken.None);
+        var first = await store.GetCodeProposalAsync(null, CancellationToken.None);
+        var concurrentHint = await store.GetCodeProposalAsync(null, CancellationToken.None);
 
-        Assert.Equal("ACC-0001", first.Code);
+        Assert.Equal("1", first?.Code);
         Assert.Equal(first, concurrentHint);
 
-        context.Accounts.Add(Account(first.Code, "Persisted"));
+        context.Accounts.Add(Account(first!.Code, "Persisted"));
         await context.SaveChangesAsync();
 
-        var afterCommit = await store.GetCodeProposalAsync(CancellationToken.None);
-        Assert.Equal("ACC-0002", afterCommit.Code);
+        var afterCommit = await store.GetCodeProposalAsync(null, CancellationToken.None);
+        Assert.Equal("2", afterCommit?.Code);
     }
 
     [Fact]
@@ -161,10 +175,10 @@ public sealed class LedgerSetupCoaHierarchyTests
         var query = new GetAccountsQuery { PageSize = 25, SortBy = "nameEn" };
 
         var page = await controller.List(query, CancellationToken.None);
-        var proposal = Assert.IsType<OkObjectResult>(await controller.CodeProposal(CancellationToken.None));
+        var proposal = Assert.IsType<OkObjectResult>(await controller.CodeProposal(null, CancellationToken.None));
 
         Assert.Empty(page.Items);
-        Assert.Equal("ACC-0001", Assert.IsType<AccountCodeProposalResponse>(proposal.Value).Code);
+        Assert.Equal("1", Assert.IsType<AccountCodeProposalResponse>(proposal.Value).Code);
         Assert.Collection(
             sender.Requests,
             request => Assert.Same(query, request),
@@ -185,8 +199,14 @@ public sealed class LedgerSetupCoaHierarchyTests
             new TestActor(),
             TimeProvider.System);
 
-    private static Account Account(string code, string nameEn, bool isDeleted = false) =>
-        new(code, "حساب", nameEn, 1, null, false, ManualPostingPolicy.Allowed, AccountCurrencyPolicy.Any, null)
+    private static Account Account(
+        string code,
+        string nameEn,
+        bool isDeleted = false,
+        int? parentAccountId = null,
+        bool allowPosting = false,
+        AccountType accountType = AccountType.Asset) =>
+        new(code, "حساب", nameEn, accountType, parentAccountId, allowPosting, ManualPostingPolicy.Allowed, AccountCurrencyPolicy.Any, null)
         {
             TenantId = "tenant-1",
             CompanyId = 11,
@@ -212,7 +232,7 @@ public sealed class LedgerSetupCoaHierarchyTests
             object response = request switch
             {
                 GetAccountsQuery query => EmptyPage(query.PageNumber, query.PageSize),
-                GetAccountCodeProposalQuery => Result.Success(new AccountCodeProposalResponse("ACC-0001")),
+                GetAccountCodeProposalQuery => Result.Success(new AccountCodeProposalResponse("1")),
                 _ => throw new NotSupportedException(request.GetType().FullName)
             };
             return Task.FromResult((TResponse)response);

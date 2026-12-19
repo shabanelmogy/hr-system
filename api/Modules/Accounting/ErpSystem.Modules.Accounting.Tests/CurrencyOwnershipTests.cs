@@ -163,12 +163,13 @@ public sealed class CurrencyOwnershipTests
             "1000",
             "حساب",
             "Account",
-            1,
+            AccountType.Asset,
             null,
             true,
             ManualPostingPolicy.Allowed,
             AccountCurrencyPolicy.SpecificCurrency,
-            currency.Id)
+            currency.Id,
+            hierarchyLevelId: 1)
         {
             TenantId = "tenant-1",
             CompanyId = 11
@@ -544,6 +545,13 @@ public sealed class CurrencyOwnershipTests
                 1,
                 7,
                 9,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
                 DateTime.UtcNow,
                 null,
                 "AQ=="));
@@ -556,6 +564,8 @@ public sealed class CurrencyOwnershipTests
         public Task<bool> CurrencyExistsAsync(int id, CancellationToken cancellationToken) =>
             Task.FromResult(true);
         public Task<bool> PrimaryBookExistsAsync(int id, CancellationToken cancellationToken) =>
+            Task.FromResult(true);
+        public Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken) =>
             Task.FromResult(true);
         public void Add(AccountingCompanySettings settings) { }
         public void ApplyOriginalRowVersion(AccountingCompanySettings settings, byte[] rowVersion) { }

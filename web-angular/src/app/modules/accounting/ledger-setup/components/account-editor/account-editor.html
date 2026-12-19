@@ -1,0 +1,137 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('accounts.form.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="pair">
+        <erp-option-select
+          [label]="text('fields.parentAccountId')"
+          labelPlacement="above"
+          [options]="parentOptions()"
+          [value]="parentAccountId()"
+          [disabled]="readOnly()"
+          (valueChange)="onParentChange($event)"
+        />
+        <erp-option-select
+          [label]="copy().accounts.accountType"
+          labelPlacement="above"
+          [options]="typeOptions()"
+          [value]="accountType()"
+          [disabled]="readOnly()"
+          (valueChange)="accountType.set($event)"
+        />
+      </div>
+
+      <div class="code-field">
+        <erp-text-field
+          [label]="text('fields.code')"
+          [value]="code()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="codeErrors()"
+          textDirection="ltr"
+          (valueChange)="onCodeInput($event)"
+        />
+        <p class="hint">
+          {{ proposalLoading() ? ('common.loading' | uiText) : copy().accounts.codeHint }}
+        </p>
+      </div>
+
+      <div class="pair">
+        <erp-text-field
+          [label]="text('fields.nameEn')"
+          [value]="nameEn()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameEn())"
+          (valueChange)="nameEn.set($event)"
+        />
+        <erp-text-field
+          [label]="text('fields.nameAr')"
+          [value]="nameAr()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameAr())"
+          (valueChange)="nameAr.set($event)"
+        />
+      </div>
+
+      <div class="posting-row">
+        <erp-boolean-field
+          kind="switch"
+          [label]="text('fields.allowPosting')"
+          [value]="allowPosting()"
+          [disabled]="readOnly() || hasChildren()"
+          (valueChange)="allowPosting.set($event)"
+        />
+        @if (hasChildren()) {
+          <p class="hint">{{ copy().accounts.hasChildrenHint }}</p>
+        }
+      </div>
+
+      <div class="pair">
+        <erp-option-select
+          [label]="text('fields.manualPostingPolicy')"
+          labelPlacement="above"
+          [options]="manualPolicyOptions()"
+          [value]="manualPostingPolicy()"
+          [disabled]="readOnly()"
+          (valueChange)="manualPostingPolicy.set($event)"
+        />
+        <erp-option-select
+          [label]="text('fields.currencyPolicy')"
+          labelPlacement="above"
+          [options]="currencyPolicyOptions()"
+          [value]="currencyPolicy()"
+          [disabled]="readOnly()"
+          (valueChange)="currencyPolicy.set($event)"
+        />
+      </div>
+
+      @if (currencyPolicy() === '3') {
+        <erp-option-select
+          [label]="text('fields.specificCurrencyId')"
+          labelPlacement="above"
+          [options]="currencyOptions()"
+          [value]="specificCurrencyId()"
+          [disabled]="readOnly()"
+          [invalid]="specificCurrencyErrors().length > 0"
+          (valueChange)="specificCurrencyId.set($event)"
+        />
+        @if (specificCurrencyErrors().length > 0) {
+          <p class="error" role="alert">{{ specificCurrencyErrors()[0]?.message }}</p>
+        }
+      }
+
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (mode() !== 'view') {
+          <erp-button
+            variant="contained"
+            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

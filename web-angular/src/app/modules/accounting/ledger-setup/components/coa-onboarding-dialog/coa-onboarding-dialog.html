@@ -1,0 +1,59 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="copy().onboarding.title"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="onboarding">
+      <p class="subtitle">{{ copy().onboarding.subtitle }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <erp-option-select
+        [label]="copy().onboarding.templateLabel"
+        labelPlacement="above"
+        [options]="templateOptions()"
+        [value]="template()"
+        [disabled]="pending()"
+        (valueChange)="template.set($event)"
+      />
+      <p class="hint">{{ templateHint() }}</p>
+
+      <div class="options">
+        <erp-boolean-field
+          kind="checkbox"
+          [label]="copy().onboarding.seedStarterJournals"
+          [value]="seedStarterJournals()"
+          [disabled]="pending()"
+          (valueChange)="seedStarterJournals.set($event)"
+        />
+        <erp-boolean-field
+          kind="checkbox"
+          [label]="copy().onboarding.seedDefaultMappings"
+          [value]="seedDefaultMappings()"
+          [disabled]="pending()"
+          (valueChange)="seedDefaultMappings.set($event)"
+        />
+      </div>
+
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="copy().onboarding.apply"
+          [disabled]="pending()"
+          (activated)="apply()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

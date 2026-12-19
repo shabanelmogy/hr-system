@@ -15,6 +15,7 @@ public interface IAccountingSettingsWriteStore
     Task<AccountingCompanySettings?> GetForUpdateAsync(CancellationToken cancellationToken);
     Task<bool> CurrencyExistsAsync(int id, CancellationToken cancellationToken);
     Task<bool> PrimaryBookExistsAsync(int id, CancellationToken cancellationToken);
+    Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken);
     void Add(AccountingCompanySettings settings);
     void ApplyOriginalRowVersion(AccountingCompanySettings settings, byte[] rowVersion);
 }
@@ -34,10 +35,26 @@ public interface IAccountHierarchyLevelStore
 public interface IAccountReadStore
 {
     Task<PageResponse<AccountResponse>> ListAsync(AccountListQuery query, CancellationToken cancellationToken);
-    Task<AccountCodeProposalResponse> GetCodeProposalAsync(CancellationToken cancellationToken);
+    Task<AccountCodeProposalResponse?> GetCodeProposalAsync(int? parentAccountId, CancellationToken cancellationToken);
     Task<AccountResponse?> GetByIdAsync(int id, CancellationToken cancellationToken);
     Task<IReadOnlyList<AccountLookupResponse>> LookupAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<AccountTreeNodeResponse>> TreeAsync(CancellationToken cancellationToken);
+}
+public interface IAccountOnboardingStore
+{
+    Task<bool> HasActiveAccountsAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<string, Account>> GetAccountsByCodesAsync(IReadOnlyCollection<string> codes, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<string, int>> GetActiveCurrencyIdsByCodesAsync(CancellationToken cancellationToken);
+    Task<Book?> GetPrimaryBookAsync(CancellationToken cancellationToken);
+    Task<Currency?> GetPreferredFunctionalCurrencyAsync(string preferredCode, CancellationToken cancellationToken);
+    Task<HashSet<string>> GetExistingJournalCodesAsync(int bookId, CancellationToken cancellationToken);
+    Task<HashSet<string>> GetExistingMappingPurposesAsync(int bookId, CancellationToken cancellationToken);
+    Task<AccountingCompanySettings?> GetSettingsForUpdateAsync(CancellationToken cancellationToken);
+    void AddAccount(Account account);
+    void AddBook(Book book);
+    void AddJournal(JournalDefinition journal);
+    void AddMapping(AccountMapping mapping);
+    void AddSettings(AccountingCompanySettings settings);
 }
 public interface IAccountWriteStore
 {

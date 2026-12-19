@@ -4,7 +4,7 @@ import { accountHierarchyLevelSchema, accountPageSchema, accountSchema, accountT
 import { toAccountPageQuery } from '../coa-hierarchy-remote-data-source';
 
 const account = {
-  id: 7, code: 'ACC-0007', nameAr: 'النقدية', nameEn: 'Cash', accountHierarchyLevelId: 2, parentAccountId: null,
+  id: 7, code: '1101', nameAr: 'النقدية', nameEn: 'Cash', accountType: 1, accountHierarchyLevelId: null, parentAccountId: null,
   allowPosting: true, manualPostingPolicy: 1, currencyPolicy: 2, specificCurrencyId: null, isDeleted: false,
   createdOn: '2026-09-22T10:00:00Z', updatedOn: null, rowVersion: 'AQ==',
 };
@@ -30,7 +30,7 @@ describe('COA hierarchy API boundary', () => {
   });
 
   it('validates nested lightweight tree nodes independently from account detail', () => {
-    const tree = accountTreeSchema.parse([{ id: 1, code: 'ACC-0001', nameAr: 'الأصول', nameEn: 'Assets', allowPosting: false, children: [{ id: 7, code: 'ACC-0007', nameAr: 'النقدية', nameEn: 'Cash', allowPosting: true, children: [] }] }]);
+    const tree = accountTreeSchema.parse([{ id: 1, code: '1', nameAr: 'الأصول', nameEn: 'Assets', accountType: 1, allowPosting: false, children: [{ id: 7, code: '1101', nameAr: 'النقدية', nameEn: 'Cash', accountType: 1, allowPosting: true, children: [] }] }]);
     expect(tree[0]?.children[0]?.id).toBe(7);
     expect('rowVersion' in (tree[0] ?? {})).toBe(false);
   });

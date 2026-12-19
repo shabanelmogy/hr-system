@@ -12,7 +12,6 @@ const sections: readonly { titleKey: string; descriptionKey: string; icon: AppIc
   { titleKey: 'currencies.title', descriptionKey: 'ledgerSetup.overview.currencies', icon: 'cash-outline', route: ROUTES.finance.ledgerSetup.currencies },
   { titleKey: 'organizationalStructure.resources.cost-centers', descriptionKey: 'ledgerSetup.overview.costCenters', icon: 'wallet-outline', route: ROUTES.finance.ledgerSetup.costCenters },
   { titleKey: 'ledgerSetup.companySettings.title', descriptionKey: 'ledgerSetup.overview.companySettings', icon: 'settings-outline', route: ROUTES.finance.ledgerSetup.accountingSettings },
-  { titleKey: 'ledgerSetup.hierarchyLevels.title', descriptionKey: 'ledgerSetup.overview.hierarchyLevels', icon: 'layers-outline', route: ROUTES.finance.ledgerSetup.hierarchyLevels },
   { titleKey: 'ledgerSetup.accounts.title', descriptionKey: 'ledgerSetup.overview.accounts', icon: 'git-branch-outline', route: ROUTES.finance.ledgerSetup.accounts },
   { titleKey: 'ledgerSetup.dimensions.title', descriptionKey: 'ledgerSetup.overview.dimensions', icon: 'options-outline', route: ROUTES.finance.ledgerSetup.dimensions },
   { titleKey: 'ledgerSetup.books.title', descriptionKey: 'ledgerSetup.overview.books', icon: 'book-outline', route: ROUTES.finance.ledgerSetup.books },

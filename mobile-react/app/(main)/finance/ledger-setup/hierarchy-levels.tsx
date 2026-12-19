@@ -1,4 +1,6 @@
-import { ROUTES } from '@/src/core/constants/routes';
-import { HierarchyLevelsScreen } from '@/src/modules/accounting/ledger-setup';
-import { RouteGuard } from '@/src/platform/auth';
-export default function HierarchyLevelsRoute() { return <RouteGuard path={ROUTES.finance.ledgerSetup.hierarchyLevels}><HierarchyLevelsScreen /></RouteGuard>; }
+import { Redirect } from 'expo-router';
+import { asHref, ROUTES } from '@/src/core/constants/routes';
+
+export default function HierarchyLevelsRoute() {
+  return <Redirect href={asHref(ROUTES.finance.ledgerSetup.accounts)} />;
+}

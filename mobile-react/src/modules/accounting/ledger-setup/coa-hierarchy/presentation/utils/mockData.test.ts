@@ -5,28 +5,23 @@ const level = (overrides: Partial<AccountHierarchyLevel> = {}): AccountHierarchy
   id: 4, levelNumber: 1, nameAr: 'مجموعة', nameEn: 'Group', canPost: false, isDeleted: false, rowVersion: 'AQ==', ...overrides,
 });
 
-const parent: AccountLookup = { id: 7, code: '1000', nameAr: 'الأصول', nameEn: 'Assets', allowPosting: false };
+const parent: AccountLookup = { id: 7, code: '1', nameAr: 'الأصول', nameEn: 'Assets', accountType: 1, allowPosting: false };
 
 describe('accounting ledger setup mock drafts', () => {
   it('preserves the server proposal and never synthesizes a code', () => {
-    const draft = createAccountMockDraft({ proposal: '1001', hierarchyLevels: [level({ canPost: true })], accounts: [parent], currencies: [{ id: 9, currencyCode: 'EGP', nameAr: 'جنيه', nameEn: 'Pound', symbol: 'EGP' }], preferredParentAccountId: 7, random: () => 0 });
-    expect(draft).toMatchObject({ code: '1001', accountHierarchyLevelId: 4, parentAccountId: 7, allowPosting: true, currencyPolicy: 3, specificCurrencyId: 9 });
-    expect(createAccountMockDraft({ proposal: null, hierarchyLevels: [level()], accounts: [], currencies: [] })).toBeNull();
+    const draft = createAccountMockDraft({ proposal: '11', accounts: [parent], currencies: [{ id: 9, currencyCode: 'EGP', nameAr: 'جنيه', nameEn: 'Pound', symbol: 'EGP' }], preferredParentAccountId: 7, random: () => 0 });
+    expect(draft).toMatchObject({ code: '11', accountType: 1, accountHierarchyLevelId: null, parentAccountId: 7, allowPosting: true, currencyPolicy: 3, specificCurrencyId: 9 });
+    expect(createAccountMockDraft({ proposal: null, accounts: [], currencies: [] })).toBeNull();
   });
 
   it('uses only non-posting parents and real currencies', () => {
-    const draft = createAccountMockDraft({ proposal: '2000', hierarchyLevels: [level()], accounts: [{ ...parent, id: 8, allowPosting: true }, parent], currencies: [], preferredParentAccountId: 7 });
+    const draft = createAccountMockDraft({ proposal: '2', accounts: [{ ...parent, id: 8, allowPosting: true }, parent], currencies: [], preferredParentAccountId: 7 });
     expect(draft).toMatchObject({ parentAccountId: 7, currencyPolicy: 1, specificCurrencyId: 0 });
   });
 
   it('does not invent a parent or select the edited account as its own parent', () => {
-    const draft = createAccountMockDraft({ proposal: '2001', hierarchyLevels: [level()], accounts: [parent], currencies: [], preferredParentAccountId: 7, excludedAccountId: 7 });
+    const draft = createAccountMockDraft({ proposal: '21', accounts: [parent], currencies: [], preferredParentAccountId: 7, excludedAccountId: 7 });
     expect(draft?.parentAccountId).toBe(0);
-  });
-
-  it('makes posting policy follow the selected hierarchy level', () => {
-    const draft = createAccountMockDraft({ proposal: '3000', hierarchyLevels: [level({ canPost: false })], accounts: [], currencies: [] });
-    expect(draft?.allowPosting).toBe(false);
   });
 
   it('chooses the next unused positive level number and bilingual values', () => {

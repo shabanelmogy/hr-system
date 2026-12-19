@@ -16,7 +16,6 @@ const hierarchyLevelSamples = [
 
 export interface AccountMockContext {
   proposal?: string | null;
-  hierarchyLevels: readonly AccountHierarchyLevel[];
   accounts: readonly AccountLookup[];
   currencies: readonly CurrencyLookup[];
   preferredParentAccountId?: number | null;
@@ -27,22 +26,22 @@ export interface AccountMockContext {
 }
 
 /** Builds a valid local draft from authoritative lookup values only. */
-export function createAccountMockDraft({ proposal, hierarchyLevels, accounts, currencies, preferredParentAccountId = null, excludedAccountId = null, currentAllowPosting, usedSampleIndexes = new Set<number>(), random }: AccountMockContext): AccountRequest | null {
+export function createAccountMockDraft({ proposal, accounts, currencies, preferredParentAccountId = null, excludedAccountId = null, currentAllowPosting, usedSampleIndexes = new Set<number>(), random }: AccountMockContext): AccountRequest | null {
   const code = proposal?.trim();
-  const level = hierarchyLevels.find(candidate => !candidate.isDeleted);
-  if (!code || !level) return null;
+  if (!code) return null;
 
   const sample = getNextMockSample(accountSamples, usedSampleIndexes, random);
   const parent = preferredParentAccountId
     ? accounts.find(candidate => candidate.id === preferredParentAccountId && candidate.id !== excludedAccountId && !candidate.allowPosting)
     : undefined;
   const currency = currencies.find(candidate => candidate.id > 0);
-  const allowPosting = level.canPost && (currentAllowPosting ?? true);
+  const allowPosting = currentAllowPosting ?? true;
   return {
     code,
     nameAr: sample.nameAr,
     nameEn: sample.nameEn,
-    accountHierarchyLevelId: level.id,
+    accountType: parent?.accountType ?? 1,
+    accountHierarchyLevelId: null,
     parentAccountId: parent?.id ?? 0,
     allowPosting,
     manualPostingPolicy: allowPosting ? 1 : 2,

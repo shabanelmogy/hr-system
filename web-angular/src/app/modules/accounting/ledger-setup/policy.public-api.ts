@@ -24,6 +24,14 @@ export const accountingGrants = {
   editCurrencies: 'Currencies:Edit',
   archiveCurrencies: 'Currencies:Archive',
   restoreCurrencies: 'Currencies:Restore',
+  viewAccountingSettings: 'AccountingSettings:View',
+  editAccountingSettings: 'AccountingSettings:Edit',
+  viewBooks: 'Books:View',
+  viewAccounts: 'Accounts:View',
+  createAccounts: 'Accounts:Create',
+  editAccounts: 'Accounts:Edit',
+  archiveAccounts: 'Accounts:Archive',
+  restoreAccounts: 'Accounts:Restore',
 } as const;
 
 export function hasAccountingGrant(
@@ -44,9 +52,17 @@ export const costCentersAllowed = (actor: Session | null): boolean =>
   hasAccountingGrant(actor, accountingGrants.viewCostCenters);
 export const currenciesAllowed = (actor: Session | null): boolean =>
   hasAccountingGrant(actor, accountingGrants.viewCurrencies);
+export const accountingSettingsAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewAccountingSettings);
+export const accountsAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewAccounts);
 
 export const ledgerSetupHubAllowed = (actor: Session | null): boolean =>
-  fiscalYearsAllowed(actor) || costCentersAllowed(actor) || currenciesAllowed(actor);
+  fiscalYearsAllowed(actor) ||
+  costCentersAllowed(actor) ||
+  currenciesAllowed(actor) ||
+  accountingSettingsAllowed(actor) ||
+  accountsAllowed(actor);
 
 const allowOrHome =
   (predicate: (actor: Session | null) => boolean): CanActivateFn =>
@@ -57,3 +73,5 @@ export const ledgerSetupHubGuard = allowOrHome(ledgerSetupHubAllowed);
 export const fiscalYearsGuard = allowOrHome(fiscalYearsAllowed);
 export const costCentersGuard = allowOrHome(costCentersAllowed);
 export const currenciesGuard = allowOrHome(currenciesAllowed);
+export const accountingSettingsGuard = allowOrHome(accountingSettingsAllowed);
+export const accountsGuard = allowOrHome(accountsAllowed);

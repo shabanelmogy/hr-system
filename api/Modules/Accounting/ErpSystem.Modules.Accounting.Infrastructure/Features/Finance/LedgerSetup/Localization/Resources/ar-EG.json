@@ -10,6 +10,8 @@
   "InvalidMapping": "تتاح حاليًا خرائط أغراض الشركة فقط إلى أن يتوفر عقد مصدر معتمد.",
   "ResolutionMissing": "لم تطابق أي قاعدة صالحة سياق تحديد الحساب.",
   "ResolutionAmbiguous": "طابقت أكثر من قاعدة بنفس الأولوية سياق تحديد الحساب.",
+  "ChartAlreadyInitialized": "لا يمكن تطبيق قالب ابتدائي إلا عندما تكون شجرة الحسابات فارغة.",
+  "ImportInvalid": "صف أو أكثر من صفوف استيراد الحسابات غير صالح.",
   "Entity.AccountingSettings": "إعدادات الحسابات",
   "Entity.AccountHierarchyLevel": "مستوى شجرة الحسابات",
   "Entity.Account": "الحساب",

@@ -3,9 +3,16 @@ import { Router } from '@angular/router';
 import { ActionButton, ActionButtonGroup } from '../../../../../shared/ui/public-api';
 import { AuthSession } from '../../../../../platform/auth/session.public-api';
 import { LocalizationRuntime } from '../../../../../platform/localization/public-api';
-import { costCentersAllowed, currenciesAllowed, fiscalYearsAllowed } from '../../policy.public-api';
+import {
+  accountingSettingsAllowed,
+  accountsAllowed,
+  costCentersAllowed,
+  currenciesAllowed,
+  fiscalYearsAllowed,
+} from '../../policy.public-api';
 
-type TabId = 'hub' | 'fiscal-years' | 'cost-centers' | 'currencies';
+type TabId =
+  'hub' | 'company-settings' | 'accounts' | 'fiscal-years' | 'cost-centers' | 'currencies';
 
 @Component({
   selector: 'erp-ledger-setup-nav',
@@ -26,6 +33,20 @@ export class LedgerSetupNav {
     const list: { id: TabId; label: string; href: string }[] = [
       { id: 'hub', label: this.label(), href: '/finance/ledger-setup' },
     ];
+    if (accountingSettingsAllowed(actor)) {
+      list.push({
+        id: 'company-settings',
+        label: this.locale.translate('ledgerSetup.companySettings.title', 'accounting'),
+        href: '/finance/ledger-setup/company-settings',
+      });
+    }
+    if (accountsAllowed(actor)) {
+      list.push({
+        id: 'accounts',
+        label: this.locale.translate('ledgerSetup.accounts.title', 'accounting'),
+        href: '/finance/ledger-setup/accounts',
+      });
+    }
     if (fiscalYearsAllowed(actor)) {
       list.push({
         id: 'fiscal-years',

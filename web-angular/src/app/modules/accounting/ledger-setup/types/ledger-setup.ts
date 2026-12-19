@@ -101,6 +101,132 @@ export interface CurrencyMutation {
   readonly symbol: string;
 }
 
+export type AccountType = 1 | 2 | 3 | 4 | 5 | 6;
+export type ManualPostingPolicy = 1 | 2 | 3;
+export type AccountCurrencyPolicy = 1 | 2 | 3;
+export type CoaOnboardingTemplate = 1 | 2 | 3;
+
+export interface BookItem {
+  readonly id: number;
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly isPrimary: boolean;
+  readonly isDeleted: boolean;
+  readonly rowVersion: string;
+}
+
+export interface AccountingCompanySettings {
+  readonly id: number;
+  readonly functionalCurrencyId: number;
+  readonly primaryBookId: number;
+  readonly fxGainAccountId: number | null;
+  readonly fxLossAccountId: number | null;
+  readonly unrealizedFxGainAccountId: number | null;
+  readonly unrealizedFxLossAccountId: number | null;
+  readonly retainedEarningsAccountId: number | null;
+  readonly roundingAccountId: number | null;
+  readonly strictImmutableMode: boolean;
+  readonly createdOn: string;
+  readonly updatedOn: string | null;
+  readonly rowVersion: string;
+}
+
+export interface AccountingCompanySettingsMutation {
+  readonly functionalCurrencyId: number;
+  readonly primaryBookId: number;
+  readonly rowVersion: string | null;
+  readonly fxGainAccountId: number | null;
+  readonly fxLossAccountId: number | null;
+  readonly unrealizedFxGainAccountId: number | null;
+  readonly unrealizedFxLossAccountId: number | null;
+  readonly retainedEarningsAccountId: number | null;
+  readonly roundingAccountId: number | null;
+  readonly strictImmutableMode: boolean;
+}
+
+export interface AccountItem {
+  readonly id: number;
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly accountType: AccountType;
+  readonly accountHierarchyLevelId: number | null;
+  readonly parentAccountId: number | null;
+  readonly allowPosting: boolean;
+  readonly manualPostingPolicy: ManualPostingPolicy;
+  readonly currencyPolicy: AccountCurrencyPolicy;
+  readonly specificCurrencyId: number | null;
+  readonly isDeleted: boolean;
+  readonly createdOn: string;
+  readonly updatedOn: string | null;
+  readonly rowVersion: string;
+}
+
+export interface AccountLookup {
+  readonly id: number;
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly accountType: AccountType;
+  readonly allowPosting: boolean;
+}
+
+export interface AccountTreeNode {
+  readonly id: number;
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly accountType: AccountType;
+  readonly allowPosting: boolean;
+  readonly children: readonly AccountTreeNode[];
+}
+
+export interface AccountMutation {
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly accountType: AccountType;
+  readonly parentAccountId: number | null;
+  readonly allowPosting: boolean;
+  readonly manualPostingPolicy: ManualPostingPolicy;
+  readonly currencyPolicy: AccountCurrencyPolicy;
+  readonly specificCurrencyId: number | null;
+  readonly rowVersion: string | null;
+  readonly accountHierarchyLevelId: number | null;
+}
+
+export interface ApplyCoaTemplateRequest {
+  readonly template: CoaOnboardingTemplate;
+  readonly seedStarterJournals: boolean;
+  readonly seedDefaultMappings: boolean;
+}
+
+export interface ApplyCoaTemplateResponse {
+  readonly template: CoaOnboardingTemplate;
+  readonly accountsCreated: number;
+  readonly journalsCreated: number;
+  readonly mappingsCreated: number;
+  readonly settingsUpdated: boolean;
+}
+
+export interface ImportAccountRow {
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly parentCode: string | null;
+  readonly accountType: AccountType;
+  readonly allowPosting: boolean;
+  readonly manualPostingPolicy: ManualPostingPolicy;
+  readonly currencyPolicy: AccountCurrencyPolicy;
+  readonly specificCurrencyCode: string | null;
+}
+
+export interface ImportAccountsResponse {
+  readonly importedCount: number;
+  readonly accounts: readonly AccountItem[];
+}
+
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): Rec => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error('Invalid ledger payload');
@@ -224,4 +350,111 @@ export const fiscalYearStatusKey = (status: FiscalYearStatus): string => {
     case 5:
       return 'locked';
   }
+};
+
+export const parseBook = (raw: unknown): BookItem => {
+  const o = rec(raw);
+  return {
+    id: num(o['id']),
+    code: str(o['code']),
+    nameAr: str(o['nameAr']),
+    nameEn: str(o['nameEn']),
+    isPrimary: bool(o['isPrimary']),
+    isDeleted: bool(o['isDeleted']),
+    rowVersion: str(o['rowVersion']),
+  };
+};
+export const parseBooks = (body: unknown): readonly BookItem[] =>
+  (Array.isArray(body) ? body : []).map(parseBook);
+
+export const parseAccountingSettings = (raw: unknown): AccountingCompanySettings => {
+  const o = rec(raw);
+  return {
+    id: num(o['id']),
+    functionalCurrencyId: num(o['functionalCurrencyId']),
+    primaryBookId: num(o['primaryBookId']),
+    fxGainAccountId: optNum(o['fxGainAccountId']),
+    fxLossAccountId: optNum(o['fxLossAccountId']),
+    unrealizedFxGainAccountId: optNum(o['unrealizedFxGainAccountId']),
+    unrealizedFxLossAccountId: optNum(o['unrealizedFxLossAccountId']),
+    retainedEarningsAccountId: optNum(o['retainedEarningsAccountId']),
+    roundingAccountId: optNum(o['roundingAccountId']),
+    strictImmutableMode: bool(o['strictImmutableMode']),
+    createdOn: str(o['createdOn']),
+    updatedOn: optStr(o['updatedOn']),
+    rowVersion: str(o['rowVersion']),
+  };
+};
+
+export const parseAccountItem = (raw: unknown): AccountItem => {
+  const o = rec(raw);
+  return {
+    id: num(o['id']),
+    code: str(o['code']),
+    nameAr: str(o['nameAr']),
+    nameEn: str(o['nameEn']),
+    accountType: num(o['accountType'], 1) as AccountType,
+    accountHierarchyLevelId: optNum(o['accountHierarchyLevelId']),
+    parentAccountId: optNum(o['parentAccountId']),
+    allowPosting: bool(o['allowPosting']),
+    manualPostingPolicy: num(o['manualPostingPolicy'], 1) as ManualPostingPolicy,
+    currencyPolicy: num(o['currencyPolicy'], 1) as AccountCurrencyPolicy,
+    specificCurrencyId: optNum(o['specificCurrencyId']),
+    isDeleted: bool(o['isDeleted']),
+    createdOn: str(o['createdOn']),
+    updatedOn: optStr(o['updatedOn']),
+    rowVersion: str(o['rowVersion']),
+  };
+};
+export const parseAccountPage = (body: unknown) => parsePage(body, parseAccountItem);
+
+export const parseAccountLookups = (body: unknown): readonly AccountLookup[] =>
+  (Array.isArray(body) ? body : []).map((raw) => {
+    const o = rec(raw);
+    return {
+      id: num(o['id']),
+      code: str(o['code']),
+      nameAr: str(o['nameAr']),
+      nameEn: str(o['nameEn']),
+      accountType: num(o['accountType'], 1) as AccountType,
+      allowPosting: bool(o['allowPosting']),
+    };
+  });
+
+export const parseAccountTreeNode = (raw: unknown): AccountTreeNode => {
+  const o = rec(raw);
+  const children = Array.isArray(o['children']) ? o['children'] : [];
+  return {
+    id: num(o['id']),
+    code: str(o['code']),
+    nameAr: str(o['nameAr']),
+    nameEn: str(o['nameEn']),
+    accountType: num(o['accountType'], 1) as AccountType,
+    allowPosting: bool(o['allowPosting']),
+    children: children.map(parseAccountTreeNode),
+  };
+};
+export const parseAccountTree = (body: unknown): readonly AccountTreeNode[] =>
+  (Array.isArray(body) ? body : []).map(parseAccountTreeNode);
+
+export const parseAccountCodeProposal = (raw: unknown): string => str(rec(raw)['code']);
+
+export const parseApplyCoaTemplateResponse = (raw: unknown): ApplyCoaTemplateResponse => {
+  const o = rec(raw);
+  return {
+    template: num(o['template'], 1) as CoaOnboardingTemplate,
+    accountsCreated: num(o['accountsCreated']),
+    journalsCreated: num(o['journalsCreated']),
+    mappingsCreated: num(o['mappingsCreated']),
+    settingsUpdated: bool(o['settingsUpdated']),
+  };
+};
+
+export const parseImportAccountsResponse = (raw: unknown): ImportAccountsResponse => {
+  const o = rec(raw);
+  const accounts = Array.isArray(o['accounts']) ? o['accounts'].map(parseAccountItem) : [];
+  return {
+    importedCount: num(o['importedCount'], accounts.length),
+    accounts,
+  };
 };

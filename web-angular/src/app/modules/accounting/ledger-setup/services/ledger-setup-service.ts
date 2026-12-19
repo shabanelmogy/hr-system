@@ -14,6 +14,14 @@ import { ERP_API_ORIGIN } from '../../../../config/api-origin';
 import { BrowserMutationSecurity } from '../../../../platform/auth/session.public-api';
 import { classifyCommandFailure } from '../../../../shared/data/public-api';
 import {
+  parseAccountCodeProposal,
+  parseAccountItem,
+  parseAccountLookups,
+  parseAccountPage,
+  parseAccountTree,
+  parseAccountingSettings,
+  parseApplyCoaTemplateResponse,
+  parseBooks,
   parseCostCenter,
   parseCostCenterLookups,
   parseCostCenterPage,
@@ -21,10 +29,15 @@ import {
   parseCurrencyPage,
   parseFiscalYearDetail,
   parseFiscalYearPage,
+  parseImportAccountsResponse,
+  type AccountingCompanySettingsMutation,
+  type AccountMutation,
+  type ApplyCoaTemplateRequest,
   type CostCenterMutation,
   type CurrencyMutation,
   type FiscalYearLifecycleAction,
   type FiscalYearMutation,
+  type ImportAccountRow,
 } from '../types/ledger-setup';
 
 @Injectable({ providedIn: 'root' })
@@ -36,6 +49,9 @@ export class LedgerSetupService {
   private readonly fiscalYearsUrl = () => `${this.origin}/api/v1/fiscal-years`;
   private readonly costCentersUrl = () => `${this.origin}/api/v1/cost-centers`;
   private readonly currenciesUrl = () => `${this.origin}/api/v1/currencies`;
+  private readonly settingsUrl = () => `${this.origin}/api/v1/accounting-settings`;
+  private readonly booksUrl = () => `${this.origin}/api/v1/books`;
+  private readonly accountsUrl = () => `${this.origin}/api/v1/accounts`;
 
   private send(execute: (csrf: string) => Observable<unknown>): Observable<unknown> {
     return defer(() => {
@@ -256,5 +272,139 @@ export class LedgerSetupService {
         { withCredentials: true, headers: this.headers(csrf) },
       ),
     ).pipe(map(parseCurrency));
+  }
+
+  // Company Accounting Settings
+  accountingSettings() {
+    return this.http
+      .get<unknown>(this.settingsUrl(), { withCredentials: true })
+      .pipe(timeout(10_000), map(parseAccountingSettings));
+  }
+
+  saveAccountingSettings(body: AccountingCompanySettingsMutation) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(this.settingsUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseAccountingSettings));
+  }
+
+  // Books (lookup for settings)
+  books(recordStatus = 'active') {
+    return this.http
+      .get<unknown>(this.booksUrl(), {
+        withCredentials: true,
+        params: { recordStatus },
+      })
+      .pipe(timeout(10_000), map(parseBooks));
+  }
+
+  // Chart of Accounts
+  accounts(params: {
+    pageNumber: number;
+    pageSize: number;
+    search?: string;
+    recordStatus?: string;
+    sortBy?: string;
+    sortDirection?: string;
+  }) {
+    return this.http
+      .get<unknown>(this.accountsUrl(), {
+        withCredentials: true,
+        params: {
+          pageNumber: params.pageNumber,
+          pageSize: params.pageSize,
+          sortBy: params.sortBy ?? 'code',
+          sortDirection: params.sortDirection ?? 'asc',
+          ...(params.search ? { search: params.search } : {}),
+          ...(params.recordStatus ? { recordStatus: params.recordStatus } : {}),
+        },
+      })
+      .pipe(timeout(10_000), map(parseAccountPage));
+  }
+
+  accountById(id: number) {
+    return this.http
+      .get<unknown>(`${this.accountsUrl()}/${id}`, { withCredentials: true })
+      .pipe(timeout(10_000), map(parseAccountItem));
+  }
+
+  accountTree() {
+    return this.http
+      .get<unknown>(`${this.accountsUrl()}/tree`, { withCredentials: true })
+      .pipe(timeout(10_000), map(parseAccountTree));
+  }
+
+  accountLookup() {
+    return this.http
+      .get<unknown>(`${this.accountsUrl()}/lookup`, { withCredentials: true })
+      .pipe(timeout(10_000), map(parseAccountLookups));
+  }
+
+  accountCodeProposal(parentAccountId?: number | null) {
+    return this.http
+      .get<unknown>(`${this.accountsUrl()}/code-proposal`, {
+        withCredentials: true,
+        ...(parentAccountId ? { params: { parentAccountId } } : {}),
+      })
+      .pipe(timeout(10_000), map(parseAccountCodeProposal));
+  }
+
+  createAccount(body: AccountMutation) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(this.accountsUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseAccountItem));
+  }
+
+  updateAccount(id: number, body: AccountMutation) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(`${this.accountsUrl()}/${id}`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseAccountItem));
+  }
+
+  archiveAccount(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.delete<unknown>(`${this.accountsUrl()}/${id}`, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+        body: { rowVersion },
+      }),
+    );
+  }
+
+  restoreAccount(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(
+        `${this.accountsUrl()}/${id}/restore`,
+        { rowVersion },
+        { withCredentials: true, headers: this.headers(csrf) },
+      ),
+    ).pipe(map(parseAccountItem));
+  }
+
+  applyCoaTemplate(body: ApplyCoaTemplateRequest) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(`${this.accountsUrl()}/onboarding/apply-template`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseApplyCoaTemplateResponse));
+  }
+
+  importAccounts(rows: readonly ImportAccountRow[]) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(
+        `${this.accountsUrl()}/import`,
+        { rows },
+        { withCredentials: true, headers: this.headers(csrf) },
+      ),
+    ).pipe(map(parseImportAccountsResponse));
   }
 }

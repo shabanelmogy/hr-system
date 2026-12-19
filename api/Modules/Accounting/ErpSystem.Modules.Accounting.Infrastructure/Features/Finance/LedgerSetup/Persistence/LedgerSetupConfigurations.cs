@@ -63,6 +63,44 @@ public sealed class AccountingCompanySettingsConfiguration : IEntityTypeConfigur
             .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.PrimaryBookId })
             .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(item => item.StrictImmutableMode).HasDefaultValue(false);
+
+        builder.HasOne(item => item.FxGainAccount)
+            .WithMany()
+            .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.FxGainAccountId })
+            .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(item => item.FxLossAccount)
+            .WithMany()
+            .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.FxLossAccountId })
+            .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(item => item.UnrealizedFxGainAccount)
+            .WithMany()
+            .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.UnrealizedFxGainAccountId })
+            .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(item => item.UnrealizedFxLossAccount)
+            .WithMany()
+            .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.UnrealizedFxLossAccountId })
+            .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(item => item.RetainedEarningsAccount)
+            .WithMany()
+            .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.RetainedEarningsAccountId })
+            .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(item => item.RoundingAccount)
+            .WithMany()
+            .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.RoundingAccountId })
+            .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -87,6 +125,7 @@ public sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
         builder.Property(item => item.Code).HasMaxLength(50).IsRequired();
         builder.Property(item => item.NameAr).HasMaxLength(200).IsRequired();
         builder.Property(item => item.NameEn).HasMaxLength(200).IsRequired();
+        builder.Property(item => item.AccountType).HasDefaultValue(ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Enums.AccountType.Asset).IsRequired();
         builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.Code }).IsUnique();
         builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.ParentAccountId });
         builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.AccountHierarchyLevelId });

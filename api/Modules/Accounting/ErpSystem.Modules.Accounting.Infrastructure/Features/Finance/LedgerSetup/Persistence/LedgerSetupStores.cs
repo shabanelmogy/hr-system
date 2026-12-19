@@ -13,7 +13,7 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Features.Finance.LedgerSet
 internal static class LedgerSetupProjection
 {
     public static string Version(byte[] version) => Convert.ToBase64String(version);
-    public static AccountResponse Account(Account item) => new(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, Version(item.RowVersion));
+    public static AccountResponse Account(Account item) => new(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, Version(item.RowVersion));
 }
 
 internal static class LedgerSetupQueryFilters
@@ -30,13 +30,27 @@ internal static class LedgerSetupQueryFilters
 public sealed class AccountingSettingsReadStore(AccountingDbContext context) : IAccountingSettingsReadStore
 {
     public Task<AccountingSettingsResponse?> GetAsync(CancellationToken cancellationToken) =>
-        context.AccountingCompanySettings.AsNoTracking().Select(item => new AccountingSettingsResponse(item.Id, item.FunctionalCurrencyId, item.PrimaryBookId, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion))).FirstOrDefaultAsync(cancellationToken);
+        context.AccountingCompanySettings.AsNoTracking().Select(item => new AccountingSettingsResponse(
+            item.Id,
+            item.FunctionalCurrencyId,
+            item.PrimaryBookId,
+            item.FxGainAccountId,
+            item.FxLossAccountId,
+            item.UnrealizedFxGainAccountId,
+            item.UnrealizedFxLossAccountId,
+            item.RetainedEarningsAccountId,
+            item.RoundingAccountId,
+            item.StrictImmutableMode,
+            item.CreatedOn,
+            item.UpdatedOn,
+            LedgerSetupProjection.Version(item.RowVersion))).FirstOrDefaultAsync(cancellationToken);
 }
 public sealed class AccountingSettingsWriteStore(AccountingDbContext context) : IAccountingSettingsWriteStore
 {
     public Task<AccountingCompanySettings?> GetForUpdateAsync(CancellationToken cancellationToken) => context.AccountingCompanySettings.FirstOrDefaultAsync(cancellationToken);
     public Task<bool> CurrencyExistsAsync(int id, CancellationToken cancellationToken) => context.Currencies.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
     public Task<bool> PrimaryBookExistsAsync(int id, CancellationToken cancellationToken) => context.Books.AnyAsync(item => item.Id == id && item.IsPrimary && !item.IsDeleted, cancellationToken);
+    public Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => item.Id == id && !item.IsDeleted && item.AllowPosting, cancellationToken);
     public void Add(AccountingCompanySettings settings) => context.AccountingCompanySettings.Add(settings);
     public void ApplyOriginalRowVersion(AccountingCompanySettings settings, byte[] rowVersion) => context.Entry(settings).Property(item => item.RowVersion).OriginalValue = rowVersion;
 }
@@ -66,42 +80,111 @@ public sealed class AccountReadStore(AccountingDbContext context) : IAccountRead
         var items = await source
             .Skip((query.PageNumber - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion)))
+            .Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion)))
             .ToListAsync(cancellationToken);
         var page = new PagedList<AccountResponse>(items, totalCount, query.PageNumber, query.PageSize, PaginationRequest.MaxClientPageSize);
         return new PageResponse<AccountResponse>(page, page.MetaData);
     }
 
-    public async Task<AccountCodeProposalResponse> GetCodeProposalAsync(CancellationToken cancellationToken)
+    public async Task<AccountCodeProposalResponse?> GetCodeProposalAsync(int? parentAccountId, CancellationToken cancellationToken)
     {
-        var candidateCodes = await context.Accounts.AsNoTracking()
-            .Where(item => item.Code.StartsWith("ACC-"))
-            .Select(item => item.Code)
+        var all = await context.Accounts.AsNoTracking()
+            .Select(item => new { item.Id, item.Code, item.ParentAccountId, item.IsDeleted })
             .ToListAsync(cancellationToken);
 
-        var maxReservedSuffix = BigInteger.Zero;
-        foreach (var code in candidateCodes)
+        var existingCodes = all.Select(item => item.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (parentAccountId is null)
         {
-            var suffix = code.AsSpan(4);
-            if (suffix.Length < 4 || !IsAsciiDigits(suffix))
-                continue;
-            if (BigInteger.TryParse(suffix, out var value) && value > maxReservedSuffix)
-                maxReservedSuffix = value;
+            var maxRoot = BigInteger.Zero;
+            foreach (var row in all.Where(item => !item.ParentAccountId.HasValue))
+            {
+                if (row.Code.Length > 0 && IsAsciiDigits(row.Code.AsSpan()) &&
+                    BigInteger.TryParse(row.Code, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var numeric) &&
+                    numeric > maxRoot)
+                {
+                    maxRoot = numeric;
+                }
+            }
+
+            var next = maxRoot + BigInteger.One;
+            string candidate;
+            do
+            {
+                candidate = next.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                next += BigInteger.One;
+            } while (existingCodes.Contains(candidate));
+
+            return new AccountCodeProposalResponse(candidate);
         }
 
-        var nextSuffix = maxReservedSuffix + BigInteger.One;
-        return new AccountCodeProposalResponse($"ACC-{nextSuffix.ToString("D4", System.Globalization.CultureInfo.InvariantCulture)}");
+        var parent = all.FirstOrDefault(item => item.Id == parentAccountId.Value && !item.IsDeleted);
+        if (parent is null)
+            return null;
+
+        var directChildren = all.Where(item => item.ParentAccountId == parent.Id).ToList();
+        if (parent.Code.Length > 0 && IsAsciiDigits(parent.Code.AsSpan()))
+        {
+            var padWidth = parent.Code.Length == 1 ? 1 : 2;
+            var maxSuffix = BigInteger.Zero;
+            foreach (var child in directChildren)
+            {
+                if (!child.Code.StartsWith(parent.Code, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var remainder = child.Code.AsSpan(parent.Code.Length);
+                if (remainder.Length == 0 || !IsAsciiDigits(remainder))
+                    continue;
+                if (BigInteger.TryParse(remainder, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var suffix) &&
+                    suffix > maxSuffix)
+                {
+                    maxSuffix = suffix;
+                }
+            }
+
+            var nextSuffix = maxSuffix + BigInteger.One;
+            string candidate;
+            do
+            {
+                candidate = $"{parent.Code}{nextSuffix.ToString($"D{padWidth}", System.Globalization.CultureInfo.InvariantCulture)}";
+                nextSuffix += BigInteger.One;
+            } while (existingCodes.Contains(candidate));
+
+            return new AccountCodeProposalResponse(candidate);
+        }
+        else
+        {
+            var prefix = $"{parent.Code}-";
+            var maxSuffix = 0;
+            foreach (var child in directChildren)
+            {
+                if (!child.Code.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var remainder = child.Code.AsSpan(prefix.Length);
+                if (remainder.Length > 0 && IsAsciiDigits(remainder) && int.TryParse(remainder, out var suffix) && suffix > maxSuffix)
+                    maxSuffix = suffix;
+            }
+
+            var nextSuffix = maxSuffix + 1;
+            string candidate;
+            do
+            {
+                candidate = $"{prefix}{nextSuffix:D2}";
+                nextSuffix++;
+            } while (existingCodes.Contains(candidate));
+
+            return new AccountCodeProposalResponse(candidate);
+        }
     }
-    public Task<AccountResponse?> GetByIdAsync(int id, CancellationToken cancellationToken) => context.Accounts.AsNoTracking().Where(item => item.Id == id).Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion))).FirstOrDefaultAsync(cancellationToken);
-    public async Task<IReadOnlyList<AccountLookupResponse>> LookupAsync(CancellationToken cancellationToken) => await context.Accounts.AsNoTracking().Where(item => !item.IsDeleted).OrderBy(item => item.Code).Select(item => new AccountLookupResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AllowPosting)).ToListAsync(cancellationToken);
+    public Task<AccountResponse?> GetByIdAsync(int id, CancellationToken cancellationToken) => context.Accounts.AsNoTracking().Where(item => item.Id == id).Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion))).FirstOrDefaultAsync(cancellationToken);
+    public async Task<IReadOnlyList<AccountLookupResponse>> LookupAsync(CancellationToken cancellationToken) => await context.Accounts.AsNoTracking().Where(item => !item.IsDeleted).OrderBy(item => item.Code).Select(item => new AccountLookupResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AllowPosting)).ToListAsync(cancellationToken);
     public async Task<IReadOnlyList<AccountTreeNodeResponse>> TreeAsync(CancellationToken cancellationToken)
     {
-        var rows = await context.Accounts.AsNoTracking().Where(item => !item.IsDeleted).OrderBy(item => item.Code).Select(item => new TreeRow(item.Id, item.ParentAccountId, item.Code, item.NameAr, item.NameEn, item.AllowPosting)).ToListAsync(cancellationToken);
+        var rows = await context.Accounts.AsNoTracking().Where(item => !item.IsDeleted).OrderBy(item => item.Code).Select(item => new TreeRow(item.Id, item.ParentAccountId, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AllowPosting)).ToListAsync(cancellationToken);
         var childrenByParent = rows.Where(item => item.ParentAccountId.HasValue).GroupBy(item => item.ParentAccountId!.Value).ToDictionary(group => group.Key, group => group.ToArray());
         AccountTreeNodeResponse Build(TreeRow row)
         {
             var children = childrenByParent.TryGetValue(row.Id, out var values) ? values.Select(Build).ToArray() : [];
-            return new AccountTreeNodeResponse(row.Id, row.Code, row.NameAr, row.NameEn, row.AllowPosting, children);
+            return new AccountTreeNodeResponse(row.Id, row.Code, row.NameAr, row.NameEn, row.AccountType, row.AllowPosting, children);
         }
         var roots = rows.Where(item => !item.ParentAccountId.HasValue).ToArray();
         return roots.Select(Build).ToArray();
@@ -166,7 +249,7 @@ public sealed class AccountReadStore(AccountingDbContext context) : IAccountRead
         return true;
     }
 
-    private sealed record TreeRow(int Id, int? ParentAccountId, string Code, string NameAr, string NameEn, bool AllowPosting);
+    private sealed record TreeRow(int Id, int? ParentAccountId, string Code, string NameAr, string NameEn, AccountType AccountType, bool AllowPosting);
 }
 public sealed class AccountWriteStore(AccountingDbContext context) : IAccountWriteStore
 {
@@ -193,9 +276,76 @@ public sealed class AccountWriteStore(AccountingDbContext context) : IAccountWri
     }
     public Task<bool> CodeExistsAsync(string code, int? excludedId, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => (!excludedId.HasValue || item.Id != excludedId.Value) && item.Code == code, cancellationToken);
     public Task<bool> HasChildrenAsync(int id, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => item.ParentAccountId == id && !item.IsDeleted, cancellationToken);
-    public async Task<bool> IsReferencedAsync(int id, CancellationToken cancellationToken) => await context.AccountDimensionPolicies.AnyAsync(item => item.AccountId == id, cancellationToken) || await context.AccountMappings.AnyAsync(item => item.AccountId == id, cancellationToken) || await context.PostingProfiles.AnyAsync(item => item.AccountId == id, cancellationToken);
+    public async Task<bool> IsReferencedAsync(int id, CancellationToken cancellationToken) =>
+        await context.AccountDimensionPolicies.AnyAsync(item => item.AccountId == id, cancellationToken)
+        || await context.AccountMappings.AnyAsync(item => item.AccountId == id, cancellationToken)
+        || await context.PostingProfiles.AnyAsync(item => item.AccountId == id, cancellationToken)
+        || await context.AccountingCompanySettings.AnyAsync(item =>
+            item.FxGainAccountId == id
+            || item.FxLossAccountId == id
+            || item.UnrealizedFxGainAccountId == id
+            || item.UnrealizedFxLossAccountId == id
+            || item.RetainedEarningsAccountId == id
+            || item.RoundingAccountId == id, cancellationToken);
     public void Add(Account account) => context.Accounts.Add(account);
     public void ApplyOriginalRowVersion(Account account, byte[] rowVersion) => context.Entry(account).Property(item => item.RowVersion).OriginalValue = rowVersion;
+}
+public sealed class AccountOnboardingStore(AccountingDbContext context) : IAccountOnboardingStore
+{
+    public Task<bool> HasActiveAccountsAsync(CancellationToken cancellationToken) =>
+        context.Accounts.AnyAsync(item => !item.IsDeleted, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<string, Account>> GetAccountsByCodesAsync(IReadOnlyCollection<string> codes, CancellationToken cancellationToken)
+    {
+        if (codes.Count == 0)
+            return new Dictionary<string, Account>(StringComparer.OrdinalIgnoreCase);
+        var normalized = codes.Select(code => code.Trim().ToUpperInvariant()).Distinct().ToArray();
+        var items = await context.Accounts.Where(item => normalized.Contains(item.Code)).ToListAsync(cancellationToken);
+        return items.ToDictionary(item => item.Code, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task<IReadOnlyDictionary<string, int>> GetActiveCurrencyIdsByCodesAsync(CancellationToken cancellationToken)
+    {
+        var items = await context.Currencies.AsNoTracking()
+            .Where(item => !item.IsDeleted)
+            .Select(item => new { item.CurrencyCode, item.Id })
+            .ToListAsync(cancellationToken);
+        return items.ToDictionary(item => item.CurrencyCode, item => item.Id, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public Task<Book?> GetPrimaryBookAsync(CancellationToken cancellationToken) =>
+        context.Books.FirstOrDefaultAsync(item => item.IsPrimary && !item.IsDeleted, cancellationToken);
+
+    public async Task<Currency?> GetPreferredFunctionalCurrencyAsync(string preferredCode, CancellationToken cancellationToken)
+    {
+        var preferred = await context.Currencies.FirstOrDefaultAsync(
+            item => !item.IsDeleted && item.CurrencyCode == preferredCode,
+            cancellationToken);
+        return preferred ?? await context.Currencies.OrderBy(item => item.Id).FirstOrDefaultAsync(item => !item.IsDeleted, cancellationToken);
+    }
+
+    public async Task<HashSet<string>> GetExistingJournalCodesAsync(int bookId, CancellationToken cancellationToken) =>
+        (await context.JournalDefinitions.AsNoTracking()
+            .Where(item => item.BookId == bookId)
+            .Select(item => item.Code)
+            .ToListAsync(cancellationToken))
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    public async Task<HashSet<string>> GetExistingMappingPurposesAsync(int bookId, CancellationToken cancellationToken) =>
+        (await context.AccountMappings.AsNoTracking()
+            .Where(item => item.BookId == bookId && !item.IsDeleted && item.SourceType == AccountMappingSourceType.Company)
+            .Select(item => item.PurposeCode)
+            .ToListAsync(cancellationToken))
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    public Task<AccountingCompanySettings?> GetSettingsForUpdateAsync(CancellationToken cancellationToken) =>
+        context.AccountingCompanySettings.FirstOrDefaultAsync(cancellationToken);
+
+    public void AddAccount(Account account) => context.Accounts.Add(account);
+    public void AddBook(Book book) => context.Books.Add(book);
+    public void AddJournal(JournalDefinition journal) => context.JournalDefinitions.Add(journal);
+    public void AddMapping(AccountMapping mapping) => context.AccountMappings.Add(mapping);
+    public void AddSettings(AccountingCompanySettings settings) => context.AccountingCompanySettings.Add(settings);
 }
 
 public sealed class DimensionReadStore(AccountingDbContext context) : IDimensionReadStore

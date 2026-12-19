@@ -18,6 +18,8 @@ public sealed class LedgerSetupErrors(ILedgerSetupLocalizer localizer)
     public Error InvalidMapping => new("Accounting.AccountMapping.InvalidSource", localizer.Text("InvalidMapping"), ErrorType.Validation);
     public Error ResolutionMissing => new("Accounting.AccountResolution.Missing", localizer.Text("ResolutionMissing"), ErrorType.Validation);
     public Error ResolutionAmbiguous => new("Accounting.AccountResolution.Ambiguous", localizer.Text("ResolutionAmbiguous"), ErrorType.Conflict);
+    public Error ChartAlreadyInitialized => new("Accounting.Account.ChartAlreadyInitialized", localizer.Text("ChartAlreadyInitialized"), ErrorType.Conflict);
+    public Error ImportValidationFailed(string message) => new("Accounting.Account.ImportInvalid", message, ErrorType.Validation);
 
     private string EntityName(string name)
     {
@@ -40,9 +42,33 @@ internal static class LedgerSetupCommandSupport
     public static string CompanyResource(string name, string tenantId, int companyId) => $"Accounting:{name}:{tenantId}:{companyId}";
 }
 
-public sealed record SaveAccountingSettingsCommand(int FunctionalCurrencyId, int PrimaryBookId, string? RowVersion) : ICommand<Result<AccountingSettingsResponse>>;
+public sealed record SaveAccountingSettingsCommand(
+    int FunctionalCurrencyId,
+    int PrimaryBookId,
+    string? RowVersion,
+    int? FxGainAccountId = null,
+    int? FxLossAccountId = null,
+    int? UnrealizedFxGainAccountId = null,
+    int? UnrealizedFxLossAccountId = null,
+    int? RetainedEarningsAccountId = null,
+    int? RoundingAccountId = null,
+    bool StrictImmutableMode = false) : ICommand<Result<AccountingSettingsResponse>>;
+
 public sealed class SaveAccountingSettingsCommandValidator : AbstractValidator<SaveAccountingSettingsCommand>
-{ public SaveAccountingSettingsCommandValidator() { RuleFor(item => item.FunctionalCurrencyId).GreaterThan(0); RuleFor(item => item.PrimaryBookId).GreaterThan(0); RuleFor(item => item.RowVersion).Must(value => value is null || LedgerSetupCommandSupport.ValidVersion(value)); } }
+{
+    public SaveAccountingSettingsCommandValidator()
+    {
+        RuleFor(item => item.FunctionalCurrencyId).GreaterThan(0);
+        RuleFor(item => item.PrimaryBookId).GreaterThan(0);
+        RuleFor(item => item.FxGainAccountId).GreaterThan(0).When(item => item.FxGainAccountId.HasValue);
+        RuleFor(item => item.FxLossAccountId).GreaterThan(0).When(item => item.FxLossAccountId.HasValue);
+        RuleFor(item => item.UnrealizedFxGainAccountId).GreaterThan(0).When(item => item.UnrealizedFxGainAccountId.HasValue);
+        RuleFor(item => item.UnrealizedFxLossAccountId).GreaterThan(0).When(item => item.UnrealizedFxLossAccountId.HasValue);
+        RuleFor(item => item.RetainedEarningsAccountId).GreaterThan(0).When(item => item.RetainedEarningsAccountId.HasValue);
+        RuleFor(item => item.RoundingAccountId).GreaterThan(0).When(item => item.RoundingAccountId.HasValue);
+        RuleFor(item => item.RowVersion).Must(value => value is null || LedgerSetupCommandSupport.ValidVersion(value));
+    }
+}
 
 public sealed class SaveAccountingSettingsCommandHandler(IAccountingSettingsReadStore readStore, IAccountingSettingsWriteStore writeStore, IAccountingUnitOfWork unitOfWork, ICurrentActor actor, LedgerSetupErrors errors) : ICommandHandler<SaveAccountingSettingsCommand, Result<AccountingSettingsResponse>>
 {
@@ -53,22 +79,60 @@ public sealed class SaveAccountingSettingsCommandHandler(IAccountingSettingsRead
         [
             LedgerSetupCommandSupport.CompanyResource("Settings", tenantId, companyId),
             LedgerSetupCommandSupport.CompanyResource("Currencies", tenantId, companyId),
-            LedgerSetupCommandSupport.CompanyResource("Books", tenantId, companyId)
+            LedgerSetupCommandSupport.CompanyResource("Books", tenantId, companyId),
+            LedgerSetupCommandSupport.CompanyResource("Accounts", tenantId, companyId)
         ], async token =>
         {
             if (!await writeStore.CurrencyExistsAsync(request.FunctionalCurrencyId, token)) return Result.Failure<AccountingSettingsResponse>(errors.InvalidReference("Currency"));
             if (!await writeStore.PrimaryBookExistsAsync(request.PrimaryBookId, token)) return Result.Failure<AccountingSettingsResponse>(errors.InvalidReference("PrimaryBook"));
+            var defaultAccountIds = new int?[]
+            {
+                request.FxGainAccountId,
+                request.FxLossAccountId,
+                request.UnrealizedFxGainAccountId,
+                request.UnrealizedFxLossAccountId,
+                request.RetainedEarningsAccountId,
+                request.RoundingAccountId
+            };
+            foreach (var accountId in defaultAccountIds.Where(id => id.HasValue).Select(id => id!.Value).Distinct())
+            {
+                if (!await writeStore.PostingAccountExistsAsync(accountId, token))
+                    return Result.Failure<AccountingSettingsResponse>(errors.InvalidReference("Account"));
+            }
+
             var current = await writeStore.GetForUpdateAsync(token);
             if (current is null)
             {
-                var created = new AccountingCompanySettings(request.FunctionalCurrencyId, request.PrimaryBookId) { TenantId = tenantId, CompanyId = companyId };
+                var created = new AccountingCompanySettings(
+                    request.FunctionalCurrencyId,
+                    request.PrimaryBookId,
+                    request.FxGainAccountId,
+                    request.FxLossAccountId,
+                    request.UnrealizedFxGainAccountId,
+                    request.UnrealizedFxLossAccountId,
+                    request.RetainedEarningsAccountId,
+                    request.RoundingAccountId,
+                    request.StrictImmutableMode)
+                {
+                    TenantId = tenantId,
+                    CompanyId = companyId
+                };
                 writeStore.Add(created);
             }
             else
             {
                 if (string.IsNullOrWhiteSpace(request.RowVersion)) return Result.Failure<AccountingSettingsResponse>(errors.Concurrency);
                 writeStore.ApplyOriginalRowVersion(current, LedgerSetupCommandSupport.Version(request.RowVersion));
-                current.Change(request.FunctionalCurrencyId, request.PrimaryBookId);
+                current.Change(
+                    request.FunctionalCurrencyId,
+                    request.PrimaryBookId,
+                    request.FxGainAccountId,
+                    request.FxLossAccountId,
+                    request.UnrealizedFxGainAccountId,
+                    request.UnrealizedFxLossAccountId,
+                    request.RetainedEarningsAccountId,
+                    request.RoundingAccountId,
+                    request.StrictImmutableMode);
             }
             await unitOfWork.SaveChangesAsync(token);
             var result = await readStore.GetAsync(token);
@@ -136,7 +200,19 @@ public sealed record UpdateAccountCommand(int Id, AccountRequest Data) : IComman
 public sealed record ArchiveAccountCommand(int Id, string RowVersion) : ICommand<Result>;
 public sealed record RestoreAccountCommand(int Id, string RowVersion) : ICommand<Result<AccountResponse>>;
 public sealed class AccountRequestValidator : AbstractValidator<AccountRequest>
-{ public AccountRequestValidator() { RuleFor(item => item.Code).NotEmpty().MaximumLength(50); RuleFor(item => item.NameAr).NotEmpty().MaximumLength(200); RuleFor(item => item.NameEn).NotEmpty().MaximumLength(200); RuleFor(item => item.AccountHierarchyLevelId).GreaterThan(0); RuleFor(item => item.ManualPostingPolicy).IsInEnum(); RuleFor(item => item.CurrencyPolicy).IsInEnum(); RuleFor(item => item.RowVersion).Must(value => value is null || LedgerSetupCommandSupport.ValidVersion(value)); } }
+{
+    public AccountRequestValidator()
+    {
+        RuleFor(item => item.Code).NotEmpty().MaximumLength(50);
+        RuleFor(item => item.NameAr).NotEmpty().MaximumLength(200);
+        RuleFor(item => item.NameEn).NotEmpty().MaximumLength(200);
+        RuleFor(item => item.AccountType).IsInEnum();
+        RuleFor(item => item.AccountHierarchyLevelId).GreaterThan(0).When(item => item.AccountHierarchyLevelId.HasValue);
+        RuleFor(item => item.ManualPostingPolicy).IsInEnum();
+        RuleFor(item => item.CurrencyPolicy).IsInEnum();
+        RuleFor(item => item.RowVersion).Must(value => value is null || LedgerSetupCommandSupport.ValidVersion(value));
+    }
+}
 public sealed class CreateAccountCommandValidator : AbstractValidator<CreateAccountCommand> { public CreateAccountCommandValidator() => RuleFor(item => item.Data).SetValidator(new AccountRequestValidator()); }
 public sealed class UpdateAccountCommandValidator : AbstractValidator<UpdateAccountCommand> { public UpdateAccountCommandValidator() { RuleFor(item => item.Id).GreaterThan(0); RuleFor(item => item.Data).SetValidator(new AccountRequestValidator()); RuleFor(item => item.Data.RowVersion).Must(LedgerSetupCommandSupport.ValidVersion); } }
 public sealed class ArchiveAccountCommandValidator : AbstractValidator<ArchiveAccountCommand> { public ArchiveAccountCommandValidator() { RuleFor(item => item.Id).GreaterThan(0); RuleFor(item => item.RowVersion).Must(LedgerSetupCommandSupport.ValidVersion); } }
@@ -157,8 +233,12 @@ public sealed class CreateAccountCommandHandler(IAccountWriteStore writeStore, I
                 var data = request.Data;
                 var code = data.Code.Trim().ToUpperInvariant();
                 if (await writeStore.CodeExistsAsync(code, null, token)) return Result.Failure<AccountResponse>(errors.Duplicate("Account"));
-                var level = await writeStore.GetLevelAsync(data.AccountHierarchyLevelId, token);
-                if (level is null) return Result.Failure<AccountResponse>(errors.InvalidReference("AccountHierarchyLevel"));
+                AccountHierarchyLevel? level = null;
+                if (data.AccountHierarchyLevelId is int levelId)
+                {
+                    level = await writeStore.GetLevelAsync(levelId, token);
+                    if (level is null) return Result.Failure<AccountResponse>(errors.InvalidReference("AccountHierarchyLevel"));
+                }
                 if (data.ParentAccountId is int parentId)
                 {
                     if (parentId <= 0) return Result.Failure<AccountResponse>(errors.InvalidHierarchy);
@@ -170,9 +250,12 @@ public sealed class CreateAccountCommandHandler(IAccountWriteStore writeStore, I
                 if (data.CurrencyPolicy == Domain.Finance.LedgerSetup.Enums.AccountCurrencyPolicy.SpecificCurrency &&
                     (!data.SpecificCurrencyId.HasValue || !await writeStore.CurrencyExistsAsync(data.SpecificCurrencyId.Value, token)))
                     return Result.Failure<AccountResponse>(errors.InvalidReference("Currency"));
-                var entity = new Account(code, data.NameAr, data.NameEn, data.AccountHierarchyLevelId, data.ParentAccountId, data.AllowPosting, data.ManualPostingPolicy, data.CurrencyPolicy, data.SpecificCurrencyId);
-                try { entity.EnsureLevelAllowsPosting(level.CanPost); }
-                catch (DomainRuleException) { return Result.Failure<AccountResponse>(errors.InvalidHierarchy); }
+                var entity = new Account(code, data.NameAr, data.NameEn, data.AccountType, data.ParentAccountId, data.AllowPosting, data.ManualPostingPolicy, data.CurrencyPolicy, data.SpecificCurrencyId, data.AccountHierarchyLevelId);
+                if (level is not null)
+                {
+                    try { entity.EnsureLevelAllowsPosting(level.CanPost); }
+                    catch (DomainRuleException) { return Result.Failure<AccountResponse>(errors.InvalidHierarchy); }
+                }
                 entity.TenantId = tenantId;
                 entity.CompanyId = companyId;
                 writeStore.Add(entity);
@@ -199,8 +282,12 @@ public sealed class UpdateAccountCommandHandler(IAccountWriteStore writeStore, I
                 var data = request.Data;
                 var code = data.Code.Trim().ToUpperInvariant();
                 if (await writeStore.CodeExistsAsync(code, request.Id, token)) return Result.Failure<AccountResponse>(errors.Duplicate("Account"));
-                var level = await writeStore.GetLevelAsync(data.AccountHierarchyLevelId, token);
-                if (level is null) return Result.Failure<AccountResponse>(errors.InvalidReference("AccountHierarchyLevel"));
+                AccountHierarchyLevel? level = null;
+                if (data.AccountHierarchyLevelId is int levelId)
+                {
+                    level = await writeStore.GetLevelAsync(levelId, token);
+                    if (level is null) return Result.Failure<AccountResponse>(errors.InvalidReference("AccountHierarchyLevel"));
+                }
                 if (data.ParentAccountId == entity.Id) return Result.Failure<AccountResponse>(errors.InvalidHierarchy);
                 if (data.ParentAccountId is int parentId)
                 {
@@ -215,9 +302,12 @@ public sealed class UpdateAccountCommandHandler(IAccountWriteStore writeStore, I
                     return Result.Failure<AccountResponse>(errors.InvalidReference("Currency"));
                 if (data.AllowPosting && await writeStore.HasChildrenAsync(entity.Id, token)) return Result.Failure<AccountResponse>(errors.InvalidHierarchy);
                 writeStore.ApplyOriginalRowVersion(entity, LedgerSetupCommandSupport.Version(data.RowVersion!));
-                entity.Update(code, data.NameAr, data.NameEn, data.AccountHierarchyLevelId, data.ParentAccountId, data.AllowPosting, data.ManualPostingPolicy, data.CurrencyPolicy, data.SpecificCurrencyId);
-                try { entity.EnsureLevelAllowsPosting(level.CanPost); }
-                catch (DomainRuleException) { return Result.Failure<AccountResponse>(errors.InvalidHierarchy); }
+                entity.Update(code, data.NameAr, data.NameEn, data.AccountType, data.ParentAccountId, data.AllowPosting, data.ManualPostingPolicy, data.CurrencyPolicy, data.SpecificCurrencyId, data.AccountHierarchyLevelId);
+                if (level is not null)
+                {
+                    try { entity.EnsureLevelAllowsPosting(level.CanPost); }
+                    catch (DomainRuleException) { return Result.Failure<AccountResponse>(errors.InvalidHierarchy); }
+                }
                 await unitOfWork.SaveChangesAsync(token);
                 return Result.Success(LedgerSetupProjectionForApplication.Account(entity));
             },
@@ -267,8 +357,12 @@ public sealed class RestoreAccountCommandHandler(IAccountWriteStore store, IAcco
                     return current is null ? Result.Failure<AccountResponse>(errors.NotFound("Account")) : Result.Success(current);
                 }
                 if (await store.CodeExistsAsync(entity.Code, entity.Id, token)) return Result.Failure<AccountResponse>(errors.Duplicate("Account"));
-                var level = await store.GetLevelAsync(entity.AccountHierarchyLevelId, token);
-                if (level is null) return Result.Failure<AccountResponse>(errors.InvalidReference("AccountHierarchyLevel"));
+                AccountHierarchyLevel? level = null;
+                if (entity.AccountHierarchyLevelId is int levelId)
+                {
+                    level = await store.GetLevelAsync(levelId, token);
+                    if (level is null) return Result.Failure<AccountResponse>(errors.InvalidReference("AccountHierarchyLevel"));
+                }
                 if (entity.ParentAccountId is int parentId)
                 {
                     var parent = await store.GetForUpdateAsync(parentId, token);
@@ -280,8 +374,11 @@ public sealed class RestoreAccountCommandHandler(IAccountWriteStore store, IAcco
                     (!entity.SpecificCurrencyId.HasValue || !await store.CurrencyExistsAsync(entity.SpecificCurrencyId.Value, token)))
                     return Result.Failure<AccountResponse>(errors.InvalidReference("Currency"));
                 if (entity.AllowPosting && await store.HasChildrenAsync(entity.Id, token)) return Result.Failure<AccountResponse>(errors.InvalidHierarchy);
-                try { entity.EnsureLevelAllowsPosting(level.CanPost); }
-                catch (DomainRuleException) { return Result.Failure<AccountResponse>(errors.InvalidHierarchy); }
+                if (level is not null)
+                {
+                    try { entity.EnsureLevelAllowsPosting(level.CanPost); }
+                    catch (DomainRuleException) { return Result.Failure<AccountResponse>(errors.InvalidHierarchy); }
+                }
                 store.ApplyOriginalRowVersion(entity, LedgerSetupCommandSupport.Version(request.RowVersion));
                 entity.IsDeleted = false;
                 entity.DeletedById = null;
@@ -296,5 +393,5 @@ public sealed class RestoreAccountCommandHandler(IAccountWriteStore store, IAcco
 
 internal static class LedgerSetupProjectionForApplication
 {
-    public static AccountResponse Account(Account item) => new(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, Convert.ToBase64String(item.RowVersion));
+    public static AccountResponse Account(Account item) => new(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, Convert.ToBase64String(item.RowVersion));
 }

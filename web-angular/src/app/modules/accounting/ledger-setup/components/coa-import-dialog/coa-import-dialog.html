@@ -1,0 +1,68 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="copy().importDialog.title"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="close()"
+>
+  @if (open()) {
+    <div class="import-dialog">
+      <p class="subtitle">{{ copy().importDialog.subtitle }}</p>
+      @if (error() || parseError()) {
+        <p class="error" role="alert">{{ error() || parseError() }}</p>
+      }
+
+      <div class="controls">
+        <erp-button
+          variant="outlined"
+          icon="download"
+          [label]="copy().importDialog.downloadTemplate"
+          [disabled]="pending()"
+          (activated)="downloadTemplate()"
+        />
+        <erp-file-field
+          [label]="copy().importDialog.selectFile"
+          [chooseLabel]="copy().importDialog.selectFile"
+          [clearLabel]="'general.clear' | uiText"
+          acceptTypes=".xlsx,.xls,.csv"
+          [value]="file()"
+          [disabled]="pending()"
+          (valueChange)="onFileChanged($event)"
+        />
+      </div>
+
+      @if (rows().length > 0) {
+        <p class="status">{{ copy().importDialog.parsedCount(rows().length) }}</p>
+        <div class="preview-wrap">
+          <erp-data-table
+            appearance="reference"
+            [source]="previewCollection.source()"
+            [columns]="previewColumns()"
+            [rowId]="rowId"
+            [rowLabel]="rowLabel"
+            [label]="copy().importDialog.title"
+            [pageSizes]="pageSizes"
+            (pageChange)="previewCollection.changePage($event)"
+          />
+        </div>
+      }
+
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="close()"
+        />
+        <erp-button
+          variant="contained"
+          icon="upload"
+          [label]="copy().importDialog.importAction"
+          [disabled]="pending() || rows().length === 0"
+          (activated)="importRows()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

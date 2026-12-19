@@ -31,9 +31,33 @@ const resetPolicyOptions = [
 ] as const;
 const companyOnly = [{ value: 1, labelKey: 'ledgerSetup.enums.company' }] as const;
 
+const accountTypeOptions = [
+  { value: 1, labelKey: 'coaHierarchy.accountTypes.1' },
+  { value: 2, labelKey: 'coaHierarchy.accountTypes.2' },
+  { value: 3, labelKey: 'coaHierarchy.accountTypes.3' },
+  { value: 4, labelKey: 'coaHierarchy.accountTypes.4' },
+  { value: 5, labelKey: 'coaHierarchy.accountTypes.5' },
+  { value: 6, labelKey: 'coaHierarchy.accountTypes.6' },
+] as const;
+
 export const ledgerSetupDefinitions: Record<LedgerSetupEntity, LedgerSetupEntityDefinition> = {
-  settings: { entity: 'settings', titleKey: 'ledgerSetup.companySettings.title', icon: 'settings-outline', fields: [field('functionalCurrencyId', { type: 'select', optionSource: 'currencies', required: true }), field('primaryBookId', { type: 'select', optionSource: 'books', required: true })] },
-  accounts: { entity: 'accounts', titleKey: 'ledgerSetup.accounts.title', icon: 'git-branch-outline', supportsArchive: true, fields: [field('code', { required: true }), field('nameAr', { required: true }), field('nameEn', { required: true }), field('accountHierarchyLevelId', { type: 'select', optionSource: 'hierarchyLevels', required: true }), field('parentAccountId', { type: 'select', optionSource: 'accounts' }), field('allowPosting', { type: 'boolean', options: booleanOptions, required: true }), field('manualPostingPolicy', { type: 'select', options: manualPostingOptions, required: true }), field('currencyPolicy', { type: 'select', options: currencyPolicyOptions, required: true }), field('specificCurrencyId', { type: 'select', optionSource: 'currencies' })] },
+  settings: {
+    entity: 'settings',
+    titleKey: 'ledgerSetup.companySettings.title',
+    icon: 'settings-outline',
+    fields: [
+      field('functionalCurrencyId', { type: 'select', optionSource: 'currencies', required: true }),
+      field('primaryBookId', { type: 'select', optionSource: 'books', required: true }),
+      field('fxGainAccountId', { type: 'select', optionSource: 'accounts' }),
+      field('fxLossAccountId', { type: 'select', optionSource: 'accounts' }),
+      field('unrealizedFxGainAccountId', { type: 'select', optionSource: 'accounts' }),
+      field('unrealizedFxLossAccountId', { type: 'select', optionSource: 'accounts' }),
+      field('retainedEarningsAccountId', { type: 'select', optionSource: 'accounts' }),
+      field('roundingAccountId', { type: 'select', optionSource: 'accounts' }),
+      field('strictImmutableMode', { type: 'boolean', options: booleanOptions, required: true }),
+    ],
+  },
+  accounts: { entity: 'accounts', titleKey: 'ledgerSetup.accounts.title', icon: 'git-branch-outline', supportsArchive: true, fields: [field('code', { required: true }), field('nameAr', { required: true }), field('nameEn', { required: true }), field('accountType', { type: 'select', options: accountTypeOptions, required: true }), field('parentAccountId', { type: 'select', optionSource: 'accounts' }), field('allowPosting', { type: 'boolean', options: booleanOptions, required: true }), field('manualPostingPolicy', { type: 'select', options: manualPostingOptions, required: true }), field('currencyPolicy', { type: 'select', options: currencyPolicyOptions, required: true }), field('specificCurrencyId', { type: 'select', optionSource: 'currencies' })] },
   hierarchyLevels: { entity: 'hierarchyLevels', titleKey: 'ledgerSetup.hierarchyLevels.title', icon: 'layers-outline', supportsArchive: true, fields: [field('levelNumber', { type: 'number', required: true }), field('nameAr', { required: true }), field('nameEn', { required: true }), field('canPost', { type: 'boolean', options: booleanOptions, required: true })] },
   dimensionDefinitions: { entity: 'dimensionDefinitions', titleKey: 'ledgerSetup.dimensions.definitions', icon: 'options-outline', supportsArchive: true, fields: [field('code', { required: true }), field('nameAr', { required: true }), field('nameEn', { required: true }), field('valueSource', { type: 'select', options: [{ value: 1, labelKey: 'ledgerSetup.enums.accountingOwned' }], required: true })] },
   dimensionValues: { entity: 'dimensionValues', titleKey: 'ledgerSetup.dimensions.values', icon: 'list-outline', supportsArchive: true, scope: 'dimension', fields: [field('dimensionDefinitionId', { type: 'select', optionSource: 'dimensions', required: true }), field('code', { required: true }), field('nameAr', { required: true }), field('nameEn', { required: true })] },

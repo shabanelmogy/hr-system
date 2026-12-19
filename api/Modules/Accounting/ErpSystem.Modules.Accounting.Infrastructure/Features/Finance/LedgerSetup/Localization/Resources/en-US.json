@@ -10,6 +10,8 @@
   "InvalidMapping": "Only company-purpose mappings are available until a source contract exists.",
   "ResolutionMissing": "No eligible account-determination rule matched the context.",
   "ResolutionAmbiguous": "More than one eligible account-determination rule matched the context.",
+  "ChartAlreadyInitialized": "A starter template can only be applied when the chart of accounts is empty.",
+  "ImportInvalid": "One or more imported account rows are invalid.",
   "Entity.AccountingSettings": "accounting settings",
   "Entity.AccountHierarchyLevel": "account hierarchy level",
   "Entity.Account": "account",

@@ -5,7 +5,7 @@ const t = ((key: string) => key) as never;
 describe('COA hierarchy form validation', () => {
   it('requires a specific currency only for the SpecificCurrency policy', () => {
     const schema = createAccountFormSchema(t);
-    const base = { code: 'ACC-0001', nameAr: 'أصول', nameEn: 'Assets', accountHierarchyLevelId: 1, parentAccountId: 0, allowPosting: false, manualPostingPolicy: 1 as const, currencyPolicy: 1 as const, specificCurrencyId: 0 };
+    const base = { code: '1101', nameAr: 'أصول', nameEn: 'Assets', accountType: 1 as const, parentAccountId: 0, allowPosting: false, manualPostingPolicy: 1 as const, currencyPolicy: 1 as const, specificCurrencyId: 0 };
     expect(schema.safeParse(base).success).toBe(true);
     expect(schema.safeParse({ ...base, currencyPolicy: 3 }).success).toBe(false);
     expect(schema.safeParse({ ...base, currencyPolicy: 3, specificCurrencyId: 2 }).success).toBe(true);

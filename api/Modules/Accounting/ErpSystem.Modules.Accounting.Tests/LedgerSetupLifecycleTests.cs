@@ -133,12 +133,13 @@ public sealed class LedgerSetupLifecycleTests
             "1000",
             "النقدية",
             "Cash",
-            level.Id,
+            AccountType.Asset,
             null,
             allowPosting: true,
             ManualPostingPolicy.Allowed,
             AccountCurrencyPolicy.Any,
-            null) { IsDeleted = true };
+            null,
+            hierarchyLevelId: level.Id) { IsDeleted = true };
         var value = new DimensionValue(definition.Id, "HQ", "الرئيسي", "Head office") { IsDeleted = true };
         var journal = new JournalDefinition(
             book.Id,

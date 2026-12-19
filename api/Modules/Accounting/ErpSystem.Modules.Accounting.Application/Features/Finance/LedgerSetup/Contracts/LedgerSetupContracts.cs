@@ -6,12 +6,40 @@ public sealed record AccountingSettingsResponse(
     int Id,
     int FunctionalCurrencyId,
     int PrimaryBookId,
+    int? FxGainAccountId,
+    int? FxLossAccountId,
+    int? UnrealizedFxGainAccountId,
+    int? UnrealizedFxLossAccountId,
+    int? RetainedEarningsAccountId,
+    int? RoundingAccountId,
+    bool StrictImmutableMode,
     DateTime CreatedOn,
     DateTime? UpdatedOn,
     string RowVersion);
 
-public sealed record SaveAccountingSettingsRequest(int FunctionalCurrencyId, int PrimaryBookId, string? RowVersion);
-public sealed record AccountingSettingsMutation(int FunctionalCurrencyId, int PrimaryBookId, string? RowVersion);
+public sealed record SaveAccountingSettingsRequest(
+    int FunctionalCurrencyId,
+    int PrimaryBookId,
+    string? RowVersion,
+    int? FxGainAccountId = null,
+    int? FxLossAccountId = null,
+    int? UnrealizedFxGainAccountId = null,
+    int? UnrealizedFxLossAccountId = null,
+    int? RetainedEarningsAccountId = null,
+    int? RoundingAccountId = null,
+    bool StrictImmutableMode = false);
+
+public sealed record AccountingSettingsMutation(
+    int FunctionalCurrencyId,
+    int PrimaryBookId,
+    string? RowVersion,
+    int? FxGainAccountId = null,
+    int? FxLossAccountId = null,
+    int? UnrealizedFxGainAccountId = null,
+    int? UnrealizedFxLossAccountId = null,
+    int? RetainedEarningsAccountId = null,
+    int? RoundingAccountId = null,
+    bool StrictImmutableMode = false);
 public sealed record RowVersionRequest(string RowVersion);
 
 public sealed record AccountHierarchyLevelResponse(int Id, int LevelNumber, string NameAr, string NameEn, bool CanPost, bool IsDeleted, string RowVersion);
@@ -22,7 +50,8 @@ public sealed record AccountResponse(
     string Code,
     string NameAr,
     string NameEn,
-    int AccountHierarchyLevelId,
+    AccountType AccountType,
+    int? AccountHierarchyLevelId,
     int? ParentAccountId,
     bool AllowPosting,
     ManualPostingPolicy ManualPostingPolicy,
@@ -37,17 +66,45 @@ public sealed record AccountRequest(
     string Code,
     string NameAr,
     string NameEn,
-    int AccountHierarchyLevelId,
+    AccountType AccountType,
     int? ParentAccountId,
     bool AllowPosting,
     ManualPostingPolicy ManualPostingPolicy,
     AccountCurrencyPolicy CurrencyPolicy,
     int? SpecificCurrencyId,
-    string? RowVersion);
+    string? RowVersion,
+    int? AccountHierarchyLevelId = null);
 
-public sealed record AccountLookupResponse(int Id, string Code, string NameAr, string NameEn, bool AllowPosting);
-public sealed record AccountTreeNodeResponse(int Id, string Code, string NameAr, string NameEn, bool AllowPosting, IReadOnlyList<AccountTreeNodeResponse> Children);
+public sealed record AccountLookupResponse(int Id, string Code, string NameAr, string NameEn, AccountType AccountType, bool AllowPosting);
+public sealed record AccountTreeNodeResponse(int Id, string Code, string NameAr, string NameEn, AccountType AccountType, bool AllowPosting, IReadOnlyList<AccountTreeNodeResponse> Children);
 public sealed record AccountCodeProposalResponse(string Code);
+
+public sealed record ApplyCoaTemplateRequest(
+    CoaOnboardingTemplate Template,
+    bool SeedStarterJournals = true,
+    bool SeedDefaultMappings = true);
+
+public sealed record ApplyCoaTemplateResponse(
+    CoaOnboardingTemplate Template,
+    int AccountsCreated,
+    int JournalsCreated,
+    int MappingsCreated,
+    bool SettingsUpdated);
+
+public sealed record ImportAccountRowRequest(
+    string Code,
+    string NameAr,
+    string NameEn,
+    string? ParentCode,
+    AccountType AccountType,
+    bool AllowPosting,
+    ManualPostingPolicy ManualPostingPolicy = ManualPostingPolicy.Allowed,
+    AccountCurrencyPolicy CurrencyPolicy = AccountCurrencyPolicy.Any,
+    string? SpecificCurrencyCode = null);
+
+public sealed record ImportAccountsRequest(IReadOnlyList<ImportAccountRowRequest> Rows);
+
+public sealed record ImportAccountsResponse(int ImportedCount, IReadOnlyList<AccountResponse> Accounts);
 public sealed record AccountListQuery(
     int PageNumber = 1,
     int PageSize = 50,

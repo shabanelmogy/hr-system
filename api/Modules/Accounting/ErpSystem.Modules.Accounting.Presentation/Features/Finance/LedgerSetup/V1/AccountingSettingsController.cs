@@ -16,5 +16,21 @@ public sealed class AccountingSettingsController(ISender sender) : ControllerBas
 
     [HttpPut]
     [HasPermission(AccountingPermissions.EditAccountingSettings)]
-    public async Task<IActionResult> Save(SaveAccountingSettingsRequest request, CancellationToken cancellationToken) { var result = await sender.Send(new SaveAccountingSettingsCommand(request.FunctionalCurrencyId, request.PrimaryBookId, request.RowVersion), cancellationToken); return result.IsSuccess ? Ok(result.Value) : result.ToProblem(); }
+    public async Task<IActionResult> Save(SaveAccountingSettingsRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new SaveAccountingSettingsCommand(
+                request.FunctionalCurrencyId,
+                request.PrimaryBookId,
+                request.RowVersion,
+                request.FxGainAccountId,
+                request.FxLossAccountId,
+                request.UnrealizedFxGainAccountId,
+                request.UnrealizedFxLossAccountId,
+                request.RetainedEarningsAccountId,
+                request.RoundingAccountId,
+                request.StrictImmutableMode),
+            cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 }
