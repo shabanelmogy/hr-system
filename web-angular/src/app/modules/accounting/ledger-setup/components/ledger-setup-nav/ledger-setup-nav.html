@@ -1,0 +1,11 @@
+<nav [attr.aria-label]="label()" class="ledger-nav">
+  <erp-button-group [label]="label()">
+    @for (tab of tabs(); track tab.id) {
+      <erp-button
+        [label]="tab.label"
+        [variant]="active() === tab.id ? 'contained' : 'outlined'"
+        (activated)="open(tab.href)"
+      />
+    }
+  </erp-button-group>
+</nav>

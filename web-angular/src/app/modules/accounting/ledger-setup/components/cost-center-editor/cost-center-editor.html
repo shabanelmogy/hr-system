@@ -1,0 +1,88 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="pair">
+        <erp-text-field
+          [label]="'fiscalYears.fields.code' | uiText: 'accounting'"
+          [value]="code()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(code())"
+          textDirection="ltr"
+          (valueChange)="code.set($event)"
+        />
+        <erp-option-select
+          [label]="
+            'organizationalStructure.costCenterTree.companyRootCostCenters'
+              | uiText: 'hr-org-structure'
+          "
+          [options]="parentOptions()"
+          [value]="parentCostCenterId()"
+          [disabled]="readOnly()"
+          (valueChange)="parentCostCenterId.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-text-field
+          [label]="'fields.nameEn' | uiText"
+          [value]="nameEn()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameEn())"
+          (valueChange)="nameEn.set($event)"
+        />
+        <erp-text-field
+          [label]="'fields.nameAr' | uiText"
+          [value]="nameAr()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameAr())"
+          (valueChange)="nameAr.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-text-field
+          [label]="'fields.descriptionEn' | uiText"
+          [value]="descriptionEn()"
+          [readOnly]="readOnly()"
+          (valueChange)="descriptionEn.set($event)"
+        />
+        <erp-text-field
+          [label]="'fields.descriptionAr' | uiText"
+          [value]="descriptionAr()"
+          [readOnly]="readOnly()"
+          (valueChange)="descriptionAr.set($event)"
+        />
+      </div>
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (mode() !== 'view') {
+          <erp-button
+            variant="contained"
+            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

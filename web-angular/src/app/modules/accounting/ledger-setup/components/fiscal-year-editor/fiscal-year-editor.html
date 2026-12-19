@@ -1,0 +1,107 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('form.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="pair">
+        <erp-text-field
+          [label]="text('fields.code')"
+          [value]="code()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(code())"
+          textDirection="ltr"
+          (valueChange)="code.set($event)"
+        />
+        <erp-option-select
+          [label]="text('fields.frequency')"
+          [options]="frequencyOptions()"
+          [value]="periodFrequency()"
+          [disabled]="readOnly()"
+          (valueChange)="periodFrequency.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-text-field
+          [label]="'fields.nameEn' | uiText"
+          [value]="nameEn()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameEn())"
+          (valueChange)="nameEn.set($event)"
+        />
+        <erp-text-field
+          [label]="'fields.nameAr' | uiText"
+          [value]="nameAr()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameAr())"
+          (valueChange)="nameAr.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-date-field
+          [label]="text('fields.startDate')"
+          [value]="startDate()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(startDate())"
+          (valueChange)="startDate.set($event)"
+        />
+        <erp-date-field
+          [label]="text('fields.endDate')"
+          [value]="endDate()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(endDate())"
+          (valueChange)="endDate.set($event)"
+        />
+      </div>
+      @if (item(); as detail) {
+        @if (detail.periods.length > 0 && mode() !== 'add') {
+          <section class="periods">
+            <strong>{{ text('periods.title') }} ({{ detail.periods.length }})</strong>
+            <div class="chips">
+              @for (period of detail.periods; track period.id) {
+                <erp-status-badge
+                  [label]="period.code + ' · ' + period.startDate"
+                  accent="var(--info)"
+                />
+              }
+            </div>
+          </section>
+        }
+      }
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (mode() !== 'view') {
+          <erp-button
+            variant="contained"
+            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

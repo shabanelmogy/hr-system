@@ -1,0 +1,13 @@
+<main class="hub">
+  <erp-page-header
+    [title]="'modules.submodules.acc.ledger-setup' | uiText"
+    [backLabel]="'actions.back' | uiText"
+    (back)="back()"
+  />
+  <erp-ledger-setup-nav active="hub" />
+  <erp-launcher-grid
+    [title]="'modules.submodules.acc.ledger-setup' | uiText"
+    [description]="'modules.acc' | uiText"
+    [items]="items()"
+  />
+</main>

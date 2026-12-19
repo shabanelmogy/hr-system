@@ -1,0 +1,74 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('form.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="pair">
+        <erp-text-field
+          [label]="text('fields.currencyCode')"
+          [value]="currencyCode()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="codeErrors()"
+          textDirection="ltr"
+          (valueChange)="currencyCode.set($event)"
+        />
+        <erp-text-field
+          [label]="text('fields.symbol')"
+          [value]="symbol()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(symbol())"
+          (valueChange)="symbol.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-text-field
+          [label]="'fields.nameEn' | uiText"
+          [value]="nameEn()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameEn())"
+          (valueChange)="nameEn.set($event)"
+        />
+        <erp-text-field
+          [label]="'fields.nameAr' | uiText"
+          [value]="nameAr()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameAr())"
+          (valueChange)="nameAr.set($event)"
+        />
+      </div>
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (mode() !== 'view') {
+          <erp-button
+            variant="contained"
+            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

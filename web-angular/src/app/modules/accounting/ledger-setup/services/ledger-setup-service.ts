@@ -1,0 +1,260 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import {
+  catchError,
+  defer,
+  from,
+  map,
+  switchMap,
+  throwError,
+  timeout,
+  type Observable,
+} from 'rxjs';
+import { ERP_API_ORIGIN } from '../../../../config/api-origin';
+import { BrowserMutationSecurity } from '../../../../platform/auth/session.public-api';
+import { classifyCommandFailure } from '../../../../shared/data/public-api';
+import {
+  parseCostCenter,
+  parseCostCenterLookups,
+  parseCostCenterPage,
+  parseCurrency,
+  parseCurrencyPage,
+  parseFiscalYearDetail,
+  parseFiscalYearPage,
+  type CostCenterMutation,
+  type CurrencyMutation,
+  type FiscalYearLifecycleAction,
+  type FiscalYearMutation,
+} from '../types/ledger-setup';
+
+@Injectable({ providedIn: 'root' })
+export class LedgerSetupService {
+  private readonly http = inject(HttpClient);
+  private readonly security = inject(BrowserMutationSecurity);
+  private readonly origin = inject(ERP_API_ORIGIN);
+
+  private readonly fiscalYearsUrl = () => `${this.origin}/api/v1/fiscal-years`;
+  private readonly costCentersUrl = () => `${this.origin}/api/v1/cost-centers`;
+  private readonly currenciesUrl = () => `${this.origin}/api/v1/currencies`;
+
+  private send(execute: (csrf: string) => Observable<unknown>): Observable<unknown> {
+    return defer(() => {
+      let dispatched = false;
+      return from(this.security.csrf()).pipe(
+        switchMap((csrf) => {
+          dispatched = true;
+          return execute(csrf);
+        }),
+        timeout(15_000),
+        catchError((error: unknown) => throwError(() => classifyCommandFailure(error, dispatched))),
+      );
+    });
+  }
+
+  private headers(csrf: string) {
+    return { 'X-ERP-XSRF': csrf };
+  }
+
+  // Fiscal Years
+  fiscalYears(params: {
+    pageNumber: number;
+    pageSize: number;
+    search?: string;
+    recordStatus?: string;
+    lifecycleStatus?: string;
+  }) {
+    return this.http
+      .get<unknown>(this.fiscalYearsUrl(), {
+        withCredentials: true,
+        params: {
+          pageNumber: params.pageNumber,
+          pageSize: params.pageSize,
+          sortBy: 'startDate',
+          sortDirection: 'desc',
+          ...(params.search ? { search: params.search } : {}),
+          ...(params.recordStatus ? { recordStatus: params.recordStatus } : {}),
+          ...(params.lifecycleStatus && params.lifecycleStatus !== 'all'
+            ? { lifecycleStatus: params.lifecycleStatus }
+            : {}),
+        },
+      })
+      .pipe(timeout(10_000), map(parseFiscalYearPage));
+  }
+
+  fiscalYearDetail(id: number) {
+    return this.http
+      .get<unknown>(`${this.fiscalYearsUrl()}/${id}`, { withCredentials: true })
+      .pipe(timeout(10_000), map(parseFiscalYearDetail));
+  }
+
+  createFiscalYear(body: FiscalYearMutation) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(this.fiscalYearsUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseFiscalYearDetail));
+  }
+
+  updateFiscalYear(id: number, body: FiscalYearMutation & { rowVersion: string }) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(`${this.fiscalYearsUrl()}/${id}`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseFiscalYearDetail));
+  }
+
+  archiveFiscalYear(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.delete<unknown>(`${this.fiscalYearsUrl()}/${id}`, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+        body: { rowVersion },
+      }),
+    );
+  }
+
+  restoreFiscalYear(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(
+        `${this.fiscalYearsUrl()}/${id}/restore`,
+        { rowVersion },
+        { withCredentials: true, headers: this.headers(csrf) },
+      ),
+    ).pipe(map(parseFiscalYearDetail));
+  }
+
+  fiscalYearLifecycle(id: number, action: FiscalYearLifecycleAction, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(
+        `${this.fiscalYearsUrl()}/${id}/${action}`,
+        { rowVersion },
+        { withCredentials: true, headers: this.headers(csrf) },
+      ),
+    ).pipe(map(parseFiscalYearDetail));
+  }
+
+  // Cost Centers
+  costCenters(params: {
+    pageNumber: number;
+    pageSize: number;
+    search?: string;
+    recordStatus?: string;
+  }) {
+    return this.http
+      .get<unknown>(this.costCentersUrl(), {
+        withCredentials: true,
+        params: {
+          pageNumber: params.pageNumber,
+          pageSize: params.pageSize,
+          ...(params.search ? { search: params.search } : {}),
+          ...(params.recordStatus ? { recordStatus: params.recordStatus } : {}),
+        },
+      })
+      .pipe(timeout(10_000), map(parseCostCenterPage));
+  }
+
+  costCenterLookup() {
+    return this.http
+      .get<unknown>(`${this.costCentersUrl()}/lookup`, { withCredentials: true })
+      .pipe(timeout(10_000), map(parseCostCenterLookups));
+  }
+
+  createCostCenter(body: CostCenterMutation) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(this.costCentersUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseCostCenter));
+  }
+
+  updateCostCenter(id: number, body: CostCenterMutation) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(`${this.costCentersUrl()}/${id}`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseCostCenter));
+  }
+
+  archiveCostCenter(id: number) {
+    return this.send((csrf) =>
+      this.http.delete<unknown>(`${this.costCentersUrl()}/${id}`, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    );
+  }
+
+  restoreCostCenter(id: number) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(
+        `${this.costCentersUrl()}/${id}/restore`,
+        {},
+        { withCredentials: true, headers: this.headers(csrf) },
+      ),
+    );
+  }
+
+  // Currencies
+  currencies(params: {
+    pageNumber: number;
+    pageSize: number;
+    search?: string;
+    recordStatus?: string;
+  }) {
+    return this.http
+      .get<unknown>(this.currenciesUrl(), {
+        withCredentials: true,
+        params: {
+          pageNumber: params.pageNumber,
+          pageSize: params.pageSize,
+          sortBy: 'currencyCode',
+          sortDirection: 'asc',
+          ...(params.search ? { search: params.search } : {}),
+          ...(params.recordStatus ? { recordStatus: params.recordStatus } : {}),
+        },
+      })
+      .pipe(timeout(10_000), map(parseCurrencyPage));
+  }
+
+  createCurrency(body: CurrencyMutation) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(this.currenciesUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseCurrency));
+  }
+
+  updateCurrency(id: number, body: CurrencyMutation & { rowVersion: string }) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(`${this.currenciesUrl()}/${id}`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseCurrency));
+  }
+
+  archiveCurrency(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.delete<unknown>(`${this.currenciesUrl()}/${id}`, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+        body: { rowVersion },
+      }),
+    );
+  }
+
+  restoreCurrency(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(
+        `${this.currenciesUrl()}/${id}/restore`,
+        { rowVersion },
+        { withCredentials: true, headers: this.headers(csrf) },
+      ),
+    ).pipe(map(parseCurrency));
+  }
+}

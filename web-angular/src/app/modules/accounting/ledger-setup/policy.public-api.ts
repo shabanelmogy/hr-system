@@ -1,0 +1,59 @@
+import { inject } from '@angular/core';
+import { Router, type CanActivateFn } from '@angular/router';
+import { AuthSession, type Session } from '../../../platform/auth/session.public-api';
+
+export const accountingGrants = {
+  viewFiscalYears: 'FiscalYears:View',
+  createFiscalYears: 'FiscalYears:Create',
+  editFiscalYears: 'FiscalYears:Edit',
+  archiveFiscalYears: 'FiscalYears:Archive',
+  restoreFiscalYears: 'FiscalYears:Restore',
+  openFiscalYears: 'FiscalYears:Open',
+  beginClosingFiscalYears: 'FiscalYears:BeginClosing',
+  closeFiscalYears: 'FiscalYears:Close',
+  lockFiscalYears: 'FiscalYears:Lock',
+  reopenFiscalYears: 'FiscalYears:Reopen',
+  setCurrentFiscalYears: 'FiscalYears:SetCurrent',
+  viewCostCenters: 'CostCenters:View',
+  createCostCenters: 'CostCenters:Create',
+  editCostCenters: 'CostCenters:Edit',
+  archiveCostCenters: 'CostCenters:Archive',
+  restoreCostCenters: 'CostCenters:Restore',
+  viewCurrencies: 'Currencies:View',
+  createCurrencies: 'Currencies:Create',
+  editCurrencies: 'Currencies:Edit',
+  archiveCurrencies: 'Currencies:Archive',
+  restoreCurrencies: 'Currencies:Restore',
+} as const;
+
+export function hasAccountingGrant(
+  actor: Session | null,
+  grant: (typeof accountingGrants)[keyof typeof accountingGrants],
+): boolean {
+  return (
+    !!actor &&
+    actor.sessionScope !== 'system' &&
+    !actor.roles.some((role) => role.trim().toLowerCase() === 'super_admin') &&
+    actor.permissions.includes(grant)
+  );
+}
+
+export const fiscalYearsAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewFiscalYears);
+export const costCentersAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewCostCenters);
+export const currenciesAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewCurrencies);
+
+export const ledgerSetupHubAllowed = (actor: Session | null): boolean =>
+  fiscalYearsAllowed(actor) || costCentersAllowed(actor) || currenciesAllowed(actor);
+
+const allowOrHome =
+  (predicate: (actor: Session | null) => boolean): CanActivateFn =>
+  () =>
+    predicate(inject(AuthSession).readIdentity()) || inject(Router).parseUrl('/home');
+
+export const ledgerSetupHubGuard = allowOrHome(ledgerSetupHubAllowed);
+export const fiscalYearsGuard = allowOrHome(fiscalYearsAllowed);
+export const costCentersGuard = allowOrHome(costCentersAllowed);
+export const currenciesGuard = allowOrHome(currenciesAllowed);

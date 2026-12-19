@@ -57,7 +57,14 @@ export const moduleDefinitions: readonly Definition[] = [
     code: 'acc',
     color: 'accounting',
     icon: 'finance',
-    areas: [{ code: 'ledger-setup', icon: 'paid', tone: 'success' }],
+    areas: [
+      {
+        code: 'ledger-setup',
+        icon: 'paid',
+        tone: 'success',
+        entryPath: '/finance/ledger-setup',
+      },
+    ],
   },
   {
     code: 'crm',

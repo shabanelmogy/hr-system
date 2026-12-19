@@ -42,6 +42,12 @@ import {
 } from '../../modules/hr/workforce-planning/policy.public-api';
 import { recruitmentGuard } from '../../modules/hr/recruitment/policy.public-api';
 import {
+  costCentersGuard,
+  currenciesGuard,
+  fiscalYearsGuard,
+  ledgerSetupHubGuard,
+} from '../../modules/accounting/ledger-setup/policy.public-api';
+import {
   fileManagerAllowed,
   fileManagerGuard,
 } from '../../platform/file-manager/policy.public-api';
@@ -764,6 +770,47 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'apps/hr/recruitment',
       redirectTo: 'recruitment',
+      pathMatch: 'full',
+    },
+    {
+      path: 'finance/ledger-setup',
+      canActivate: [ledgerSetupHubGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/accounting/ledger-setup/public-api').then(
+          (module) => module.LedgerSetupHubPage,
+        ),
+    },
+    {
+      path: 'finance/ledger-setup/fiscal-years',
+      canActivate: [fiscalYearsGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/accounting/ledger-setup/public-api').then(
+          (module) => module.FiscalYearsPage,
+        ),
+    },
+    {
+      path: 'finance/ledger-setup/cost-centers',
+      canActivate: [costCentersGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/accounting/ledger-setup/public-api').then(
+          (module) => module.CostCentersPage,
+        ),
+    },
+    {
+      path: 'finance/ledger-setup/currencies',
+      canActivate: [currenciesGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/accounting/ledger-setup/public-api').then(
+          (module) => module.CurrenciesPage,
+        ),
+    },
+    {
+      path: 'apps/acc/ledger-setup',
+      redirectTo: 'finance/ledger-setup',
       pathMatch: 'full',
     },
     {
