@@ -1,0 +1,70 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="text('openings.createTitle')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="dialog-body">
+      <p class="subtitle">{{ text('openings.createSubtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <erp-option-select
+        [label]="text('openings.requisition')"
+        [options]="reqOptions()"
+        [value]="jobRequisitionId()"
+        [disabled]="pending()"
+        (valueChange)="jobRequisitionId.set($event)"
+      />
+      <div class="pair">
+        <erp-option-select
+          [label]="text('openings.position')"
+          [options]="positionOptions()"
+          [value]="positionId()"
+          [disabled]="pending()"
+          (valueChange)="positionId.set($event)"
+        />
+        <erp-option-select
+          [label]="text('openings.branch')"
+          [options]="branchOptions()"
+          [value]="branchId()"
+          [disabled]="pending()"
+          (valueChange)="branchId.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-option-select
+          [label]="text('openings.department')"
+          [options]="deptOptions()"
+          [value]="departmentId()"
+          [disabled]="pending()"
+          (valueChange)="departmentId.set($event)"
+        />
+        <erp-numeric-field
+          [label]="text('openings.positionCount')"
+          [value]="positionCount()"
+          mode="integer"
+          [readOnly]="pending()"
+          (valueChange)="positionCount.set($event)"
+        />
+      </div>
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="'actions.create' | uiText"
+          [disabled]="pending()"
+          (activated)="save()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

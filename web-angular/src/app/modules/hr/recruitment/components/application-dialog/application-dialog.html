@@ -1,0 +1,86 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="text('applications.newTitle')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="dialog-body">
+      <p class="subtitle">{{ text('applications.newSubtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="pair">
+        <erp-text-field
+          [label]="text('candidate.firstName')"
+          [value]="firstName()"
+          [readOnly]="pending()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(firstName())"
+          (valueChange)="firstName.set($event)"
+        />
+        <erp-text-field
+          [label]="text('candidate.lastName')"
+          [value]="lastName()"
+          [readOnly]="pending()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(lastName())"
+          (valueChange)="lastName.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-text-field
+          type="email"
+          [label]="text('candidate.email')"
+          [value]="email()"
+          [readOnly]="pending()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(email())"
+          textDirection="ltr"
+          (valueChange)="email.set($event)"
+        />
+        <erp-text-field
+          [label]="text('candidate.phone')"
+          [value]="phoneNumber()"
+          [readOnly]="pending()"
+          textDirection="ltr"
+          (valueChange)="phoneNumber.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-option-select
+          [label]="text('openings.position')"
+          [options]="openingOptions()"
+          [value]="jobOpeningId()"
+          [disabled]="pending()"
+          (valueChange)="jobOpeningId.set($event)"
+        />
+        <erp-numeric-field
+          [label]="text('candidate.expectedSalary')"
+          [value]="expectedSalary()"
+          [readOnly]="pending()"
+          (valueChange)="expectedSalary.set($event)"
+        />
+      </div>
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="'actions.create' | uiText"
+          [disabled]="pending()"
+          (activated)="save()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

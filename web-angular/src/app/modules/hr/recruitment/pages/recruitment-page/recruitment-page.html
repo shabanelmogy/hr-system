@@ -1,0 +1,260 @@
+<main class="page">
+  <erp-page-header [title]="text('page.title')" (refresh)="refreshAll()" />
+  <div class="header-actions">
+    @if (canCreateReq()) {
+      <erp-button
+        variant="outlined"
+        [label]="text('requisitions.newRequisition')"
+        (activated)="reqDialogOpen.set(true)"
+      />
+    }
+    @if (canManageApp()) {
+      <erp-button
+        variant="outlined"
+        [label]="text('page.newCandidate')"
+        (activated)="appDialogOpen.set(true)"
+      />
+    }
+    @if (canCreateOpening()) {
+      <erp-button
+        variant="contained"
+        [label]="text('page.newPosition')"
+        (activated)="openingDialogOpen.set(true)"
+      />
+    }
+  </div>
+
+  @if (dashboard(); as kpi) {
+    <section class="kpis" aria-label="Recruitment summary">
+      <article class="kpi">
+        <span>{{ text('stats.activeOpenings') }}</span>
+        <strong>{{ kpi.activeOpeningsCount }}</strong>
+      </article>
+      <article class="kpi">
+        <span>{{ text('stats.inPipeline') }}</span>
+        <strong>{{ kpi.activeApplicationsCount }}</strong>
+      </article>
+      <article class="kpi">
+        <span>{{ text('stats.interviewsScheduled') }}</span>
+        <strong>{{ kpi.scheduledInterviewsCount }}</strong>
+      </article>
+      <article class="kpi">
+        <span>{{ text('stats.offersExtended') }}</span>
+        <strong>{{ kpi.pendingOffersCount }}</strong>
+      </article>
+      <article class="kpi">
+        <span>{{ text('stats.hiredThisMonth') }}</span>
+        <strong>{{ kpi.hiredThisMonthCount }}</strong>
+      </article>
+    </section>
+  }
+
+  <nav [attr.aria-label]="text('page.title')" class="tabs">
+    <erp-button-group [label]="text('page.title')">
+      @for (tab of tabs(); track tab.id) {
+        <erp-button
+          [label]="tab.label"
+          [variant]="activeTab() === tab.id ? 'contained' : 'outlined'"
+          (activated)="activeTab.set(tab.id)"
+        />
+      }
+    </erp-button-group>
+  </nav>
+
+  @if (activeTab() === 'openings') {
+    <section class="openings-grid">
+      @for (opening of openings(); track opening.id) {
+        <article class="opening-card" [class.selected]="selectedOpeningId() === opening.id">
+          <div class="opening-head">
+            <strong>{{ opening.openingNumber }}</strong>
+            <erp-status-badge
+              [label]="openingStatusLabel(opening.status)"
+              [accent]="opening.status === 2 ? 'var(--success)' : 'var(--warning)'"
+            />
+          </div>
+          <p class="muted">
+            {{ opening.positionTitleEn }} · {{ opening.availablePositions }} /
+            {{ opening.positionCount }}
+          </p>
+          <div class="card-actions">
+            <erp-button
+              variant="text"
+              [label]="
+                text('openings.applicationsCount') + ' (' + opening.activeApplicationsCount + ')'
+              "
+              (activated)="selectOpening(opening.id)"
+            />
+            @if (opening.status === 1 && canCreateOpening()) {
+              <erp-button
+                variant="outlined"
+                [label]="text('actions.openOpening')"
+                (activated)="actOpening(opening, 'open')"
+              />
+            }
+            @if (opening.status === 2 && canCreateOpening()) {
+              <erp-button
+                variant="text"
+                [label]="text('actions.pauseOpening')"
+                (activated)="actOpening(opening, 'pause')"
+              />
+            }
+          </div>
+        </article>
+      }
+    </section>
+    <div class="table-area" data-testid="recruitment-applications">
+      <erp-data-table
+        appearance="reference"
+        [source]="applicationsSource()"
+        [columns]="appColumns()"
+        [rowId]="appId"
+        [rowLabel]="appLabel"
+        [label]="text('pipeline.title')"
+        [pageSizes]="pageSizes"
+        [contextActions]="appActions"
+        [stickyActions]="true"
+        (rowAction)="actApp($event.row, $event.action)"
+        (retry)="applicationsRead.refresh()"
+      />
+    </div>
+  }
+
+  @if (activeTab() === 'requisitions') {
+    <div class="table-area" data-testid="recruitment-requisitions">
+      <erp-data-table
+        appearance="reference"
+        [source]="requisitionsSource()"
+        [columns]="reqColumns()"
+        [rowId]="reqId"
+        [rowLabel]="reqLabel"
+        [label]="text('requisitions.title')"
+        [pageSizes]="pageSizes"
+        [contextActions]="reqActions"
+        [stickyActions]="true"
+        (rowAction)="actReq($event.row, $event.action)"
+        (retry)="requisitionsRead.refresh()"
+      >
+        <ng-template [erpCollectionCell]="reqColumns() | collectionColumn: 'status'" let-row>
+          <erp-status-badge
+            [label]="reqStatusLabel(row.status)"
+            [accent]="
+              row.status === 3
+                ? 'var(--success)'
+                : row.status === 4
+                  ? 'var(--danger)'
+                  : 'var(--warning)'
+            "
+          />
+        </ng-template>
+      </erp-data-table>
+    </div>
+  }
+
+  @if (activeTab() === 'offers') {
+    <div class="table-area" data-testid="recruitment-offers">
+      <erp-data-table
+        appearance="reference"
+        [source]="offersSource()"
+        [columns]="offerColumns()"
+        [rowId]="offerId"
+        [rowLabel]="offerLabel"
+        [label]="text('tabs.offers')"
+        [pageSizes]="pageSizes"
+        [contextActions]="offerActions"
+        [stickyActions]="true"
+        (rowAction)="actOffer($event.row, $event.action)"
+        (retry)="offersRead.refresh()"
+      >
+        <ng-template [erpCollectionCell]="offerColumns() | collectionColumn: 'status'" let-row>
+          <erp-status-badge
+            [label]="offerStatusLabel(row.status)"
+            [accent]="row.status === 3 || row.status === 8 ? 'var(--success)' : 'var(--info)'"
+          />
+        </ng-template>
+      </erp-data-table>
+    </div>
+  }
+
+  @if (activeTab() === 'settings') {
+    <section class="settings-panel">
+      <h2>{{ text('settings.generalTitle') }}</h2>
+      <p class="muted">{{ text('settings.generalSubtitle') }}</p>
+      <div class="settings-grid">
+        <erp-option-select
+          [label]="text('settings.defaultCurrency')"
+          [options]="currencyOptions()"
+          [value]="settingsCurrency()"
+          [disabled]="!canEditSettings() || pending()"
+          (valueChange)="settingsCurrency.set($event)"
+        />
+        <erp-numeric-field
+          [label]="text('settings.offerExpiryDays')"
+          [value]="settingsExpiry()"
+          mode="integer"
+          [readOnly]="!canEditSettings() || pending()"
+          (valueChange)="settingsExpiry.set($event)"
+        />
+        <erp-numeric-field
+          [label]="text('settings.probationMonths')"
+          [value]="settingsProbation()"
+          mode="integer"
+          [readOnly]="!canEditSettings() || pending()"
+          (valueChange)="settingsProbation.set($event)"
+        />
+      </div>
+      @if (canEditSettings()) {
+        <erp-button
+          variant="contained"
+          [label]="'actions.save' | uiText"
+          [disabled]="pending()"
+          (activated)="saveSettings()"
+        />
+      }
+    </section>
+  }
+
+  <erp-requisition-dialog
+    [open]="reqDialogOpen()"
+    [staffingOptions]="staffingOptions()"
+    [pending]="pending()"
+    [error]="error()"
+    (submitted)="createRequisition($event)"
+    (closed)="reqDialogOpen.set(false)"
+  />
+  <erp-opening-dialog
+    [open]="openingDialogOpen()"
+    [requisitions]="requisitions()"
+    [positions]="positions()"
+    [branches]="branches()"
+    [departments]="departments()"
+    [pending]="pending()"
+    [error]="error()"
+    (submitted)="createOpening($event)"
+    (closed)="openingDialogOpen.set(false)"
+  />
+  <erp-application-dialog
+    [open]="appDialogOpen()"
+    [openings]="openings()"
+    [pending]="pending()"
+    [error]="error()"
+    (submitted)="submitNewApplication($event)"
+    (closed)="appDialogOpen.set(false)"
+  />
+  <erp-offer-dialog
+    [open]="offerAppId() !== null"
+    [applicationId]="offerAppId()"
+    [pending]="pending()"
+    [error]="error()"
+    (submitted)="createOffer($event)"
+    (closed)="offerAppId.set(null)"
+  />
+  <erp-recruitment-reason-dialog
+    [open]="reasonMode() !== null"
+    [title]="reasonTitle()"
+    [fieldLabel]="reasonField()"
+    [confirmLabel]="'actions.save' | uiText"
+    [pending]="pending()"
+    (confirmed)="confirmReason($event)"
+    (closed)="reasonMode.set(null)"
+  />
+</main>

@@ -40,6 +40,7 @@ import {
   workforcePlansGuard,
   workforceTraceGuard,
 } from '../../modules/hr/workforce-planning/policy.public-api';
+import { recruitmentGuard } from '../../modules/hr/recruitment/policy.public-api';
 import {
   fileManagerAllowed,
   fileManagerGuard,
@@ -751,6 +752,18 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'apps/hr/workforce',
       redirectTo: 'workforce-planning',
+      pathMatch: 'full',
+    },
+    {
+      path: 'recruitment',
+      canActivate: [recruitmentGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/recruitment/public-api').then((module) => module.RecruitmentPage),
+    },
+    {
+      path: 'apps/hr/recruitment',
+      redirectTo: 'recruitment',
       pathMatch: 'full',
     },
     {

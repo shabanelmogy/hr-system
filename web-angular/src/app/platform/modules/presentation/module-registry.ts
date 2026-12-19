@@ -33,7 +33,12 @@ export const moduleDefinitions: readonly Definition[] = [
         tone: 'info',
         entryPath: '/basic-data/organizational-structure',
       },
-      { code: 'recruitment', icon: 'personSearch', tone: 'secondary' },
+      {
+        code: 'recruitment',
+        icon: 'personSearch',
+        tone: 'secondary',
+        entryPath: '/recruitment',
+      },
       {
         code: 'workforce',
         icon: 'badge',

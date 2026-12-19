@@ -1,0 +1,78 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="text('requisitions.createTitle')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="dialog-body">
+      <p class="subtitle">{{ text('requisitions.plannedCreateSubtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <erp-option-select
+        [label]="text('requisitions.staffingRequest')"
+        [options]="requestOptions()"
+        [value]="staffingRequestId()"
+        [disabled]="pending()"
+        (valueChange)="staffingRequestId.set($event)"
+      />
+      <div class="pair">
+        <erp-numeric-field
+          [label]="text('requisitions.requestedPositions')"
+          [value]="requestedPositions()"
+          mode="integer"
+          [readOnly]="pending()"
+          (valueChange)="requestedPositions.set($event)"
+        />
+        <erp-date-field
+          [label]="text('requisitions.targetHireDate')"
+          [value]="targetHireDate()"
+          [readOnly]="pending()"
+          (valueChange)="targetHireDate.set($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-option-select
+          [label]="text('openings.employmentType')"
+          [options]="employmentOptions()"
+          [value]="employmentType()"
+          [disabled]="pending()"
+          (valueChange)="employmentType.set($event)"
+        />
+        <erp-option-select
+          [label]="text('openings.workArrangement')"
+          [options]="workOptions()"
+          [value]="workArrangement()"
+          [disabled]="pending()"
+          (valueChange)="workArrangement.set($event)"
+        />
+      </div>
+      <erp-text-field
+        [label]="text('requisitions.businessReason')"
+        [value]="businessReason()"
+        [readOnly]="pending()"
+        [required]="true"
+        [touched]="touched()"
+        [errors]="reasonErrors()"
+        (valueChange)="businessReason.set($event)"
+      />
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="'actions.create' | uiText"
+          [disabled]="pending()"
+          (activated)="save()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

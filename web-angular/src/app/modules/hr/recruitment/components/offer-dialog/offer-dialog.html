@@ -1,0 +1,71 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="text('offers.createTitle')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="dialog-body">
+      <p class="subtitle">{{ text('offers.createSubtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="pair">
+        <erp-numeric-field
+          [label]="text('offers.offeredSalary')"
+          [value]="offeredSalary()"
+          [readOnly]="pending()"
+          (valueChange)="offeredSalary.set($event)"
+        />
+        <erp-text-field
+          [label]="text('offers.currency')"
+          [value]="currencyCode()"
+          [readOnly]="pending()"
+          textDirection="ltr"
+          (valueChange)="currencyCode.set($event)"
+        />
+      </div>
+      <erp-option-select
+        [label]="text('offers.payFrequency')"
+        [options]="payOptions()"
+        [value]="payFrequency()"
+        [disabled]="pending()"
+        (valueChange)="payFrequency.set($event)"
+      />
+      <div class="pair">
+        <erp-date-field
+          [label]="text('offers.startDate')"
+          [value]="startDate()"
+          [readOnly]="pending()"
+          [touched]="touched()"
+          [errors]="requiredErrors(startDate())"
+          (valueChange)="startDate.set($event)"
+        />
+        <erp-date-field
+          [label]="text('offers.expiryDate')"
+          [value]="expiryDate()"
+          [readOnly]="pending()"
+          [touched]="touched()"
+          [errors]="requiredErrors(expiryDate())"
+          (valueChange)="expiryDate.set($event)"
+        />
+      </div>
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="'actions.create' | uiText"
+          [disabled]="pending()"
+          (activated)="save()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

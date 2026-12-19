@@ -1,0 +1,36 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="cancel()"
+>
+  @if (open()) {
+    <div class="dialog-body">
+      <erp-text-field
+        [label]="fieldLabel()"
+        [value]="value()"
+        [readOnly]="pending()"
+        [required]="true"
+        [touched]="touched()"
+        [errors]="errors()"
+        (valueChange)="value.set($event)"
+      />
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="'actions.cancel' | uiText"
+          [disabled]="pending()"
+          (activated)="cancel()"
+        />
+        <erp-button
+          variant="contained"
+          [label]="confirmLabel()"
+          [disabled]="pending()"
+          (activated)="submit()"
+        />
+      </div>
+    </div>
+  }
+</erp-dialog-panel>
