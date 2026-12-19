@@ -27,7 +27,12 @@ export const moduleDefinitions: readonly Definition[] = [
     color: 'hr',
     icon: 'groups',
     areas: [
-      { code: 'basic-data', icon: 'dataset', tone: 'info' },
+      {
+        code: 'basic-data',
+        icon: 'dataset',
+        tone: 'info',
+        entryPath: '/basic-data/organizational-structure',
+      },
       { code: 'recruitment', icon: 'personSearch', tone: 'secondary' },
       { code: 'workforce', icon: 'badge', tone: 'primary' },
       { code: 'attendance', icon: 'fingerprint', tone: 'warning' },

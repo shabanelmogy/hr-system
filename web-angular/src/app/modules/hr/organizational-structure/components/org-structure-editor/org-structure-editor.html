@@ -1,0 +1,268 @@
+<erp-dialog-panel
+  [open]="workspace.editorOpen()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="workspace.pending()"
+  (closeRequested)="guard().requestClose()"
+>
+  @if (workspace.editorOpen()) {
+    @if (ready()) {
+      <erp-form
+        appearance="dialog"
+        [form]="workspace.form"
+        [title]="title()"
+        [hideHeader]="true"
+        [submitLabel]="'actions.save' | uiText"
+        [showSubmit]="!viewing()"
+        [readOnly]="locked()"
+        [pending]="workspace.pending()"
+        [feedback]="workspace.error() ? text(workspace.error()) : ''"
+      >
+        <div class="fields">
+          <erp-text-field
+            [formField]="workspace.form.code"
+            [label]="text('fields.code')"
+            textDirection="ltr"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+          <erp-text-field
+            [formField]="workspace.form.nameAr"
+            [label]="text('fields.nameAr')"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+          <erp-text-field
+            [formField]="workspace.form.nameEn"
+            [label]="text('fields.nameEn')"
+            [readOnly]="locked()"
+            [messages]="messages()"
+          />
+
+          @if (resource() === 'departments') {
+            <erp-boolean-field
+              [formField]="workspace.form.isCentralized"
+              [label]="text('fields.isCentralized')"
+              [readOnly]="locked()"
+            />
+            @if (!isCentralized()) {
+              <erp-option-select
+                [label]="text('fields.branch')"
+                [options]="branchOptions()"
+                [value]="workspace.form.branchId().value()"
+                [disabled]="locked()"
+                (valueChange)="selectField('branchId', $event)"
+              />
+            }
+            <erp-option-select
+              [label]="text('fields.parentDepartment')"
+              [options]="departmentOptions()"
+              [value]="workspace.form.parentDepartmentId().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('parentDepartmentId', $event)"
+            />
+          }
+
+          @if (resource() === 'divisions') {
+            <erp-option-select
+              [label]="text('fields.department')"
+              [options]="departmentOptions()"
+              [value]="workspace.form.departmentId().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('departmentId', $event)"
+            />
+          }
+
+          @if (resource() === 'positions') {
+            <erp-option-select
+              [label]="text('fields.division')"
+              [options]="divisionOptions()"
+              [value]="workspace.form.divisionId().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('divisionId', $event)"
+            />
+            <erp-option-select
+              [label]="text('fields.jobTitle')"
+              [options]="jobTitleOptions()"
+              [value]="workspace.form.jobTitleId().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('jobTitleId', $event)"
+            />
+            <erp-option-select
+              [label]="text('fields.jobLevel')"
+              [options]="jobLevelOptions()"
+              [value]="workspace.form.jobLevelId().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('jobLevelId', $event)"
+            />
+            <erp-numeric-field
+              [formField]="workspace.form.targetHeadcount"
+              [label]="text('fields.targetHeadcount')"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+          }
+
+          @if (
+            resource() === 'departments' || resource() === 'divisions' || resource() === 'positions'
+          ) {
+            <erp-option-select
+              [label]="text('fields.costCenter')"
+              [options]="costCenterOptions()"
+              [value]="workspace.form.costCenterCode().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('costCenterCode', $event)"
+            />
+          }
+
+          @if (resource() === 'job-titles') {
+            <erp-option-select
+              [label]="text('fields.jobLevel')"
+              [options]="jobLevelOptions()"
+              [value]="workspace.form.jobLevelId().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('jobLevelId', $event)"
+            />
+            <erp-boolean-field
+              [formField]="workspace.form.canManageOthers"
+              [label]="text('fields.canManageOthers')"
+              [readOnly]="locked()"
+            />
+          }
+
+          @if (resource() === 'job-levels') {
+            <erp-numeric-field
+              [formField]="workspace.form.levelOrder"
+              [label]="text('fields.levelOrder')"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+            <erp-numeric-field
+              [formField]="workspace.form.minSalary"
+              [label]="text('fields.minSalary')"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+            <erp-numeric-field
+              [formField]="workspace.form.maxSalary"
+              [label]="text('fields.maxSalary')"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.currencyCode"
+              [label]="text('fields.currency')"
+              textDirection="ltr"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+            <erp-boolean-field
+              [formField]="workspace.form.isManagementLevel"
+              [label]="text('fields.managementLevel')"
+              [readOnly]="locked()"
+            />
+          }
+
+          @if (resource() === 'job-descriptions') {
+            <erp-option-select
+              [label]="text('fields.jobTitle')"
+              [options]="jobTitleOptions()"
+              [value]="workspace.form.jobTitleId().value()"
+              [disabled]="locked()"
+              (valueChange)="selectField('jobTitleId', $event)"
+            />
+            <erp-text-field
+              [formField]="workspace.form.version"
+              [label]="text('fields.version')"
+              textDirection="ltr"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+            <erp-numeric-field
+              [formField]="workspace.form.minExperienceYears"
+              [label]="text('fields.experienceYears')"
+              [readOnly]="locked()"
+              [messages]="messages()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.purposeAr"
+              [label]="text('fields.purposeAr')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.purposeEn"
+              [label]="text('fields.purposeEn')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.responsibilitiesAr"
+              [label]="text('fields.responsibilitiesAr')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.responsibilitiesEn"
+              [label]="text('fields.responsibilitiesEn')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.requirementsAr"
+              [label]="text('fields.requirementsAr')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.requirementsEn"
+              [label]="text('fields.requirementsEn')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+          } @else {
+            <erp-text-field
+              [formField]="workspace.form.descriptionAr"
+              [label]="text('fields.descriptionAr')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+            <erp-text-field
+              [formField]="workspace.form.descriptionEn"
+              [label]="text('fields.descriptionEn')"
+              [multiline]="true"
+              [readOnly]="locked()"
+            />
+          }
+        </div>
+        <erp-button
+          formActions
+          variant="outlined"
+          [label]="(viewing() ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="workspace.pending()"
+          (activated)="guard().requestClose()"
+        />
+      </erp-form>
+    } @else if (
+      workspace.detail.state().kind === 'error' || workspace.detail.state().kind === 'forbidden'
+    ) {
+      <erp-feedback-state
+        [kind]="workspace.detail.state().kind === 'forbidden' ? 'forbidden' : 'error'"
+        [title]="text('fetchError')"
+        [actionLabel]="'actions.retry' | uiText"
+        (action)="workspace.detail.retry()"
+      />
+    } @else {
+      <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+    }
+  }
+</erp-dialog-panel>
+<erp-form-close-guard
+  [identity]="workspace.entry()?.token ?? ''"
+  [revision]="workspace.revision()"
+  [active]="workspace.editorOpen()"
+  [unsaved]="workspace.unsaved()"
+  [pending]="workspace.pending()"
+  (closed)="workspace.close($event)"
+/>

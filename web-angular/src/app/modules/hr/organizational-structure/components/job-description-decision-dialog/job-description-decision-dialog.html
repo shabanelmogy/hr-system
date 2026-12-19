@@ -1,0 +1,70 @@
+<erp-dialog-panel
+  [open]="action() !== null"
+  [title]="title()"
+  [description]="text('decision.subtitle')"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="workspace.pending()"
+  (closeRequested)="workspace.close()"
+>
+  @if (action() === 'approve') {
+    <erp-form
+      appearance="dialog"
+      [form]="workspace.approveForm"
+      [title]="title()"
+      [hideHeader]="true"
+      [submitLabel]="submitLabel()"
+      [pending]="workspace.pending()"
+      [feedback]="workspace.error() ? text(workspace.error()) : ''"
+    >
+      <div class="fields">
+        <erp-date-field
+          [formField]="workspace.approveForm.effectiveDate"
+          [label]="text('fields.effectiveDate')"
+          [readOnly]="workspace.pending()"
+          [messages]="messages()"
+        />
+        <erp-date-field
+          [formField]="workspace.approveForm.expiryDate"
+          [label]="text('fields.expiryDate')"
+          [readOnly]="workspace.pending()"
+          [messages]="messages()"
+        />
+      </div>
+      <erp-button
+        formActions
+        variant="outlined"
+        [label]="'actions.cancel' | uiText"
+        [disabled]="workspace.pending()"
+        (activated)="workspace.close()"
+      />
+    </erp-form>
+  } @else if (action() === 'reject') {
+    <erp-form
+      appearance="dialog"
+      [form]="workspace.rejectForm"
+      [title]="title()"
+      [hideHeader]="true"
+      [submitLabel]="submitLabel()"
+      [pending]="workspace.pending()"
+      [feedback]="workspace.error() ? text(workspace.error()) : ''"
+    >
+      <div class="fields">
+        <erp-text-field
+          [formField]="workspace.rejectForm.reason"
+          [label]="text('fields.decisionReason')"
+          [multiline]="true"
+          [readOnly]="workspace.pending()"
+          [messages]="messages()"
+        />
+      </div>
+      <erp-button
+        formActions
+        variant="outlined"
+        [label]="'actions.cancel' | uiText"
+        [disabled]="workspace.pending()"
+        (activated)="workspace.close()"
+      />
+    </erp-form>
+  }
+</erp-dialog-panel>

@@ -47,7 +47,10 @@ export class ModuleContextState {
     if (segments[0]?.path !== 'apps') {
       const path = '/' + segments.map((segment) => segment.path).join('/');
       const matched = state.modules.find((module) =>
-        module.submodules.some((item) => item.entryPath === path),
+        module.submodules.some(
+          (item) =>
+            !!item.entryPath && (path === item.entryPath || path.startsWith(item.entryPath + '/')),
+        ),
       );
       return matched ? matched.code : '';
     }

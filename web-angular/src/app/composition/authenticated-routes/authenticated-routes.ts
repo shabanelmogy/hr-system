@@ -26,6 +26,7 @@ import { tenantAdminsGuard } from '../../platform/tenant-admins/policy.public-ap
 import { usersGuard, usersReadAllowed } from '../../platform/users/policy.public-api';
 import { branchesGuard } from '../../platform/branches/policy.public-api';
 import { appointmentsGuard } from '../../modules/crm/appointments/policy.public-api';
+import { orgStructureGuard } from '../../modules/hr/organizational-structure/policy.public-api';
 import {
   fileManagerAllowed,
   fileManagerGuard,
@@ -613,6 +614,38 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
     {
       path: 'apps/crm/appointments',
       redirectTo: 'appointments',
+      pathMatch: 'full',
+    },
+    {
+      path: 'basic-data/organizational-structure',
+      canActivate: [orgStructureGuard],
+      loadComponent: () =>
+        import('../../modules/hr/organizational-structure/public-api').then(
+          (module) => module.OrgStructureHubPage,
+        ),
+    },
+    ...(
+      [
+        'departments',
+        'divisions',
+        'job-levels',
+        'job-titles',
+        'job-descriptions',
+        'positions',
+      ] as const
+    ).map((resource) => ({
+      path: `basic-data/organizational-structure/${resource}`,
+      canActivate: [orgStructureGuard],
+      canDeactivate: [unsavedNavigationGuard],
+      data: { resource, workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/hr/organizational-structure/public-api').then(
+          (module) => module.OrgStructurePage,
+        ),
+    })),
+    {
+      path: 'apps/hr/basic-data',
+      redirectTo: 'basic-data/organizational-structure',
       pathMatch: 'full',
     },
     {
