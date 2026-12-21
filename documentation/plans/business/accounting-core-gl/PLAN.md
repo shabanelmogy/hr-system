@@ -22,7 +22,7 @@
 | Target milestone | Accounting Core V1 |
 | Primary owner | Accounting Product + Accounting Engineering |
 | Reference feature(s) | Existing Accounting Fiscal Years + current Web/Mobile shared component systems |
-| Related plans | `accounting-delivery`, future AP/AR/Tax/Treasury/Assets/Reporting plans |
+| Related plans | `accounting-delivery`, future AP/AR/Tax/Treasury/Assets plans; this master owns classification and core statements |
 | Last reviewed | 2026-09-25 |
 | Review reopened | 2026-11-04 — business comparison and simplification; no runtime authorization |
 
@@ -104,12 +104,33 @@ Future Accounting capabilities must reuse the same posting contract.
 | Expenses/advances/checks | Separate documents/subledgers | Accounting | Owning plan approved |
 | Fixed assets | Separate asset/depreciation lifecycle | Accounting | Asset plan approved |
 | Accruals/deferrals/financing | Schedule-owned recognition logic | Accounting | Owning plan approved |
-| Formal statements/designer | Product scope exceeds GL verification | Accounting/Reporting | Reporting plan approved |
+| Formal statements and Builder | Scheduled in Slice 5 of this master after GL/TB | Accounting + Reporting | Slice 3 GL/TB verified and reporting policy approved |
 | Budgeting/cash forecast | Planning truth separate from actual ledger | Accounting | Budget plan approved |
 | Year-end close package | Depends on broader accounting scope | Accounting | Close plan approved |
 | Additional IFRS/Tax/Management adjustment books | Core GL V1 proves one primary book first | Accounting | Parallel/adjustment book requirement approved |
 | Branch-balanced/intercompany auto-balancing | No V1 business requirement; branch is analysis/scope only | Accounting | Interbranch/intercompany plan approved |
 | Payment-provider state/webhooks | Payments bounded-context responsibility | Payments | Payments contract approved |
+
+### Integrated classification and financial statement scope
+
+Dynamic account classification and financial statement design are part of this
+single Core GL plan. They are sequenced after the posting backbone so presentation
+configuration cannot become a second source of financial truth.
+
+| Stage | Capability | Dependency | Exit gate |
+| --- | --- | --- | --- |
+| 5A | Dynamic AccountType catalog with fixed `NatureCode` | COA compatibility model | Company-scoped catalog, permissions, migration and compatibility tests |
+| 5B | Saved Balance Sheet and Profit and Loss templates with immutable published versions | Slice 3 GL/TB and 5A | Versioned templates, recursive nodes, clone/draft/validate/publish tests |
+| 5C | Financial Statement Builder | 5B | Web authoring workflow for add, move, reorder, preview and publish |
+| 5D | Account-to-statement mapping review and backfill | 5B + active Accounts | One mapping per account per version, review queue, no silent historical change |
+| 5E | Dynamic Excel catalog lists | 5A + 5D | Hidden bilingual lists, stable-code resolution and row diagnostics |
+| 5F | Balance Sheet and Profit and Loss report engine | 5D + posted GL/TB | Statement totals reconcile to Trial Balance and identify template version |
+| 5G | Cash Flow, IFRS and jurisdiction extensions | 5F + approved policy | Separate approved policy and reconciliation evidence |
+
+The formal-statement child contract is registered at
+[`decomposition/account-type-catalog.md`](decomposition/account-type-catalog.md).
+It is queued behind the active Core GL roadmap and does not authorize a separate
+plan or separate Account owner.
 
 ### Excluded
 
@@ -126,6 +147,14 @@ Future Accounting capabilities must reuse the same posting contract.
 
 Accounting is the single owner of financial ledger truth: accounts, books, journals,
 posting configuration, posted effects, GL and Trial Balance.
+
+This master plan includes dynamic AccountType classification and financial
+statement configuration as its later reporting phase. The classification work does
+not create a second Account owner. Core GL owns the Account aggregate, posting
+invariants, journal truth, GL and Trial Balance. The AccountType catalog and
+presentation taxonomy remain Accounting-owned capabilities inside this plan. The
+migration preserves a compatibility read path until the COA child contract and its
+client consumers are migrated.
 
 | Existing concept/system | Relationship | Source of truth | Reuse/change/remove | Evidence |
 | --- | --- | --- | --- | --- |
@@ -588,7 +617,8 @@ scope or concurrency.
 
 - GL and Trial Balance are Required.
 - Export uses the same server-authorized dataset/criteria.
-- Formal statements/designer Deferred.
+- Formal statements, saved templates, mappings, Builder and Balance Sheet/Profit and Loss reports are Required in Slice 5 of this master after GL/TB.
+- Cash Flow, IFRS and jurisdiction extensions remain staged in Slice 5G until policy is approved.
 - Journal import Deferred.
 - Attachments not Required for manual Core GL V1.
 - Notifications Deferred for Core GL V1.
@@ -754,6 +784,7 @@ umbrella and does not replace these child contracts.
 | Slice 1 — Ledger setup spine | Decompose | `ledger-setup-link-accounts` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-link-accounts.md`](decomposition/ledger-setup-link-accounts.md) | Direct typed/effective purpose mappings with truthful source capabilities are independently verified |
 | Slice 1 — Ledger setup spine | Decompose | `ledger-setup-posting-profiles` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-posting-profiles.md`](decomposition/ledger-setup-posting-profiles.md) | Posting Profile lifecycle + deterministic resolve-preview diagnostics are independently verified |
 | Slice 1 — Ledger setup spine | Decompose | `ledger-setup-integration-verification` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-integration-verification.md`](decomposition/ledger-setup-integration-verification.md) | Cross-child navigation/permissions/i18n/client integration and umbrella Phase 06 verification are independently reconciled |
+| Slice 5 — Classification and statements | Decompose | `account-type-catalog` | [`documentation/plans/business/accounting-core-gl/decomposition/account-type-catalog.md`](decomposition/account-type-catalog.md) | Dynamic AccountType catalog, fixed NatureCode compatibility and the entry contract for saved statement templates |
 
 **Slice 1 decomposition contract gate: Closed — v2 contracts and UI Pattern Gates
 reviewed 2026-09-25.** The nine current child Screen/Workflow Contracts remain the
@@ -772,6 +803,7 @@ Implementation is vertical across API/Web/Mobile/tests.
 | Slice 2 — Journal & posting | Shared document approval first, then journal review and posting | Slice 1, DEC-010, D-052, D-053 | Policy and journal workflows across API, Angular and Mobile, SQL tests | Valid posting context and reviewed Platform approval contract | Only a fully approved or explicitly exempt journal posts exactly once |
 | Slice 3 — Ledger verification + Month Close | GL/TB + drill-through + reverse/correct/void + additive independent period close | Slice 2 | Queries/views/corrections + Month Closing/readiness/reopen integration | Posted fixture | Journal↔GL↔TB reconciles; Month Close blocks correctly; history preserved |
 | Slice 4 — Hardening & release | Performance/observability/migration/recovery/smoke | 1–3 | Scale evidence + release gates | Workload agreed | G0–G4 green for release scope |
+| Slice 5 — Classification and statements | Dynamic AccountType, saved templates, mappings, Builder and Balance Sheet/Profit and Loss reports | Slice 3 + approved reporting policy | Catalog, template, mapping, Excel and statement evidence | Core GL posting/TB verified | Reports reconcile and published template versions are traceable |
 
 Later subledger plans start only after Slice 3 proves the backbone.
 

@@ -51,6 +51,7 @@ import {
   accountsGuard,
   costCentersGuard,
   currenciesGuard,
+  accountTypesGuard,
   fiscalYearsGuard,
   ledgerSetupHubGuard,
 } from '../../modules/accounting/ledger-setup/policy.public-api';
@@ -854,6 +855,15 @@ const workspaceRoutes: Routes = shellRoutes.map((route) => ({
       loadComponent: () =>
         import('../../modules/accounting/ledger-setup/public-api').then(
           (module) => module.CurrenciesPage,
+        ),
+    },
+    {
+      path: 'finance/ledger-setup/account-types',
+      canActivate: [accountTypesGuard],
+      data: { workspaceLayout: 'fill' },
+      loadComponent: () =>
+        import('../../modules/accounting/ledger-setup/public-api').then(
+          (module) => module.AccountTypesPage,
         ),
     },
     {

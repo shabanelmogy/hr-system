@@ -24,6 +24,11 @@ export const accountingGrants = {
   editCurrencies: 'Currencies:Edit',
   archiveCurrencies: 'Currencies:Archive',
   restoreCurrencies: 'Currencies:Restore',
+  viewAccountTypes: 'AccountTypes:View',
+  createAccountTypes: 'AccountTypes:Create',
+  editAccountTypes: 'AccountTypes:Edit',
+  archiveAccountTypes: 'AccountTypes:Archive',
+  restoreAccountTypes: 'AccountTypes:Restore',
   viewAccountingSettings: 'AccountingSettings:View',
   editAccountingSettings: 'AccountingSettings:Edit',
   viewBooks: 'Books:View',
@@ -59,6 +64,8 @@ export const costCentersAllowed = (actor: Session | null): boolean =>
   hasAccountingGrant(actor, accountingGrants.viewCostCenters);
 export const currenciesAllowed = (actor: Session | null): boolean =>
   hasAccountingGrant(actor, accountingGrants.viewCurrencies);
+export const accountTypesAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewAccountTypes);
 export const accountingSettingsAllowed = (actor: Session | null): boolean =>
   hasAccountingGrant(actor, accountingGrants.viewAccountingSettings);
 export const accountsAllowed = (actor: Session | null): boolean =>
@@ -74,6 +81,7 @@ export const ledgerSetupHubAllowed = (actor: Session | null): boolean =>
   fiscalYearsAllowed(actor) ||
   costCentersAllowed(actor) ||
   currenciesAllowed(actor) ||
+  accountTypesAllowed(actor) ||
   accountingSettingsAllowed(actor) ||
   accountsAllowed(actor) ||
   accountDeterminationAllowed(actor);
@@ -87,6 +95,7 @@ export const ledgerSetupHubGuard = allowOrHome(ledgerSetupHubAllowed);
 export const fiscalYearsGuard = allowOrHome(fiscalYearsAllowed);
 export const costCentersGuard = allowOrHome(costCentersAllowed);
 export const currenciesGuard = allowOrHome(currenciesAllowed);
+export const accountTypesGuard = allowOrHome(accountTypesAllowed);
 export const accountingSettingsGuard = allowOrHome(accountingSettingsAllowed);
 export const accountsGuard = allowOrHome(accountsAllowed);
 export const accountDeterminationGuard = allowOrHome(accountDeterminationAllowed);

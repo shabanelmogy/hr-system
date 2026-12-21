@@ -4,6 +4,9 @@ Canonical project path: `documentation/plans/`.
 
 This folder is the single entry point for planning new ERP business capabilities before implementation starts. It does not replace the canonical API, Web, Mobile, module, or generated feature documentation. It decides **what should be built and why**, then hands the approved plan to those implementation workflows.
 
+> **Project-state boundary**
+> The repository is in active construction. Current business records, test fixtures, migrations, and client screens are experimental/test data and development evidence. No plan or verification packet should imply production readiness until [PROD-037](notes/PRODUCTION_NOTES.md#prod-037--development-stage-experimental-data-boundary) is superseded by an approved release record.
+
 ## Purpose
 
 Use this system for any business area: Accounting, HR, CRM, Inventory, POS, Reference Data, Reporting, Platform, or a future module.

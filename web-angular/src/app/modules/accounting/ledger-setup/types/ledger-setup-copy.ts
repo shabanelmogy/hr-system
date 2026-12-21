@@ -20,6 +20,7 @@ export interface LedgerSetupSliceCopy {
     readonly fiscalYearsDesc: string;
     readonly costCentersDesc: string;
     readonly currenciesDesc: string;
+    readonly accountTypesDesc: string;
   };
   readonly companySettings: {
     readonly subtitle: string;
@@ -98,6 +99,8 @@ export interface LedgerSetupSliceCopy {
   readonly importDialog: {
     readonly title: string;
     readonly subtitle: string;
+    readonly templateLabel: string;
+    readonly templateHints: Readonly<Record<CoaOnboardingTemplate, string>>;
     readonly filePolicy: string;
     readonly emptyTitle: string;
     readonly emptyHint: string;
@@ -245,6 +248,8 @@ const enCopy: LedgerSetupSliceCopy = {
     costCentersDesc:
       'Structure analytical cost centers in a hierarchical tree for reporting and allocation.',
     currenciesDesc: 'Maintain active ISO currencies used across accounting books and transactions.',
+    accountTypesDesc:
+      'Maintain company-specific account classifications while preserving accounting nature rules.',
   },
   companySettings: {
     subtitle:
@@ -344,6 +349,12 @@ const enCopy: LedgerSetupSliceCopy = {
   importDialog: {
     title: 'Import Accounts from Excel',
     subtitle: 'Review the accounts before importing them into the chart of accounts.',
+    templateLabel: 'Template data',
+    templateHints: {
+      1: 'Download the required headers and instructions without starter account rows.',
+      2: 'Download a ready Egypt chart starter with bilingual account names and common ledger rows.',
+      3: 'Download a ready Saudi chart starter with bilingual account names and common ledger rows.',
+    },
     filePolicy:
       'Use the first worksheet of an XLSX, XLS or CSV file with up to 1,000 accounts. Parent accounts can appear in any order.',
     emptyTitle: 'Choose a file to preview your accounts',
@@ -512,6 +523,7 @@ const arCopy: LedgerSetupSliceCopy = {
     fiscalYearsDesc: 'إنشاء وفتح وإغلاق وإقفال السنوات المالية والفترات المحاسبية.',
     costCentersDesc: 'تنظيم مراكز التكلفة التحليلية في هيكل شجري للتقارير والتوزيع.',
     currenciesDesc: 'إدارة العملات النشطة المستخدمة في الدفاتر المحاسبية والمعاملات.',
+    accountTypesDesc: 'إدارة تصنيفات الحسابات الخاصة بالشركة مع الحفاظ على طبيعة الحساب المحاسبية.',
   },
   companySettings: {
     subtitle:
@@ -606,6 +618,12 @@ const arCopy: LedgerSetupSliceCopy = {
   importDialog: {
     title: 'استيراد الحسابات من Excel',
     subtitle: 'راجع الحسابات قبل إضافتها إلى دليل الحسابات.',
+    templateLabel: 'بيانات القالب',
+    templateHints: {
+      1: 'حمّل عناوين الأعمدة والتعليمات فقط بدون صفوف حسابات ابتدائية.',
+      2: 'حمّل قالبًا ابتدائيًا مصريًا جاهزًا بأسماء عربية وإنجليزية وصفوف دفتر شائعة.',
+      3: 'حمّل قالبًا ابتدائيًا سعوديًا جاهزًا بأسماء عربية وإنجليزية وصفوف دفتر شائعة.',
+    },
     filePolicy:
       'تُقرأ الورقة الأولى من ملف XLSX أو XLS أو CSV بحد أقصى ١٬٠٠٠ حساب. يمكن ترتيب الحسابات الرئيسية والفرعية بأي ترتيب.',
     emptyTitle: 'اختر ملفًا لمعاينة الحسابات',

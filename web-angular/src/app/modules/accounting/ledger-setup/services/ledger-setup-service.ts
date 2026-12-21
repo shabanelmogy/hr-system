@@ -21,6 +21,8 @@ import {
   parseAccountMappings,
   parseAccountPage,
   parseAccountTree,
+  parseAccountTypeDefinition,
+  parseAccountTypeDefinitionPage,
   parseAccountingSettings,
   parseApplyCoaTemplateResponse,
   parseBooks,
@@ -38,6 +40,7 @@ import {
   type AccountMappingMutation,
   type AccountingCompanySettingsMutation,
   type AccountMutation,
+  type AccountTypeDefinitionMutation,
   type ApplyCoaTemplateRequest,
   type CostCenterMutation,
   type CurrencyMutation,
@@ -57,6 +60,7 @@ export class LedgerSetupService {
   private readonly fiscalYearsUrl = () => `${this.origin}/api/v1/fiscal-years`;
   private readonly costCentersUrl = () => `${this.origin}/api/v1/cost-centers`;
   private readonly currenciesUrl = () => `${this.origin}/api/v1/currencies`;
+  private readonly accountTypesUrl = () => `${this.origin}/api/v1/account-types`;
   private readonly settingsUrl = () => `${this.origin}/api/v1/accounting-settings`;
   private readonly booksUrl = () => `${this.origin}/api/v1/accounting-books`;
   private readonly accountsUrl = () => `${this.origin}/api/v1/accounts`;
@@ -288,6 +292,69 @@ export class LedgerSetupService {
         { withCredentials: true, headers: this.headers(csrf) },
       ),
     ).pipe(map(parseCurrency));
+  }
+
+  // Dynamic AccountType catalog
+  accountTypes(params: {
+    pageNumber: number;
+    pageSize: number;
+    search?: string;
+    recordStatus?: string;
+  }) {
+    return this.http
+      .get<unknown>(this.accountTypesUrl(), {
+        withCredentials: true,
+        params: {
+          pageNumber: params.pageNumber,
+          pageSize: params.pageSize,
+          sortBy: 'code',
+          sortDirection: 'asc',
+          ...(params.search ? { search: params.search } : {}),
+          ...(params.recordStatus ? { recordStatus: params.recordStatus } : {}),
+        },
+      })
+      .pipe(timeout(10_000), map(parseAccountTypeDefinitionPage));
+  }
+
+  createAccountType(body: AccountTypeDefinitionMutation) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(this.accountTypesUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseAccountTypeDefinition));
+  }
+
+  updateAccountType(id: number, body: AccountTypeDefinitionMutation & { rowVersion: string }) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(`${this.accountTypesUrl()}/${id}`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseAccountTypeDefinition));
+  }
+
+  archiveAccountType(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.delete<unknown>(`${this.accountTypesUrl()}/${id}`, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+        body: { rowVersion },
+      }),
+    );
+  }
+
+  restoreAccountType(id: number, rowVersion: string) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(
+        `${this.accountTypesUrl()}/${id}/restore`,
+        { rowVersion },
+        {
+          withCredentials: true,
+          headers: this.headers(csrf),
+        },
+      ),
+    ).pipe(map(parseAccountTypeDefinition));
   }
 
   // Company Accounting Settings

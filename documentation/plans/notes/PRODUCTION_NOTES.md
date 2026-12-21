@@ -1,5 +1,19 @@
 # Production Notes
 
+### PROD-037 — Development-stage experimental data boundary
+
+- Surface: Cross-platform, API, Web, Mobile, Data, Infrastructure.
+- Source/context: Requester clarification recorded on 2026-12-21. The repository, applications, database rows, fixtures, migrations, and screens are in active construction and validation.
+- Owner: Product Engineering and QA.
+- Status: Accepted.
+- Impact: All current business data must be treated as experimental/test data. Existing screens, APIs, migrations, and reports are implementation evidence and development surfaces. They must not be described as production-ready, production data, or final accounting behavior.
+- Reason not implemented as a release gate now: The project is intentionally in the build and verification phase. Production rollout, production data loading, and release certification are outside the current development state.
+- Reopening trigger: A release candidate is explicitly approved and a controlled staging/production dataset, deployment target, migration runbook, backup/restore evidence, and acceptance owner are available.
+- Target milestone: Before any production deployment or customer-facing data import.
+- Operational rule: Use synthetic or controlled test records for development and verification. Preserve clear labels for demo/test companies and avoid using development results as proof of production readiness.
+- Closure evidence: A reviewed release record that supersedes this boundary with environment-specific production acceptance evidence.
+
+
 Central registry for work that cannot be proven completely by source tests or PR CI
 and must be verified against staging/Production.
 

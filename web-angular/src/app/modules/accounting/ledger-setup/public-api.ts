@@ -5,3 +5,4 @@ export { AccountDeterminationPage } from './pages/account-determination-page/acc
 export { FiscalYearsPage } from './pages/fiscal-years-page/fiscal-years-page';
 export { CostCentersPage } from './pages/cost-centers-page/cost-centers-page';
 export { CurrenciesPage } from './pages/currencies-page/currencies-page';
+export { AccountTypesPage } from './pages/account-types-page/account-types-page';

@@ -11,9 +11,12 @@ The existing Account/Hierarchy domain and persistence model remain authoritative
 ## 2. Domain model
 
 `Account` owns an editable numeric code, bilingual names, an optional parent,
-`AccountType`, `AllowPosting`, manual-posting policy, currency policy and optional
-specific Currency. Hierarchy is the persisted parent relation plus account policy,
-never a code prefix or a separate level entity.
+`AccountType` as the current compatibility field, `AllowPosting`, manual-posting
+policy, currency policy and optional specific Currency. The future
+`AccountTypeDefinition` catalog is additive and keeps fixed `NatureCode` values.
+Hierarchy is the persisted parent relation plus account policy, never a code prefix
+or a separate level entity. The Account FK/transport cutover waits for the approved
+compatibility migration in Slice 5 of the Accounting Core GL master plan.
 
 ## 3. Scope, authorization, and permissions
 

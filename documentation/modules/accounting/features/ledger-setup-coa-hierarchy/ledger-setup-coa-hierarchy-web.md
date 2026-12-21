@@ -114,13 +114,16 @@ The active `web-angular` implementation follows the simplified flexible COA deci
 (`D-035..D-044`, Slice 1 Batch 1) and serves as the primary blueprint for hierarchical
 ERP screens alongside `CostCentersPage`:
 
-- **No Unified Account hierarchy screen:** Accounts are classified directly by `AccountType` (`1..6`:
-  Asset, Liability, Equity, Revenue, Expense, Off-balance) with semantic color accents
-  (`accountTypeAccent()`), optional `parentAccountId`, and server-proposed editable codes
-  (`parentAccountId` → `1 -> 11 -> 1101`).
+- **No Unified Account hierarchy screen:** The current runtime classifies accounts through the six-value `AccountType` compatibility enum with semantic color accents (`accountTypeAccent()`). The approved target adds a company-scoped dynamic AccountType catalog with fixed `NatureCode` values. That catalog is maintained by Slice 5 of the Accounting Core GL master plan and must not change the operational parent/child tree or posting rules. The Account form and Excel selector remain on the compatibility contract until the COA migration gate is closed. Accounts keep optional `parentAccountId` and server-proposed editable codes (`parentAccountId` → `1 -> 11 -> 1101`).
 - **Onboarding & Excel import:** `[treeToolbarActions]` exposes **Starter template**
   (`EgyptStandard`, `SaudiStandard`, `Blank`) via `CoaOnboardingDialog` and **Import Excel**
-  via `CoaImportDialog` (`size="wide"`, local `MyDataGrid` preview).
+  via `CoaImportDialog` (`size="wide"`, local `MyDataGrid` preview). The import dialog now
+  lets the user choose the Egypt, Saudi, or Blank download preset. The generated workbook
+  includes the selected starter rows on `Accounts` and bilingual field/value guidance on
+  `Instructions`. The dropdown source values and code mappings are stored in a hidden `_Lists`
+  sheet. `AccountType`, `AllowPosting`, `ManualPostingPolicy`, and `CurrencyPolicy` cells use
+  clear bilingual labels in Excel data-validation dropdowns, while the importer maps those labels
+  back to the numeric API values and the uploaded file remains subject to existing server validation.
 - **Navigation & layout:** Registered inside `MainShell` sidebar (`accounting-navigation.ts`)
   with no horizontal button-tab bar. `LedgerSetupHubPage` (`/finance/ledger-setup`) composes the
   shared [`WorkspaceHub`](../../../../guides/web/architecture/ANGULAR_WORKSPACE_HUBS.md) with

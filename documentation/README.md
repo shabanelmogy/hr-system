@@ -2,6 +2,9 @@
 
 This directory is the single home for project-owned documentation. Product source code stays in `api/`, `web-next/`, and `mobile-react/`; documentation and implementation evidence stay here.
 
+> **Current project status**
+> The applications and database are in active construction. All current records, fixtures, migrations, screenshots, and verification data are experimental/test data. Treat implementation output as development evidence, not production behavior or production readiness, until a release record explicitly closes [PROD-037](plans/notes/PRODUCTION_NOTES.md#prod-037--development-stage-experimental-data-boundary).
+
 ## Directory map
 
 ```text

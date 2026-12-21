@@ -127,3 +127,20 @@ Official external sources, their versions/limitations and unapproved design
 recommendations are recorded in
 [`FISCAL_LOCALIZATION_REVIEW.md`](FISCAL_LOCALIZATION_REVIEW.md), not presented
 as existing ERPSYSTEM capabilities. DEC-007/032/033/034 remain open.
+
+
+## Integrated classification evidence
+
+The approved classification outcome is now part of the Core GL master plan. The
+current AccountType API slice adds a company-scoped `AccountTypeDefinition` catalog
+with fixed `NatureCode` values and preserves the operational Account compatibility
+field. Financial statement templates, mappings, Builder UI and statement rendering
+remain queued under Slice 5.
+
+The preparatory Angular catalog screen now exists under
+`web-angular/src/app/modules/accounting/ledger-setup/pages/account-types-page/` with
+shared collection controls, bilingual NatureCode labels, route guards and a focused
+client test. Type-check, lint, architecture, catalog and production-build checks pass.
+This source preparation does not advance the active roadmap step.
+
+The implementation contract is [`decomposition/account-type-catalog.md`](decomposition/account-type-catalog.md).

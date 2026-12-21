@@ -103,13 +103,14 @@ General Ledger and Trial Balance.
 
 ## 8. Deferred to separate gated plans
 
+Financial statement classification, saved templates, the Builder, mappings and Balance Sheet/Profit and Loss reports are included in Slice 5 of this Core GL master plan. They are intentionally sequenced after the posting backbone and GL/TB. Cash Flow, IFRS and jurisdiction extensions remain a later Slice 5G gate.
+
 - Accounting Party Profile and AP/AR.
 - Invoicing and tax/e-invoicing.
 - Treasury/banks/payment proposals.
 - Expenses/advances/checks.
 - Fixed assets.
 - Accruals/deferrals/financing.
-- Financial statement designer.
 - Budgeting/cash forecast.
 - Year-end close package and legacy financial cutover.
 - External payment-provider state/webhooks.

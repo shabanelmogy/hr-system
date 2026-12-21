@@ -38,7 +38,7 @@ when this child is complete.
 | Concern | Decision |
 | --- | --- |
 | Ownership and scope | Accounting owns Account; tenant/company come only from `ICurrentActor`. |
-| Hierarchy identity | `ParentAccountId` + `AccountType` + `AllowPosting`; Account Code never implies hierarchy. |
+| Hierarchy identity | `ParentAccountId` + operational `AccountType` compatibility field + `AllowPosting`; Account Code never implies hierarchy. Dynamic AccountType definitions and financial-statement taxonomy are owned by Slice 5 of the Accounting Core GL master plan. |
 | Account fields | Code, NameAr, NameEn, parent/child hierarchy, optional parent, AllowPosting, ManualPostingPolicy, CurrencyPolicy, optional SpecificCurrencyId, archive/audit state and RowVersion. |
 | Account fields | company-unique numeric code, NameAr, NameEn, optional parent, AllowPosting, archive/audit state and RowVersion. |
 | UI patterns | Accounts use approved `P-002` Hierarchical Master/Detail with a secondary `P-001` server-managed list; Account hierarchy use `P-001`. Web reuses `SplitTreeView`; Mobile reuses `AppHierarchicalTree`. |

@@ -4,6 +4,7 @@ import {
   accountsAllowed,
   costCentersAllowed,
   currenciesAllowed,
+  accountTypesAllowed,
   fiscalYearsAllowed,
 } from '../../modules/accounting/ledger-setup/policy.public-api';
 import type { Session } from '../../platform/auth/session.public-api';
@@ -44,6 +45,13 @@ const accountingRoutes = {
     allowed: costCentersAllowed,
     label: (text: (key: string, namespace?: string) => string) =>
       text('organizationalStructure.resources.cost-centers', 'hr-org-structure'),
+  },
+  'accounting-account-types': {
+    path: '/finance/ledger-setup/account-types',
+    icon: 'category' as const,
+    allowed: accountTypesAllowed,
+    label: (text: (key: string, namespace?: string) => string) =>
+      text('accountTypes.title', 'accounting'),
   },
   'accounting-currencies': {
     path: '/finance/ledger-setup/currencies',

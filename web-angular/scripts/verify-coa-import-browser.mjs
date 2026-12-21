@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
+import ExcelJS from 'exceljs';
+import * as XLSX from 'xlsx';
 import { sessionFixture } from '../src/app/platform/auth/auth.fixture.ts';
 import { serveAngularFixtureBuild } from './angular-build-browser-fixture.mjs';
 
@@ -13,13 +15,24 @@ const version = fs
   .readFileSync(path.join(root, 'src/app/platform/localization/catalog.generated.ts'), 'utf8')
   .match(/[a-f0-9]{64}/)[0];
 const browser = await chromium.launch();
-const csv = (lines) => ({
+const csv = (lines, header = 'Code,NameAr,NameEn') => ({
   name: 'accounts.csv',
   mimeType: 'text/csv',
-  buffer: Buffer.from(['\ufeffCode,NameAr,NameEn', ...lines].join('\r\n')),
+  buffer: Buffer.from(['\ufeff' + header, ...lines].join('\r\n')),
 });
 const valid = csv(
-  Array.from({ length: 13 }, (_, i) => [100 + i, 'حساب ' + i, 'Account ' + i].join(',')),
+  Array.from({ length: 13 }, (_, i) =>
+    [
+      100 + i,
+      'حساب ' + i,
+      'Account ' + i,
+      'Asset / أصول',
+      'Yes / نعم',
+      'Allowed / مسموح',
+      'Any currency / أي عملة',
+    ].join(','),
+  ),
+  'Code,NameAr,NameEn,AccountType,AllowPosting,ManualPostingPolicy,CurrencyPolicy',
 );
 async function exercise(language, width, height, mode) {
   const context = await browser.newContext({
@@ -122,6 +135,43 @@ async function exercise(language, width, height, mode) {
           new Intl.NumberFormat(language).format(13),
       );
     await expect(action('submit')).toBeDisabled();
+    const templatePreset = dlg.locator('[data-testid="import-template-preset"]');
+    await expect(templatePreset).toBeVisible();
+    await templatePreset.getByRole('combobox').click();
+    await page.getByRole('listbox').getByRole('option').nth(1).click();
+    const templateDownload = page.waitForEvent('download');
+    await action('template').click();
+    const downloaded = await templateDownload;
+    assert.equal(downloaded.suggestedFilename(), 'chart-of-accounts-saudi-template.xlsx');
+    const downloadedPath = await downloaded.path();
+    assert.ok(downloadedPath);
+    const templateBook = XLSX.read(fs.readFileSync(downloadedPath), { type: 'buffer' });
+    assert.deepEqual(templateBook.SheetNames, ['Accounts', 'Instructions', '_Lists']);
+    const templateRows = XLSX.utils.sheet_to_json(templateBook.Sheets.Accounts, { defval: '' });
+    assert.equal(templateRows[0].Code, '1');
+    assert.equal(templateRows[0].NameAr, 'الأصول');
+    assert.equal(templateRows[0].AccountType, 'Asset / أصول');
+    assert.equal(templateRows[0].AllowPosting, 'No / لا');
+    assert.equal(
+      templateBook.Workbook?.Sheets?.find((sheet) => sheet.name === '_Lists')?.Hidden,
+      1,
+    );
+    const validationBook = new ExcelJS.Workbook();
+    await validationBook.xlsx.load(fs.readFileSync(downloadedPath));
+    const validations = validationBook.getWorksheet('Accounts').dataValidations.model;
+    assert.equal(validations.E2.type, 'list');
+    assert.equal(validations.F2.type, 'list');
+    assert.equal(validations.E2.formulae[0], 'CoaAccountTypes');
+    assert.equal(validations.H2.formulae[0], 'CoaCurrencyPolicies');
+    assert.equal(validationBook.getWorksheet('_Lists').state, 'hidden');
+    await choose({
+      name: downloaded.suggestedFilename(),
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: fs.readFileSync(downloadedPath),
+    });
+    await expect(rows).toHaveCount(5);
+    await expect(action('clear')).toBeEnabled();
+    await action('clear').click();
     for (const name of ['choose', 'template', 'submit', 'clear']) {
       await expect(action(name)).toHaveAccessibleName(/.+/);
       await expect(action(name)).toBeInViewport({ ratio: 1 });
@@ -212,6 +262,10 @@ async function exercise(language, width, height, mode) {
     await expect(dlg).toBeHidden();
     assert.equal(submitted.rows.length, 13);
     assert.equal(submitted.rows[0].nameAr, 'حساب 0');
+    assert.equal(submitted.rows[0].accountType, 1);
+    assert.equal(submitted.rows[0].allowPosting, true);
+    assert.equal(submitted.rows[0].manualPostingPolicy, 1);
+    assert.equal(submitted.rows[0].currencyPolicy, 1);
     assert.equal('issue' in submitted.rows[0], false);
     assert.equal('rowNumber' in submitted.rows[0], false);
     await open.click();

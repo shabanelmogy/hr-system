@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "versions": {
-    "web": "d2fbac590d91bb3697077bb3b5f7e8bbc2795ad4d494b17ca2b94e1e61d4eba4",
+    "web": "b71040d33da04f49ae887029d74278d8b38af63c31ec7c39fb4edc1ea6e4b296",
     "mobile": "9813f36725af4a0b11234ddd391b94c58834477754cd2b68c985364dfef846e5"
   },
   "sources": [
@@ -25272,6 +25272,286 @@
           "key": "ledgerSetup.validation.required",
           "en": "This field is required.",
           "ar": "هذا الحقل مطلوب.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.title",
+          "en": "Account Types",
+          "ar": "أنواع الحسابات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.actions.add",
+          "en": "Add account type",
+          "ar": "إضافة نوع حساب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.actions.archive",
+          "en": "Archive account type",
+          "ar": "أرشفة نوع الحساب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.actions.restore",
+          "en": "Restore account type",
+          "ar": "استعادة نوع الحساب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.fields.code",
+          "en": "Code",
+          "ar": "الكود",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.fields.nameEn",
+          "en": "English name",
+          "ar": "الاسم بالإنجليزية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.fields.nameAr",
+          "en": "Arabic name",
+          "ar": "الاسم بالعربية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.fields.natureCode",
+          "en": "Accounting nature",
+          "ar": "الطبيعة المحاسبية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.fields.system",
+          "en": "System type",
+          "ar": "نوع نظامي",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.filters.recordStatus",
+          "en": "Record status",
+          "ar": "حالة السجل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.recordStatus.active",
+          "en": "Active records",
+          "ar": "السجلات النشطة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.recordStatus.archived",
+          "en": "Archived records",
+          "ar": "السجلات المؤرشفة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.recordStatus.all",
+          "en": "All records",
+          "ar": "كل السجلات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.search.placeholder",
+          "en": "Search by code or name",
+          "ar": "ابحث بالكود أو الاسم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.form.addTitle",
+          "en": "Add Account Type",
+          "ar": "إضافة نوع حساب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.form.editTitle",
+          "en": "Edit Account Type",
+          "ar": "تعديل نوع حساب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.form.viewTitle",
+          "en": "Account Type Details",
+          "ar": "تفاصيل نوع الحساب",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.form.subtitle",
+          "en": "Maintain company classifications while preserving fixed accounting nature rules.",
+          "ar": "إدارة تصنيفات الشركة مع الحفاظ على قواعد الطبيعة المحاسبية الثابتة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.form.systemHint",
+          "en": "System types keep their accounting nature and cannot be archived.",
+          "ar": "الأنواع النظامية تحتفظ بطبيعتها المحاسبية ولا يمكن أرشفتها.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.validation.code",
+          "en": "Use letters, numbers, hyphens, or underscores and start with a letter.",
+          "ar": "استخدم الحروف والأرقام والشرطة أو الشرطة السفلية، وابدأ بحرف.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.nature.ASSET",
+          "en": "Asset",
+          "ar": "أصل",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.nature.LIABILITY",
+          "en": "Liability",
+          "ar": "التزام",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.nature.EQUITY",
+          "en": "Equity",
+          "ar": "حقوق ملكية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.nature.REVENUE",
+          "en": "Revenue",
+          "ar": "إيراد",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.nature.EXPENSE",
+          "en": "Expense",
+          "ar": "مصروف",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.nature.OFF_BALANCE",
+          "en": "Off-balance",
+          "ar": "خارج الميزانية",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.system.yes",
+          "en": "Yes",
+          "ar": "نعم",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.system.no",
+          "en": "No",
+          "ar": "لا",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.confirm.archiveTitle",
+          "en": "Archive account type?",
+          "ar": "أرشفة نوع الحساب؟",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.confirm.archiveDescription",
+          "en": "The account type will stop appearing in active selectors.",
+          "ar": "سيتوقف نوع الحساب عن الظهور في القوائم النشطة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.confirm.restoreTitle",
+          "en": "Restore account type?",
+          "ar": "استعادة نوع الحساب؟",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.confirm.restoreDescription",
+          "en": "The account type will become available in active selectors again.",
+          "ar": "سيعود نوع الحساب للظهور في القوائم النشطة.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.created",
+          "en": "Account type {{code}} was created.",
+          "ar": "تم إنشاء نوع الحساب {{code}}.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.updated",
+          "en": "Account type {{code}} was updated.",
+          "ar": "تم تحديث نوع الحساب {{code}}.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.archived",
+          "en": "Account type archived.",
+          "ar": "تمت أرشفة نوع الحساب.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.restored",
+          "en": "Account type restored.",
+          "ar": "تمت استعادة نوع الحساب.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.updateError",
+          "en": "Unable to save the account type.",
+          "ar": "تعذر حفظ نوع الحساب.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.archiveError",
+          "en": "Unable to archive the account type.",
+          "ar": "تعذر أرشفة نوع الحساب.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.restoreError",
+          "en": "Unable to restore the account type.",
+          "ar": "تعذر استعادة نوع الحساب.",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "accountTypes.messages.conflictReloaded",
+          "en": "This account type changed in another operation. The latest version has been reloaded.",
+          "ar": "تم تعديل نوع الحساب في عملية أخرى. تمت إعادة تحميل أحدث نسخة.",
           "scope": "company",
           "systemPermissions": null
         }

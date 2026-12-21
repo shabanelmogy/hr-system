@@ -57,6 +57,8 @@ public sealed class AccountingDbContext : DbContext, IAccountingUnitOfWork
 
     public DbSet<Currency> Currencies => Set<Currency>();
 
+    public DbSet<AccountTypeDefinition> AccountTypeDefinitions => Set<AccountTypeDefinition>();
+
     public DbSet<AccountingCompanySettings> AccountingCompanySettings => Set<AccountingCompanySettings>();
 
 

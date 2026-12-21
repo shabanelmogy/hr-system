@@ -1,0 +1,76 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="false"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      <p class="subtitle">{{ text('form.subtitle') }}</p>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="pair">
+        <erp-text-field
+          [label]="text('fields.code')"
+          [value]="code()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="codeErrors()"
+          textDirection="ltr"
+          (valueChange)="code.set($event)"
+        />
+        <erp-option-select
+          [label]="text('fields.natureCode')"
+          labelPlacement="above"
+          [options]="natureOptions()"
+          [value]="natureCode()"
+          [disabled]="natureReadOnly()"
+          (valueChange)="setNatureCode($event)"
+        />
+      </div>
+      <div class="pair">
+        <erp-text-field
+          [label]="text('fields.nameEn')"
+          [value]="nameEn()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameEn())"
+          (valueChange)="nameEn.set($event)"
+        />
+        <erp-text-field
+          [label]="text('fields.nameAr')"
+          [value]="nameAr()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredErrors(nameAr())"
+          (valueChange)="nameAr.set($event)"
+        />
+      </div>
+      @if (item()?.isSystem) {
+        <p class="hint">{{ text('form.systemHint') }}</p>
+      }
+      <div class="actions">
+        <erp-button
+          variant="outlined"
+          [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+          [disabled]="pending()"
+          (activated)="closed.emit()"
+        />
+        @if (mode() !== 'view') {
+          <erp-button
+            variant="contained"
+            [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+            [disabled]="pending()"
+            (activated)="save()"
+          />
+        }
+      </div>
+    </div>
+  }
+</erp-dialog-panel>

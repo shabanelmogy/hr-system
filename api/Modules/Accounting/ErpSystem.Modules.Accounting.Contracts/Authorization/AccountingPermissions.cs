@@ -17,6 +17,12 @@ public static class AccountingPermissions
     public const string GenerateInvoiceQrCode = "Invoices:GenerateQrCode";
 
     public const string ViewCurrencies = "Currencies:View";
+
+    public const string ViewAccountTypes = "AccountTypes:View";
+    public const string CreateAccountTypes = "AccountTypes:Create";
+    public const string EditAccountTypes = "AccountTypes:Edit";
+    public const string ArchiveAccountTypes = "AccountTypes:Archive";
+    public const string RestoreAccountTypes = "AccountTypes:Restore";
     public const string CreateCurrencies = "Currencies:Create";
     public const string EditCurrencies = "Currencies:Edit";
     public const string ArchiveCurrencies = "Currencies:Archive";
@@ -97,6 +103,7 @@ public static class AccountingPermissions
     [
         .. FiscalYears,
         ViewCurrencies, CreateCurrencies, EditCurrencies, ArchiveCurrencies, RestoreCurrencies,
+        ViewAccountTypes, CreateAccountTypes, EditAccountTypes, ArchiveAccountTypes, RestoreAccountTypes,
         ViewAccountingSettings, EditAccountingSettings,
         ViewAccounts, CreateAccounts, EditAccounts, ArchiveAccounts, RestoreAccounts,
         ViewDimensionDefinitions, CreateDimensionDefinitions, EditDimensionDefinitions,

@@ -27,5 +27,10 @@
   "Entity.ExchangeRate": "exchange rate",
   "Entity.AccountMapping": "account mapping",
   "Entity.PostingProfile": "posting profile",
-  "Entity.BookOrAccount": "book or account"
+  "Entity.BookOrAccount": "book or account",
+  "AccountTypeDefinitionNotFound": "The account type was not found in the current company.",
+  "AccountTypeDefinitionDuplicateCode": "The account type code already exists in the current company.",
+  "AccountTypeDefinitionCompanyContextRequired": "A trusted tenant and company context is required.",
+  "AccountTypeDefinitionInUse": "The account type is already used and cannot be archived.",
+  "AccountTypeDefinitionSystemTypeImmutable": "System account types and their nature cannot be changed or archived."
 }

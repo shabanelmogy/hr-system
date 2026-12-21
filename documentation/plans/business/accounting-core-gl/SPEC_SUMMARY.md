@@ -43,7 +43,7 @@ Poster/Controller، Finance Manager، Auditor.
 ### Deferred
 
 - AP/AR, invoicing, tax/e-invoicing, treasury, expenses, checks, assets,
-  deferrals/financing, statement designer, budgets, year-end package,
+  deferrals/financing, budgets, year-end package,
   legacy cutover and provider payment lifecycle.
 
 ### Excluded
@@ -161,3 +161,12 @@ posting engine, GL/Trial Balance.
 - [x] No unknown is silently converted to a rule.
 - [x] Design/privacy/commercial applicability reviewed.
 - [x] Requester approved plan drafting.
+
+
+## Integrated classification outcome
+
+The Core GL plan includes a later classification and statements stage. AccountType
+is dynamic through a company catalog while `NatureCode` remains fixed for accounting
+behavior. The operational Account tree remains the COA authority. Saved, versioned
+Balance Sheet and Profit and Loss templates, a Web Builder, mappings, dynamic Excel
+lists and reconciled statement reports follow the posting and GL/TB slices.

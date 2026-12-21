@@ -8,6 +8,9 @@ Plan: `accounting-core-gl` / `Slice 1 — Ledger setup spine` / child `ledger-se
 
 This child owns the unified Account setup only. It covers the company-scoped parent/child tree, account detail, lifecycle, posting and currency policies, parent-derived numeric proposals and Required Web Excel import. Accounts preserve distinct `NameAr` and `NameEn` values in business data.
 
+`AccountType` is currently a six-value compatibility field in the operational COA
+contract. Slice 5 of the [Accounting Core GL master plan](../../../../plans/business/accounting-core-gl/PLAN.md) owns the additive company-scoped `AccountTypeDefinition` catalog and fixed `NatureCode` contract. It does not replace the Account parent/child tree or change posting rules. Account FK migration and Account-form selector migration remain gated by this COA child's compatibility review.
+
 The Angular account import keeps the wide modal entry point and uses the
 [shared spreadsheet preview](ledger-setup-coa-hierarchy-web.md#excel-import-reuse-review--2026-12-21)
 for file selection, requirements, row diagnostics and record navigation.

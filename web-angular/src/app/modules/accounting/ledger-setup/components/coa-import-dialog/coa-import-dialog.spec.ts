@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { combineImportRowIssues } from './coa-import-dialog';
+import { buildCoaImportTemplateRows, combineImportRowIssues } from './coa-import-dialog';
+
+describe('buildCoaImportTemplateRows', () => {
+  it('provides a usable Egypt starter hierarchy with import defaults', () => {
+    const rows = buildCoaImportTemplateRows(2);
+
+    expect(rows.length).toBeGreaterThan(5);
+    expect(rows.find((row) => row.Code === '110101')).toMatchObject({
+      ParentCode: '11',
+      AccountType: 1,
+      CurrencyPolicy: 1,
+    });
+    expect(rows.some((row) => row.ParentCode === '2')).toBe(true);
+  });
+
+  it('keeps the blank template free of starter account rows', () => {
+    expect(buildCoaImportTemplateRows(1)).toEqual([]);
+  });
+});
 
 describe('combineImportRowIssues', () => {
   it('keeps local validation and server diagnostics together for the same row', () => {

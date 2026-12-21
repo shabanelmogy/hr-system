@@ -10,6 +10,18 @@
   (closeRequested)="close()"
 >
   @if (open()) {
+    <div class="template-selection">
+      <erp-option-select
+        data-testid="import-template-preset"
+        [label]="copy().importDialog.templateLabel"
+        labelPlacement="above"
+        [options]="templateOptions()"
+        [value]="template()"
+        [disabled]="pending() || reading()"
+        (valueChange)="template.set($event)"
+      />
+      <p class="template-hint">{{ templateHint() }}</p>
+    </div>
     <erp-spreadsheet-import-panel
       [externalActions]="true"
       acceptedTypes=".xlsx,.xls,.csv"

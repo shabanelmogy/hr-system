@@ -14,6 +14,7 @@ import {
   accountsAllowed,
   costCentersAllowed,
   currenciesAllowed,
+  accountTypesAllowed,
   fiscalYearsAllowed,
 } from '../../policy.public-api';
 import { ledgerSetupSliceCopy } from '../../types/ledger-setup-copy';
@@ -97,6 +98,17 @@ export class LedgerSetupHubPage {
         icon: 'category',
         accent: secondary,
         badge: hub.badgeHierarchy,
+      });
+    }
+    if (accountTypesAllowed(actor)) {
+      masterData.push({
+        id: 'account-types',
+        label: this.locale.translate('accountTypes.title', 'accounting'),
+        description: hub.accountTypesDesc,
+        href: '/finance/ledger-setup/account-types',
+        icon: 'category',
+        accent: secondary,
+        badge: hub.badgeMasterData,
       });
     }
     if (currenciesAllowed(actor)) {

@@ -27,5 +27,10 @@
   "Entity.ExchangeRate": "سعر الصرف",
   "Entity.AccountMapping": "خريطة الحساب",
   "Entity.PostingProfile": "ملف تعريف الترحيل",
-  "Entity.BookOrAccount": "الدفتر أو الحساب"
+  "Entity.BookOrAccount": "الدفتر أو الحساب",
+  "AccountTypeDefinitionNotFound": "نوع الحساب غير موجود في الشركة الحالية.",
+  "AccountTypeDefinitionDuplicateCode": "كود نوع الحساب موجود بالفعل في الشركة الحالية.",
+  "AccountTypeDefinitionCompanyContextRequired": "يلزم وجود سياق موثوق للمستأجر والشركة.",
+  "AccountTypeDefinitionInUse": "نوع الحساب مستخدم بالفعل ولا يمكن أرشفته.",
+  "AccountTypeDefinitionSystemTypeImmutable": "لا يمكن تغيير أو أرشفة أنواع الحسابات النظامية وطبيعتها."
 }

@@ -101,6 +101,27 @@ export interface CurrencyMutation {
   readonly symbol: string;
 }
 
+export type AccountNatureCode =
+  'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE' | 'OFF_BALANCE';
+
+export interface AccountTypeDefinition {
+  readonly id: number;
+  readonly code: string;
+  readonly nameEn: string;
+  readonly nameAr: string;
+  readonly natureCode: AccountNatureCode;
+  readonly isSystem: boolean;
+  readonly isDeleted: boolean;
+  readonly rowVersion: string;
+}
+
+export interface AccountTypeDefinitionMutation {
+  readonly code: string;
+  readonly nameEn: string;
+  readonly nameAr: string;
+  readonly natureCode: AccountNatureCode;
+}
+
 export type AccountType = 1 | 2 | 3 | 4 | 5 | 6;
 export type ManualPostingPolicy = 1 | 2 | 3;
 export type AccountCurrencyPolicy = 1 | 2 | 3;
@@ -439,6 +460,39 @@ export const parseCurrency = (raw: unknown): Currency => {
   };
 };
 export const parseCurrencyPage = (body: unknown) => parsePage(body, parseCurrency);
+
+const accountNatureCodes: readonly AccountNatureCode[] = [
+  'ASSET',
+  'LIABILITY',
+  'EQUITY',
+  'REVENUE',
+  'EXPENSE',
+  'OFF_BALANCE',
+];
+
+const parseAccountNatureCode = (value: unknown): AccountNatureCode => {
+  const normalized = str(value).toUpperCase();
+  return accountNatureCodes.includes(normalized as AccountNatureCode)
+    ? (normalized as AccountNatureCode)
+    : 'ASSET';
+};
+
+export const parseAccountTypeDefinition = (raw: unknown): AccountTypeDefinition => {
+  const o = rec(raw);
+  return {
+    id: num(o['id']),
+    code: str(o['code']),
+    nameEn: str(o['nameEn']),
+    nameAr: str(o['nameAr']),
+    natureCode: parseAccountNatureCode(o['natureCode']),
+    isSystem: bool(o['isSystem']),
+    isDeleted: bool(o['isDeleted']),
+    rowVersion: str(o['rowVersion']),
+  };
+};
+
+export const parseAccountTypeDefinitionPage = (body: unknown) =>
+  parsePage(body, parseAccountTypeDefinition);
 
 export const fiscalYearStatusKey = (status: FiscalYearStatus): string => {
   switch (status) {
