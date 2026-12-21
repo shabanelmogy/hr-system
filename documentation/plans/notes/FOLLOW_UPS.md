@@ -3,6 +3,18 @@
 Non-blocking improvements that should be revisited, but are not yet formal Deferred
 business scope.
 
+## FOLLOW-041 — Integrated Core GL and AccountType continuation handoff
+
+Open, Accounting Core GL owner. The master plan now owns dynamic AccountTypes,
+fixed NatureCode compatibility, statement templates, Builder, mappings, Excel
+lists and reconciled statements. The API catalog is applied and the preparatory
+Angular AccountType screen passes type-check, lint, architecture, catalog, focused
+test and build checks. The master roadmap still keeps Fiscal Years as the single
+active feature, so AccountType remains Queued until Slice 5 is reached.
+
+The complete continuation receipt is
+`documentation/plans/business/accounting-core-gl/HANDOFF_2026-12-21.md`.
+
 ## FOLLOW-040 — COA import continuation handoff
 
 Open, Accounting Web owner. The Angular Accounts import flow now maps API
@@ -277,6 +289,7 @@ The original structural increment and its limits are in
 
 | ID | Surface | Area | Follow-up | Owner | Priority | Status | Trigger / due condition | Related source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FOLLOW-041 | Cross-platform | Integrated Core GL and AccountType continuation handoff | Continue from the unified master plan. Keep Fiscal Years active, preserve the prepared AccountType Web sources, and complete live acceptance when Slice 5 is reached. | Accounting Core GL owner + QA | High | Open | Before activating Slice 5 or claiming AccountType closure | `documentation/plans/business/accounting-core-gl/HANDOFF_2026-12-21.md` |
 | FOLLOW-040 | Web | Accounting COA import handoff | Map API row diagnostics in the open import preview and verify a controlled rejected-submit browser case in EN/AR, including row retention, file replacement clearing, and successful refresh. | Accounting Web owner + QA | Medium | Open | Before the next handoff closure or any further import UI contract change | `documentation/modules/accounting/features/ledger-setup-coa-hierarchy/HANDOFF_2026-12-21.md`; `web-angular/src/app/modules/accounting/ledger-setup/components/coa-import-dialog/coa-import-dialog.ts` |
 | FOLLOW-027 | Web | Collection view preference parity | Restore only an allowlisted view string through a generic shared primitive; apply all verified consumers and prove remount behavior. | Angular shared collections + Web Architecture | High | Verified | All five owners, unit/storage boundaries,16preference+8ErrorLogs browser cases and current907test full gate | `web-next/src/shared/hooks/useViewLayout.tsx`; `documentation/plans/business/web-angular-migration/decomposition/angular-system-error-logs-workspace.md` |
 | FOLLOW-026 | Web | Reporting browser harness after sidebar composition | Updated current sidebar PDF selectors and real Options/Search interactions; all eight focused lifecycle cases passed2026-11-05 with failure, validation, cancellation and URL-revocation checks retained. New RPT sidebar workflow passed12additional production-fixture cases. | Angular QA + Reporting UI owner | Medium | Verified | Reopen on report-view/sidebar contract or harness regression; hosted/Crystal acceptance remains independently gated | `documentation/modules/reporting/features/global-crystal-template-manager/verification/REPORT_TEMPLATE_SIDEBAR_2026-11-05.json`; `web-angular/scripts/verify-reporting-browser.mjs` |

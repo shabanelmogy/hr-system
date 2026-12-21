@@ -49,6 +49,7 @@ Then reference its stable ID here.
 
 | Note ID | Type | Area | Summary | Canonical registry |
 | --- | --- | --- | --- | --- |
+| FOLLOW-041 | Follow-up | Integrated Core GL and AccountType continuation | Preparatory Angular AccountType page is implemented and checked. Keep it queued behind Fiscal Years and complete live EN/AR acceptance at Slice 5. | `FOLLOW_UPS.md` |
 | FOLLOW-040 | Follow-up | Accounting COA import handoff | Row-level server diagnostics are mapped in the open Angular import preview. Continue with a controlled rejected-submit browser case. | `FOLLOW_UPS.md` |
 | FOLLOW-026 | Follow-up | Reporting browser harness | Verified: refreshed sidebar selectors and eight focused lifecycle cases; RPT sidebar12 additional fixture cases passed. | `FOLLOW_UPS.md` |
 | FOLLOW-025 | Follow-up | Historical Reporting raw logs | Current manifests use existing evidence; unavailable historical logs remain inventoried for future runtime acceptance. | `FOLLOW_UPS.md` |

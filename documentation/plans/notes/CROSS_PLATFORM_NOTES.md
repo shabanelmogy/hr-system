@@ -39,6 +39,7 @@ Typical examples:
 
 | Note ID | Type | Area | Summary | Surfaces | Canonical registry |
 | --- | --- | --- | --- | --- | --- |
+| FOLLOW-041 | Follow-up | Integrated Core GL and AccountType continuation | Unified plan and compatibility decisions are recorded. Prepared AccountType Web sources remain queued behind Fiscal Years and Slice 5. | API + Web + Mobile | `FOLLOW_UPS.md` |
 | DEC-025 | Decision | Angular direct API | Closed: requester excluded BFF and additional infrastructure. | API + Web | `DECISION_BACKLOG.md` |
 | DEC-027 | Decision | Direct authentication | Closed: API Cookie binding verified with retained bearer compatibility; actual Angular UI next. | API + Web | `DECISION_BACKLOG.md` |
 | RISK-018 | Risk | Authentication contract/source drift | Session repair/SQL and retained-client focused tests passed; provider/browser acceptance stays open in the canonical registry. | API + Web + Mobile | `KNOWN_RISKS.md` |
