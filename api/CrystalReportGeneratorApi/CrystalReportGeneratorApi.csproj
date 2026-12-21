@@ -203,6 +203,7 @@
       <Link>Runtime\Rendering\EntityContractFingerprint.cs</Link>
     </Compile>
     <Compile Include="Runtime\Rendering\CrystalReportManagedParameters.cs" />
+    <Compile Include="Runtime\Rendering\CrystalReportPalette.cs" />
     <Compile Include="Runtime\Rendering\CrystalReportDirection.cs" />
     <Compile Include="Runtime\Rendering\CrystalReportDirectionGeometry.cs" />
     <Compile Include="Runtime\Rendering\CrystalReportRenderService.cs" />

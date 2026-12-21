@@ -58,7 +58,7 @@
             <erp-button
               variant="outlined"
               [label]="copy().accounts.importExcel"
-              (activated)="dialogError.set(''); importOpen.set(true)"
+              (activated)="dialogError.set(''); importDiagnostics.set([]); importOpen.set(true)"
             >
               <erp-icon buttonIcon name="upload" />
             </erp-button>
@@ -191,7 +191,7 @@
             <erp-button
               variant="outlined"
               [label]="copy().accounts.importExcel"
-              (activated)="dialogError.set(''); importOpen.set(true)"
+              (activated)="dialogError.set(''); importDiagnostics.set([]); importOpen.set(true)"
             >
               <erp-icon buttonIcon name="upload" />
             </erp-button>
@@ -224,13 +224,17 @@
     (closed)="onboardingOpen.set(false)"
   />
 
-  <erp-coa-import-dialog
-    [open]="importOpen()"
-    [pending]="pending()"
-    [error]="dialogError()"
-    (submitted)="importRows($event)"
-    (closed)="importOpen.set(false)"
-  />
+  @if (importOpen()) {
+    <erp-coa-import-dialog
+      [open]="importOpen()"
+      [pending]="pending()"
+      [error]="dialogError()"
+      [diagnostics]="importDiagnostics()"
+      (fileChanged)="dialogError.set(''); importDiagnostics.set([])"
+      (submitted)="importRows($event)"
+      (closed)="importOpen.set(false)"
+    />
+  }
 
   <erp-confirmation-dialog
     [open]="confirmMode() !== null"

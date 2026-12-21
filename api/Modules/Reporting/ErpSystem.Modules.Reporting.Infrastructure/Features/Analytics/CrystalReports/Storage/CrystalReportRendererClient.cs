@@ -1,3 +1,4 @@
+using ErpSystem.Modules.Reporting.Domain.Analytics.CrystalReports.Entities;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -52,6 +53,13 @@ public sealed class CrystalReportRendererClient(
         multipart.Add(new StringContent(request.EntityKey), "entityKey");
         multipart.Add(new StringContent(request.ReportKey), "reportKey");
         multipart.Add(new StringContent(request.Language), "language");
+        var companyPalette = executionContext.TenantId is { } tenantId &&
+            executionContext.CompanyId is { } companyId &&
+            settings.CompanyPalettes.TryGetValue(tenantId, out var palettes)
+                ? palettes.GetValueOrDefault(companyId) : null;
+        var theme = ReportColorTheme.Resolve(request.ColorTheme, request.Palette, companyPalette);
+        if (theme != ReportColorTheme.Original)
+            multipart.Add(new StringContent(theme), "palette");
         multipart.Add(new StringContent(request.DataXml, Encoding.UTF8, "application/xml"), "data");
         message.Content = multipart;
 

@@ -1,0 +1,123 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [description]="copy().accountDetermination.mappingDialogSubtitle"
+  size="default"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="true"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="scope-row">
+        <span class="scope-label">{{ copy().accountDetermination.fieldSource }}</span>
+        <erp-status-badge
+          [label]="copy().accountDetermination.companyDefault"
+          accent="var(--primary)"
+          appearance="soft"
+          [pill]="true"
+        />
+      </div>
+
+      <erp-reference-field
+        [label]="copy().accountDetermination.fieldBook"
+        [placeholder]="copy().accountDetermination.selectBookPlaceholder"
+        [value]="bookId()"
+        [source]="bookSource()"
+        [selection]="bookSelection()"
+        [searchText]="bookSearch()"
+        [clearable]="false"
+        [required]="true"
+        [readOnly]="readOnly()"
+        [touched]="touched()"
+        [errors]="bookErrors()"
+        (searchChange)="bookSearch.set($event)"
+        (valueChange)="bookId.set($event)"
+      />
+
+      <erp-option-select
+        class="full-select"
+        labelPlacement="above"
+        [controlHeight]="44"
+        [label]="copy().accountDetermination.fieldPurpose"
+        [options]="purposeOptions()"
+        [value]="purposeChoice()"
+        [disabled]="readOnly()"
+        (valueChange)="purposeChoice.set($event)"
+      />
+
+      @if (isCustomPurpose()) {
+        <erp-text-field
+          [label]="copy().accountDetermination.customPurposeCode"
+          [value]="customPurpose()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="customPurposeErrors()"
+          textDirection="ltr"
+          (valueChange)="customPurpose.set($event)"
+        />
+      }
+
+      <erp-reference-field
+        [label]="copy().accountDetermination.fieldAccount"
+        [placeholder]="copy().accountDetermination.selectAccountPlaceholder"
+        [value]="accountId()"
+        [source]="accountSource()"
+        [selection]="accountSelection()"
+        [searchText]="accountSearch()"
+        [clearable]="false"
+        [required]="true"
+        [readOnly]="readOnly()"
+        [touched]="touched()"
+        [errors]="accountErrors()"
+        (searchChange)="accountSearch.set($event)"
+        (valueChange)="accountId.set($event)"
+      />
+
+      <div class="pair">
+        <erp-date-field
+          [label]="copy().accountDetermination.fieldEffectiveFrom"
+          [value]="effectiveFrom()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="effectiveFromErrors()"
+          (valueChange)="effectiveFrom.set($event)"
+        />
+        <erp-date-field
+          [label]="copy().accountDetermination.fieldEffectiveTo"
+          [help]="copy().accountDetermination.effectiveToHint"
+          [value]="effectiveTo()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="effectiveToErrors()"
+          (valueChange)="effectiveTo.set($event)"
+        />
+      </div>
+    </div>
+  }
+
+  <div dialogActions class="dialog-actions">
+    <erp-button
+      variant="outlined"
+      [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+      [disabled]="pending()"
+      (activated)="closed.emit()"
+    />
+    @if (mode() !== 'view') {
+      <erp-button
+        variant="contained"
+        [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+        [disabled]="pending()"
+        (activated)="save()"
+      >
+        <erp-icon buttonIcon name="save" />
+      </erp-button>
+    }
+  </div>
+</erp-dialog-panel>

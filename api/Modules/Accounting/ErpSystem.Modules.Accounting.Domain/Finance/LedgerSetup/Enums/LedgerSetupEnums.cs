@@ -49,6 +49,13 @@ public enum JournalNumberingResetPolicy
     FiscalYear = 2
 }
 
+public enum JournalApprovalPolicy
+{
+    None = 1,
+    Single = 2,
+    MultiLevel = 3
+}
+
 public enum AccountMappingSourceType
 {
     Company = 1

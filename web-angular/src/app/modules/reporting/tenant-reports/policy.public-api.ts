@@ -9,8 +9,8 @@ export const tenantCrystalReportGrants = {
   publish: 'CrystalReports:Publish',
   download: 'CrystalReports:Download',
   archive: 'CrystalReports:Archive',
-  viewAccess: 'CrystalReports:ViewAccess',
-  editAccess: 'CrystalReports:EditAccess',
+  viewAccess: 'CrystalReportAccess:View',
+  editAccess: 'CrystalReportAccess:Edit',
 } as const;
 
 export interface TenantCrystalReportCapabilities {

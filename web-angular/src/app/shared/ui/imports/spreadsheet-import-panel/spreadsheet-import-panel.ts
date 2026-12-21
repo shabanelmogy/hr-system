@@ -31,6 +31,9 @@ import { StatusBadge } from '../../feedback/status-badge/status-badge';
 export class SpreadsheetImportPanel {
   readonly externalActions = input(false);
   readonly actionsTemplate = viewChild.required('importActions', { read: TemplateRef });
+  readonly filePolicy = input('');
+  readonly acceptedTypes = input<string>();
+  readonly submitLabel = input('');
   readonly maxSizeMb = input(5);
   readonly maxRows = input(100);
   readonly canSubmit = input(true);

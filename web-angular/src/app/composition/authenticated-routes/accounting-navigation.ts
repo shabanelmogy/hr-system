@@ -1,4 +1,5 @@
 import {
+  accountDeterminationAllowed,
   accountingSettingsAllowed,
   accountsAllowed,
   costCentersAllowed,
@@ -22,6 +23,13 @@ const accountingRoutes = {
     allowed: accountsAllowed,
     label: (text: (key: string, namespace?: string) => string) =>
       text('ledgerSetup.accounts.title', 'accounting'),
+  },
+  'accounting-account-determination': {
+    path: '/finance/ledger-setup/account-determination',
+    icon: 'layers' as const,
+    allowed: accountDeterminationAllowed,
+    label: (text: (key: string, namespace?: string) => string) =>
+      text('ledgerSetup.accountDetermination.title', 'accounting'),
   },
   'accounting-fiscal-years': {
     path: '/finance/ledger-setup/fiscal-years',

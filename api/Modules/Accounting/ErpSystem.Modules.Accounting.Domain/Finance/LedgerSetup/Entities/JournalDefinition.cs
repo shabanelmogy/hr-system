@@ -18,7 +18,8 @@ public sealed class JournalDefinition : CompanyAuditableEntity
         string numberPrefix,
         int numberPadding,
         JournalNumberingResetPolicy resetPolicy,
-        long nextNumber = 1)
+        long nextNumber = 1,
+        JournalApprovalPolicy approvalPolicy = JournalApprovalPolicy.None)
     {
         BookId = Positive(bookId, nameof(bookId));
         Update(
@@ -29,7 +30,8 @@ public sealed class JournalDefinition : CompanyAuditableEntity
             numberPrefix,
             numberPadding,
             resetPolicy,
-            nextNumber);
+            nextNumber,
+            approvalPolicy);
     }
 
     public int Id { get; private set; }
@@ -42,6 +44,7 @@ public sealed class JournalDefinition : CompanyAuditableEntity
     public string NumberPrefix { get; private set; } = string.Empty;
     public int NumberPadding { get; private set; }
     public JournalNumberingResetPolicy ResetPolicy { get; private set; }
+    public JournalApprovalPolicy ApprovalPolicy { get; private set; }
     public long NextNumber { get; private set; } = 1;
 
     public void ChangeBook(int bookId)
@@ -57,7 +60,8 @@ public sealed class JournalDefinition : CompanyAuditableEntity
         string numberPrefix,
         int numberPadding,
         JournalNumberingResetPolicy resetPolicy,
-        long nextNumber)
+        long nextNumber,
+        JournalApprovalPolicy approvalPolicy = JournalApprovalPolicy.None)
     {
         Code = Required(code, nameof(code)).ToUpperInvariant();
         NameAr = Required(nameAr, nameof(nameAr));
@@ -70,6 +74,7 @@ public sealed class JournalDefinition : CompanyAuditableEntity
             throw new ArgumentOutOfRangeException(nameof(nextNumber), "Next number must be positive.");
         NumberPadding = numberPadding;
         ResetPolicy = Defined(resetPolicy, nameof(resetPolicy));
+        ApprovalPolicy = Defined(approvalPolicy, nameof(approvalPolicy));
         NextNumber = nextNumber;
     }
 }

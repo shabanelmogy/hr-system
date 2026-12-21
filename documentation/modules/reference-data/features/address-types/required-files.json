@@ -54,6 +54,18 @@
   ],
   "requiredFiles": [
     {
+      "id": "report-shared-criteria",
+      "layer": "web",
+      "path": "web-angular/src/app/shared/ui/layout/report-criteria/report-criteria.ts",
+      "purpose": "Public contract of the report criteria form"
+    },
+    {
+      "id": "report-shared-criteria-template",
+      "layer": "web",
+      "path": "web-angular/src/app/shared/ui/layout/report-criteria/report-criteria.html",
+      "purpose": "Single sidebar, report selector and form actions"
+    },
+    {
       "id": "angular-browser-fixture",
       "layer": "web",
       "path": "web-angular/scripts/verify-company-address-types-browser.mjs",

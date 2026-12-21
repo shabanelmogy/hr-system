@@ -1,0 +1,40 @@
+<erp-form
+  data-testid="criteria"
+  [form]="form()"
+  [title]="'reports.searchOptions' | uiText"
+  [submitLabel]="'reports.searchUpper' | uiText"
+  appearance="sidebar"
+  [hideHeader]="true"
+  [submitFullWidth]="true"
+  [pending]="pending()"
+  [readOnly]="conflict()"
+  [showSubmit]="showSearch()"
+>
+  <ng-content select="[reportEntity]" />
+  @if (selectedId() !== null) {
+    <erp-reference-field
+      data-testid="report"
+      [value]="selectedId()"
+      (valueChange)="reportChange.emit($event)"
+      [source]="source()"
+      [label]="'reports.reportForms' | uiText"
+      [searchable]="false"
+      [clearable]="false"
+    />
+  }
+  <ng-content />
+  <erp-icon formSubmitIcon name="search" />
+  <div formActions>
+    @if (showSearch()) {
+      <erp-button
+        data-testid="reset"
+        [label]="'reports.clearFilters' | uiText"
+        variant="outlined"
+        [fullWidth]="true"
+        [disabled]="pending() || conflict()"
+        (activated)="resetRequested.emit()"
+        ><erp-icon buttonIcon name="reset"
+      /></erp-button>
+    }
+  </div>
+</erp-form>

@@ -16,7 +16,11 @@ public sealed record CrystalReportListItemResponse(
     bool IsPublished,
     bool IsArchived,
     string RowVersion,
-    DateTime? UpdatedOn);
+    DateTime? UpdatedOn)
+{
+    public bool CanDownloadSource { get; init; }
+    public bool CanUploadVersion { get; init; }
+}
 
 public sealed record CrystalReportPageResponse(
     IReadOnlyList<CrystalReportListItemResponse> Items,
@@ -74,6 +78,7 @@ public sealed record CrystalReportDetailResponse(
     IReadOnlyList<CrystalReportVersionResponse> Versions,
     IReadOnlyList<CrystalReportRoleGrantResponse> Access)
 {
+    public string ColorTheme { get; init; } = "original";
     public string? ViewName { get; init; }
     public string? ViewFingerprint { get; init; }
 }
@@ -86,6 +91,8 @@ public sealed record ReplaceCrystalReportGrantsRequest(
     string RowVersion,
     IReadOnlyCollection<CrystalReportGrantRequest> Grants);
 
+public sealed record SetReportColorThemeRequest(string RowVersion, string ColorTheme);
+
 public sealed record CrystalReportConcurrencyRequest(string RowVersion);
 
 public sealed record CrystalReportDownload(
@@ -96,7 +103,8 @@ public sealed record CrystalReportDownload(
 
 public sealed record CrystalReportRenderRequest(
     string Language,
-    IReadOnlyDictionary<string, string?>? Filters);
+    IReadOnlyDictionary<string, string?>? Filters,
+    string? Palette = null);
 
 /// <summary>
 /// Read-only deployment report exposed to platform super administrators for
@@ -124,7 +132,8 @@ public sealed record GlobalCrystalReportRenderRequest(
     string EntityKey,
     string ExpectedSha256,
     string Language,
-    IReadOnlyDictionary<string, string?>? Filters);
+    IReadOnlyDictionary<string, string?>? Filters,
+    string? Palette = null);
 
 public sealed record CrystalReportRuntimeRequest(
     string EntityKey,
@@ -133,7 +142,9 @@ public sealed record CrystalReportRuntimeRequest(
     long Length,
     Stream Content,
     string Language,
-    string DataXml);
+    string DataXml,
+    string ColorTheme = "original",
+    string? Palette = null);
 
 public sealed record CrystalReportDataSet(string Xml);
 

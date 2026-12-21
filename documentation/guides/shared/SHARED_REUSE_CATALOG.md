@@ -36,6 +36,24 @@ auth challenge/session ownership remains Platform, public layout Shell.
 الإجراءات، الألوان الدلالية للحالة، الحالات الإلزامية، التجاوب، هيكل الصفحة)
 في [SCREEN_PATTERN_CATALOG.md](SCREEN_PATTERN_CATALOG.md).
 
+### قاعدة إلزامية لتقارير Angular داخل الشاشات
+
+**قبل إضافة أي تقرير، استخدم عارض التقارير الموجود من واجهة Reporting العامة.**
+تستخدم الدول والمحافظات والمناطق `GlobalReportView`، وتستخدم السنوات المالية
+وأنواع العناوين `TenantReportView`. تحدد الشاشة الكيان والحقول والصلاحيات فقط.
+
+| الجزء | المالك المشترك |
+| --- | --- |
+| عنوان الشاشة وتبديل العرض وإخفاء الفلاتر وفتح الملف وتنزيله | `PageHeader` الحالي مع إجراءات `PdfViewer` |
+| توزيع الفلاتر والمستند والتمرير | `ReportWorkspace` و`ScrollViewport` |
+| اختيار النموذج والبحث ومسح الفلاتر | `ReportCriteria` من `shared/ui/public-api.ts` ويضم `FormContainer` بالوضع الجانبي و`ReferenceField` وأزرار النموذج |
+| التحميل والنتيجة الفارغة والمنع والخطأ | `FeedbackState` داخل مساحة المستند |
+
+يُرفض إنشاء نموذج جانبي آخر أو أزرار بحث ومسح محلية أو تنسيق خاص بالشاشة
+لمحاكاة صفحة الدول. عند وجود عيب متكرر يُصلح في المكوّن المالك، ويُراجع
+في تقرير عام وتقرير شركة بنفس المقاس. تظل إدارة القوالب والإصدارات والصلاحيات
+في Report Manager. راجع [دليل الدمج](../../modules/reporting/CRYSTAL_REPORT_MANAGER_INTEGRATION_GUIDE.md#71-angular).
+
 ### Managed reporting authorization boundary
 
 `web-next/src/modules/reporting/public/useManagedReportAvailability.ts` is the

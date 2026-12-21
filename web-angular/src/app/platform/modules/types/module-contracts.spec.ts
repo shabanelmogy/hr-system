@@ -1,8 +1,14 @@
 import { fixtureItem } from '../../../../testing/fixture-item';
-import { knownModules, areaPath } from '../presentation/module-registry';
+import { knownModules, areaPath, moduleDefinitions } from '../presentation/module-registry';
 import { parseModuleCatalog } from './module-contracts';
 import { catalogFixture } from '../module.fixture';
 describe('Authoritative module catalog boundary', () => {
+  it('uses the active primary palette for the Ledger Setup navigation card', () => {
+    const accounting = moduleDefinitions.find((module) => module.code === 'acc');
+    const ledger = accounting?.areas.find((area) => area.code === 'ledger-setup');
+    expect(ledger).toMatchObject({ tone: 'primary', entryPath: '/finance/ledger-setup' });
+  });
+
   it('normalizes case without trusting an entryPath as an Angular destination', () => {
     const modules = parseModuleCatalog([
       {

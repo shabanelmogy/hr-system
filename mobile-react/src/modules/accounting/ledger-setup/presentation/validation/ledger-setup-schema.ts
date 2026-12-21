@@ -1,7 +1,21 @@
 import { z } from 'zod';
-import type { LedgerSetupField, LedgerSetupFormValues } from '../../domain/models/ledger-setup';
+import type { LedgerSetupEntity, LedgerSetupField, LedgerSetupFormValues, LedgerSetupRecord } from '../../domain/models/ledger-setup';
 
-export function createLedgerSetupSchema(fields: readonly LedgerSetupField[], requiredMessage: string): z.ZodType<LedgerSetupFormValues, LedgerSetupFormValues> {
+export function postingAccountsFor(
+  entity: LedgerSetupEntity,
+  accounts: LedgerSetupRecord[] | undefined,
+): LedgerSetupRecord[] | undefined {
+  if (entity !== 'accountMappings' && entity !== 'postingProfiles') return undefined;
+  return (accounts ?? []).filter((account) =>
+    typeof account.id === 'number' && account.allowPosting === true && !account.isDeleted,
+  );
+}
+
+export function createLedgerSetupSchema(
+  fields: readonly LedgerSetupField[],
+  requiredMessage: string,
+  posting?: { accounts: readonly LedgerSetupRecord[]; message: string },
+): z.ZodType<LedgerSetupFormValues, LedgerSetupFormValues> {
   const shape: Record<string, z.ZodType> = {};
   for (const field of fields) {
     if (field.type === 'number' || field.type === 'select') {
@@ -22,6 +36,9 @@ export function createLedgerSetupSchema(fields: readonly LedgerSetupField[], req
     }
   }
   return z.object(shape).superRefine((values, context) => {
+    if (posting && !posting.accounts.some((account) => account.id === values.accountId)) {
+      context.addIssue({ code: 'custom', path: ['accountId'], message: posting.message });
+    }
     if (fields.some((field) => field.name === 'specificCurrencyId') && values.currencyPolicy === 3 && !values.specificCurrencyId) {
       context.addIssue({ code: 'custom', path: ['specificCurrencyId'], message: requiredMessage });
     }

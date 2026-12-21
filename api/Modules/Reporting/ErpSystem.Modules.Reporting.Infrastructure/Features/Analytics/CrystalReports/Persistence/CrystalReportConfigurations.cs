@@ -11,6 +11,7 @@ public sealed class CrystalReportConfiguration : IEntityTypeConfiguration<Crysta
         builder.Property(x => x.ReportKey).IsRequired().HasMaxLength(128);
         builder.Property(x => x.DisplayName).IsRequired().HasMaxLength(200);
         builder.Property(x => x.Description).HasMaxLength(500);
+        builder.Property(x => x.ColorTheme).IsRequired().HasMaxLength(16).HasDefaultValue(ReportColorTheme.Original);
         builder.HasIndex(x => new { x.TenantId, x.EntityKey, x.ReportKey }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.EntityKey, x.IsDeleted, x.DisplayName });
 

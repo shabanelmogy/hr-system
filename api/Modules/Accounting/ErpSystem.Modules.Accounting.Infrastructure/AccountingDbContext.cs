@@ -59,7 +59,6 @@ public sealed class AccountingDbContext : DbContext, IAccountingUnitOfWork
 
     public DbSet<AccountingCompanySettings> AccountingCompanySettings => Set<AccountingCompanySettings>();
 
-    public DbSet<AccountHierarchyLevel> AccountHierarchyLevels => Set<AccountHierarchyLevel>();
 
     public DbSet<Account> Accounts => Set<Account>();
 

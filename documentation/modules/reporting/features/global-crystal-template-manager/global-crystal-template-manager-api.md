@@ -729,3 +729,7 @@ Original claims retain their original dates; unavailable raw output cannot prove
 current pass. New manager verification is independently dated. FOLLOW-025 retains
 historical availability; native/hosted release checks stay with their existing
 owners. Current documentation completeness does not close runtime acceptance.
+
+## Print policy — 2026-12-20
+
+The [integration guide](../../CRYSTAL_REPORT_MANAGER_INTEGRATION_GUIDE.md#print-palettes-and-report-layouts--2026-12-20) defines colorTheme, the publication-authorized update and optional render palette. Both global catalog projections retain the stored policy. Row version, report lock and entity permissions apply to writes. Changing a theme does not create a source version or change its digest.

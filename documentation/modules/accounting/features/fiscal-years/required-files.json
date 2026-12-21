@@ -10,7 +10,7 @@
   "featureDecompositionDecision": "Decompose",
   "screenWorkflowContract": "documentation/plans/business/accounting-core-gl/decomposition/fiscal-years.md",
   "manualAcceptanceScenario": "documentation/plans/business/accounting-core-gl/manual-acceptance/FISCAL-YEARS-STEP-01.md",
-  "purpose": "Minimum current v2 evidence set for the company-scoped Fiscal Years feature across API, Next.js, and Expo; detailed live Web/actual-device user acceptance remains pending.",
+  "purpose": "Step 01 covers API, Angular and Expo. Next.js is historical reference only. Live demo evidence is recorded. FOLLOW-038 and explicit acceptance remain open.",
   "reviewArtifact": "documentation/modules/accounting/features/fiscal-years/fiscal-years-evidence.md",
   "implementationRequest": "documentation/modules/accounting/features/fiscal-years/fiscal-years-request.md",
   "sourceCollections": [
@@ -36,6 +36,20 @@
       "purpose": "Tenant/company persistence, audit, scheduler, and realtime job"
     },
     {
+      "id": "angular-fiscal-management",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/fiscal-years-page",
+      "minimumFiles": 3,
+      "purpose": "Current Angular management page, template and tests"
+    },
+    {
+      "id": "angular-fiscal-context",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/fiscal-year-context",
+      "minimumFiles": 4,
+      "purpose": "Company and personal working-year context, selector and tests"
+    },
+    {
       "id": "web-feature",
       "layer": "web-next",
       "path": "web-next/src/modules/accounting/fiscal-years",
@@ -51,6 +65,198 @@
     }
   ],
   "requiredFiles": [
+    {
+      "id": "report-shared-criteria",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/layout/report-criteria/report-criteria.ts",
+      "purpose": "Public contract of the report criteria form"
+    },
+    {
+      "id": "report-shared-criteria-template",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/layout/report-criteria/report-criteria.html",
+      "purpose": "Single sidebar, report selector and form actions"
+    },
+    {
+      "id": "report-shared-sidebar-form",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/forms/form-container/form-container.scss",
+      "purpose": "Sidebar spacing and short panel action layout"
+    },
+    {
+      "id": "report-shared-report-caption",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/forms/fields/reference-field/reference-field.scss",
+      "purpose": "Wrap long selected captions in sidebars"
+    },
+    {
+      "id": "report-shared-panel-feedback",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/feedback/feedback-state/feedback-state.scss",
+      "purpose": "Reachable status and retry controls in bounded document panels"
+    },
+    {
+      "id": "report-shared-report-workspace",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/layout/report-workspace/report-workspace.scss",
+      "purpose": "Bounded sidebar and document panels"
+    },
+    {
+      "id": "report-tenant-report-owner",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/reporting/tenant-reports/components/tenant-report-view/tenant-report-view.ts",
+      "purpose": "Scoped Signal Forms, selection and document retry"
+    },
+    {
+      "id": "fiscal-report-source",
+      "layer": "api-infrastructure",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Infrastructure/Features/Reporting/AccountingReportingSource.cs",
+      "purpose": "Company-scoped calendar projection and exclusion of archived rows"
+    },
+    {
+      "id": "fiscal-report-provider",
+      "layer": "api-infrastructure",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Infrastructure/Features/Analytics/CrystalReports/Persistence/AccountingCrystalReportProviders.cs",
+      "purpose": "Managed ReportData XML with fiscal calendar dates independent of host offsets"
+    },
+    {
+      "id": "fiscal-report-contract",
+      "layer": "configuration",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Contracts/Features/Analytics/CrystalReports/managed-crystal-report-contracts.v1.json",
+      "purpose": "Canonical fiscalyears columns, filters, row ceiling and language parameter"
+    },
+    {
+      "id": "fiscal-report-data-tests",
+      "layer": "api-test",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Tests/CrystalReportDataSourceTests.cs",
+      "purpose": "ReadSchema round trip and offset-free fiscal XML"
+    },
+    {
+      "id": "fiscal-report-source-tests",
+      "layer": "api-test",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Tests/AccountingReportingSourceTests.cs",
+      "purpose": "Trusted tenant and company and approved fiscal field filters"
+    },
+    {
+      "id": "angular-fiscal-report-view",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/reporting/tenant-reports/components/tenant-report-view/tenant-report-view.html",
+      "purpose": "Tenant catalog and document feedback precedence"
+    },
+    {
+      "id": "angular-fiscal-report-test",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/reporting/tenant-reports/components/tenant-report-view/tenant-report-view.spec.ts",
+      "purpose": "Shared sidebar, pending actions, scoped drafts, submit, clear, retry and catalog regressions"
+    },
+    {
+      "id": "angular-fiscal-print-spec",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/reporting/tenant-reports/services/tenant-report-service.spec.ts",
+      "purpose": "Selected application palette and preserved fiscal criteria"
+    },
+    {
+      "id": "angular-fiscal-report-service",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/reporting/tenant-reports/services/tenant-report-service.ts",
+      "purpose": "Published tenant catalog and rendering transport"
+    },
+    {
+      "id": "angular-fiscal-editor-markup",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/fiscal-year-editor/fiscal-year-editor.html",
+      "purpose": "Step form and read-only periods"
+    },
+    {
+      "id": "angular-fiscal-editor-layout",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/fiscal-year-editor/fiscal-year-editor.scss",
+      "purpose": "Period text wrapping at compact widths"
+    },
+    {
+      "id": "angular-fiscal-draft",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/utils/fiscal-year-draft.ts",
+      "purpose": "Identity validation and development samples"
+    },
+    {
+      "id": "angular-fiscal-draft-tests",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/utils/fiscal-year-draft.spec.ts",
+      "purpose": "Draft policy regressions"
+    },
+    {
+      "id": "angular-fiscal-browser",
+      "layer": "web-angular",
+      "path": "web-angular/scripts/verify-accounting-stable-browser.mjs",
+      "purpose": "Management editor browser regressions"
+    },
+    {
+      "id": "angular-fiscal-context-browser",
+      "layer": "web-angular",
+      "path": "web-angular/scripts/verify-fiscal-browser.mjs",
+      "purpose": "Working-year selector scenarios"
+    },
+    {
+      "id": "angular-fiscal-routes",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/composition/authenticated-routes/authenticated-routes.ts",
+      "purpose": "Fiscal year navigation guard"
+    },
+    {
+      "id": "angular-fiscal-panel",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/dialogs/dialog-panel/dialog-panel.ts",
+      "purpose": "Owner-controlled dismissal"
+    },
+    {
+      "id": "angular-fiscal-panel-view",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/dialogs/dialog-panel/dialog-panel.html",
+      "purpose": "PrimeNG visibility binding"
+    },
+    {
+      "id": "angular-fiscal-panel-test",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/dialogs/dialog-panel/dialog-panel.spec.ts",
+      "purpose": "Dialog consent and focus tests"
+    },
+    {
+      "id": "angular-fiscal-editor",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/fiscal-year-editor/fiscal-year-editor.ts",
+      "purpose": "Current draft and period preview behavior"
+    },
+    {
+      "id": "angular-fiscal-preview",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/utils/fiscal-period-preview.ts",
+      "purpose": "Twelve-month calculation and preview"
+    },
+    {
+      "id": "angular-fiscal-preview-tests",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/utils/fiscal-period-preview.spec.ts",
+      "purpose": "Calendar coverage and date boundary tests"
+    },
+    {
+      "id": "mobile-fiscal-calendar-tests",
+      "layer": "mobile-react",
+      "path": "mobile-react/src/modules/accounting/fiscal-years/domain/policies/fiscal-year-calendar.test.ts",
+      "purpose": "Calendar parity and impossible date checks"
+    },
+    {
+      "id": "mobile-fiscal-draft-schema",
+      "layer": "mobile-react",
+      "path": "mobile-react/src/modules/accounting/fiscal-years/presentation/validation/fiscal-year-schema.ts",
+      "purpose": "Validate the fiscal start and calculated end"
+    },
+    {
+      "id": "mobile-fiscal-draft-tests",
+      "layer": "mobile-react",
+      "path": "mobile-react/src/modules/accounting/fiscal-years/presentation/validation/fiscal-year-schema.test.ts",
+      "purpose": "Verify field-specific calendar errors"
+    },
     {
       "id": "root-agent-guidance",
       "layer": "configuration",
@@ -248,6 +454,36 @@
       "layer": "api-config",
       "path": "api/ErpSystem.Api/Localization/Resources/ar-EG.json",
       "purpose": "Host-owned shared Arabic validation/error/notification text"
+    },
+    {
+      "id": "demo-permissions-matrix",
+      "layer": "api-test",
+      "path": "api/scripts/Test-FiscalYearDemo.ps1",
+      "purpose": "Authenticated role, company, context, lifecycle and stale-write checks against the existing demo fixtures"
+    },
+    {
+      "id": "shared-search-label-spacing",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/collections/collection-frame/collection-frame.scss",
+      "purpose": "Floating filter labels and short landscape body sizing in the shared scroll viewport"
+    },
+    {
+      "id": "shared-frame-measurement",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/collections/collection-frame/collection-frame.ts",
+      "purpose": "Whole-pixel toolbar height cap for shared footer visibility"
+    },
+    {
+      "id": "shared-layout-regression",
+      "layer": "web-angular",
+      "path": "web-angular/scripts/verify-system-audit-layout-browser.mjs",
+      "purpose": "Independent cursor, selection, known totals and Countries reference layout checks"
+    },
+    {
+      "id": "fiscal-year-realtime-tests",
+      "layer": "api-test",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Tests/FiscalYearRealtimeTests.cs",
+      "purpose": "Company permission audience, event identity, notification and fallback delivery"
     },
     {
       "id": "domain-tests",
@@ -656,6 +892,24 @@
       "layer": "mobile-react-config",
       "path": "mobile-react/src/core/localization/translations/ar-fiscal-years.ts",
       "purpose": "Arabic UI vocabulary"
+    },
+    {
+      "id": "fiscal-report-view-row",
+      "layer": "api-infrastructure",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Infrastructure/Features/Reporting/FiscalYearReportViewRow.cs",
+      "purpose": "Keyless EF mapping for the schema-bound company-scoped fiscal year report view"
+    },
+    {
+      "id": "fiscal-report-view-migration",
+      "layer": "api-infrastructure",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Infrastructure/Migrations/20261220140459_AddFiscalYearsReportView.cs",
+      "purpose": "Schema-bound acc.vw_FiscalYears migration and rollback"
+    },
+    {
+      "id": "fiscal-report-view-integration-tests",
+      "layer": "api-integration-test",
+      "path": "api/Tests/ErpSystem.IntegrationTests/FiscalYearReportViewTests.cs",
+      "purpose": "Tenant/company scope, archive, period and row-limit verification for the report view"
     }
   ]
 }

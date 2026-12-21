@@ -125,12 +125,47 @@ public sealed class FiscalYearDomainTests
         Assert.Throws<DomainRuleException>(year.EnsureCanArchive);
     }
 
-    [Fact]
-    public void Calendar_MustCoverExactlyTwelveMonths()
+    [Theory]
+    [InlineData(2024, 2, 29, 2025, 2, 27)]
+    [InlineData(2027, 7, 1, 2028, 6, 30)]
+    public void Calendar_UsesTwelveCalendarMonthsAcrossLeapYears(
+        int startYear, int startMonth, int startDay, int endYear, int endMonth, int endDay)
+    {
+        var start = new DateOnly(startYear, startMonth, startDay);
+        var end = new DateOnly(endYear, endMonth, endDay);
+        foreach (var frequency in new[] { FiscalPeriodFrequency.Monthly, FiscalPeriodFrequency.Quarterly })
+        {
+            var year = new FiscalYear("FY-TEST", "سنة مالية", "Fiscal Year", start, end, frequency);
+            Assert.Equal(frequency == FiscalPeriodFrequency.Monthly ? 12 : 4, year.Periods.Count);
+            var nextStart = start;
+            foreach (var period in year.Periods)
+            {
+                Assert.Equal(nextStart, period.StartDate);
+                Assert.True(period.EndDate >= period.StartDate);
+                nextStart = period.EndDate.AddDays(1);
+            }
+            Assert.Equal(end.AddDays(1), nextStart);
+        }
+    }
+
+    [Theory]
+    [InlineData(2027, 12, 30)]
+    [InlineData(2027, 6, 30)]
+    [InlineData(2028, 6, 30)]
+    public void Calendar_MustCoverExactlyTwelveMonths(int endYear, int endMonth, int endDay)
     {
         Assert.Throws<DomainRuleException>(() => new FiscalYear(
             "FY-2027", "السنة المالية 2027", "Fiscal Year 2027",
-            new DateOnly(2027, 1, 1), new DateOnly(2027, 12, 30), FiscalPeriodFrequency.Monthly));
+            new DateOnly(2027, 1, 1), new DateOnly(endYear, endMonth, endDay), FiscalPeriodFrequency.Monthly));
+    }
+
+    [Fact]
+    public void Calendar_RejectsUnrepresentableAnniversaryWithoutOverflow()
+    {
+        var start = new DateOnly(9999, 2, 1);
+        Assert.False(FiscalYear.HasValidDuration(start, DateOnly.MaxValue));
+        Assert.Throws<DomainRuleException>(() => new FiscalYear(
+            "FY-MAX", "سنة مالية", "Fiscal Year", start, DateOnly.MaxValue, FiscalPeriodFrequency.Monthly));
     }
 
     [Fact]

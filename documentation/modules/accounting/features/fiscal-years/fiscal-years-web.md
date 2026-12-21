@@ -1,4 +1,65 @@
-# Fiscal Years Next.js Implementation Profile
+# Fiscal Years Web Implementation Profile
+
+### W-09 report sidebar and preview
+
+FiscalYearsPage requires fiscal access, tenant report access and the Reporting
+module. TenantReportView requests `fiscalyears` from the company catalog and
+passes Code, NameAr and NameEn. The viewer uses the same ReportCriteria as
+Countries and Address Types within ReportWorkspace. Keep the report selector,
+search, clear, spacing and feedback in shared UI. The page owns its existing
+header and projects PDF actions once. The approved fields use Signal Forms.
+Enter applies trimmed values, Clear renders without filters and a company
+change clears the draft. A catalog error retries discovery. A render error
+retries the applied criteria. An empty catalog retains the translated message.
+The published demo PDF opened and downloaded in Chrome in both languages.
+See [W-09 evidence](fiscal-years-evidence.md) for scope and remaining checks.
+
+## Angular revalidation — 2026-12-20
+
+FiscalContextState subscribes once for the authorized shell identity,
+releases the connection on identity changes and coalesces fiscal-years
+events and reconnect reconciliation over 250ms. The page listens to the
+same stream. Refresh the header, current collection and View detail. Keep
+the original edit and confirmation RowVersion so a stale write still gets
+409. Ignore older detail responses after navigation or a newer request.
+Local writes request a context refresh even if the previous read succeeded.
+The existing CollectionFrame lets the body shrink in short landscape while
+reserving 120px for data and caps the toolbar at whole CSS pixels. Grid and
+Cards retain one shared record navigator and page-size control.
+Cards sort requires an explicit direction. The existing SortDirectionButton
+emits null after descending, which Fiscal Years maps to ascending on page
+one without changing the selected sort field.
+
+The single-action run exercised the actual Grid and confirmation dialogs with
+eight identities, the working-year selector with View and read-only identities,
+and the company selector with FY-FULL. The role editor showed eleven separate
+actions in English and Arabic. CollectionFrame reserves the first half-rem of
+non-adaptive search toolbars for the existing floating labels. Fiscal Years and
+Address Types were checked in both languages at four sizes. See the evidence
+book for the distinction between these checks and full UI acceptance.
+
+The required client under D-044 is `web-angular`. The authenticated route
+`/finance/ledger-setup/fiscal-years` loads `FiscalYearsPage`. The colocated
+`FiscalYearEditor` uses `ledger-setup/utils/fiscal-period-preview.ts` to compute
+the read-only end and preview. The personal working-year selector lives under
+`modules/accounting/fiscal-year-context/`. D-054 retains the twelve-month rule.
+Identity, Calendar and Periods use the existing DialogPanel and StepForm.
+Invalid codes, missing names and invalid dates stop advancement. The first
+invalid field receives focus. The shared change tracker guards dismissal
+and route changes. A development-only action fills a bilingual create draft
+without calling the API. The preview sizes its columns to available space.
+The controlled DialogPanel keeps the draft visible until dismissal is accepted.
+Cards show both distinct names in locale-first order, with explicit frequency
+and period count. Report uses TenantReportView with FiscalYears:View,
+CrystalReports:View and the accessible Reporting module. Refresh repeats
+the tenant catalog request for fiscalyears. The approved filter keys are
+Code, NameAr and NameEn. An empty catalog shows the translated unavailable
+message and Retry. See the evidence ledger for the authenticated run.
+
+## Historical Next.js reference
+
+The following sections document the retained reference client. They cannot
+certify Angular acceptance.
 
 ## 1. Feature boundary
 
@@ -141,3 +202,7 @@ Run them at desktop and compact widths with full-access, view-only, denied,
 read-only and second-company contexts. A passing browser journey is recorded but
 does not close the feature until the same scenario's actual-device cases pass and
 the user explicitly accepts the complete step.
+
+## Managed print palette — 2026-12-20
+
+TenantReportService reads ThemeService.palette on each render, outside the submitted filter dictionary. The existing shared report criteria selector offers both published layouts when granted. Dark mode keeps a white PDF page. A refreshed render uses the current palette.

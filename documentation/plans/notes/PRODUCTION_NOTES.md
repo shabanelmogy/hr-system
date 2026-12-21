@@ -3,6 +3,21 @@
 Central registry for work that cannot be proven completely by source tests or PR CI
 and must be verified against staging/Production.
 
+### PROD-036 — Fiscal Years realtime across API instances
+
+Open. Owners Platform Operations and Accounting QA. Before deploying multiple
+API replicas, configure and verify the shared SignalR backplane and compatible
+API and Hangfire worker versions. The demo SQL queue served two workers.
+Without distributed delivery a job handled by the other process missed a
+subscriber on the local API. Direct post-commit publication and reconnect
+were verified on one API. They do not prove delivery to another instance.
+Test a writer on one replica and readers on both. Require one effective refresh
+per operation for authorized company peers, none across companies, and recovery
+after disconnect or a failed first publication. Check queued notifications
+and workers draining older jobs. No hosted settings were changed during QA.
+See [SignalR scaling](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0)
+and [Hangfire workers](https://docs.hangfire.io/en/latest/background-processing/running-multiple-server-instances.html).
+
 ### PROD-035 — Audit matching-total rollout
 
 Surface API/Angular; owners Platform, Operations and client QA. Status Open.

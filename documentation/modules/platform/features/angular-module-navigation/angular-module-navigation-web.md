@@ -67,3 +67,13 @@ Current source policy also excludes global super_admin from tenant applications,
 S2-A3 extracts the existing catalog lifecycle to Shared createScopedRead and retains its module scope/denial tests and 14 browser regressions. Area secondary accents use canonical brand2, matching the current MUI adapter. The normal home entry now redirects to /apps under the separately verified angular-role-home child.
 
 S1-A12 Shared source evolution2026-10-30: existing createScopedRead now captures identity/defer/take1/empty error/current invalidation and DestroyRef teardown, preserving ReadState and old callbacks. Current services HTTP10000ms/parser/cookie policy unchanged;264unit/read40+8/context24/home14/company14/fiscal15/login10/language20 acceptance belongs to angular-scoped-read-lifetime-foundation/IMPLEMENTATION_REPORT.md. Role-home browser fixture now supports ANGULAR_API_ORIGIN with old localhost default. No API/domain/schema/native/resource change.
+
+## Ledger Setup card accent — 2026-12-20
+
+Reuse review for the Accounting Shell at `/apps/acc` covered the following existing owners.
+
+- `web-angular/src/app/platform/modules/pages/module-browser/module-browser.ts` resolves the registry tone against the active theme. Its colocated HTML passes items to WorkspaceHub.
+- `web-angular/src/app/shared/ui/layout/workspace-hub/workspace-hub.html` and `workspace-hub.scss` already use the item accent for the leading border, icon, hover and arrow. The shared focus ring remains unchanged.
+- The Workforce and Administration Users entries in `web-angular/src/app/platform/modules/presentation/module-registry.ts` use primary. Ledger Setup follows this existing option because it is a navigation destination. Its previous success tone implied an outcome and stayed green across multiple palettes.
+
+This presentation change leaves the Accounting launcher, internal ledger sections, entitlement checks and routes unchanged. No PrimeNG control or local CSS is added. PrimeNG MCP was unavailable. No API, Web Next or mobile contract changes apply.

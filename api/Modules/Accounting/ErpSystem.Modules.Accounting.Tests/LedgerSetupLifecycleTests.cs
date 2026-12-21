@@ -122,11 +122,10 @@ public sealed class LedgerSetupLifecycleTests
     {
         var actor = new TestActor("tenant-1", 7);
         await using var context = CreateContext(actor);
-        var level = new AccountHierarchyLevel(1, "المستوى", "Level", canPost: true) { IsDeleted = true };
         var definition = new DimensionDefinition("COST_CENTER", "مركز التكلفة", "Cost center", DimensionValueSourceKind.AccountingOwned) { IsDeleted = true };
         var book = new Book("PRIMARY", "الدفتر الرئيسي", "Primary book") { IsDeleted = true };
         var rateType = new ExchangeRateType("SPOT", "فوري", "Spot") { IsDeleted = true };
-        context.AddRange(level, definition, book, rateType);
+        context.AddRange(definition, book, rateType);
         await context.SaveChangesAsync();
 
         var account = new Account(
@@ -138,8 +137,7 @@ public sealed class LedgerSetupLifecycleTests
             allowPosting: true,
             ManualPostingPolicy.Allowed,
             AccountCurrencyPolicy.Any,
-            null,
-            hierarchyLevelId: level.Id) { IsDeleted = true };
+            null) { IsDeleted = true };
         var value = new DimensionValue(definition.Id, "HQ", "الرئيسي", "Head office") { IsDeleted = true };
         var journal = new JournalDefinition(
             book.Id,
@@ -153,7 +151,6 @@ public sealed class LedgerSetupLifecycleTests
         context.AddRange(account, value, journal);
         await context.SaveChangesAsync();
 
-        Assert.True(await new AccountHierarchyLevelStore(context).LevelNumberExistsAsync(1, null, CancellationToken.None));
         Assert.True(await new AccountWriteStore(context).CodeExistsAsync("1000", null, CancellationToken.None));
         var dimensions = new DimensionWriteStore(context);
         Assert.True(await dimensions.DefinitionCodeExistsAsync("COST_CENTER", null, CancellationToken.None));

@@ -1,6 +1,28 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Dialog } from 'primeng/dialog';
 import { DialogPanel } from './dialog-panel';
 import { provideAppTheme } from '../../../../../theme/public-api';
+
+describe('Dialog close consent', () => {
+  it('keeps the panel visible until the owner accepts the close request', () => {
+    TestBed.configureTestingModule({ providers: [provideAppTheme()] });
+    const fixture = TestBed.createComponent(DialogPanel);
+    fixture.componentRef.setInput('title', 'Draft');
+    fixture.componentRef.setInput('closeLabel', 'Close');
+    fixture.componentRef.setInput('open', true);
+    const requested = vi.fn();
+    fixture.componentInstance.closeRequested.subscribe(requested);
+    fixture.detectChanges();
+    const dialog = fixture.debugElement.query(By.directive(Dialog)).injector.get(Dialog);
+    dialog.visible.set(false);
+    expect(requested).toHaveBeenCalledTimes(1);
+    expect(dialog.visible()).toBe(true);
+    fixture.componentRef.setInput('open', false);
+    fixture.detectChanges();
+    expect(dialog.visible()).toBe(false);
+  });
+});
 
 describe('Dialog return-focus ownership', () => {
   beforeEach(() => {

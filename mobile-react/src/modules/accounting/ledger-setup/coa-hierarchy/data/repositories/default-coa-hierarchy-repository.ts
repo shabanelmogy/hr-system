@@ -23,9 +23,4 @@ export class DefaultCoaHierarchyRepository implements CoaHierarchyRepository {
   updateAccount(id: number, request: Parameters<CoaHierarchyRepository['updateAccount']>[1], rowVersion: string) { return this.remote.updateAccount(id, request, rowVersion); }
   archiveAccount(id: number, rowVersion: string) { return this.remote.archiveAccount(id, rowVersion); }
   restoreAccount(id: number, rowVersion: string) { return this.remote.restoreAccount(id, rowVersion); }
-  getHierarchyLevels(recordStatus: Parameters<CoaHierarchyRepository['getHierarchyLevels']>[0]) { return this.remote.getHierarchyLevels(recordStatus); }
-  createHierarchyLevel(request: Parameters<CoaHierarchyRepository['createHierarchyLevel']>[0]) { return this.remote.createHierarchyLevel(request); }
-  updateHierarchyLevel(id: number, request: Parameters<CoaHierarchyRepository['updateHierarchyLevel']>[1], rowVersion: string) { return this.remote.updateHierarchyLevel(id, request, rowVersion); }
-  archiveHierarchyLevel(id: number, rowVersion: string) { return this.remote.archiveHierarchyLevel(id, rowVersion); }
-  restoreHierarchyLevel(id: number, rowVersion: string) { return this.remote.restoreHierarchyLevel(id, rowVersion); }
 }

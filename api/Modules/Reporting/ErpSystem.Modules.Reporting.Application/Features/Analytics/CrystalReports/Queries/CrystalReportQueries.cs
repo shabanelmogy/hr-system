@@ -1,3 +1,4 @@
+using ErpSystem.Modules.Reporting.Domain.Analytics.CrystalReports.Entities;
 using ErpSystem.BuildingBlocks.Application.Abstractions.Messaging;
 using ErpSystem.Modules.Reporting.Application.Features.Analytics.CrystalReports.Abstractions;
 using ErpSystem.Modules.Reporting.Application.Features.Analytics.CrystalReports.Contracts;
@@ -19,7 +20,8 @@ public sealed record RenderGlobalCrystalReportQuery(
     string EntityKey,
     string ExpectedSha256,
     string Language,
-    IReadOnlyDictionary<string, string?>? Filters)
+    IReadOnlyDictionary<string, string?>? Filters,
+    string? Palette = null)
     : IQuery<Result<CrystalReportDownload>>;
 
 public sealed record GetCrystalReportsManagementQuery(
@@ -44,7 +46,8 @@ public sealed record DownloadCrystalReportQuery(Guid ReportId, Guid? VersionId)
 public sealed record RenderCrystalReportQuery(
     Guid ReportId,
     string Language,
-    IReadOnlyDictionary<string, string?>? Filters)
+    IReadOnlyDictionary<string, string?>? Filters,
+    string? Palette = null)
     : IQuery<Result<CrystalReportDownload>>;
 
 public sealed record GetDiscoveredCrystalReportsQuery(string? EntityKey)
@@ -99,6 +102,8 @@ public sealed class RenderCrystalReportQueryValidator : AbstractValidator<Render
     public RenderCrystalReportQueryValidator()
     {
         RuleFor(x => x.ReportId).NotEmpty();
+        RuleFor(x => x.Palette).Must(value => value is null || ReportColorTheme.IsPalette(value))
+            .WithMessage("Unknown application palette.");
         RuleFor(x => x.Language)
             .Must(value => value is "ar" or "en")
             .WithMessage("Language must be ar or en.");
@@ -143,6 +148,8 @@ public sealed class RenderGlobalCrystalReportQueryValidator
             .MaximumLength(64)
             .Must(CrystalReportRules.IsValidKey);
         RuleFor(x => x.ExpectedSha256).Matches("^[0-9a-f]{64}$");
+        RuleFor(x => x.Palette).Must(value => value is null || ReportColorTheme.IsPalette(value))
+            .WithMessage("Unknown application palette.");
         RuleFor(x => x.Language)
             .Must(value => value is "ar" or "en")
             .WithMessage("Language must be ar or en.");

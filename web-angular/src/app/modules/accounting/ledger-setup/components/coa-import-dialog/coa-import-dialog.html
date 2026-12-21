@@ -3,55 +3,65 @@
   [title]="copy().importDialog.title"
   [description]="copy().importDialog.subtitle"
   [closeLabel]="'actions.close' | uiText"
+  icon="upload"
   [showFooter]="true"
   size="wide"
   [pending]="pending()"
   (closeRequested)="close()"
 >
   @if (open()) {
-    <div class="import-dialog">
-      @if (error() || parseError()) {
-        <p class="error" role="alert">{{ error() || parseError() }}</p>
-      }
-
-      <div class="controls">
-        <erp-button
-          variant="outlined"
-          [label]="copy().importDialog.downloadTemplate"
-          [disabled]="pending()"
-          (activated)="downloadTemplate()"
+    <erp-spreadsheet-import-panel
+      [externalActions]="true"
+      acceptedTypes=".xlsx,.xls,.csv"
+      [filePolicy]="copy().importDialog.filePolicy"
+      [submitLabel]="copy().importDialog.importAction"
+      [headers]="headers"
+      [fileName]="file()?.name ?? ''"
+      [rowCount]="rows().length"
+      [busy]="pending() || reading()"
+      [canSubmit]="canImport()"
+      [failed]="!!message()"
+      [message]="message()"
+      [counts]="counts()"
+      (fileSelected)="onFileChanged($event)"
+      (cleared)="onFileChanged(null)"
+      (submitted)="importRows()"
+      (downloadTemplate)="downloadTemplate()"
+    >
+      @if (rows().length) {
+        <erp-data-table
+          data-testid="import-preview"
+          appearance="reference"
+          [source]="previewCollection.source()"
+          [columns]="previewColumns()"
+          [rowId]="rowId"
+          [rowLabel]="rowLabel"
+          [label]="'imports.previewTitle' | uiText"
+          [recordNavigation]="true"
+          [selectionEnabled]="false"
+          [pageSizes]="pageSizes"
+          [sort]="previewCollection.sort()"
+          (sortChange)="previewCollection.changeSort($event)"
+          (pageChange)="previewCollection.changePage($event)"
         >
-          <erp-icon buttonIcon name="download" />
-        </erp-button>
-        <erp-file-field
-          [label]="copy().importDialog.selectFile"
-          [chooseLabel]="copy().importDialog.selectFile"
-          [clearLabel]="'general.clear' | uiText"
-          acceptTypes=".xlsx,.xls,.csv"
-          [value]="file()"
-          [disabled]="pending()"
-          (valueChange)="onFileChanged($event)"
+          <ng-template [erpCollectionCell]="previewColumns() | collectionColumn: 'status'" let-row>
+            <erp-status-badge
+              [label]="(row.issue ? 'imports.invalid' : 'imports.pending') | uiText"
+              [accent]="row.issue ? 'var(--destructive)' : 'var(--primary)'"
+            />
+          </ng-template>
+        </erp-data-table>
+      } @else if (!reading() && !pending()) {
+        <erp-feedback-state
+          kind="empty"
+          icon="assessment"
+          [compact]="true"
+          [title]="copy().importDialog.emptyTitle"
+          [message]="copy().importDialog.emptyHint"
         />
-      </div>
-
-      @if (rows().length > 0) {
-        <p class="status">{{ copy().importDialog.parsedCount(rows().length) }}</p>
-        <div class="preview-wrap">
-          <erp-data-table
-            appearance="reference"
-            [source]="previewCollection.source()"
-            [columns]="previewColumns()"
-            [rowId]="rowId"
-            [rowLabel]="rowLabel"
-            [label]="copy().importDialog.title"
-            [pageSizes]="pageSizes"
-            (pageChange)="previewCollection.changePage($event)"
-          />
-        </div>
       }
-    </div>
+    </erp-spreadsheet-import-panel>
   }
-
   <ng-container dialogActions>
     <erp-button
       variant="outlined"
@@ -59,13 +69,6 @@
       [disabled]="pending()"
       (activated)="close()"
     />
-    <erp-button
-      variant="contained"
-      [label]="copy().importDialog.importAction"
-      [disabled]="pending() || rows().length === 0"
-      (activated)="importRows()"
-    >
-      <erp-icon buttonIcon name="upload" />
-    </erp-button>
+    <ng-container [ngTemplateOutlet]="panel()?.actionsTemplate() ?? null" />
   </ng-container>
 </erp-dialog-panel>

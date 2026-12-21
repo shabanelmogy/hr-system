@@ -112,7 +112,7 @@ does not itself constitute a pass.
 | 1A | `ledger-setup-currency` | Currency | existing Accounting foundation | one Accounting-owned currency master + active lookup/catalog |
 | 1B | `ledger-setup-coa-hierarchy` | COA (simplified tree, no separate levels) | Currency | flexible parent/child account tree (`D-036`), numeric hierarchical code proposal (`D-037`), EG/SA/blank/Excel onboarding (`D-038`) |
 | 1C | `ledger-setup-dimensions` | Dimensions (unified) | COA account identity for account policies | built-in `Branch`+`CostCenter`+custom dimensions, inheritance + overrides, 100% percentage distribution (`D-039`) |
-| 1D | `ledger-setup-books-journals` | Books & Journal Definitions | existing Accounting foundation | visible `Books` screen (primary auto-created) + seeded starter journals with approval policy (`D-040`) |
+| 1D | `ledger-setup-books-journals` | Books & Journal Definitions | existing Accounting foundation | visible `Books` screen (primary auto-created) + seeded starter journals with setup defaults only (`D-040`, `D-050`, `D-052`) |
 | 1E | `ledger-setup-company-settings` | Company Settings (unified) | Currency + Book | functional currency, primary book, default accounts, posting & `StrictImmutableMode` (`D-040`, `D-042`) |
 | 1F | `ledger-setup-exchange-rates` | Exchange Rates | Currency | direct `Spot`-default rate series + optional advanced rate-types tab (`D-040`) |
 | 1G | `ledger-setup-link-accounts` | Account Determination (Tab 1: Link Accounts) | Book + Account | unified screen quick defaults seeded by template (`D-041`) |
@@ -169,6 +169,26 @@ keys while this table controls the actual review order:
 | 08 | Link Accounts | `1G` | Queued | Cannot start before Step 07 is `Closed` |
 | 09 | Posting Profiles | `1H` | Queued | Cannot start before Step 08 is `Closed` |
 | 10 | Integration & Verification | `1V` | Final | Reconcile all steps and close Slice 1 |
+
+### Review checkpoints for the current sequence
+
+The [nine-stage overview](PLAN.md#sequential-review-and-delivery) groups the
+steps above. Apply the checkpoints below inside the owning step, preserving the
+single active feature and its API → Angular → Mobile → live verification → closure
+order. These checkpoints complement each feature contract.
+
+| Step | Review or correction | Required check before closure |
+| --- | --- | --- |
+| 01 | Apply D-054, twelve calendar months for all fiscal years ([DEC-036](../../notes/DECISION_BACKLOG.md) closed). | Verify monthly → quarterly → monthly edits, period identities and exact date coverage, overlap rejection, archive/restore, lifecycle, stale writes and two users switching companies. Revalidate Angular against current source and run the [manual scenario](manual-acceptance/FISCAL-YEARS-STEP-01.md) on Web and a device. |
+| 02 | RISK-022, functional currency selection | Verify the choice when SAR is missing and only USD exists. Confirm the template integration during Step 03. |
+| 03 | RISK-023, RISK-024 and RISK-025, in that order | Block invalidating a referenced account. Prove unauthorized setup effects leave no writes. Validate original spreadsheet row numbers, invalid values and atomic rollback. Repeat Step 02 with both country templates. |
+| 04 | Cost centers and dimensions | Use real Branch and CostCenter identities, check inheritance and overrides. Keep journal-line allocation execution with Stage 7 of the master overview. |
+| 05 | Books, then journal definitions | Verify primary book uniqueness, starter journals, numbering and permissions. Keep approval policy editing in Administration. |
+| 06 | Company settings | Recheck currency and account dependencies from Steps 02–03 and reject stale edits. |
+| 07 | Exchange rates | Check the Spot default, dated series and invalid pairs. Verify applied-rate snapshots later with journal posting. |
+| 08 | RISK-026, direct mappings | Reject summary, archived and out-of-scope accounts during create and update. Verify inclusive overlap rejection and adjacent dates. |
+| 09 | RISK-026, profiles and resolution | Repeat invalid-target tests on profiles and preview. Check version conflicts, priority zero overriding a default, and Missing or Ambiguous without an account. Repeat on the hosted API before acceptance. |
+| 10 | Clean-company rehearsal | Reconcile setup and all five regression cases. Verify bilingual journeys, role restrictions, cross-company isolation and actual device evidence before closure. |
 
 ## 3. Screen Contract baseline
 
@@ -238,7 +258,9 @@ Currency management/persistence surface, client/API contract tests green.
 ## 5. Package 1D — Books & Journal Definitions
 
 **Scope.** `Book` plus Slice 1 `Journal` definition/category/numbering configuration.
-JournalEntry workflow is excluded until Slice 2.
+The existing approval mode is setup metadata only. Slice 2 must resolve the shared
+Application document policy before JournalEntry review. Level configuration, User or
+Role assignments and approval decisions are outside 1D (D-052, DEC-035).
 
 **API readiness gate.** Typed Book and Journal list/detail/mutation contracts;
 active Book lookup; `RecordStatus`; RowVersion lifecycle; deterministic server list
@@ -279,12 +301,10 @@ reload the persisted singleton without deriving policy from UI state or old HR d
 
 ## 7. Package 1B — COA & Hierarchy
 
-**Scope.** `AccountHierarchyLevel` + `Account`, including server-proposed editable
-account code, hierarchy rules, posting/manual-posting/currency policies,
+**Scope.** `Account` with parent/child hierarchy, including a server-proposed editable numeric code, posting/manual-posting/currency policies,
 archive/restore and account detail.
 
-**API readiness gate.** Typed tree-node, account-detail, hierarchy-level, lookup and
-mutation contracts; explicit D-024 `ACC-####` proposed-code endpoint/query with
+**API readiness gate.** Typed tree-node, account-detail, lookup and mutation contracts; explicit D-046 parent-derived numeric proposal endpoint/query with
 archived-code reservation and database race closure; current RowVersion on
 detail; server search/paging metadata for list fallbacks; hierarchy conflicts and
 dependency errors; no hierarchy inference from code prefixes.
@@ -302,11 +322,9 @@ lightweight; selecting/opening a node fetches typed account detail before edit o
 lifecycle actions. Drag/reparent is enabled only if an explicit Accounting server
 contract is approved; editing `ParentAccountId` is not a reason to invent tree DnD.
 
-The Account form exposes parent, configured level, **server-proposed but editable
-code**, bilingual names, `AllowPosting`, `ManualPostingPolicy`, `CurrencyPolicy` and
+The Account form exposes parent, **server-proposed but editable numeric code**, bilingual names, `AllowPosting`, `ManualPostingPolicy`, `CurrencyPolicy` and
 conditional `SpecificCurrencyId`. The detail pane explains server-owned posting and
-parent rules. Hierarchy Levels use their own focused list/form route
-`/finance/ledger-setup/hierarchy-levels` while remaining part of this child package.
+parent rules. The child has no separate hierarchy-level route or form.
 
 **Screen Contract — Mobile.** Use
 `mobile-react/src/shared/components/tree-view/AppHierarchicalTree.tsx` for
@@ -323,7 +341,7 @@ must appear in the final Account create/edit/detail experience before package 1V
 verify Slice 1. Package 1B must expose a typed composition seam rather than embed a
 generic string-key resource switch.
 
-**Exit.** Tree/detail/create/edit/archive/restore + hierarchy-level lifecycle pass
+**Exit.** Tree/detail/create/edit/archive/restore plus Web import pass
 focused tests, proposed code works, full detail is fetched for versioned writes, and
 the UI has the composition seam required for Dimension constraints.
 

@@ -24,6 +24,18 @@
   "sourceCollections": [],
   "requiredFiles": [
     {
+      "id": "report-shared-criteria",
+      "layer": "web",
+      "path": "web-angular/src/app/shared/ui/layout/report-criteria/report-criteria.ts",
+      "purpose": "Public contract of the report criteria form"
+    },
+    {
+      "id": "report-shared-criteria-template",
+      "layer": "web",
+      "path": "web-angular/src/app/shared/ui/layout/report-criteria/report-criteria.html",
+      "purpose": "Single sidebar, report selector and form actions"
+    },
+    {
       "id": "report-header-responsive-acceptance",
       "path": "documentation/modules/platform/features/angular-countries-report-view/verification/HEADER_ACTIONS_2026-11-08.md",
       "layer": "documentation",

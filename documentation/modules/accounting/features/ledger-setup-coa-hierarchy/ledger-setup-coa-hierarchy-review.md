@@ -6,21 +6,15 @@ Plan: `accounting-core-gl` / `Slice 1 — Ledger setup spine` / child `ledger-se
 
 ## 1. Scope, authority, and current/target boundary
 
-This child owns `AccountHierarchyLevel` and `Account` setup only. It covers company
-hierarchy, account tree/detail, create/edit/archive/restore, posting/manual-posting/
-currency policies, and the D-024 server-proposed editable account code.
+This child owns the unified Account setup only. It covers the company-scoped parent/child tree, account detail, lifecycle, posting and currency policies, parent-derived numeric proposals and Required Web Excel import. Accounts preserve distinct `NameAr` and `NameEn` values in business data.
 
-`VERIFIED CURRENT`: Accounting contains Account/Hierarchy domain entities,
-CQRS commands/queries, persistence, versioned routes, typed Web/Mobile Ledger Setup
-clients, tree primitives, mock-draft utilities and lifecycle tests. `AUTHORIZED TARGET`:
-the focused child contract under
-`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-coa-hierarchy.md`.
-The umbrella generic client remains only for untouched sibling resources.
-
-The v2 Screen Contract selects `P-002` for Accounts on both platforms, with a
-secondary P-001 record list, and `P-001` for Hierarchy Levels. Both Account and
-Hierarchy Level require distinct `NameAr` and `NameEn` through create/edit/detail/
-list and mock-draft evidence; UI translations do not substitute for these values.
+The Angular account import keeps the wide modal entry point and uses the
+[shared spreadsheet preview](ledger-setup-coa-hierarchy-web.md#excel-import-reuse-review--2026-12-21)
+for file selection, requirements, row diagnostics and record navigation.
+The API remains authoritative for existing-code, hierarchy and currency checks. A
+rejected batch remains visible in the dialog, with each returned diagnostic mapped
+to its original worksheet row. This presentation correction preserves the existing
+API and platform scope.
 
 ## 2. Existing-system relationship and closest reuse
 
@@ -38,16 +32,15 @@ Mobile reuses `mobile-react/src/shared/components/tree-view/AppHierarchicalTree.
 
 ## 3. Domain model and D-024 code baseline
 
-`AccountHierarchyLevel`: company-scoped ordered level with bilingual names and `CanPost`.
-`Account`: company-scoped code, bilingual names, hierarchy level, optional parent,
+`Account`: company-scoped code, bilingual names, parent/child hierarchy, optional parent,
 `AllowPosting`, `ManualPostingPolicy`, `CurrencyPolicy`, optional specific Currency,
 archive state, audit fields and RowVersion.
 
 D-024 freezes account-code proposal semantics: the server suggests a company-wide,
-non-hierarchical `ACC-####` value using the next reserved numeric suffix across active
+non-hierarchical `parent-derived numeric code` value using the next reserved numeric suffix across active
 and archived accounts. Archived codes stay reserved. The suggestion is editable, is
 not a reservation, and never determines hierarchy. `ParentAccountId` plus
-`AccountHierarchyLevelId` are hierarchy authority. Concurrent callers may see the
+`ParentAccountId` plus AccountType and AllowPosting are the hierarchy authority. Concurrent callers may see the
 same suggestion; the company unique DB key is race authority, one create wins, the
 loser receives the stable duplicate conflict and refetches a fresh proposal.
 
@@ -57,13 +50,14 @@ clients consume and preserve the proposal. Live API-backed acceptance remains a 
 ## 4. Business rules and lifecycle
 
 - Company scope comes only from the trusted current actor.
-- Hierarchy level number and Account code are company-unique; archived Account codes
+- Parent/child hierarchy number and Account code are company-unique; archived Account codes
   remain reserved.
-- A posting Account requires its level `CanPost=true`, `AllowPosting=true`, and no children.
+- A posting Account must have `AllowPosting=true`, a non-posting parent when it has a
+  parent, and no children.
 - A posting Account cannot accept a child; reparenting cannot create a cycle.
-- Parent, level and specific Currency must be active same-company references.
+- Parent and specific Currency must be active same-company references.
 - `SpecificCurrencyId` is required only for `SpecificCurrency` policy and forbidden otherwise.
-- Used/referenced Accounts and referenced hierarchy levels cannot be archived.
+- Used/referenced Accounts and referenced parent/child hierarchys cannot be archived.
 - Protected updates/lifecycle use RowVersion; stale writers receive conflict/reload behavior.
 - Account code is editable within validation/uniqueness rules and never hierarchy authority.
 
@@ -72,39 +66,39 @@ clients consume and preserve the proposal. Live API-backed acceptance remains a 
 Current Account reads include complete active tree, detail with RowVersion, active
 lookup, and server-managed list/search/status/sort/paging with truthful
 `PageResponse` metadata. Search field/operator and sort vocabularies are explicit and
-ordering has a deterministic ID tie-break. Hierarchy Levels continue to expose
+ordering has a deterministic ID tie-break. Unified Account hierarchy continue to expose
 deterministic ordered active/archived/all discovery. Clients must consume that server
 truth rather than synthesize totals or treat current-page filtering as collection-wide
 truth.
 
 ## 6. Persistence, API, and permissions
 
-Existing tables remain `acc.AccountHierarchyLevels` and `acc.Accounts`. Current EF
-configuration already has unique `(TenantId, CompanyId, LevelNumber)` and
-`(TenantId, CompanyId, Code)` indexes plus same-company composite FKs for level,
-parent and specific Currency.
+The current persistence owner is `acc.Accounts`. The removal migration drops the old
+hierarchy-level table and foreign key. Current EF configuration has company-unique
+numeric/code indexes plus same-company composite FKs for parent and specific Currency.
 
 Canonical route family remains `/api/v1/accounts`: list, tree, lookup, detail,
-hierarchy-level list/create/update/archive/restore, Account create/update/archive/
+Account create/update/archive/
 restore. Target adds a typed read-only proposed-code endpoint/query under this family;
 the exact client route constant must be one canonical route. Reads require
-the matching `Accounts:View` or `AccountHierarchyLevels:View`; mutations require
+`Accounts:View`; mutations require
 the exact resource `Create`, `Edit`, `Archive`, or `Restore` permission.
 
 ## 7. Web and Mobile product contract
 
 Web `/finance/ledger-setup/accounts` becomes a focused typed master/detail tree
-workspace, and `/finance/ledger-setup/hierarchy-levels` a focused typed level list/form.
+workspace with a secondary list view. There is no separate hierarchy-level route or
+form.
 The generic `LedgerSetupRecord` and resource-name renderer are explicitly not the
 target architecture. Selecting a lightweight tree node fetches current detail before
 view/edit/lifecycle actions. Create mode requests a D-024 proposal, allows editing it,
-and never derives code from parent/level.
+and never treats the proposal as hierarchy authority.
 
-Mobile keeps separate Accounts and Hierarchy Levels routes, uses typed runtime schemas,
+Mobile keeps the Accounts route only, uses typed runtime schemas,
 `AppHierarchicalTree`, explicit detail/form journeys and online-authoritative writes.
 It does not imitate a desktop split pane on narrow phones.
 
-Writable Account and Hierarchy Level forms on both clients expose the shared local
+Writable Account forms on both clients expose the shared local
 mock-data action when prerequisites are loaded. It fills a valid draft only, never
 submits/persists or fabricates IDs, RowVersion, tenant/company, posting or auth state;
 read-only/report/query-only surfaces are N/A.

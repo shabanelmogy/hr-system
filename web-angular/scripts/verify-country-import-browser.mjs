@@ -409,7 +409,7 @@ try {
             );
             assert.deepEqual(errors, []);
             await p
-              .locator('.workspace-scroll p-scrollarea-viewport')
+              .locator('.workspace-scroll > p-scrollarea > p-scrollarea-viewport')
               .evaluate((e) => (e.scrollTop = 0));
             if (palette === 'green')
               await p.screenshot({

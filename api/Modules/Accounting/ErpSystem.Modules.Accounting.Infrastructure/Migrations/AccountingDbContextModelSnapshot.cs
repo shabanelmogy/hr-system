@@ -374,9 +374,6 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("AccountHierarchyLevelId")
-                        .HasColumnType("int");
-
                     b.Property<int>("AccountType")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -465,8 +462,6 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                     b.HasIndex("TenantId");
 
                     b.HasIndex("TenantId", "CompanyId");
-
-                    b.HasIndex("TenantId", "CompanyId", "AccountHierarchyLevelId");
 
                     b.HasIndex("TenantId", "CompanyId", "Code")
                         .IsUnique();
@@ -557,90 +552,6 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("AccountDimensionPolicies", "acc");
-                });
-
-            modelBuilder.Entity("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.AccountHierarchyLevel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("CanPost")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("CompanyId")
-                        .IsConcurrencyToken()
-                        .HasColumnType("int");
-
-                    b.Property<string>("CreatedById")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedByPc")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DeletedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("DeletedByPc")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("DeletedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("LevelNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("NameAr")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("NameEn")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("TenantId")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("nvarchar(32)");
-
-                    b.Property<string>("UpdatedById")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UpdatedByPc")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("UpdatedOn")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TenantId");
-
-                    b.HasIndex("TenantId", "CompanyId");
-
-                    b.HasIndex("TenantId", "CompanyId", "LevelNumber")
-                        .IsUnique();
-
-                    b.ToTable("AccountHierarchyLevels", "acc");
                 });
 
             modelBuilder.Entity("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.AccountMapping", b =>
@@ -1497,6 +1408,11 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("ApprovalPolicy")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<int>("BookId")
                         .HasColumnType("int");
 
@@ -1715,6 +1631,78 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                     b.ToTable("PostingProfiles", "acc");
                 });
 
+            modelBuilder.Entity("ErpSystem.Modules.Accounting.Infrastructure.Features.Reporting.FiscalYearReportViewRow", b =>
+                {
+                    b.Property<int>("CompanyId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<string>("FiscalPeriodAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FiscalPeriodCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FiscalPeriodEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("FiscalPeriodEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("FiscalPeriodId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FiscalPeriodSequence")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("FiscalPeriodStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("FiscalPeriodStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FiscalYearAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FiscalYearCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FiscalYearEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("FiscalYearEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("FiscalYearId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("FiscalYearStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("FiscalYearStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PeriodFrequency")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TenantId")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "CompanyId");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_FiscalYears", "acc");
+                });
+
             modelBuilder.Entity("ErpSystem.Modules.Accounting.Infrastructure.Messaging.InboxMessage", b =>
                 {
                     b.Property<string>("ConsumerName")
@@ -1916,12 +1904,6 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
 
             modelBuilder.Entity("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", b =>
                 {
-                    b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.AccountHierarchyLevel", "AccountHierarchyLevel")
-                        .WithMany()
-                        .HasForeignKey("TenantId", "CompanyId", "AccountHierarchyLevelId")
-                        .HasPrincipalKey("TenantId", "CompanyId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities.Account", "ParentAccount")
                         .WithMany()
                         .HasForeignKey("TenantId", "CompanyId", "ParentAccountId")
@@ -1933,8 +1915,6 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Migrations
                         .HasForeignKey("TenantId", "CompanyId", "SpecificCurrencyId")
                         .HasPrincipalKey("TenantId", "CompanyId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("AccountHierarchyLevel");
 
                     b.Navigation("ParentAccount");
 

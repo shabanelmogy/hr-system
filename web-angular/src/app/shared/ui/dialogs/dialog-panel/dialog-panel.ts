@@ -46,8 +46,11 @@ export class DialogPanel {
     });
     inject(DestroyRef).onDestroy(() => this.restoreFocus());
   }
-  requestClose(): void {
-    if (this.open() && !this.pending()) this.closeRequested.emit();
+  requestClose(dialog: Dialog): void {
+    if (!this.open()) return;
+    // PrimeNG clears its model on X/Escape. Only the owner may accept dismissal.
+    dialog.visible.set(true);
+    if (!this.pending()) this.closeRequested.emit();
   }
   restoreFocus(): void {
     const target = this.returnTarget;

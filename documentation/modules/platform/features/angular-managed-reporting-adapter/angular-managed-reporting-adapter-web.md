@@ -2,6 +2,45 @@
 
 ## 1. Ownership
 
+### Shared report criteria — 2026-12-20
+
+The existing Countries sidebar is now owned by `shared/ui/layout/report-criteria`.
+GlobalReportCriteria projects the optional entity selector and typed fields.
+TenantReportView projects its permitted Signal Form controls into the same form.
+The parent owns selection, requests and scope. No screen duplicates the selector,
+validation container, search or clear controls. ReportWorkspace retains its
+260px panel, 16px gap and stacked layout at 54rem or less. The sidebar wraps
+long captions. Wide, very short panels put both actions on one row. FeedbackState
+uses the available document height to keep Retry reachable. The manager catalog,
+source actions, permissions, Next.js and native clients are unchanged.
+
+### Tenant report sidebar tabs — 2026-12-20
+
+Tenant report viewing now follows the existing Countries sidebar composition.
+Criteria retains the report selector, typed search fields and Search/Clear
+actions. Options receives the same PdfViewer actions template used by the
+shared report workspace, so Open PDF and Download remain the only document
+actions. If the criteria panel is hidden, the viewer renders that same template
+inline in the document area. There is no duplicate selector or PDF toolbar.
+ReportWorkspace and
+ContentTabs remain the only tab and sidebar owners. Report selection, filter
+state, permissions, rendering and retry behavior remain owned by the tenant
+viewer.
+
+The focused tenant viewer suite verifies that the selector stays in Criteria
+while the separate Options panel remains available. No API, database,
+permission, Crystal runtime, Next.js or Mobile contract changed.
+
+This tenant composition is separate from the Countries Management reference.
+Countries, Fiscal Years and Address Types set `externalActions=true` and project
+the PdfViewer Open PDF and Download links into their existing PageHeader. The
+tenant catalog exposes permission-gated Download source and Upload report
+version actions, which remain in Options. TenantReportView keeps those source
+actions separate from the preview actions and hides the inline PDF toolbar when
+the host owns the header actions.
+
+See [section 7.1 of the integration guide](../../../reporting/CRYSTAL_REPORT_MANAGER_INTEGRATION_GUIDE.md#71-angular).
+
 ### Header actions and bounded viewer maintenance — 2026-11-08
 
 GlobalReportView exposes its current PdfViewer action template as `headerActions`.
@@ -176,3 +215,7 @@ Requester correction2026-10-30 DEC-028: Angular ActiveReports viewer/designer/SD
 
 
 Maintenance 2026-11-04 — D07/D39: Report criteria use native Signal Forms. submitSearch awaits the exact submitted RenderSpec in the existing scoped render pipeline; replayed prior results cannot end it. Context/language replacement cancels acceptance. Owned backend errors map to native fields; no second render request or parallel error store. API/Next/Mobile runtime and persistence are unchanged; migrations and cross-platform domain UI audit are N/A for this client-only maintenance. Current verification and limits: `documentation/modules/platform/features/angular-form-foundation/SIGNAL_FORMS_IMPLEMENTATION_REPORT.md`. Historical verification in section 11 refers to its dated increment.
+
+## Application colors — 2026-12-20
+
+GlobalReportService and TenantReportService use the shared ThemeService at render time. The request contains a palette name alongside language and filters. Neither dark-mode backgrounds nor arbitrary RGB values are sent. ReportCriteria and PdfViewer remain the shared owners of selection and preview.

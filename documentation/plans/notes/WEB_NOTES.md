@@ -1,5 +1,9 @@
 # Web Notes Index
 
+Angular repository formatting [FOLLOW-037](FOLLOW_UPS.md).
+
+Accounting review [RISK-022, RISK-024 and RISK-025](KNOWN_RISKS.md) and [DEC-036](DECISION_BACKLOG.md).
+
 Independent Super Admin system-session rollout: PROD-034 in [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md).
 
 Geography ID sorting rollout: PROD-033 in [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md).
@@ -42,6 +46,7 @@ Then reference its stable ID here.
 
 | Note ID | Type | Area | Summary | Canonical registry |
 | --- | --- | --- | --- | --- |
+| FOLLOW-040 | Follow-up | Accounting COA import handoff | Row-level server diagnostics are mapped in the open Angular import preview. Continue with a controlled rejected-submit browser case. | `FOLLOW_UPS.md` |
 | FOLLOW-026 | Follow-up | Reporting browser harness | Verified: refreshed sidebar selectors and eight focused lifecycle cases; RPT sidebar12 additional fixture cases passed. | `FOLLOW_UPS.md` |
 | FOLLOW-025 | Follow-up | Historical Reporting raw logs | Current manifests use existing evidence; unavailable historical logs remain inventoried for future runtime acceptance. | `FOLLOW_UPS.md` |
 | FOLLOW-021 | Follow-up | Historical Countries browser harness | Refresh current shared-control selectors before full S3-A8 acceptance. | `FOLLOW_UPS.md` |

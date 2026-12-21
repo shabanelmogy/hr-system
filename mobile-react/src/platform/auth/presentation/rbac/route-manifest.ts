@@ -166,7 +166,6 @@ export const routePolicies: readonly RoutePolicy[] = [
   { path: ROUTES.finance.ledgerSetup.currencies, permissions: [permissions.ViewCurrencies] },
   { path: ROUTES.finance.ledgerSetup.costCenters, permissions: [permissions.ViewCostCenters] },
   { path: ROUTES.finance.ledgerSetup.accounts, permissions: [permissions.ViewAccounts] },
-  { path: ROUTES.finance.ledgerSetup.hierarchyLevels, permissions: [permissions.ViewAccountHierarchyLevels] },
   {
     path: ROUTES.finance.ledgerSetup.dimensions,
     permissions: [
@@ -193,7 +192,6 @@ export const routePolicies: readonly RoutePolicy[] = [
       { permissions: [permissions.ViewCostCenters] },
       { permissions: [permissions.ViewAccountingSettings] },
       { permissions: [permissions.ViewAccounts] },
-      { permissions: [permissions.ViewAccountHierarchyLevels] },
       { permissions: [permissions.ViewDimensionDefinitions] },
       { permissions: [permissions.ViewDimensionValues] },
       { permissions: [permissions.ViewAccountDimensionPolicies] },
@@ -213,7 +211,6 @@ export const routePolicies: readonly RoutePolicy[] = [
       { permissions: [permissions.ViewCostCenters] },
       { permissions: [permissions.ViewAccountingSettings] },
       { permissions: [permissions.ViewAccounts] },
-      { permissions: [permissions.ViewAccountHierarchyLevels] },
       { permissions: [permissions.ViewDimensionDefinitions] },
       { permissions: [permissions.ViewDimensionValues] },
       { permissions: [permissions.ViewAccountDimensionPolicies] },

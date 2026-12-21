@@ -1,0 +1,133 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.inputs-grid > * {
+  min-inline-size: 0;
+}
+
+.full-select {
+  inline-size: 100%;
+  --option-label-gap: 0.5rem;
+  --option-label-font-size: 0.875rem;
+  --option-control-height: calc(var(--touch-target) + 2px);
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--muted) 30%, var(--surface));
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.result-hint {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.resolved-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--success) 35%, var(--border));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+}
+
+.resolved-label {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.resolved-value {
+  font-size: 0.9375rem;
+  color: var(--foreground);
+}
+
+.candidates h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+
+.candidate-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.candidate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  font-size: 0.8125rem;
+}
+
+.candidate-main,
+.candidate-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.candidate-id {
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.candidate-account {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.error {
+  margin: 0;
+  color: var(--destructive);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 799px) {
+  .inputs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "versions": {
     "web": "d2fbac590d91bb3697077bb3b5f7e8bbc2795ad4d494b17ca2b94e1e61d4eba4",
-    "mobile": "e554838c173896d5d497ef125870b4c13d061802dfcd060970c137703400d0a2"
+    "mobile": "9813f36725af4a0b11234ddd391b94c58834477754cd2b68c985364dfef846e5"
   },
   "sources": [
     {
@@ -8468,6 +8468,27 @@
           "systemPermissions": null
         },
         {
+          "key": "ledgerSetup.enums.journalApprovalPolicy.multiLevel",
+          "en": "Multi-level approval",
+          "ar": "موافقة متعددة المستويات",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.enums.journalApprovalPolicy.none",
+          "en": "No approval",
+          "ar": "بدون موافقة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.enums.journalApprovalPolicy.single",
+          "en": "Single approval",
+          "ar": "موافقة واحدة",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
           "key": "ledgerSetup.enums.manualPosting.allowed",
           "en": "Allowed",
           "ar": "مسموح",
@@ -8538,13 +8559,6 @@
           "systemPermissions": null
         },
         {
-          "key": "ledgerSetup.fields.accountHierarchyLevelId",
-          "en": "Hierarchy level",
-          "ar": "مستوى الدليل",
-          "scope": "company",
-          "systemPermissions": null
-        },
-        {
           "key": "ledgerSetup.fields.accountId",
           "en": "Account",
           "ar": "الحساب",
@@ -8566,16 +8580,16 @@
           "systemPermissions": null
         },
         {
-          "key": "ledgerSetup.fields.bookId",
-          "en": "Book",
-          "ar": "الدفتر",
+          "key": "ledgerSetup.fields.approvalPolicy",
+          "en": "Approval policy",
+          "ar": "سياسة الموافقة",
           "scope": "company",
           "systemPermissions": null
         },
         {
-          "key": "ledgerSetup.fields.canPost",
-          "en": "Can post",
-          "ar": "يسمح بالترحيل",
+          "key": "ledgerSetup.fields.bookId",
+          "en": "Book",
+          "ar": "الدفتر",
           "scope": "company",
           "systemPermissions": null
         },
@@ -8667,13 +8681,6 @@
           "key": "ledgerSetup.fields.fxLossAccountId",
           "en": "FX loss account",
           "ar": "حساب خسائر فروق العملة",
-          "scope": "company",
-          "systemPermissions": null
-        },
-        {
-          "key": "ledgerSetup.fields.levelNumber",
-          "en": "Level number",
-          "ar": "رقم المستوى",
           "scope": "company",
           "systemPermissions": null
         },
@@ -8888,13 +8895,6 @@
           "systemPermissions": null
         },
         {
-          "key": "ledgerSetup.hierarchyLevels.title",
-          "en": "Account hierarchy levels",
-          "ar": "مستويات دليل الحسابات",
-          "scope": "company",
-          "systemPermissions": null
-        },
-        {
           "key": "ledgerSetup.journals.title",
           "en": "Journal definitions",
           "ar": "تعريفات اليوميات",
@@ -9014,13 +9014,6 @@
           "systemPermissions": null
         },
         {
-          "key": "ledgerSetup.overview.hierarchyLevels",
-          "en": "Define chart-of-accounts levels and posting behavior.",
-          "ar": "تعريف مستويات دليل الحسابات وسلوك الترحيل.",
-          "scope": "company",
-          "systemPermissions": null
-        },
-        {
           "key": "ledgerSetup.overview.journals",
           "en": "Configure journal definitions and numbering sequences.",
           "ar": "إعداد تعريفات اليوميات وتسلسل الترقيم.",
@@ -9136,6 +9129,13 @@
           "key": "ledgerSetup.title",
           "en": "Ledger setup",
           "ar": "إعداد دفتر الأستاذ",
+          "scope": "company",
+          "systemPermissions": null
+        },
+        {
+          "key": "ledgerSetup.validation.postingAccount",
+          "en": "Choose an active posting account with no child accounts.",
+          "ar": "اختر حسابًا نشطًا يسمح بالترحيل ولا توجد تحته حسابات فرعية.",
           "scope": "company",
           "systemPermissions": null
         },

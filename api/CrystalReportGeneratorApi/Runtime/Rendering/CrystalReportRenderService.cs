@@ -29,7 +29,8 @@ namespace CrystalReportGeneratorApi.Runtime.Rendering
             string entityKey,
             string reportKey,
             string language,
-            string dataXml)
+            string dataXml,
+            string palette = null)
         {
             var profile = _profiles.GetRequired(entityKey);
             var data = ReadData(dataXml);
@@ -47,6 +48,7 @@ namespace CrystalReportGeneratorApi.Runtime.Rendering
 
                     CrystalReportInspectionService.ValidateTemplateContract(report, profile);
                     CrystalReportManagedParameters.Apply(report, language);
+                    CrystalReportPalette.Apply(report, palette);
                     // Bind the only inspected table explicitly, preserving its Command alias
                     // and the source RPT. The design connection is never used for a query.
                     var table = report.Database.Tables[0];

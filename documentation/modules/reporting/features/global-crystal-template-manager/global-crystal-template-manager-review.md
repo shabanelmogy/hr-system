@@ -943,3 +943,7 @@ Original claims retain their original dates; unavailable raw output cannot prove
 current pass. New manager verification is independently dated. FOLLOW-025 retains
 historical availability; native/hosted release checks stay with their existing
 owners. Current documentation completeness does not close runtime acceptance.
+
+## Print layouts — 2026-12-20
+
+Each selectable layout is a logical report with independent publication and access. The demo has table and detail layouts for countries, states, districts and system error logs. Only the existing global manager owns these templates. Version cleanup on the demo did not change the runtime archive or history rules.

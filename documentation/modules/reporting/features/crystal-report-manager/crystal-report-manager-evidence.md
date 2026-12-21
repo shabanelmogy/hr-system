@@ -8,6 +8,139 @@ This artifact remains the implementation evidence and verification history.
 
 ## Metadata
 
+### Print palettes and demo variants — 2026-12-20 preflight
+
+Extend the existing P-001 manager detail workflow for global and tenant reports.
+Reporting owns policy, existing Publish authority and row-version checks. Angular
+uses ThemeService and the existing shared OptionSelect, FormContainer, ActionButton
+and FeedbackState in both overview dialogs. Reviewed consumers are the Countries
+GlobalReportCriteria, the manager's revision form and the existing appearance
+preferences selector. Keep the two service and state owners, ReportCriteria,
+PageHeader and PdfViewer. No parallel selector or preview. PrimeNG MCP unavailable.
+No new permission, data source or screen. Existing clients may omit the palette.
+
+Scope includes fiscalyears and addresstypes for the demo tenant, and countries,
+states, districts and system-error-logs for the existing global manager. Inventory
+found two published definitions. Preserve logical identities and grants. Each
+layout is independently selectable. Only retire superseded demo versions after
+checking their published replacements. Record runtime, UI and hosted results
+independently. API and Angular are required. Existing Next.js and Mobile clients
+retain the optional request contract, with management UI excluded for this change.
+
+### Shared report UI review — 2026-12-20
+
+The supplied Fiscal Years capture shows a clipped selector, unpadded fields,
+short action buttons and a generic render error. The P-001 report view uses
+the following implementation references, reviewed before editing. Paths are
+relative to `web-angular/src/app/`.
+
+| Structure | Existing owner and reference |
+| --- | --- |
+| Header, views and filters | `shared/ui/layout/page-header/page-header.html` in `modules/reference-data/geographical-information/countries/pages/countries-read-page/countries-read-page.html`. Keep the host header and its single filter toggle. |
+| Criteria, selector, search and reset | `modules/reporting/global-reports/components/global-report-criteria/global-report-criteria.html` uses `shared/ui/forms/form-container/form-container.html` in sidebar mode, `shared/ui/forms/fields/reference-field/reference-field.html`, TextField, AppIcon and ActionButton. Share the form and selector across catalog types. |
+| Preview and feedback | `modules/reporting/global-reports/components/global-report-view/global-report-view.html` uses `shared/ui/layout/report-workspace/report-workspace.html`, ScrollViewport, FeedbackState and `shared/ui/documents/pdf-viewer/pdf-viewer.html`. Keep PDF actions in the host header. |
+| Report Manager | `modules/reporting/tenant-reports/pages/tenant-crystal-report-manager-page/tenant-crystal-report-manager-page.html` manages versions and grants with PageHeader and MyDataGrid. Its management filters remain separate from report parameters. |
+| Tenant consumers | `modules/accounting/ledger-setup/pages/fiscal-years-page/fiscal-years-page.html` and `modules/reference-data/geographical-information/address-types/pages/address-types-page/address-types-page.html` supply labels, permitted keys and report identity to TenantReportView. |
+
+Angular 22.2.3 and PrimeNG 22.1.4 are installed. PrimeNG MCP was unavailable.
+Use the existing adapters and their public inputs. No new PrimeNG behavior,
+theme override or catalog permission is required.
+
+#### Implementation and acceptance
+
+The global form was extracted once into `shared/ui/layout/report-criteria`.
+GlobalReportCriteria and TenantReportView use that public component. Projection
+keeps typed fields with their form owner. The sidebar permits wrapped selected
+captions and uses one action row in short, wide panels. ReportWorkspace bounds
+the document and the shared FeedbackState adapts to the actual panel height.
+See [Angular content projection](https://angular.dev/guide/components/content-projection)
+and [size containers](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/container-type).
+
+Tenant Options parity was verified against the Countries consumer. With Criteria
+visible in the default composition, the tab contains the two links supplied by
+`PdfViewer.actionsTemplate` for Open PDF and Download, while the preview
+contains no second toolbar. Embedded Fiscal Years and Address Types use
+`externalActions=true`, so their host PageHeader owns those two preview links
+and Options contains only the permission-gated source actions. When Criteria is
+hidden, host-owned actions remain reachable in the PageHeader and source actions
+remain in Options.
+
+The Countries Management reference uses the same separation. It passes
+`externalActions=true` to `GlobalReportView`, while Fiscal Years and Address
+Types pass it to `TenantReportView`. Their PageHeaders own Open PDF and
+Download. Each Options panel consequently contains Download source and Upload
+report version only when the catalog rights allow them. TenantReportView reads
+the source-lifecycle rights from the published catalog and keeps them separate
+from the shared PDF actions.
+
+| Area | Result on 2026-12-20 |
+| --- | --- |
+| Functional, live demo | Local Angular and API with the configured Crystal runtime, Company 1. The published Fiscal Years report returned HTTP 200, displayed three pages in Chrome and downloaded through the host header in each language. |
+| Functional, controlled responses | Fiscal Years and Address Types with intercepted catalogs and render results. Hiding/showing preserves the draft without rendering. Enter submits trimmed values. A 503 shows Retry and repeats the same payload without another catalog request. Clear sends an empty filter object. A 403 offers no Retry. The Address Types PDF was a fixture. |
+| Visual | Both tenant consumers passed 56 combinations of EN/AR, Light/Dark and 1440×823, 1364×700, 1091×560, 844×390, 768×900, 390×740 and 320×720. Compared with Countries at 1440×823, 844×390 and 320×720. The 260px panel, 16px gap, stacked 12px gap, selector inset, complete selected name, separated actions and centered, reachable feedback were checked. Desktop navigation was expanded and collapsed. The Countries built-client layout fixture passed all 20 cases. |
+| Accessibility | Chrome keyboard checks covered the named combobox, ArrowDown, Escape, Enter and Tab through Search, Clear and Retry including 844×390. Alert and denial actions were checked separately. Screen readers, actual browser zoom and physical devices remain Not verified. |
+| Scope | The manager grid, version and grant dialogs, pagination and other collection views were unchanged and were not re-certified. Hosted Angular rollout and company-specific grant isolation remain Not verified under FOLLOW-038. |
+| Automated checks | 35 focused Angular tests passed. Lint, architecture, type-check, scoped Prettier and build passed. Build reports size warnings. Repository format and full check stop on 427 other files under FOLLOW-037. |
+
+Reproduce the global layout with `node scripts/verify-country-report-browser.mjs --layout`
+against a fresh build. The local review artifacts are in
+`.codex-tmp/fy-accept-1220/report-ui/` including `view-ar.png`, `view-en.png`,
+`fy-ar-dark-keyboard.png`, `matrix.log` and `live-final.log`. The fiscal manual
+scenario W-09 records the repeatable tenant checks.
+
+#### Hosted demo correction — 2026-12-20
+
+The initial browser proof used Angular 4211 with API 7037. It did not establish
+availability on Angular 4210 with the hosted ERP API. On that second path the
+Company 1 catalog returned 200, but version 1 source download and render both
+returned 503 `CrystalReport.SourceUnavailable`. The local version 1 file matched
+the registered hash. The hosted API could not open a verified copy.
+
+Uploaded the identical 12,288-byte FiscalYears.rpt through the hosted manager
+as version 2 of the existing report. Confirmed Valid and current contract,
+downloaded and compared the draft, published with the latest row version,
+and verified the published source and unchanged grants. Synchronized the
+verified file to the local private store under the active version's key.
+Version 1 remains historical. Do not roll back without verifying its source
+on the target host.
+
+Chrome on 4210 used `https://shabanhrms.runasp.net` directly, with no request
+interception. Both English and Arabic renders returned HTTP 200 application/pdf.
+The page header downloaded three-page PDFs of 44,623 and 44,620 bytes respectively.
+Submitting Code FY-2026 returned a one-page PDF. The local 4211/7037 path
+also passed both languages again. Evidence in the same local review folder
+includes `host-audit.log`, `host-repair2.log`, `host-confirm.log`, `host-en.png`,
+`host-ar.png`, `filtered-en.pdf` and `local-v2.log`. This was a demo storage
+repair. No application deployment, database schema change or new grant occurred.
+
+#### Earlier catalog and publication checks
+
+Angular tenant report verification on 2026-12-20 covered Fiscal Years and
+Address Types. The shared TenantReportView now checks catalog loading,
+denial, failure and empty results before inspecting document state. An idle
+document cannot mask an empty catalog. A regression test covers failure
+followed by successful empty retry without rendering. Both consumers returned
+HTTP 200 and displayed their unavailable messages on the demo tenant.
+Revision 13 adds the Fiscal Years managed-report evidence. The demo manager
+accepted and published version 1 of `fiscalyears` after contract inspection.
+The validated RPT has one 16-column `ReportData` table, no saved data, no SQL
+expressions and no subreports. Crystal runtime health was `Healthy`, Arabic and
+English API PDFs rendered successfully, and the Angular tenant report route
+received the published document. The existing `admin` role in Company 1 now
+has the report `Run` grant, saved through the manager API. The FY-FULL fixture
+has no Company 1 membership. A Company 1 grant does not authorize companies 4 or 5. A
+temporary unconfirmed runner was archived and its temporary role disabled.
+Production publication, a non-admin role in the target tenant, device
+rendering and cross-company checks remain open under FOLLOW-038.
+
+The Step 01 W-09 follow-up reproduced a 2027-04-30 calendar boundary
+returning as 01:00 during ReadSchema on Egypt Standard Time. The fiscal
+provider now serializes its four DateOnly-derived columns with
+DataSetDateTime.Unspecified. No other provider or registry entry changed.
+The [fiscal evidence ledger](../../../accounting/features/fiscal-years/fiscal-years-evidence.md)
+owns the demo verification. Local deployment discovery returned 503 and
+the tenant catalog had no report versions.
+
 | Field | Value |
 | --- | --- |
 | Feature | `crystal-report-manager` |
@@ -112,3 +245,20 @@ The manager never reads the deployment report filesystem directly. The Reporting
 - [x] Known reference-feature gaps were not copied as requirements.
 - [x] Draft required paths include the applied mobile reporting boundary; final recipe registration remains deferred until the four canonical books and runtime deployment are reviewed.
 - [x] Feature-focused API/web/mobile gates pass, with unrelated/pre-existing blockers recorded above.
+
+## Hosted demo publication and cleanup — 2026-12-20
+
+The ERP endpoint was https://shabanhrms.runasp.net and the renderer was https://crystalreport-generator.runasp.net. Web Deploy updated four Reporting assemblies and the Crystal generator assembly. Their downloaded bytes matched the staged files. No application settings or site-wide file replacement was deployed.
+
+| Entity | Table key and published version | Detail key and published version | Removed versions |
+| --- | --- | --- | --- |
+| Fiscal years | fiscalyears v3 | fiscalyears-details v1 | fiscalyears v1 and v2 |
+| Countries | countries-tests v5 | countries-details v1 | countries-tests v1 through v4 |
+| States | states v1 | states-details v1 | None |
+| Districts | districts v1 | districts-details v1 | None |
+| Address types | addresstypes v1 | addresstypes-details v1 | None |
+| System error logs | system-error-logs v1 | system-error-logs-details v1 | None |
+
+The two cleanup transactions checked report identities, published pointers, validity and expected counts. Countries v4 had the same SHA-256 as v3. Both were superseded by v5 before removal. The old fiscal v1 file was absent from the host and its local managed copy was removed. Five superseded hosted files were matched against downloaded bytes and removed individually. A fresh database inventory found one published version per layout. Existing report grants and logical IDs were retained. The fiscal detail report inherited the existing Run grant. No new cross-company role assignments were made.
+
+All 12 sources passed contract inspection and source hash checks. The two language and palette combinations produced 24 hosted PDFs. First-page header pixel checks found blue #1D4ED8 in English and orange #C2410C in Arabic for every layout. Two concurrent table requests returned 503 for districts and address types. Both succeeded on serial retry. Error logs used a no-match filter. These are administrative smoke tests, not certification for all role combinations, populated error logs or native mobile. The fiscal browser check used Angular on https://localhost:4210 against the hosted API. Both filtered downloads for FY-2026 had one page.

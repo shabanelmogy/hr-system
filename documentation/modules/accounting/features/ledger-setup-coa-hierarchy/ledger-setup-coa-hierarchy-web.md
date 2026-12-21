@@ -5,33 +5,33 @@ Status: **Phase 02 typed client implemented and focused/static-verified; live Ph
 ## 1. Feature boundary
 
 Own focused Web workflows for `/finance/ledger-setup/accounts` and
-`/finance/ledger-setup/hierarchy-levels`. The target uses typed COA models/services/
+`/finance/ledger-setup/accounts`. The target uses typed COA models/services/
 hooks/components; the umbrella `LedgerSetupRecord`/resource renderer is not the final architecture.
 
 The current v2 Screen Contract selects `P-002` for Accounts, with a secondary P-001
-record Grid, and `P-001` for Hierarchy Levels. Both entities expose separate
+record Grid, and no separate hierarchy-level screen. Accounts expose separate
 required `NameAr` and `NameEn` in create/edit/detail/list/search and valid mock
 drafts; locale selection never overwrites the other value.
 
 ## 2. Route and module navigation
 
 Keep existing Accounting Finance/Ledger Setup navigation and translation scope. Do
-not create a second sidebar/root. Direct account and hierarchy-level routes require
+not create a second sidebar/root. The account route requires
 their exact View permission; mutations require the matching resource
 Create/Edit/Archive/Restore permission and respect global read-only mode.
 
 ## 3. Transport and types
 
-Use explicit AccountTreeNode, AccountDetail, AccountHierarchyLevel, paged Account list,
+Use explicit AccountTreeNode, AccountDetail and paged Account list,
 lookup and ProposedAccountCode transport types. Only feature services call `apiService`;
 query keys are child-owned. RowVersion stays opaque. Tenant/company never appear in payloads.
 
 ## 4. Validation and forms
 
 Use Zod + React Hook Form + shared `MyForm`/fields. Create mode obtains the D-024
-server proposal, initializes Code from it and leaves Code editable. Changing parent or
-level never rewrites Code. Server field errors map to controls; 409 reload/refetch is explicit.
-Writable Account and Hierarchy Level forms expose `mockDataAction` after authoritative
+server proposal, initializes Code from it and leaves Code editable. Changing parent
+never rewrites Code. Server field errors map to controls; 409 reload/refetch is explicit.
+Writable Account forms expose `mockDataAction` after authoritative
 lookups load; it fills a local draft only, preserves the server proposal and never
 fabricates IDs, RowVersion or tenant/company scope. View mode has no mock action.
 
@@ -45,14 +45,14 @@ detail pane. Reuse composition only; do not copy HR fields, permissions, drag ru
 ## 6. Account create/edit/detail
 
 Selecting a lightweight tree node fetches full Account detail/RowVersion before
-view/edit/archive. Form fields: parent, hierarchy level, proposed editable code,
+view/edit/archive. Form fields: parent, parent/child hierarchy, proposed editable code,
 bilingual names, AllowPosting, ManualPostingPolicy, CurrencyPolicy and conditional
 SpecificCurrencyId. Account dimension constraints are composed later by the Dimensions child.
 
-## 7. Hierarchy Levels screen
+## 7. Hierarchy model
 
-`/hierarchy-levels` uses a focused server-backed list/form for LevelNumber, bilingual
-names, CanPost, active/archived discovery and archive/restore. It is not rendered
+The Accounts route uses a focused server-backed tree/list/form for numeric code, bilingual
+names, AllowPosting, active/archived discovery and archive/restore. It is not rendered
 through a generic resource-definition table in the target architecture.
 
 ## 8. Lifecycle and feedback
@@ -64,7 +64,7 @@ input where safe, refetches a fresh proposal for the next attempt and never sile
 
 ## 9. Permissions and read-only mode
 
-Exact `Accounts:*` and `AccountHierarchyLevels:*` action permissions gate their
+Exact `Accounts:*` action permissions gate their
 reads and mutations. Read-only keeps tree,
 detail and lists usable while suppressing mutation controls. API denial remains authoritative.
 
@@ -95,14 +95,14 @@ form, select, confirmation, feedback and tree primitives before generic extensio
 
 ## 13. Integration and cache behavior
 
-Committed Account/Level changes invalidate relevant list/tree/detail/lookups and
+Committed Account changes invalidate relevant list/tree/detail/lookups and
 dependent selectors. Currency lookup stays Accounting-owned. Company/session changes
 clear company-scoped cache. No realtime correctness dependency.
 
 ## 14. Verification and current gaps
 
 Target verification covers D-024 create proposal/edit/duplicate-refetch, tree/detail,
-add child, level lifecycle, account archive/restore, permission subsets, read-only,
+add child, Web import diagnostics, account archive/restore, permission subsets, read-only,
 EN/AR RTL, desktop/compact widths, local mock draft validity and API-backed errors.
 Phase 02 typed routes/forms/services/hooks and mock utility tests are implemented and
 static/focused verified. Live API-backed Phase 06 evidence remains pending; it is the
@@ -114,7 +114,7 @@ The active `web-angular` implementation follows the simplified flexible COA deci
 (`D-035..D-044`, Slice 1 Batch 1) and serves as the primary blueprint for hierarchical
 ERP screens alongside `CostCentersPage`:
 
-- **No Hierarchy Levels screen:** Accounts are classified directly by `AccountType` (`1..6`:
+- **No Unified Account hierarchy screen:** Accounts are classified directly by `AccountType` (`1..6`:
   Asset, Liability, Equity, Revenue, Expense, Off-balance) with semantic color accents
   (`accountTypeAccent()`), optional `parentAccountId`, and server-proposed editable codes
   (`parentAccountId` → `1 -> 11 -> 1101`).
@@ -145,3 +145,52 @@ ERP screens alongside `CostCentersPage`:
   `verify-accounting-slice1-batch1-browser.mjs` (EN/AR, `390`/`1440`, asserting zero outer,
   detail-panel, Edit-dialog, and Onboarding-dialog horizontal overflow, Company Accounting Settings
   sticky-footer visibility and zero outer overflow, and capitalized sidebar labels).
+
+### Angular Account Determination
+
+For both Link Accounts and Posting Profiles, follow the Fiscal Years and Countries
+record footer. Place `ContentTabs` with `fill` and `contentPadding="none"` directly
+in `collection-page.shell`. Each tab renders `MyDataGrid` with
+`appearance="reference"`, `recordNavigation`, sticky actions and `toolbarFilters`.
+Keep a separate `createLocalCollection` per tab. Start at 10 rows and expose
+5, 10, 25 and 50 through the shared selector. The table owns row scrolling.
+Avoid a second surface card, feature pagination or custom scrolling wrappers.
+Test with more than two pages and verify the boundary in both directions.
+
+### Excel import reuse review — 2026-12-21
+
+Before editing, the live 1366×720 dialog repeated the file label and name.
+A feature-owned scrolling wrapper obscured the shared footer after loading the
+three-row workbook. The reviewed owners below are relative to web-angular/src/app.
+
+| Structure | Shared owner | Reviewed consumer |
+| --- | --- | --- |
+| Modal, heading, close and action slot | shared/ui/dialogs/dialog-panel/dialog-panel.html | modules/accounting/ledger-setup/components/coa-onboarding-dialog/coa-onboarding-dialog.html |
+| File commands, requirements, metrics and preview | shared/ui/imports/spreadsheet-import-panel/spreadsheet-import-panel.html | modules/reference-data/geographical-information/countries/components/country-import-view/country-import-view.html |
+| File action projection | SpreadsheetImportPanel.actionsTemplate | modules/reference-data/geographical-information/countries/pages/countries-read-page/countries-read-page.html |
+| Preview and record navigation | shared/ui/collections/my-data-grid/my-data-grid.html and CollectionFooter | modules/accounting/ledger-setup/pages/account-determination-page/account-determination-page.html |
+| Empty, error and row feedback | shared/ui/feedback/feedback-state/feedback-state.html and StatusBadge | modules/reference-data/geographical-information/countries/components/country-import-view/country-import-view.html |
+
+Accounts uses the wide DialogPanel action slot because import opens over the
+account hierarchy or list. The reference assumes XLSX with 100 rows. The existing
+account parser accepts XLSX, XLS and CSV. ImportAccountsCommandValidator allows
+1,000 rows per batch. The panel must describe the actual policy. PrimeNG MCP
+FileUpload, Dialog and Table metadata were consulted for the shared controls.
+
+The panel projects one live actionsTemplate into dialogActions alongside Cancel.
+The header retains the shared close and focus behavior. No separate feature file
+input, toolbar, status card, scrolling wrapper or paginator is needed. Use the
+shared filePolicy, acceptedTypes and submitLabel inputs when the import contract
+differs from the default. The original Countries defaults stay in the shared owner.
+
+Preview rows use worksheet row numbers as stable IDs. Blank lines leave gaps in
+the numbering. Missing codes or names and repeated normalized codes are shown
+in Validation details and block the whole batch. Pending means awaiting server
+validation. The server still owns existing-code, currency and hierarchy checks.
+If the API rejects a submitted batch, its row diagnostics are keyed back to the
+original worksheet row and shown in that row's Validation details while the
+dialog and complete preview remain open. The top-level alert and notification
+still summarize the rejected request. The preview has no row selection or row
+mutations. Sorting and paging do not alter the complete account array sent to
+the API. Replacing or clearing the file removes old feedback. Closing or
+completing an import discards the draft.

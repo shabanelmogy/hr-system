@@ -13,35 +13,13 @@ internal sealed class AccountingReportingSource(AccountingDbContext context) : I
         CancellationToken cancellationToken)
     {
         var limit = ValidateMaximumRows(maximumRows);
-        var rows = await (
-            from fiscalYear in context.FiscalYears.AsNoTracking()
-            where !fiscalYear.IsDeleted
-                  && (code == null || fiscalYear.Code == code)
-                  && (nameAr == null || fiscalYear.NameAr == nameAr)
-                  && (nameEn == null || fiscalYear.NameEn == nameEn)
-            from period in context.FiscalPeriods.AsNoTracking()
-                .Where(item => !item.IsDeleted && item.FiscalYearId == fiscalYear.Id)
-                .DefaultIfEmpty()
-            orderby fiscalYear.StartDate, fiscalYear.Id, period == null ? 0 : period.Sequence
-            select new
-            {
-                FiscalYearId = fiscalYear.Id,
-                FiscalYearCode = fiscalYear.Code,
-                FiscalYearAr = fiscalYear.NameAr,
-                FiscalYearEn = fiscalYear.NameEn,
-                FiscalYearStartDate = fiscalYear.StartDate,
-                FiscalYearEndDate = fiscalYear.EndDate,
-                PeriodFrequency = (int)fiscalYear.PeriodFrequency,
-                FiscalYearStatus = (int)fiscalYear.Status,
-                FiscalPeriodId = period == null ? (int?)null : period.Id,
-                FiscalPeriodSequence = period == null ? (int?)null : period.Sequence,
-                FiscalPeriodCode = period == null ? null : period.Code,
-                FiscalPeriodAr = period == null ? null : period.NameAr,
-                FiscalPeriodEn = period == null ? null : period.NameEn,
-                FiscalPeriodStartDate = period == null ? (DateOnly?)null : period.StartDate,
-                FiscalPeriodEndDate = period == null ? (DateOnly?)null : period.EndDate,
-                FiscalPeriodStatus = period == null ? (int?)null : (int)period.Status
-            })
+        var rows = await context.Set<FiscalYearReportViewRow>()
+            .Where(row => (code == null || row.FiscalYearCode == code)
+                          && (nameAr == null || row.FiscalYearAr == nameAr)
+                          && (nameEn == null || row.FiscalYearEn == nameEn))
+            .OrderBy(row => row.FiscalYearStartDate)
+            .ThenBy(row => row.FiscalYearId)
+            .ThenBy(row => row.FiscalPeriodSequence)
             .Take(limit)
             .ToListAsync(cancellationToken);
 

@@ -58,7 +58,7 @@ public sealed class GlobalCrystalReportsController(ISender sender) : ControllerB
             request.EntityKey,
             request.ExpectedSha256,
             request.Language,
-            request.Filters), cancellationToken);
+            request.Filters, request.Palette), cancellationToken);
         return result.IsSuccess
             ? File(result.Value.Content, result.Value.ContentType, enableRangeProcessing: false)
             : result.ToProblem();

@@ -805,3 +805,7 @@ including a fresh16case manager rerun against the final production build. The
 dated corrective contract contains exact behavioral test names and evidence.
 FOLLOW-031 remains Open for runner reliability; neither assertions nor timeouts
 were changed. API and Angular require coordinated deployment for RowVersion.
+
+## Demo print checks — 2026-12-20
+
+The publication table and verification record are in [Crystal Report Manager evidence](../crystal-report-manager/crystal-report-manager-evidence.md#hosted-demo-publication-and-cleanup--2026-12-20). The demo global catalog contains eight active layouts. Countries retained its report identity and the old four version records were removed. Global smoke checks used a platform administrator.

@@ -18,6 +18,11 @@ public static class ResultExtensions
         {
             [result.Error.Code] = [result.Error.Description]
         };
+        if (result.Error.Details is not null)
+        {
+            foreach (var (key, value) in result.Error.Details)
+                problemDetails.Extensions[key] = value;
+        }
 
         return new ObjectResult(problemDetails) { StatusCode = statusCode };
     }

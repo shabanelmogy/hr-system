@@ -7,7 +7,7 @@
 > and will connect later via `External Posting API` + optional `TaxMetadata`
 > (`D-035`). Web target is `web-angular` (`web-next/` is read-only reference);
 > vertical delivery covers `API → web-angular → mobile-react` (`D-044`).
-> Formal G0–G4 re-scoring precedes runtime implementation of Slices 1–3.
+> Formal G0–G4 re-scoring is required after the D-045..D-054 contract reconciliation and before the next runtime feature step.
 > See [`DECISIONS.md`](DECISIONS.md) (`D-035..D-044`).
 
 ## 0. Plan metadata
@@ -84,7 +84,7 @@ Future Accounting capabilities must reuse the same posting contract.
 - Account Determination / simple Link Accounts / advanced Posting Profiles.
 - Manual Journal Entry lifecycle.
 - Posting preview/validation.
-- Approval/rejection and server-side SoD.
+- Shared Application document approval with ordered levels, multiple users or roles and an independent completion rule per level, and server-side separation of duties (D-052).
 - Atomic/idempotent posting.
 - Reverse/correct/void linked effects.
 - General Ledger and Trial Balance.
@@ -99,7 +99,7 @@ Future Accounting capabilities must reuse the same posting contract.
 | Capability | Reason | Owner | Reopen trigger |
 | --- | --- | --- | --- |
 | AP/AR and Accounting Party Profile | Separate source lifecycle; prove GL first | Accounting | Core GL exit gate passes |
-| Tax/e-invoicing beyond the isolated GL foundation | D-032 makes Egyptian eInvoice/eReceipt Required for the first operational release; earlier GL-only deferral is superseded for that release | Accounting + Compliance | Revised release specification and bounded country/document contracts under DEC-007/032/033/034 |
+| Tax/e-invoicing beyond the isolated GL foundation | D-035 keeps ETA/ZATCA submission outside Core GL. D-032 remains a later product-release integration gate. | Accounting + Compliance | External tax-platform integration slice under D-047 |
 | Treasury/banks/payment proposals | Separate settlement lifecycle | Accounting | Treasury plan approved |
 | Expenses/advances/checks | Separate documents/subledgers | Accounting | Owning plan approved |
 | Fixed assets | Separate asset/depreciation lifecycle | Accounting | Asset plan approved |
@@ -149,9 +149,10 @@ posting configuration, posted effects, GL and Trial Balance.
 
 | Persona/role | Goals | Allowed scope | Critical restrictions |
 | --- | --- | --- | --- |
+| Policy administrator | Configure and activate document approval policies in Administration | Current company | Policy permissions alone grant no journal decision or posting authority |
 | Accounting Administrator | COA/dimensions/books/journals/posting profiles | Tenant + company | No bypass of posting invariants |
 | Accountant | Create/edit/submit drafts | Company | Approval/posting requires separate authority |
-| Approver | Review/approve/reject | Company | DEC-010 SoD |
+| Approver | Approve, reject or return the current level | Company | Direct assignment or current role membership plus action permission and DEC-010 |
 | Poster/Controller | Post/reverse/correct | Company | No edit of posted history |
 | Finance Manager | GL/TB and period readiness | Company/permitted books | Reopen/override audited |
 | Auditor | Read journal/ledger/audit evidence | Authorized company | Read-only |
@@ -162,19 +163,22 @@ Every server operation re-evaluates current tenant/company and permission state.
 
 | Concept | Type | Owner | Identifier/business key | Notes |
 | --- | --- | --- | --- | --- |
-| Account | Aggregate | Accounting | stable ID + company-scoped hierarchical numeric code | Flexible parent/child tree (`ParentAccountId` + `AccountType` + `AllowPosting`, no separate `AccountHierarchyLevels` per `D-036`); editable numeric code proposal (`D-037`); onboarding templates EG/SA/blank/Excel (`D-038`); archive after use |
+| Account | Aggregate | Accounting | stable ID + company-scoped editable numeric code | Flexible parent/child tree (`ParentAccountId` + `AccountType` + `AllowPosting`, with no separate hierarchy-level master); code proposal is parent-derived and never the hierarchy authority; onboarding templates EG/SA/blank plus Web Excel import; archive after use |
 | DimensionDefinition | Aggregate | Accounting | company + code | Built-in `Branch` (`Platform`) & `CostCenter` (`Accounting`) plus custom dimensions (`D-039`); parent/type inheritance with per-account overrides |
 | DimensionValue | Entity/reference | Accounting | definition + code/reference | Accounting-owned value or typed reference to owning module (`Branch`/`CostCenter`) |
 | AnalyticDistribution | Child value/entity | Accounting | journal line + dimension + target | Percentage-based split summing to 100% per used dimension on journal lines from V1 (`D-039`) |
 | Currency | Aggregate/reference | Accounting | company + ISO code | Accounting-owned (`D-020`); identity/metadata only, not a single mutable FX truth |
 | AccountingCompanySettings | Company singleton | Accounting | tenant + company | Unified settings (`D-040`): `FunctionalCurrencyId`, `PrimaryBookId`, default accounts (FX gain/loss, retained earnings, rounding), posting & `StrictImmutableMode` (`D-042`), `RowVersion` |
 | Book | Aggregate | Accounting | company + code | Visible `Books` screen in V1 with one auto-created primary book (`D-040`); additional adjustment books Deferred |
-| Journal | Aggregate | Accounting | company/book + code | Seeded standard starter journals (`General`, `Sales`, `Purchases`, `Cash`, `Bank`, `FX Diff`) with numbering prefixes, default account & approval policy (`D-040`) |
+| Journal | Aggregate | Accounting | company/book + code | Seeded standard starter journals (`General`, `Sales`, `Purchases`, `Cash`, `Bank`, `FX Diff`) with numbering prefixes, default account and setup defaults (`D-040`, `D-050`). Approval resolves through D-052 |
 | ExchangeRateType | Aggregate/config | Accounting | scope + code | Optional advanced tab; `Spot` is default automatically (`D-040`) |
 | ExchangeRate | Aggregate | Accounting | rate type + pair + effective/version | Direct historical/versioned rate series (`Spot` default per `D-040`) |
 | AccountMapping | Aggregate/config | Accounting | company/book/purpose/reference/effective range | Fast `Link Accounts` tab inside unified `Account Determination` (`D-041`), seeded by onboarding template |
 | PostingProfile | Aggregate | Accounting | purpose/context + effective range/version | Optional conditional rules + preview tab inside unified `Account Determination` (`D-041`) |
-| ApprovalPolicy | Aggregate/config | Accounting | company + code/version | None/Single/MultiLevel + flexible rules; used from Slice 2 |
+| DocumentApprovalPolicy | Versioned configuration | Platform | tenant + company + DocumentType + policy ID + version | Active policy for a registered document type, initially `JournalEntry` |
+| ApprovalLevel | Policy child | Platform | policy version + sequence | Ordered assignments with `CompletionRule` and `MinimumCount` only for the minimum rule |
+| ApprovalAssignment | Level child | Platform | level + target type + target ID | Each target is a `User` or a `Role` from Platform |
+| Approval review | Submission evidence | Document owner | document + review version | Frozen policy, current level and decisions linked to the reviewed content |
 | JournalEntry | Aggregate | Accounting | company + ID + final journal number | Owns workflow/posting/hybrid-void state, optional `Auto-Reverse` date & optional `TaxMetadata` hook (`D-035`, `D-042`) |
 | JournalLine | Child entity | Accounting | entry + sequence | Sole financial line truth; line-level FX + analytic percentage distribution (`D-039`, `D-042`) |
 | PostingReceipt | Idempotency/trace | Accounting | operation + key | Prevents duplicate effect |
@@ -211,10 +215,13 @@ second ledger table.
 | Current state | Action | Next state | Actor | Preconditions | Side effects |
 | --- | --- | --- | --- | --- | --- |
 | Draft | Edit | Draft | Accountant | Current RowVersion | Audit update |
-| Draft | Submit | Submitted | Accountant | Balanced preview + valid dependencies | Freeze review version |
+| Draft | Submit | Submitted | Accountant | Balanced preview and one applicable policy requiring review | Freeze review and policy versions, open first level |
+| Draft | Submit with explicit `None` policy | Approved | Accountant | Same validation, policy explicitly waives review | Record waiver and version without attributing human approval |
 | Submitted | Return for revision | Draft | Approver | Policy authority | Reason + history retained |
 | Submitted | Reject | Rejected | Approver | Policy authority | Reason + audit |
-| Submitted | Approve | Approved | Approver | Frozen approval-policy version + unchanged review version | Approval evidence |
+| Submitted | Record partial approval | Submitted | Eligible approver | Current level still needs votes after this approval | Save one distinct vote, keep the same level open |
+| Submitted | Complete non-final level | Submitted | Eligible approver | This vote satisfies the current rule | Close this level and open only the next one |
+| Submitted | Complete final level | Approved | Eligible approver | This vote satisfies the final rule and all earlier levels are complete | Close the review without posting |
 | Rejected | Revise | Draft | Accountant | Current RowVersion | History retained |
 | Draft/Submitted/Approved/Rejected | Void | Voided | Authorized actor | Not posted | Reason + audit; no financial effect |
 | Approved | Post | Posted | Poster | Eligible period + valid profiles + idempotency | Atomic ledger + receipt + audit |
@@ -225,11 +232,73 @@ second ledger table.
 
 Posted history is never deleted; cross-period accruals (`Auto-Reverse`), closed periods, external sources, and `StrictImmutableMode = true` companies always use linked `Reverse`/`Correct` entries (`D-042`).
 
-Approval is configurable per Journal: `None`, `SingleApproval`, or `MultiLevel`.
+### Application document approval
+
+**Screen placement (D-053).** On Angular and Mobile, open **Administration →
+Document Approval Policies** alongside Users and Roles for the current company.
+The proposed route is `/administration/document-approval-policies`. Use
+`DocumentApprovalPolicies:View` for navigation, direct entry and list access.
+Check Create, Edit and Activate separately. Keep configuration out of global
+Super Admin, Journal Definitions and individual transaction forms.
+
+The Journal Entry screen shows the current level, progress and decision history.
+Eligible users approve, reject or return the entry there without requiring
+policy administration access. Configuring a policy grants no approval rights.
+
+
+**Requested behavior (D-052).** Select the document type, add levels in order
+and assign a separate list of users or roles to each level. Each level accepts
+multiple users or multiple roles. Assignments on one level confer no authority
+on another. Choose one completion rule independently for each level.
+
+| Completion rule | Required approvals | Example within one `JournalEntry` policy |
+| --- | --- | --- |
+| `AnyOne` (default) | One eligible person assigned directly or through any assigned role | Level 1 closes when either Mona or Karim approves. |
+| `MinimumCount` | A specified number of distinct eligible people | Level 2 requires two of five reviewers. One vote leaves it open. |
+| `All` | Every distinct eligible person in the level | Level 3 requires both eligible finance managers. Only then is the journal approved. |
+
+The server accepts a positive integer minimum only for `MinimumCount`. Clear the
+minimum when switching modes. Reject a missing, fractional, zero or unreachable
+minimum. A level with no eligible users cannot complete automatically.
+
+**Proposed Slice 2 rules.** Platform's Application layer creates, versions and activates policies.
+Each assignment has exactly one target (`UserId` or `RoleId`). Reject empty
+required levels, duplicate targets within a level and out-of-scope references.
+Treat `None`, `Single` and `MultiLevel` as descriptions of zero, one or several
+levels. Only an explicit no-review policy waives review. Missing, inactive or
+ambiguous policies block submission. The setup enum alone cannot waive review.
+
+On Submit, freeze the policy ID, version, ordered levels, assignments, rules
+and thresholds against the document revision. Resolve assigned users and role
+members through Platform, apply scope, permission and self-approval restrictions,
+then deduplicate by user ID within each level. Snapshot the eligible users and
+required count. Block submission if any level cannot meet its rule. For `All`,
+a role with three eligible members contributes all three people, counting any
+overlap with other assignments only once.
+
+At decision time, check the expected revision and level, the frozen eligible
+list, current scope, action permission and direct assignment or current role
+membership. Revoked access cannot authorize a new vote. If a threshold becomes
+unreachable, flag the blocked review for authorized return and resubmission.
+Never silently reduce the required count. Retain the actor, matched assignment,
+level, decision, timestamp and reason in the audit history.
+
+Count each user once per review and level. Save votes and the state transition
+atomically. Concurrent distinct votes can satisfy a threshold, but only one
+transition may occur. A late vote cannot carry into the next level. Return,
+rejection or pre-post void ends the review. Resubmission starts with zero votes
+and preserves prior evidence. Posting requires approval of the current revision.
+
+**Approved ownership (D-053, [DEC-035](../../notes/DECISION_BACKLOG.md)).**
+Platform owns the reusable approval service, its public contract and versioned
+policy storage. Each consuming module uses that contract and owns its document
+lifecycle and decision history. Accounting records the journal review against
+the submitted revision and enforces posting eligibility.
+
 Self-approval defaults to `Blocked`, with optional `Allowed` or
 `AllowedWithOverride`; override requires separate authority, reason and audit.
-Approve and Post are separate permissions. Multi-level rules are versioned and frozen
-for an approval instance at Submit so later policy edits do not rewrite history.
+Approve and Post are separate permissions. Assignment to a level grants neither
+permission by itself.
 
 ### Period control target
 
@@ -267,14 +336,14 @@ late-post/reopen actions. It does not rebuild the existing Fiscal Years slice.
 | GL-014 | GL/TB | Report query | Posted-only default; drafts separately labelled | No silent draft inclusion | Deterministic result |
 | GL-015 | Account archive | Used account | Preserve historical references | Hard delete rejected | Audit |
 | GL-016 | Journal numbering | Number allocation | No duplicate/reuse under concurrency | Conflict/retry in transaction | Number evidence |
-| GL-017 | Account hierarchy | Create/update account | Level allows posting; `AllowPosting` account has no children | Validation | None |
+| GL-017 | Account hierarchy | Create/update account | Parent/child rules and `AllowPosting` account has no children | Validation | None |
 | GL-018 | Manual control account posting | Manual journal | Allowed/Restricted/Blocked policy satisfied | Validation/403 | None |
 | GL-019 | Account determination | Link/profile resolution | Most-specific applicable rule, then priority, has one winner | Missing/ambiguous diagnostic | None |
 | GL-020 | Bank mapping | Resolve BANK purpose | Concrete BankAccount belongs to company and linked GL account currency policy is compatible | Validation | None |
 | GL-021 | Contact mapping | Resolve party purpose | Specific party override → ContactGroup+Role+Purpose → role/company default | Missing/ambiguous diagnostic | None |
 | GL-022 | Source posting contract | Future source request | Typed purpose/components + debit/credit/context; no GL AccountId accepted | Contract validation | None |
 | GL-023 | Posted void | Posted journal | Exact reversal of original accounts/dimensions/currencies; original unchanged | Validation/period error | New linked journal + audit |
-| GL-024 | Propose Account code | Current company | Suggest the next company-wide non-hierarchical `ACC-####` suffix across active + archived reserved codes; suggestion remains user-editable and is never hierarchy authority | Duplicate create may conflict under concurrency | No reservation; refetch proposal after conflict |
+| GL-024 | Propose Account code | Current company | Suggest the next numeric child code from the selected parent, or the next root numeric code when no parent is selected, across active and archived reserved codes. The suggestion remains user-editable and is never hierarchy authority. | Duplicate create may conflict under concurrency | No reservation; refetch proposal after conflict |
 
 ## 8. Edge cases and validation
 
@@ -291,7 +360,7 @@ late-post/reopen actions. It does not rebuild the existing Fiscal Years slice.
 | Date/time | Accounting date drives period; audit timestamps remain platform time |
 | Currency/rounding | Historical/versioned rate series resolves the rate; applied rate + functional amount are snapshotted; reporting currency translates at report time |
 | Large dataset | Server paging/aggregate queries only |
-| Import duplicate/atomicity | Import Deferred |
+| Import duplicate/atomicity | Web Excel onboarding is Required. Mobile workbook upload is Deferred under D-049. The API import is atomic and returns row-level diagnostics before commit. |
 | External outage | N/A for manual Core GL commit |
 | Mobile offline/conflicts | Financial mutation online-only; reconcile after ambiguous response |
 | Audit/history | All sensitive lifecycle actions audited |
@@ -307,7 +376,6 @@ labels/descriptions.
 | Permission family | Access mode | Exact actions controlled | Server enforcement |
 | --- | --- | --- | --- |
 | Accounts:* | Company | `View`, `Create`, `Edit`, `Archive`, `Restore` | Exact query/command controller policy |
-| AccountHierarchyLevels:* | Company | `View`, `Create`, `Edit`, `Archive`, `Restore` | Exact query/command controller policy |
 | DimensionDefinitions:* | Company | `View`, `Create`, `Edit`, `Archive`, `Restore` | Exact query/command controller policy |
 | DimensionValues:* | Company | `View`, `Create`, `Edit`, `Archive`, `Restore` | Exact query/command controller policy |
 | AccountDimensionPolicies:* | Company | `View`, `Edit` | Exact query/command controller policy |
@@ -320,8 +388,13 @@ labels/descriptions.
 | AccountMappings:* | Company | `View`, `Create`, `Edit` | Exact query/command controller policy |
 | PostingProfiles:* | Company | `View`, `Create`, `Edit`, `Resolve` | Exact query/command controller policy |
 | Journals:View | Company | Journal read | Query/controller |
-| Journals:Create | Company | Draft create/edit/submit | Command/controller |
-| Journals:Approve | Company | Approve/reject | Command + DEC-010 |
+| DocumentApprovalPolicies:* | Company | `View`, `Create`, `Edit`, `Activate` | Distinct action per operation, validate type, levels and assignments |
+| Journals:Create | Company | Draft create | Command/controller |
+| Journals:Edit | Company | Draft edit | Command/controller |
+| Journals:Submit | Company | Submit | Resolve shared policy and freeze review |
+| Journals:Approve | Company | Approve current level | Current assignment + DEC-010 |
+| Journals:Reject | Company | Reject | Current assignment + DEC-010 + reason |
+| Journals:ReturnForRevision | Company | Return for revision | Current assignment + DEC-010 + reason |
 | Journals:Post | Company | Post | Command + DEC-010 |
 | Journals:Reverse | Company | Reverse/correct | Command |
 | Journals:Void | Company | Void pre/post posting under policy | Command + reason/audit |
@@ -329,7 +402,7 @@ labels/descriptions.
 | Periods:Reopen | Company | Exceptional reopen/late-post authority | Slice 3 command + reason/audit |
 | Ledger:View | Company | GL/TB | Query/controller |
 
-DEC-010 baseline is approved; company/journal policy may tighten it but cannot bypass
+DEC-010 baseline is approved; document policy may tighten it but cannot bypass
 server invariants or audit requirements.
 
 ## 10. Persistence and migration
@@ -337,7 +410,6 @@ server invariants or audit requirements.
 | Store/entity | Schema/owner | Key constraints/indexes | Tenant/company filter | Delete/archive rule |
 | --- | --- | --- | --- | --- |
 | Accounts | `acc` | unique company+code; parent/type/level indexes | Required | Archive after use |
-| AccountHierarchyLevels | `acc` | unique company+level; posting-level policy | Required | Controlled config |
 | DimensionDefinitions/Values | `acc` | unique company+code; typed value-source/reference indexes | Required | Archive |
 | Currencies | `acc` | unique company+ISO code; Accounting-owned from the development baseline | Required | Archive when unused; canonical company Currency master |
 | AccountingCompanySettings | `acc` | unique tenant+company singleton; FunctionalCurrencyId + PrimaryBookId; RowVersion | Required | Update only; no hard delete |
@@ -346,7 +418,8 @@ server invariants or audit requirements.
 | ExchangeRateTypes/Rates | `acc` | rate type + currency pair + effective/version uniqueness | Required | Version/end-date; used historical versions retained |
 | AccountMappings | `acc` | company/book/purpose/reference/effective uniqueness | Required | Version/end-date |
 | PostingProfiles | `acc` | purpose/context/effective/version/specificity/priority indexes | Required | Version/end-date |
-| ApprovalPolicies | `acc` | company+code+version/effective indexes | Required | Versioned; Slice 2 |
+| DocumentApprovalPolicies, levels and assignments | Platform (D-053) | Scoped version, unique sequence and unique target per level | Required | Retain referenced versions |
+| Journal approval evidence | Accounting | Unique approval per entry + review + level + user, one completion per review level | Required | Preserve snapshots and immutable decision history |
 | JournalEntries | `acc` | company+journal+number; workflow/posting/date; RowVersion | Required | Pre-post void/cancel only; never delete posted |
 | JournalLines | `acc` | entry+sequence; account indexes; separate line-dimension indexes | Through parent | Sole financial truth; immutable after post |
 | PostingReceipts | `acc` | unique company+operation+idempotency key + fingerprint | Required | Retain by policy |
@@ -382,8 +455,10 @@ through `ISender`; handlers use narrow Application ports.
 | Link Accounts | CQRS | account-mappings | AccountMappings:View/Create/Edit by endpoint | typed reference/currency/missing-reference errors |
 | Profile resolution preview | Query | posting-profiles/resolve-preview | PostingProfiles:Resolve | zero/ambiguous diagnostic |
 | Journal page/detail | Query | journal-entries | Journals:View | scoped 404/403 |
-| Journal create/update | Command | journal-entries | Journals:Create | RowVersion 409 |
-| Submit/approve/reject | Command | journal lifecycle | Create/Approve | lifecycle/SoD/stale |
+| Policy list/detail and scoped user/role lookups | Query | document-approval-policies | DocumentApprovalPolicies:View | Scoped IDs and typed targets |
+| Policy create/edit/activate | Command | document-approval-policies | DocumentApprovalPolicies:Create/Edit/Activate respectively | Validate assignments, reject stale versions |
+| Journal create/update | Command | journal-entries | Journals:Create/Edit respectively | RowVersion 409 |
+| Submit/approve/reject/return | Command | journal lifecycle | Journals:Submit/Approve/Reject/ReturnForRevision respectively | Invalid policy, wrong level, revoked access, SoD or stale review |
 | Posting preview | Query/validation | journal posting-preview | Journals:View/Create | no state change |
 | Post | Command | journal post | Journals:Post | stale/key/period/profile 409 |
 | Reverse/correct/void | Command | journal reverse/correct/void | Journals:Reverse / Journals:Void | period/idempotency/policy errors |
@@ -403,6 +478,8 @@ prototype reference is design input only.
 
 | Capability | Required/Deferred/Excluded | Notes |
 | --- | --- | --- |
+| Administration → Document Approval Policies | Required in Slice 2 (Angular) | Select document type, add/remove/reorder levels, assign users or roles, select a rule per level and show a minimum input only for `MinimumCount` |
+| Journal Entry review | Required in Slice 2 (Angular) | Show level, approvals received/required and history, with authorized decision actions |
 | COA Tree | Required | Hierarchy/search/detail/actions |
 | List/Grid | Required | Setup/journals/GL |
 | Cards | Deferred | Only if a concrete workflow benefits |
@@ -436,7 +513,8 @@ prototype reference is design input only.
 | COA tree | Required | Touch-friendly hierarchy |
 | Setup lists/forms | Required | Native responsive layout |
 | Journal draft/edit | Required | Online-authoritative |
-| Approval/posting | Required | DEC-010/read-only guards |
+| Administration → Document Approval Policies | Required in Slice 2 | Native level editor with user and role multi-selects, order controls, per-level rule and conditional minimum input |
+| Journal Entry review and posting | Required | Show level, approvals received/required and history. Enforce DEC-010 and D-052 on each online action |
 | GL/TB | Required | Server-paged/aggregate |
 | Offline financial mutation | Excluded | No local success synthesis |
 | Cached read | Deferred | Requires approved offline-read policy |
@@ -465,7 +543,7 @@ screen design.
 
 | Child surface | Web / Mobile pattern decision |
 | --- | --- |
-| Fiscal Years, Currency, Hierarchy Levels, Dimension Definitions/Values, Books, Journal Definitions, Exchange Rate Types/Rates, Posting Profile management | `P-001` Server-managed Grid/CRUD, with each contract classifying Grid/Table/Cards/Detail and optional views separately |
+| Fiscal Years, Currency, Dimension Definitions/Values, Books, Journal Definitions, Exchange Rate Types/Rates, Posting Profile management | `P-001` Server-managed Grid/CRUD, with each contract classifying Grid/Table/Cards/Detail and optional views separately |
 | Accounts | `P-002` Tree + Master/Detail, with a secondary P-001 record list where contracted |
 | Account Dimension Constraints and Link Accounts | `P-006` Scoped Relationship/Mapping Editor |
 | Company Settings | `P-005` Singleton Settings Editor |
@@ -482,7 +560,7 @@ the current v2 decomposition contracts.
 English/Arabic UI translation does not replace bilingual business data. Every
 named Slice 1 master stores, validates, transports, edits and displays distinct
 `NameAr` and `NameEn` values across API, Web and Mobile: Fiscal Year and Period
-where named by contract, Currency, Account Hierarchy Level, Account, Dimension
+where named by contract, Currency, Account, Dimension
 Definition, Dimension Value, Book, Journal Definition, Exchange Rate Type and
 Posting Profile. Create and edit require both values; detail keeps both visible;
 lists/cards use the current-locale value with a documented fallback and may expose
@@ -581,6 +659,8 @@ remains Platform-owned. Jurisdiction-specific financial obligations remain DEC-0
 | Month Closing | policy | orchestration | close-run/readiness persistence | typed close/reopen errors | close checklist | close checklist | soft-close/close/lock/reopen in Slice 3 |
 | Idempotency | fingerprint | handler | SQL duplicate/concurrency | same/mismatch | reconcile retry | reconcile retry | response-loss retry |
 | Concurrent post | invariant | transaction orchestration | SQL concurrency | one success/conflict | refresh conflict | refresh conflict | parallel requests |
+| Policy placement | Company scope | Independent policy and journal permissions | Deny cross-company access | Enforce policy and journal claims separately | Verify Administration menu, direct route and read-only behavior | Same on device | An approver can act without policy access. A policy editor without journal permissions cannot approve. |
+| Document approval | `AnyOne`, `All`, `MinimumCount` per level | Direct users, overlapping roles, revoked access and blocked levels | Concurrent distinct votes count once each and advance only once | Reject invalid thresholds, duplicate votes and stale levels | Edit and reopen rules, clear hidden minimum, show progress | Same on device | Verify 1 of 2, 2 of 5 and 2 of 2 in sequence. Block early posting and unauthorized self-approval. |
 | Approval invalidation | lifecycle | handler | DB | transition error | action/refetch | same | edit-after-approval |
 | Profile resolution | resolver | handler | effective-date DB tests | diagnostic | preview | preview | zero/two rules |
 | Reverse/correct/void | lifecycle | handler | linked journal effects | typed contract | flow | flow | original unchanged |
@@ -627,6 +707,7 @@ remains Platform-owned. Jurisdiction-specific financial obligations remain DEC-0
 
 | Assumption | Impact if wrong | Validation trigger | Owner |
 | --- | --- | --- | --- |
+| New levels default to `AnyOne`. `All` and `MinimumCount` count distinct eligible people resolved at submission. | Role membership changes may require a fresh review | Confirm the defaults and role expansion with overlapping roles at Slice 2 preflight | Product + Platform + Accounting |
 | Manual journal proves posting backbone | Another source may be needed sooner | Core GL acceptance | Accounting Product |
 | Current Fiscal Years/year-generated period state is sufficient for Slice 1 setup and initial posting-guard integration | Period lifecycle work must remain in Slice 3 | Posting guard design | Accounting Architecture |
 | Party not Required for manual GL | Optional source/party link may be needed | Journal contract review | Accounting Product |
@@ -635,7 +716,7 @@ remains Platform-owned. Jurisdiction-specific financial obligations remain DEC-0
 
 See `DECISIONS.md` (`D-035..D-044` record the completed 2026-12-19 Grill-Me
 outcomes, including Option B hybrid `Void` + `Reverse`, removal of separate
-`AccountHierarchyLevels`, unified `Account Determination`, unified
+the unified Account hierarchy, unified `Account Determination`, unified
 `AccountingCompanySettings`, built-in `Branch`/`CostCenter` dimensions with
 percentage distribution, starter templates/journals, and `API → web-angular →
 mobile-react` vertical delivery).
@@ -665,7 +746,7 @@ umbrella and does not replace these child contracts.
 | Slice | Decision | Feature ID | Screen/Workflow Contract | Boundary / independent acceptance |
 | --- | --- | --- | --- | --- |
 | Slice 1 — Ledger setup spine | Decompose | `ledger-setup-currency` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-currency.md`](decomposition/ledger-setup-currency.md) | Accounting-owned Currency master, lifecycle and active catalog/consumer lookup are independently verified |
-| Slice 1 — Ledger setup spine | Decompose | `ledger-setup-coa-hierarchy` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-coa-hierarchy.md`](decomposition/ledger-setup-coa-hierarchy.md) | Hierarchy Levels + Account tree/detail/lifecycle + proposed editable code are independently verified |
+| Slice 1 — Ledger setup spine | Decompose | `ledger-setup-coa-hierarchy` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-coa-hierarchy.md`](decomposition/ledger-setup-coa-hierarchy.md) | Account tree/detail/lifecycle, parent-derived proposal and Web Excel import are independently verified |
 | Slice 1 — Ledger setup spine | Decompose | `ledger-setup-dimensions` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-dimensions.md`](decomposition/ledger-setup-dimensions.md) | Dimension definitions/values and account-dimension policy workflow are independently verified |
 | Slice 1 — Ledger setup spine | Decompose | `ledger-setup-books-journals` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-books-journals.md`](decomposition/ledger-setup-books-journals.md) | Book and Journal definition/numbering setup are independently verified without JournalEntry runtime |
 | Slice 1 — Ledger setup spine | Decompose | `ledger-setup-company-settings` | [`documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-company-settings.md`](decomposition/ledger-setup-company-settings.md) | Functional Currency + Primary Book singleton configuration is independently verified |
@@ -687,12 +768,37 @@ Implementation is vertical across API/Web/Mobile/tests.
 | Phase | Goal | Dependencies | Deliverables | Entry gate | Exit gate |
 | --- | --- | --- | --- | --- | --- |
 | Slice 0 — Gate freeze | Resolve required decisions and freeze contracts | This plan | DEC resolutions + feature docs | Plan drafted | **Complete 2026-09-20 for Slice 1 authority** |
-| Slice 1 — Ledger setup spine | Company-owned COA + configurable levels/dimensions + primary book/journal/currency/rates + Link Accounts/profiles | Current Fiscal Years; resolved DEC-008/009/010 | Domain/persistence/API + Web/Mobile setup + migrations/tests | **Domain/API and clean Accounting baseline implemented and verified 2026-09-22; clients/Phase 06 remain** | One valid posting context configured end to end; no journal posting yet |
-| Slice 2 — Journal & posting | Draft→submit→approve/reject→post + preview/idempotency/SoD | Slice 1, DEC-010 | Posting engine + clients + SQL tests | Posting context | Balanced journal posts exactly once |
+| Slice 1 — Ledger setup spine | Company-owned parent/child COA, dimensions, primary book, journals, currency, rates and account determination | Current Fiscal Years and DEC-008/009/010 | Domain, persistence, API, Angular and Mobile setup plus migrations and tests | Revalidate prior evidence against D-036 through D-053 and the active roadmap | One valid posting context configured end to end without journal posting |
+| Slice 2 — Journal & posting | Shared document approval first, then journal review and posting | Slice 1, DEC-010, D-052, D-053 | Policy and journal workflows across API, Angular and Mobile, SQL tests | Valid posting context and reviewed Platform approval contract | Only a fully approved or explicitly exempt journal posts exactly once |
 | Slice 3 — Ledger verification + Month Close | GL/TB + drill-through + reverse/correct/void + additive independent period close | Slice 2 | Queries/views/corrections + Month Closing/readiness/reopen integration | Posted fixture | Journal↔GL↔TB reconciles; Month Close blocks correctly; history preserved |
 | Slice 4 — Hardening & release | Performance/observability/migration/recovery/smoke | 1–3 | Scale evidence + release gates | Workload agreed | G0–G4 green for release scope |
 
 Later subledger plans start only after Slice 3 proves the backbone.
+
+### Sequential review and delivery
+
+Use the following nine stages to schedule the Accounting review and corrective
+work. They group existing slices and feature steps without renumbering them.
+The [Slice 1 roadmap](SLICE-01-LEDGER-SETUP-EXECUTION.md#human-execution-sequence-current-run)
+alone controls active status. Within a stage, finish and close each listed step
+before starting the next. Later slices still require their own reviewed contracts
+and authorization. Planning this sequence does not accept any implementation.
+
+| Stage | Existing scope | Work in order | Evidence needed to advance |
+| ---: | --- | --- | --- |
+| 1 | Slice 1, Step 01 | Fiscal years and periods | Apply D-054 (twelve calendar months), verify period coverage and lifecycle, company current year and personal selection, then close the manual scenario |
+| 2 | Slice 1, Steps 02–03 | Currency, account tree, onboarding and Excel | Resolve RISK-022 through RISK-025. Verify the selected currency, valid tree, scoped setup actions and atomic import |
+| 3 | Slice 1, Steps 04–07 | Cost center and dimension integration, books and journals, company settings, rates | Verify source ownership, inherited policies, one primary book, numbering, eligible defaults and dated rates |
+| 4 | Slice 1, Steps 08–09 | Link Accounts, then Posting Profiles and preview | Resolve RISK-026. Verify valid posting targets, no match, ambiguous match and inactive dependencies |
+| 5 | Slice 1, Step 10 | End-to-end setup of a clean test company | Prove isolation and repeatability across API, Angular and Mobile. Recheck all five risks and close Slice 1 before journal work |
+| 6 | Slice 2, first dependency | Platform document approval in company Administration | Exercise users, roles, all three level rules, duplicate votes, stale access and version snapshots using a review fixture (D-052, D-053) |
+| 7 | Slice 2, journal workflow | Journal draft, validation, review, rejection, revision and posting | Verify the real journal integration with Stage 6. Only balanced, eligible and authorized entries post, with one effect on retries |
+| 8 | Slice 3 | General Ledger, Trial Balance, drill-through, corrections and month close | Reconcile journal lines to ledger and trial balance, verify reversal and void rules, reject ineligible periods and audit reopening |
+| 9 | Slice 4 | Release readiness for the authorized Core GL scope | Record performance, recovery, migration and monitoring evidence and pass applicable G0–G4 gates. Keep the separate fiscal integration boundary in D-047 |
+
+If a check fails, correct its owning feature and repeat the failed and dependent
+cases. Record evidence and user acceptance before closing the step. No separate
+second sign-off is required merely because a stage groups several steps.
 
 ### Slice 1 execution authority
 
@@ -755,7 +861,9 @@ is evidence only until its current contract and live journey are revalidated.
 - [x] DEC-008 resolved for Book/Currency V1 schema.
 - [x] DEC-009 branch balancing/intercompany explicitly Deferred.
 - [x] DEC-010 baseline resolved before approval/posting implementation.
-- [ ] DEC-007 localization design impact resolved before country-dependent COA/setup contracts are frozen; statutory/retention release requirements verified before launch.
+- [x] DEC-035 resolved by D-053 for shared service ownership and Administration placement.
+- [ ] Verify D-052 and D-053 across API, Angular and Mobile before accepting Slice 2.
+- [x] DEC-007 impact is separated from Core GL by D-047. Statutory submission, signing and retention remain a required gate for the later integration slice.
 - [ ] RISK-007 closed before production G4.
 
 ### G0–G4 status
@@ -763,10 +871,10 @@ is evidence only until its current contract and live journey are revalidated.
 | Gate | Status | Reason |
 | --- | --- | --- |
 | Preflight | PASS for plan drafting | Discovery/evidence/spec and approval exist |
-| G0 Scope & ownership | PASS | R/D/E explicit; branch/intercompany Deferred; Fiscal Years vs additive Month Close boundary frozen |
-| G1 Business readiness | PASS for Slice 1 | COA/dimensions/book/currency/link-account rules are approved; Slice 2 workflow policy baseline is also resolved |
-| G2 Architecture readiness | PASS for Slice 1 | One Accounting-owned Currency master, company settings for functional currency/primary book, historical FX, single JournalLine truth and account-determination contracts are frozen; period-close schema is not part of Slice 1 |
-| G3 Product/client readiness | PASS for Slice 1 | Web/Mobile states, P-001/P-002/P-005/P-006/P-007 choices, bilingual business-name parity and R/D/E decisions are explicit; notifications/import/realtime remain Deferred |
+| G0 Scope & ownership | RE-SCORE REQUIRED | D-045..D-049 changed the COA, tax boundary and import surface. The canonical books must be regenerated before a pass can be claimed. |
+| G1 Business readiness | RE-SCORE REQUIRED | Hierarchy, posted correction semantics, analytic rounding and onboarding import now have explicit decisions, but the matrices and acceptance rows still need reconciliation. |
+| G2 Architecture readiness | RE-SCORE REQUIRED | Persistence, migration, journal approval policy and import diagnostics changed after the prior pass. Runtime contracts and schema evidence must be rechecked. |
+| G3 Product/client readiness | RE-SCORE REQUIRED | Web Angular is the target, Web Excel import is Required, Mobile workbook upload is Deferred, and the old level screens must be removed from both client contracts. |
 | G4 Delivery readiness | BLOCKED | Production scale and jurisdiction-dependent release decision remain |
 
 The overall release plan is not production-ready while G4 remains blocked. Slice 1
@@ -825,6 +933,8 @@ Customer-facing education for Slice 1 starts only after Phase 06 records
 | DEC-008 | Decision | Book/currency model |
 | DEC-009 | Decision | Branch/intercompany balancing |
 | DEC-010 | Decision | SoD/override/reopen |
+| DEC-036 | Decision | Closed by D-054, twelve months for every fiscal year |
+| RISK-022 to RISK-026 | Risks | Setup findings and regression checks in the [central registry](../../notes/KNOWN_RISKS.md) |
 | RISK-006 | Risk | Migration data quality |
 | RISK-007 | Risk | Production scale not measured |
 | PROD-016 | Production | Release-controlled DB migrations |

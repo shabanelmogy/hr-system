@@ -43,6 +43,7 @@ import type {
   AccountTreeNode,
   ApplyCoaTemplateRequest,
   Currency,
+  ImportAccountDiagnostic,
   ImportAccountRow,
 } from '../../types/ledger-setup';
 import { accountTypeAccent, ledgerSetupSliceCopy } from '../../types/ledger-setup-copy';
@@ -50,6 +51,18 @@ import { accountTypeAccent, ledgerSetupSliceCopy } from '../../types/ledger-setu
 function extractServerError(error: unknown, fallback: string): string {
   if (error instanceof HttpErrorResponse && error.error && typeof error.error === 'object') {
     const body = error.error as Record<string, unknown>;
+    const diagnostics = body['diagnostics'];
+    if (Array.isArray(diagnostics)) {
+      const messages = diagnostics.flatMap((entry) => {
+        if (!entry || typeof entry !== 'object') return [];
+        const item = entry as Record<string, unknown>;
+        const row =
+          typeof item['rowNumber'] === 'number' ? `Row ${item['rowNumber']}` : 'Import row';
+        const message = typeof item['message'] === 'string' ? item['message'].trim() : '';
+        return message ? `${row}: ${message}` : [];
+      });
+      if (messages.length > 0) return messages.join(' | ');
+    }
     const detail = body['detail'];
     if (typeof detail === 'string' && detail.trim()) return detail.trim();
     const message = body['message'];
@@ -58,6 +71,31 @@ function extractServerError(error: unknown, fallback: string): string {
     if (typeof title === 'string' && title.trim()) return title.trim();
   }
   return fallback;
+}
+
+function extractImportDiagnostics(error: unknown): readonly ImportAccountDiagnostic[] {
+  if (!(error instanceof HttpErrorResponse) || !error.error || typeof error.error !== 'object') {
+    return [];
+  }
+  const diagnostics = (error.error as Record<string, unknown>)['diagnostics'];
+  if (!Array.isArray(diagnostics)) return [];
+  return diagnostics.flatMap((entry): ImportAccountDiagnostic[] => {
+    if (!entry || typeof entry !== 'object') return [];
+    const item = entry as Record<string, unknown>;
+    const rowNumber = item['rowNumber'];
+    const message = item['message'];
+    if (typeof rowNumber !== 'number' || rowNumber < 1 || typeof message !== 'string') return [];
+    const trimmed = message.trim();
+    if (!trimmed) return [];
+    return [
+      {
+        rowNumber,
+        code: typeof item['code'] === 'string' ? item['code'] : null,
+        field: typeof item['field'] === 'string' ? item['field'] : null,
+        message: trimmed,
+      },
+    ];
+  });
 }
 
 function flattenAccountNodes(
@@ -144,6 +182,7 @@ export class AccountsPage {
   readonly confirmMode = signal<'archive' | 'restore' | null>(null);
   readonly pending = signal(false);
   readonly dialogError = signal('');
+  readonly importDiagnostics = signal<readonly ImportAccountDiagnostic[]>([]);
 
   readonly copy = computed(() => ledgerSetupSliceCopy(this.locale.language()));
   readonly title = computed(() =>
@@ -631,10 +670,12 @@ export class AccountsPage {
     try {
       const response = await firstValueFrom(this.service.importAccounts(rows));
       this.importOpen.set(false);
+      this.importDiagnostics.set([]);
       this.notices.success(this.copy().importDialog.importedSummary(response.importedCount));
       await this.refreshAll();
     } catch (error: unknown) {
       const message = extractServerError(error, this.copy().importDialog.importFailed);
+      this.importDiagnostics.set(extractImportDiagnostics(error));
       this.dialogError.set(message);
       this.notices.failure(message);
     } finally {

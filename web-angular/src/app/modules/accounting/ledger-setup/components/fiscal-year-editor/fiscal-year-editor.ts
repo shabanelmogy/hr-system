@@ -1,4 +1,16 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  isDevMode,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { UnsavedChanges } from '../../../../../shared/data/public-api';
 import {
   ActionButton,
   AppIcon,
@@ -15,6 +27,7 @@ import { LocalizationRuntime, UiTextPipe } from '../../../../../platform/localiz
 import type { FiscalYearDetail, FiscalYearMutation } from '../../types/ledger-setup';
 import { ledgerSetupSliceCopy } from '../../types/ledger-setup-copy';
 import { buildFiscalPeriodPreview, endOfFiscalYear } from '../../utils/fiscal-period-preview';
+import { fiscalIdentityError, sampleFiscalYear } from '../../utils/fiscal-year-draft';
 
 type FiscalYearStep = 'identity' | 'schedule' | 'periods';
 
@@ -47,6 +60,14 @@ interface PeriodDisplayRow {
 })
 export class FiscalYearEditor {
   private readonly locale = inject(LocalizationRuntime);
+  private readonly drafts = inject(UnsavedChanges);
+  private readonly revision = signal(0);
+  private readonly codeField = viewChild<TextField>('codeField');
+  private readonly englishField = viewChild<TextField>('englishField');
+  private readonly arabicField = viewChild<TextField>('arabicField');
+  private readonly startField = viewChild<DateField>('startField');
+  readonly development = isDevMode();
+  private sampleYear = new Date().getFullYear();
 
   readonly open = input.required<boolean>();
   readonly mode = input.required<'add' | 'edit' | 'view'>();
@@ -92,9 +113,17 @@ export class FiscalYearEditor {
       this.frequencyOptions().find((option) => option.value === this.periodFrequency())?.label ??
       this.text('frequency.monthly'),
   );
-  readonly isIdentityValid = computed(() =>
-    Boolean(this.code().trim() && this.nameEn().trim() && this.nameAr().trim()),
-  );
+  readonly unsaved = computed(() => {
+    const saved = this.mode() === 'edit' ? this.item() : null;
+    return (
+      this.mode() !== 'view' &&
+      (this.code() !== (saved?.code ?? '') ||
+        this.nameEn() !== (saved?.nameEn ?? '') ||
+        this.nameAr() !== (saved?.nameAr ?? '') ||
+        this.startDate() !== (saved?.startDate ?? '') ||
+        this.periodFrequency() !== String(saved?.periodFrequency ?? 1))
+    );
+  });
   readonly isScheduleValid = computed(() =>
     Boolean(this.startDate().trim() && this.endDate().trim()),
   );
@@ -143,6 +172,19 @@ export class FiscalYearEditor {
   });
 
   constructor() {
+    const unregister = this.drafts.register({
+      read: () => ({
+        identity: 'fiscal-year:' + (this.item()?.id ?? 'new'),
+        revision: this.revision(),
+        active: this.open() && this.mode() !== 'view',
+        unsaved: this.unsaved(),
+        pending: this.pending(),
+      }),
+      invalidate: () => {
+        if (this.open()) this.closed.emit();
+      },
+    });
+    inject(DestroyRef).onDestroy(unregister);
     effect(() => {
       if (!this.open()) return;
       const current = this.item();
@@ -164,10 +206,57 @@ export class FiscalYearEditor {
     return this.locale.translate('fiscalYears.' + key, 'accounting');
   }
 
-  fieldErrors(val: string, touched: boolean): readonly { kind: string; message: string }[] {
-    return touched && !val.trim()
-      ? [{ kind: 'required', message: this.locale.translate('validation.required') }]
-      : [];
+  change(field: 'code' | 'nameAr' | 'nameEn' | 'periodFrequency', value: string): void {
+    this[field].set(value);
+    this.revision.update((n) => n + 1);
+  }
+
+  async requestClose(): Promise<void> {
+    if (this.pending()) return;
+    if (!this.unsaved() || (await this.drafts.request('fiscal-year:close'))) this.closed.emit();
+  }
+
+  generate(): void {
+    if (!this.development || this.readOnly() || this.mode() !== 'add') return;
+    const sample = sampleFiscalYear(++this.sampleYear);
+    this.code.set(sample.code);
+    this.nameEn.set(sample.nameEn);
+    this.nameAr.set(sample.nameAr);
+    this.periodFrequency.set(String(sample.periodFrequency));
+    this.onStartDateChange(sample.startDate);
+  }
+
+  identityErrors(
+    field: 'code' | 'nameEn' | 'nameAr',
+  ): readonly { kind: string; message: string }[] {
+    const key = fiscalIdentityError(field, this[field]());
+    if (!this.identityTouched() || !key) return [];
+    const message =
+      key === 'code'
+        ? this.text('validation.code')
+        : this.locale.translate('validation.' + key, 'core', { count: 100 });
+    return [{ kind: key, message }];
+  }
+
+  private validateIdentity(): boolean {
+    this.identityTouched.set(true);
+    const fields = { code: this.codeField, nameEn: this.englishField, nameAr: this.arabicField };
+    for (const key of ['code', 'nameEn', 'nameAr'] as const) {
+      if (this.identityErrors(key).length) {
+        this.activeStep.set('identity');
+        fields[key]()?.focus();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private validateSchedule(): boolean {
+    this.scheduleTouched.set(true);
+    if (this.isScheduleValid()) return true;
+    this.activeStep.set('schedule');
+    this.startField()?.focus();
+    return false;
   }
 
   periodStatusKey(status: number): string {
@@ -187,6 +276,7 @@ export class FiscalYearEditor {
   }
 
   onStartDateChange(value: string): void {
+    this.revision.update((n) => n + 1);
     this.startDate.set(value);
     if (this.mode() !== 'view') {
       this.endDate.set(endOfFiscalYear(value));
@@ -202,16 +292,8 @@ export class FiscalYearEditor {
       this.activeStep.set(stepId);
       return;
     }
-    if (!this.isIdentityValid()) {
-      this.identityTouched.set(true);
-      this.activeStep.set('identity');
-      return;
-    }
-    if (targetIndex === 2 && !this.isScheduleValid()) {
-      this.scheduleTouched.set(true);
-      this.activeStep.set('schedule');
-      return;
-    }
+    if (!this.validateIdentity()) return;
+    if (targetIndex === 2 && !this.validateSchedule()) return;
     this.activeStep.set(stepId);
   }
 
@@ -232,16 +314,7 @@ export class FiscalYearEditor {
   }
 
   save(): void {
-    this.identityTouched.set(true);
-    if (!this.isIdentityValid()) {
-      this.activeStep.set('identity');
-      return;
-    }
-    this.scheduleTouched.set(true);
-    if (!this.isScheduleValid()) {
-      this.activeStep.set('schedule');
-      return;
-    }
+    if (this.readOnly() || !this.validateIdentity() || !this.validateSchedule()) return;
     this.submitted.emit({
       code: this.code().trim().toUpperCase(),
       nameEn: this.nameEn().trim(),

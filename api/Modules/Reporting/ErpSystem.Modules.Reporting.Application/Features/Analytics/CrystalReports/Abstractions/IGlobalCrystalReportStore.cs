@@ -24,6 +24,7 @@ public sealed record GlobalCrystalManagedCatalogEntry(
     Guid ReportId, string EntityKey, string ReportKey, string DisplayName, string? Description,
     GlobalCrystalReportVersion? PublishedVersion, DateTime? UpdatedOn)
 {
+    public string ColorTheme { get; init; } = "original";
     public string? ViewName { get; init; }
     public string? ViewFingerprint { get; init; }
 }

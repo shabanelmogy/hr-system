@@ -11,6 +11,7 @@ public sealed class GlobalCrystalReportConfiguration : IEntityTypeConfiguration<
         builder.Property(x => x.ReportKey).IsRequired().HasMaxLength(128);
         builder.Property(x => x.DisplayName).IsRequired().HasMaxLength(200);
         builder.Property(x => x.Description).HasMaxLength(500);
+        builder.Property(x => x.ColorTheme).IsRequired().HasMaxLength(16).HasDefaultValue(ReportColorTheme.Original);
         builder.Property(x => x.ViewName).HasMaxLength(257);
         builder.Property(x => x.ViewFingerprint).HasMaxLength(64).IsFixedLength();
         builder.HasIndex(x => new { x.EntityKey, x.ReportKey }).IsUnique();

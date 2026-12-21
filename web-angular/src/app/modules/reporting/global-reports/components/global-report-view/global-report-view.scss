@@ -15,12 +15,3 @@ erp-report-workspace {
   flex: 1;
   min-height: 0;
 }
-.contained-document {
-  height: 100%;
-  min-height: 0;
-}
-.contained-document erp-feedback-state {
-  height: 100%;
-  display: grid;
-  align-items: center;
-}

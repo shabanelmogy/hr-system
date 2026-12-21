@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { auditTime, filter, firstValueFrom, Subject } from 'rxjs';
 import { AuthSession, type Session } from '../../../../platform/auth/session.public-api';
+import { RealtimeEvents } from '../../../../platform/realtime/public-api';
 import { createScopedRead, UnsavedChanges } from '../../../../shared/data/public-api';
 import { FiscalContextService } from '../services/fiscal-context-service';
 import type { FiscalContext } from '../types/fiscal-context';
@@ -15,6 +16,9 @@ export class FiscalContextState {
   private readonly auth = inject(AuthSession);
   private readonly service = inject(FiscalContextService);
   private readonly drafts = inject(UnsavedChanges);
+  private readonly realtime = inject(RealtimeEvents);
+  private readonly yearChanges = new Subject<void>();
+  readonly changes = this.yearChanges.asObservable();
   private readonly read = createScopedRead(this.auth.readIdentity, fiscalContextAllowed, () =>
     this.service.read(),
   );
@@ -31,6 +35,30 @@ export class FiscalContextState {
     return previous && sameScope(previous.user, this.auth.user()) ? previous.data : null;
   });
   constructor() {
+    // The authenticated shell and its fiscal-year page share one company connection.
+    effect((onCleanup) => {
+      const actor = this.auth.readIdentity();
+      if (!actor || !fiscalContextAllowed(actor)) return;
+      const current = () => this.auth.readIdentity() === actor && fiscalContextAllowed(actor);
+      const lease = untracked(() =>
+        this.realtime
+          .watch(current)
+          .pipe(
+            filter(
+              (event) =>
+                event.kind === 'reconcile' ||
+                (event.kind === 'change' && event.change.resource === 'fiscal-years'),
+            ),
+            auditTime(250),
+          )
+          .subscribe(() => {
+            if (!current()) return;
+            this.refresh();
+            this.yearChanges.next();
+          }),
+      );
+      onCleanup(() => lease.unsubscribe());
+    });
     effect(() => {
       const state = this.read.state(),
         user = this.auth.readIdentity(),
@@ -58,6 +86,10 @@ export class FiscalContextState {
   }
   retry() {
     this.read.retry();
+  }
+  refresh() {
+    if (this.read.pending()) this.read.invalidate();
+    else this.read.refreshInBackground();
   }
   async select(id: number): Promise<boolean> {
     const user = this.auth.readIdentity(),

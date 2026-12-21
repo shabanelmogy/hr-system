@@ -168,8 +168,7 @@ public sealed class CurrencyOwnershipTests
             true,
             ManualPostingPolicy.Allowed,
             AccountCurrencyPolicy.SpecificCurrency,
-            currency.Id,
-            hierarchyLevelId: 1)
+            currency.Id)
         {
             TenantId = "tenant-1",
             CompanyId = 11

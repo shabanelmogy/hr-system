@@ -146,10 +146,12 @@ public sealed class CreateAccountMappingCommandHandler(IAccountMappingStore stor
                 var data = request.Data;
                 if (data.SourceType != Domain.Finance.LedgerSetup.Enums.AccountMappingSourceType.Company || !string.IsNullOrWhiteSpace(data.SourceReferenceId))
                     return Result.Failure<AccountMappingResponse>(errors.InvalidMapping);
-                if (!await store.BookExistsAsync(data.BookId, token) || !await store.AccountExistsAsync(data.AccountId, token))
-                    return Result.Failure<AccountMappingResponse>(errors.InvalidReference("BookOrAccount"));
-                if (await store.DuplicateAsync(data, null, token))
-                    return Result.Failure<AccountMappingResponse>(errors.Duplicate("AccountMapping"));
+                if (!await store.BookExistsAsync(data.BookId, token))
+                    return Result.Failure<AccountMappingResponse>(errors.InvalidReference("Book"));
+                if (!await store.PostingAccountExistsAsync(data.AccountId, token))
+                    return Result.Failure<AccountMappingResponse>(errors.AccountNotPostable);
+                if (await store.OverlapsAsync(data, null, token))
+                    return Result.Failure<AccountMappingResponse>(errors.MappingOverlap);
                 var entity = new AccountMapping(data.BookId, data.PurposeCode, data.SourceType, data.SourceReferenceId, data.AccountId, data.EffectiveFrom, data.EffectiveTo);
                 store.Add(entity);
                 await unitOfWork.SaveChangesAsync(token);
@@ -177,10 +179,12 @@ public sealed class UpdateAccountMappingCommandHandler(IAccountMappingStore stor
                 var data = request.Data;
                 if (data.SourceType != Domain.Finance.LedgerSetup.Enums.AccountMappingSourceType.Company || !string.IsNullOrWhiteSpace(data.SourceReferenceId))
                     return Result.Failure<AccountMappingResponse>(errors.InvalidMapping);
-                if (!await store.BookExistsAsync(data.BookId, token) || !await store.AccountExistsAsync(data.AccountId, token))
-                    return Result.Failure<AccountMappingResponse>(errors.InvalidReference("BookOrAccount"));
-                if (await store.DuplicateAsync(data, request.Id, token))
-                    return Result.Failure<AccountMappingResponse>(errors.Duplicate("AccountMapping"));
+                if (!await store.BookExistsAsync(data.BookId, token))
+                    return Result.Failure<AccountMappingResponse>(errors.InvalidReference("Book"));
+                if (!await store.PostingAccountExistsAsync(data.AccountId, token))
+                    return Result.Failure<AccountMappingResponse>(errors.AccountNotPostable);
+                if (await store.OverlapsAsync(data, request.Id, token))
+                    return Result.Failure<AccountMappingResponse>(errors.MappingOverlap);
                 store.ApplyOriginalRowVersion(entity, LedgerSetupCommandSupport.Version(data.RowVersion!));
                 entity.ChangeDefinition(data.BookId, data.PurposeCode, data.SourceType, data.SourceReferenceId);
                 entity.ChangeTarget(data.AccountId);
@@ -210,10 +214,12 @@ public sealed class CreatePostingProfileCommandHandler(IPostingProfileStore stor
                 var data = request.Data;
                 if (data.ContextType != Domain.Finance.LedgerSetup.Enums.PostingProfileContextType.Company || !string.IsNullOrWhiteSpace(data.ContextReferenceId))
                     return Result.Failure<PostingProfileResponse>(errors.InvalidMapping);
-                if (!await store.BookExistsAsync(data.BookId, token) || !await store.AccountExistsAsync(data.AccountId, token))
-                    return Result.Failure<PostingProfileResponse>(errors.InvalidReference("BookOrAccount"));
-                if (await store.DuplicateAsync(data, null, token))
-                    return Result.Failure<PostingProfileResponse>(errors.Duplicate("PostingProfile"));
+                if (!await store.BookExistsAsync(data.BookId, token))
+                    return Result.Failure<PostingProfileResponse>(errors.InvalidReference("Book"));
+                if (!await store.PostingAccountExistsAsync(data.AccountId, token))
+                    return Result.Failure<PostingProfileResponse>(errors.AccountNotPostable);
+                if (await store.ConflictsAsync(data, null, token))
+                    return Result.Failure<PostingProfileResponse>(errors.ProfileConflict);
                 var entity = new PostingProfile(data.BookId, data.Code, data.NameAr, data.NameEn, data.PurposeCode, data.ContextType, data.ContextReferenceId, data.AccountId, data.Priority, data.Version, data.EffectiveFrom, data.EffectiveTo);
                 store.Add(entity);
                 await unitOfWork.SaveChangesAsync(token);
@@ -241,10 +247,12 @@ public sealed class UpdatePostingProfileCommandHandler(IPostingProfileStore stor
                 var data = request.Data;
                 if (data.ContextType != Domain.Finance.LedgerSetup.Enums.PostingProfileContextType.Company || !string.IsNullOrWhiteSpace(data.ContextReferenceId))
                     return Result.Failure<PostingProfileResponse>(errors.InvalidMapping);
-                if (!await store.BookExistsAsync(data.BookId, token) || !await store.AccountExistsAsync(data.AccountId, token))
-                    return Result.Failure<PostingProfileResponse>(errors.InvalidReference("BookOrAccount"));
-                if (await store.DuplicateAsync(data, request.Id, token))
-                    return Result.Failure<PostingProfileResponse>(errors.Duplicate("PostingProfile"));
+                if (!await store.BookExistsAsync(data.BookId, token))
+                    return Result.Failure<PostingProfileResponse>(errors.InvalidReference("Book"));
+                if (!await store.PostingAccountExistsAsync(data.AccountId, token))
+                    return Result.Failure<PostingProfileResponse>(errors.AccountNotPostable);
+                if (await store.ConflictsAsync(data, request.Id, token))
+                    return Result.Failure<PostingProfileResponse>(errors.ProfileConflict);
                 store.ApplyOriginalRowVersion(entity, LedgerSetupCommandSupport.Version(data.RowVersion!));
                 entity.UpdateIdentity(data.Code, data.NameAr, data.NameEn, data.PurposeCode);
                 entity.ChangeDefinition(data.BookId, data.ContextType, data.ContextReferenceId);

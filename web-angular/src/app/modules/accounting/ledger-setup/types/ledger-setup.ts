@@ -151,7 +151,6 @@ export interface AccountItem {
   readonly nameAr: string;
   readonly nameEn: string;
   readonly accountType: AccountType;
-  readonly accountHierarchyLevelId: number | null;
   readonly parentAccountId: number | null;
   readonly allowPosting: boolean;
   readonly manualPostingPolicy: ManualPostingPolicy;
@@ -193,7 +192,6 @@ export interface AccountMutation {
   readonly currencyPolicy: AccountCurrencyPolicy;
   readonly specificCurrencyId: number | null;
   readonly rowVersion: string | null;
-  readonly accountHierarchyLevelId: number | null;
 }
 
 export interface ApplyCoaTemplateRequest {
@@ -225,6 +223,111 @@ export interface ImportAccountRow {
 export interface ImportAccountsResponse {
   readonly importedCount: number;
   readonly accounts: readonly AccountItem[];
+  readonly diagnostics: readonly ImportAccountDiagnostic[];
+}
+
+export interface ImportAccountDiagnostic {
+  readonly rowNumber: number;
+  readonly code: string | null;
+  readonly field: string | null;
+  readonly message: string;
+}
+
+export const standardAccountPurposes = [
+  'CASH',
+  'BANK',
+  'AR',
+  'AP',
+  'VAT_INPUT',
+  'VAT_OUTPUT',
+  'SALES_REVENUE',
+  'COGS',
+  'FX_GAIN',
+  'FX_LOSS',
+  'ROUNDING',
+  'RETAINED_EARNINGS',
+] as const;
+
+export type StandardAccountPurpose = (typeof standardAccountPurposes)[number];
+export type AccountMappingSourceType = 1;
+export type PostingProfileContextType = 1;
+export type AccountResolutionStatus = 1 | 2 | 3;
+
+export interface AccountMappingItem {
+  readonly id: number;
+  readonly bookId: number;
+  readonly purposeCode: string;
+  readonly sourceType: AccountMappingSourceType;
+  readonly sourceReferenceId: string | null;
+  readonly accountId: number;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+  readonly rowVersion: string;
+}
+
+export interface AccountMappingMutation {
+  readonly bookId: number;
+  readonly purposeCode: string;
+  readonly sourceType: AccountMappingSourceType;
+  readonly sourceReferenceId: null;
+  readonly accountId: number;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+  readonly rowVersion?: string;
+}
+
+export interface PostingProfileItem {
+  readonly id: number;
+  readonly bookId: number;
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly purposeCode: string;
+  readonly contextType: PostingProfileContextType;
+  readonly contextReferenceId: string | null;
+  readonly accountId: number;
+  readonly priority: number;
+  readonly version: number;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+  readonly rowVersion: string;
+}
+
+export interface PostingProfileMutation {
+  readonly bookId: number;
+  readonly code: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly purposeCode: string;
+  readonly contextType: PostingProfileContextType;
+  readonly contextReferenceId: null;
+  readonly accountId: number;
+  readonly priority: number;
+  readonly version: number;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+  readonly rowVersion?: string;
+}
+
+export interface ResolveAccountPreviewRequest {
+  readonly bookId: number;
+  readonly purposeCode: string;
+  readonly onDate: string;
+  readonly contextReferenceId: null;
+}
+
+export interface AccountResolutionCandidate {
+  readonly ruleId: number;
+  readonly ruleType: string;
+  readonly accountId: number;
+  readonly specificity: number;
+  readonly priority: number;
+}
+
+export interface ResolveAccountPreviewResult {
+  readonly status: AccountResolutionStatus;
+  readonly accountId: number | null;
+  readonly candidates: readonly AccountResolutionCandidate[];
 }
 
 type Rec = Record<string, unknown>;
@@ -394,7 +497,6 @@ export const parseAccountItem = (raw: unknown): AccountItem => {
     nameAr: str(o['nameAr']),
     nameEn: str(o['nameEn']),
     accountType: num(o['accountType'], 1) as AccountType,
-    accountHierarchyLevelId: optNum(o['accountHierarchyLevelId']),
     parentAccountId: optNum(o['parentAccountId']),
     allowPosting: bool(o['allowPosting']),
     manualPostingPolicy: num(o['manualPostingPolicy'], 1) as ManualPostingPolicy,
@@ -453,8 +555,88 @@ export const parseApplyCoaTemplateResponse = (raw: unknown): ApplyCoaTemplateRes
 export const parseImportAccountsResponse = (raw: unknown): ImportAccountsResponse => {
   const o = rec(raw);
   const accounts = Array.isArray(o['accounts']) ? o['accounts'].map(parseAccountItem) : [];
+  const diagnostics = Array.isArray(o['diagnostics'])
+    ? o['diagnostics'].flatMap((entry): ImportAccountDiagnostic[] => {
+        const item = rec(entry);
+        const rowNumber = num(item['rowNumber']);
+        const message = str(item['message']);
+        return rowNumber > 0 && message
+          ? [
+              {
+                rowNumber,
+                code: optStr(item['code']),
+                field: optStr(item['field']),
+                message,
+              },
+            ]
+          : [];
+      })
+    : [];
   return {
     importedCount: num(o['importedCount'], accounts.length),
     accounts,
+    diagnostics,
+  };
+};
+
+export const parseAccountMapping = (raw: unknown): AccountMappingItem => {
+  const o = rec(raw);
+  return {
+    id: num(o['id']),
+    bookId: num(o['bookId']),
+    purposeCode: str(o['purposeCode']),
+    sourceType: 1,
+    sourceReferenceId: optStr(o['sourceReferenceId']),
+    accountId: num(o['accountId']),
+    effectiveFrom: str(o['effectiveFrom']),
+    effectiveTo: optStr(o['effectiveTo']),
+    rowVersion: str(o['rowVersion']),
+  };
+};
+
+export const parseAccountMappings = (body: unknown): readonly AccountMappingItem[] =>
+  (Array.isArray(body) ? body : []).map(parseAccountMapping);
+
+export const parsePostingProfile = (raw: unknown): PostingProfileItem => {
+  const o = rec(raw);
+  return {
+    id: num(o['id']),
+    bookId: num(o['bookId']),
+    code: str(o['code']),
+    nameAr: str(o['nameAr']),
+    nameEn: str(o['nameEn']),
+    purposeCode: str(o['purposeCode']),
+    contextType: 1,
+    contextReferenceId: optStr(o['contextReferenceId']),
+    accountId: num(o['accountId']),
+    priority: num(o['priority']),
+    version: num(o['version'], 1),
+    effectiveFrom: str(o['effectiveFrom']),
+    effectiveTo: optStr(o['effectiveTo']),
+    rowVersion: str(o['rowVersion']),
+  };
+};
+
+export const parsePostingProfiles = (body: unknown): readonly PostingProfileItem[] =>
+  (Array.isArray(body) ? body : []).map(parsePostingProfile);
+
+export const parseResolveAccountPreview = (raw: unknown): ResolveAccountPreviewResult => {
+  const o = rec(raw);
+  const statusRaw = num(o['status'], 2);
+  const status: AccountResolutionStatus = statusRaw === 1 || statusRaw === 3 ? statusRaw : 2;
+  const candidatesRaw = Array.isArray(o['candidates']) ? o['candidates'] : [];
+  return {
+    status,
+    accountId: optNum(o['accountId']),
+    candidates: candidatesRaw.map((candidate) => {
+      const c = rec(candidate);
+      return {
+        ruleId: num(c['ruleId']),
+        ruleType: str(c['ruleType']),
+        accountId: num(c['accountId']),
+        specificity: num(c['specificity']),
+        priority: num(c['priority']),
+      };
+    }),
   };
 };

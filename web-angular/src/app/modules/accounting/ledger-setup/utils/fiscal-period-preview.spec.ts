@@ -1,6 +1,14 @@
 import { buildFiscalPeriodPreview, endOfFiscalYear } from './fiscal-period-preview';
 
 describe('fiscal-period-preview', () => {
+  it('uses the same representable calendar boundaries as DateOnly', () => {
+    expect(endOfFiscalYear('0001-01-01')).toBe('0001-12-31');
+    expect(endOfFiscalYear('9998-12-31')).toBe('9999-12-30');
+    for (const date of ['0000-01-01', '9999-02-01', '2027-02-29', '2027-04-31']) {
+      expect(buildFiscalPeriodPreview('FY', date, 1)).toEqual([]);
+    }
+  });
+
   it('computes exact 12-month end dates across calendar, mid-year, and leap-year starts', () => {
     expect(endOfFiscalYear('2027-01-01')).toBe('2027-12-31');
     expect(endOfFiscalYear('2027-04-01')).toBe('2028-03-31');

@@ -1,11 +1,8 @@
 import type {
   Account,
-  AccountHierarchyLevel,
-  AccountHierarchyLevelRequest,
   AccountLookup,
   AccountPage,
   AccountPageQuery,
-  AccountRecordStatus,
   AccountRequest,
   AccountTreeNode,
   ApplyCoaTemplateRequest,
@@ -24,9 +21,4 @@ export interface CoaHierarchyRepository {
   updateAccount(id: number, request: AccountRequest, rowVersion: string): Promise<Account>;
   archiveAccount(id: number, rowVersion: string): Promise<void>;
   restoreAccount(id: number, rowVersion: string): Promise<Account>;
-  getHierarchyLevels(recordStatus: AccountRecordStatus): Promise<AccountHierarchyLevel[]>;
-  createHierarchyLevel(request: AccountHierarchyLevelRequest): Promise<AccountHierarchyLevel>;
-  updateHierarchyLevel(id: number, request: AccountHierarchyLevelRequest, rowVersion: string): Promise<AccountHierarchyLevel>;
-  archiveHierarchyLevel(id: number, rowVersion: string): Promise<void>;
-  restoreHierarchyLevel(id: number, rowVersion: string): Promise<AccountHierarchyLevel>;
 }

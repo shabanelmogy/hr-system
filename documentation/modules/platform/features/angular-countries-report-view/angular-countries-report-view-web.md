@@ -16,6 +16,12 @@ S3-A6 Web Report Required inside authenticated Countries preview. Native rewrite
 
 ## 4. Reuse and implementation shape
 
+As of 2026-12-20 the original Countries form and report selector live in the
+shared ReportCriteria. GlobalReportCriteria supplies NameAr and NameEn. Fiscal
+Years and Address Types consume the same sidebar through TenantReportView.
+Keep the Countries header and its catalog permissions unchanged. See the
+[adapter verification](../angular-managed-reporting-adapter/angular-managed-reporting-adapter-evidence.md).
+
 Countries consumes GlobalReportView and globalReportAllowed through Reporting's
 public API, lazy inside the existing collection workspace. Exact Countries:View
 workspace authority and super_admin + GlobalCrystalReports:View gate visible/direct

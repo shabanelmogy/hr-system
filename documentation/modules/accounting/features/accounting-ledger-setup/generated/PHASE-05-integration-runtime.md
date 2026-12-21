@@ -44,7 +44,7 @@ realtime, notification, localization, report, or Import integration is reachable
 | Book | Section | SHA-256 |
 | --- | ---: | --- |
 | accounting-ledger-setup-master | 4 | `06d973a1925b5145faf6d2df5b8b583d963a5253cb1287749dfac17411aa40c8` |
-| accounting-ledger-setup-master | 5 | `87f60e757fef7a4b41105347f7ce21ce3a142761a1508c3cbea45625d4ea7557` |
+| accounting-ledger-setup-master | 5 | `a057d02e360ee622c4f0268cb6c2a6062d3c4be41aa2ea476a24fe29ae4f2b4b` |
 | accounting-ledger-setup-master | 6 | `501a4540cd1999c5835baba4a0c2fd7a7c194d7c1edf65ef83f4fd1e08d0904a` |
 | accounting-ledger-setup-master | 7 | `b92882805c347017f5b031c78910e2aee911d3c40803f8e830e62fefbcfde520` |
 | accounting-ledger-setup-master | 9 | `7054a939e6cc2faa4f8f97e8271de948ae6139f7049594b236d8d1c430f81d6e` |

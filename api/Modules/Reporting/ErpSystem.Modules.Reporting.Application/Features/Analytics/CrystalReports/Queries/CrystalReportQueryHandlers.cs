@@ -12,11 +12,28 @@ public sealed class GetPublishedCrystalReportsQueryHandler(
     ICurrentPermissionChecker permissions)
     : IQueryHandler<GetPublishedCrystalReportsQuery, IReadOnlyList<CrystalReportListItemResponse>>
 {
-    public Task<IReadOnlyList<CrystalReportListItemResponse>> Handle(
-        GetPublishedCrystalReportsQuery request, CancellationToken cancellationToken) =>
-        store.ListPublishedAsync(
-            request.EntityKey, request.Search, CrystalReportRight.Run,
-            permissions.HasPermission(ReportingPermissions.ViewCrystalReportAccess), cancellationToken);
+    public async Task<IReadOnlyList<CrystalReportListItemResponse>> Handle(
+        GetPublishedCrystalReportsQuery request, CancellationToken cancellationToken)
+    {
+        var bypass = permissions.HasPermission(ReportingPermissions.ViewCrystalReportAccess);
+        var reports = await store.ListPublishedAsync(
+            request.EntityKey, request.Search, CrystalReportRight.Run, bypass, cancellationToken);
+        var downloadable = (await store.ListPublishedAsync(
+            request.EntityKey, request.Search, CrystalReportRight.Download, bypass, cancellationToken))
+            .Select(report => report.Id)
+            .ToHashSet();
+        var uploadable = (await store.ListPublishedAsync(
+            request.EntityKey, request.Search, CrystalReportRight.Upload, bypass, cancellationToken))
+            .Select(report => report.Id)
+            .ToHashSet();
+        return reports
+            .Select(report => report with
+            {
+                CanDownloadSource = downloadable.Contains(report.Id),
+                CanUploadVersion = uploadable.Contains(report.Id)
+            })
+            .ToArray();
+    }
 }
 
 public sealed class GetSupportedCrystalReportEntitiesQueryHandler(
@@ -128,7 +145,8 @@ public sealed class RenderGlobalCrystalReportQueryHandler(
         if (!data.IsSuccess) return Result.Failure<CrystalReportDownload>(data.Failure == CrystalReportDataFailure.TooLarge
             ? errors.CrystalReportDataTooLarge : template.ViewName is null ? errors.CrystalReportRenderUnsupported : errors.CrystalReportInvalidView);
         var result = await renderer.RenderAsync(new CrystalReportRuntimeRequest(template.EntityKey,
-            template.ReportKey, version.OriginalFileName, version.Size, source, request.Language, data.Data!.Xml), cancellationToken);
+            template.ReportKey, version.OriginalFileName, version.Size, source, request.Language, data.Data!.Xml,
+            template.ColorTheme, request.Palette), cancellationToken);
         return result.IsSuccess ? Result.Success(result.Report!) : Result.Failure<CrystalReportDownload>(result.Failure switch
         {
             CrystalReportRenderFailure.SourceRejected => errors.CrystalReportSourceRejected,
@@ -307,7 +325,7 @@ public sealed class RenderCrystalReportQueryHandler(
             version.Size,
             source,
             request.Language,
-            data.Xml), cancellationToken);
+            data.Xml, report.ColorTheme, request.Palette), cancellationToken);
 
         if (rendered.IsSuccess)
             return Result.Success(rendered.Report!);

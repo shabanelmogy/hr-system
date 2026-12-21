@@ -1,4 +1,5 @@
 using ErpSystem.Modules.Accounting.Application.Features.Finance.FiscalYears.Contracts;
+using ErpSystem.Modules.Accounting.Domain.Finance.FiscalYears.Entities;
 
 namespace ErpSystem.Modules.Accounting.Application.Features.Finance.FiscalYears.Validation;
 
@@ -36,7 +37,7 @@ public class FiscalYearMutationValidator<TMutation> : AbstractValidator<TMutatio
             .MaximumLength(100).WithMessage(localizer["FiscalYearNameInvalid"])
             .Must(FiscalYearValidation.HasPrintableText).WithMessage(localizer["FiscalYearNameInvalid"]);
         RuleFor(request => request.EndDate)
-            .Must((request, endDate) => endDate == request.StartDate.AddYears(1).AddDays(-1))
+            .Must((request, endDate) => FiscalYear.HasValidDuration(request.StartDate, endDate))
             .WithMessage(localizer["FiscalYearDurationInvalid"]);
         RuleFor(request => request.PeriodFrequency)
             .IsInEnum().WithMessage(localizer["FiscalYearFrequencyInvalid"]);

@@ -312,6 +312,49 @@ database login.
 
 ## 7. Web feature integration
 
+### 7.1 Angular
+
+**Every embedded Crystal report must use the existing Reporting viewer and the
+same shared criteria form.** A screen supplies its entity, approved filter keys,
+localized captions and access policy. It keeps its current PageHeader and filter
+toggle. Reuse the viewer's PDF action template once. Report Manager owns catalog
+management, versions and grants. Its management grid is separate from the form
+used to run a report.
+
+| Reference consumer | Reporting owner | Approved criteria |
+| --- | --- | --- |
+| Countries | GlobalReportView through GlobalReportCriteria | NameAr and NameEn |
+| Address Types | TenantReportView | NameAr and NameEn |
+| Fiscal Years | TenantReportView | Code, NameAr and NameEn |
+
+Both viewers compose `ReportWorkspace` and
+[`ReportCriteria`](../../../web-angular/src/app/shared/ui/layout/report-criteria/report-criteria.html).
+The latter owns the sidebar FormContainer, report ReferenceField, submit and
+reset icons, labels, busy and conflict states. Use the optional `reportEntity`
+slot for an entity picker and the default slot for typed fields. Signal Forms,
+filter conversion, catalog selection and service calls remain with the viewer.
+Preserve the search-free System Error Logs view and permission-gated source actions.
+
+Reject a second form shell, feature-specific padding, local replacement selector,
+duplicate buttons or a second PDF toolbar. Correct recurring layout problems in
+the shared owner. Exercise a global and a company report in both directions,
+including a short window. Verify the complete selected name, keyboard submission,
+reset, hide/show without another render and reachable feedback. Catalog Retry
+reloads the catalog. Document Retry repeats the applied filters. A denial offers
+no retry. Record real PDF and simulated failure evidence separately in the
+[manager ledger](features/crystal-report-manager/crystal-report-manager-evidence.md).
+
+Embedded report consumers use the same host-header variation. Countries uses
+`GlobalReportView`, while Fiscal Years and Address Types use `TenantReportView`.
+Each sets `externalActions=true`, so the host PageHeader receives the PdfViewer
+Open PDF and Download links. The sidebar Options tab remains reserved for
+permission-gated source management and shows Download source and Upload report
+version when the tenant catalog grants those actions. Keep source management
+separate from preview actions and require the catalog rights and lifecycle
+callbacks before exposing either source action.
+
+### 7.2 Next.js
+
 Use `useManagedReportAvailability`, `crystalReportService`, and
 `ManagedCrystalReportView` from the public Reporting exports at
 `web-next/src/modules/reporting/public`. The lower-level `ReportViewer` comes
@@ -429,6 +472,26 @@ pagination. Never call the Crystal host, pass a filesystem path, or embed a
 connection string from React Native.
 
 ## 9. Deployment contract
+
+### Verify the active API and its private RPT storage
+
+Record the browser origin, actual API origin, company, report and published
+version with each result. The catalog reads database metadata. Rendering also
+opens the private RPT in the API host's `CrystalReports:StorageRoot` and checks
+its size and SHA-256 before invoking Crystal. Hosts sharing a database can
+have separate private folders. A successful catalog, engine health check or
+local PDF alone cannot certify the hosted viewer.
+
+For `503 CrystalReport.SourceUnavailable`, test the published source download
+with authorized Report Manager access on the failing host. Check file presence,
+length and hash against the version. Restore the exact verified source using
+the storage owner's recovery process or add a validated version to the existing
+report on that host. Verify the draft download before publishing, keep grants
+intact and ensure every API instance serving this database can read the active
+version. Retest from the affected browser with the real render request and
+downloaded PDF. Preserve private storage across deployments.
+
+### Crystal runtime
 
 The Reporting API calls the Crystal service configured by
 `CrystalReports:RuntimeBaseUrl`. Inspection, deployment discovery, and rendering are
@@ -675,6 +738,17 @@ and verification/sidebar-actions/ own current evidence. Deploy Angular together
 with ErpSystem.Api generated UI catalog for reports.viewerOptions; Crystal service
 unchanged. FOLLOW-024/PROD-028 retain remaining hosted acceptance.
 
+### Tenant report sidebar actions — 2026-12-20
+
+Tenant viewers now follow the same shared tab layout as Countries reports. The
+Criteria tab retains the report selector, report filters and Search/Clear. The
+Options tab receives the existing PdfViewer actions template for Open PDF and
+Download. When Criteria is hidden, the same template remains inline in the
+document area so Open PDF and Download are still reachable. `ReportWorkspace` owns the tab strip and projected sidebar panels,
+while `ReportCriteria` remains the shared owner of report selection and form
+controls. The change is Angular-only and has no API, database, Crystal runtime,
+Next.js or Mobile contract impact.
+
 ## Global manager column-filter integration — 2026-11-04
 
 Angular main catalog now uses the Countries MyDataGrid column-filter API. Six
@@ -684,3 +758,16 @@ Angular and ErpSystem.Api together; Crystal runtime unchanged. Technical receipt
 features/global-crystal-template-manager/verification/column-filters/verification.json.
 Full API solution gate has one unchanged Platform message-log failure, with a
 passing isolated diagnostic; overall hosted acceptance remains FOLLOW-024/PROD-028.
+
+## Print palettes and report layouts — 2026-12-20
+
+The global and tenant Angular render services read the current ThemeService palette on each request. The PDF uses light paper in either display mode. Changing the application palette takes effect on the next render. A downloaded PDF keeps its captured colors. The existing report selector switches between separately published table and detail layouts. Keep the report identity, permission checks, filters and download path independent of color.
+
+| Boundary | Behavior |
+| --- | --- |
+| Render | Optional JSON field `palette` accepts green, blue, orange, navy or monochrome. Missing input preserves template colors when the policy needs an application palette. |
+| Management | POST `/api/v1/crystal-reports/{id}/color-theme` or `/api/v1/global-crystal-reports/manage/{id}/color-theme` with rowVersion and colorTheme. Publication permissions, actor scope, report rights and optimistic concurrency apply. There is no separate Angular policy editor. |
+| Storage | Migration `20261220172350_AddManagedReportColorTheme` preserves original styling for existing rows. New reports default to application. Both pre-existing demo publications explicitly switched to application. Fixed palettes, original and black-white are available through the API. Company mode reads CrystalReports.CompanyPalettes by tenant and company, falling back to the requested palette and then original. |
+| RPT design | Use Crystal color formulas named ErpHeader, ErpOnHeader, ErpBand, ErpStripe, ErpText, ErpAccent and ErpMuted in the section background and object font conditions. The generator changes only these formulas on the temporary document, using server-owned RGB constants. An RPT without these bindings retains its own design. |
+
+The demo cleanup was a one-time maintenance operation. The application continues to enforce append-only versions. The report archive action still targets the entire report. Never package private App_Data in an application deployment.

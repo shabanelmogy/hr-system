@@ -37,7 +37,7 @@ public sealed class GlobalCrystalReportStore(ReportingDbContext context, IManage
             item.Description, item.CurrentVersionNumber, item.IsPublished, item.IsArchived, item.RowVersion,
             report.CreatedOn, item.UpdatedOn, report.Versions.OrderByDescending(x => x.VersionNumber)
                 .Select(x => VersionItem(x, report.CurrentPublishedVersionId == x.Id).WithCurrentContract(contracts, report.EntityKey)).ToArray(), [])
-        { ViewName = report.ViewName, ViewFingerprint = report.ViewFingerprint };
+        { ColorTheme = report.ColorTheme, ViewName = report.ViewName, ViewFingerprint = report.ViewFingerprint };
     }
 
     public Task<GlobalCrystalReport?> FindAsync(Guid id, CancellationToken cancellationToken) =>
@@ -64,7 +64,7 @@ public sealed class GlobalCrystalReportStore(ReportingDbContext context, IManage
         if (reports.Count > 10000) throw new InvalidOperationException("The global report catalog exceeds its bounded limit.");
         return reports.Select(x => new GlobalCrystalManagedCatalogEntry(x.Id, x.EntityKey, x.ReportKey,
             x.DisplayName, x.Description, x.IsDeleted ? null : x.Versions.FirstOrDefault(v => v.Id == x.CurrentPublishedVersionId),
-            x.UpdatedOn) { ViewName = x.ViewName, ViewFingerprint = x.ViewFingerprint }).ToArray();
+            x.UpdatedOn) { ColorTheme = x.ColorTheme, ViewName = x.ViewName, ViewFingerprint = x.ViewFingerprint }).ToArray();
     }
 
     public void Add(GlobalCrystalReport report) => context.GlobalCrystalReports.Add(report);

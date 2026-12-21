@@ -14,6 +14,15 @@ public sealed class GlobalCrystalReport : AuditableEntity
     public string? Description { get; private set; }
     public string? ViewName { get; private set; }
     public string? ViewFingerprint { get; private set; }
+    public string ColorTheme { get; private set; } = ReportColorTheme.Application;
+
+    public void SetColorTheme(string theme)
+    {
+        if (IsDeleted) throw new InvalidOperationException("Archived reports cannot be changed.");
+        if (!ReportColorTheme.IsValid(theme)) throw new ArgumentOutOfRangeException(nameof(theme));
+        ColorTheme = theme;
+    }
+
     public Guid? CurrentPublishedVersionId { get; private set; }
     public ICollection<GlobalCrystalReportVersion> Versions { get; private set; } = [];
     public ICollection<GlobalCrystalReportRoleGrant> RoleGrants { get; private set; } = [];

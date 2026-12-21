@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "status": "historical-phase-03-client-implemented-current-v2-revalidation-queued",
+  "status": "runtime-reconciled-api-angular-mobile-live-acceptance-pending",
   "feature": "ledger-setup-coa-hierarchy",
-  "featureName": "Accounting Chart of Accounts and Hierarchy",
+  "featureName": "Accounting Chart of Accounts",
   "referenceFeature": "organizational-structure",
   "planId": "accounting-core-gl",
   "sliceId": "Slice 1 — Ledger setup spine",
@@ -10,7 +10,7 @@
   "featureDecompositionDecision": "Decompose",
   "screenWorkflowContract": "documentation/plans/business/accounting-core-gl/decomposition/ledger-setup-coa-hierarchy.md",
   "plannedCustomerEducation": "documentation/plans/business/accounting-core-gl/education/ledger-setup-coa-hierarchy.md",
-  "purpose": "Phase 00 evidence plus implemented API Phase 01 and typed Web/Mobile client Phase 02/03 evidence for the focused COA/Hierarchy child. Phase 06 live acceptance remains pending.",
+  "purpose": "Phase 00 evidence and current API, Angular Web and Mobile implementation evidence for the unified Account child. Phase 06 live acceptance remains pending.",
   "reviewArtifact": "documentation/modules/accounting/features/ledger-setup-coa-hierarchy/ledger-setup-coa-hierarchy-evidence.md",
   "implementationRequest": "documentation/modules/accounting/features/ledger-setup-coa-hierarchy/ledger-setup-coa-hierarchy-request.md",
   "canonicalBooks": {
@@ -21,18 +21,18 @@
   },
   "sourceCollections": [
     {
-      "id": "web-coa-hierarchy-typed",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/coa-hierarchy",
-      "minimumFiles": 16,
-      "purpose": "Typed Accounts/Hierarchy Levels pages, forms, services, hooks, validation, and local mock-draft utilities/tests"
-    },
-    {
       "id": "mobile-coa-hierarchy-typed",
       "layer": "mobile-react",
       "path": "mobile-react/src/modules/accounting/ledger-setup/coa-hierarchy",
       "minimumFiles": 22,
-      "purpose": "Typed Accounts/Hierarchy Levels domain/data/presentation runtime plus local mock-draft utilities/tests"
+      "purpose": "Typed Account tree/list domain/data/presentation runtime plus local mock-draft utilities/tests"
+    },
+    {
+      "id": "web-angular-coa",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup",
+      "minimumFiles": 12,
+      "purpose": "Angular Account tree, editor, import dialog, service, typed contracts and tests"
     }
   ],
   "requiredFiles": [
@@ -154,7 +154,7 @@
       "id": "screen-pattern-catalog",
       "layer": "documentation",
       "path": "documentation/guides/shared/SCREEN_PATTERN_CATALOG.md",
-      "purpose": "Canonical P-002 Accounts and P-001 Hierarchy Levels screen-pattern decisions"
+      "purpose": "Canonical P-002 Accounts and Web Excel onboarding decisions. unified Account parent/child trees are removed by D-045."
     },
     {
       "id": "umbrella-review",
@@ -169,58 +169,52 @@
       "purpose": "Verified current Account invariant implementation"
     },
     {
-      "id": "level-domain",
-      "layer": "api-domain",
-      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Domain/Finance/LedgerSetup/Entities/AccountHierarchyLevel.cs",
-      "purpose": "Verified current hierarchy-level entity"
-    },
-    {
       "id": "ledger-contracts",
       "layer": "api-application",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Application/Features/Finance/LedgerSetup/Contracts/LedgerSetupContracts.cs",
-      "purpose": "Current broad Account/Level response/request contracts; target child contract gaps are documented"
+      "purpose": "Current typed Account response/request contracts without unified Account parent/child tree fields."
     },
     {
       "id": "account-queries",
       "layer": "api-application",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Application/Features/Finance/LedgerSetup/Queries/LedgerSetupQueries.cs",
-      "purpose": "Account/Level reads including truthful Account PageResponse and D-024 proposal query"
+      "purpose": "Account reads including PageResponse, tree and parent-derived code proposal."
     },
     {
       "id": "account-commands",
       "layer": "api-application",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Application/Features/Finance/LedgerSetup/Commands/SettingsAndAccountsCommands.cs",
-      "purpose": "Current create/update/account lifecycle and hierarchy validation"
+      "purpose": "Current Account create/update/archive/restore and parent-child validation."
     },
     {
       "id": "lifecycle-commands",
       "layer": "api-application",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Application/Features/Finance/LedgerSetup/Commands/LedgerSetupLifecycleCommands.cs",
-      "purpose": "Current hierarchy-level and shared lifecycle evidence"
+      "purpose": "Shared lifecycle evidence for the remaining Ledger Setup masters."
     },
     {
       "id": "account-store-ports",
       "layer": "api-application",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Application/Features/Finance/LedgerSetup/Abstractions/ILedgerSetupStores.cs",
-      "purpose": "Current Account/Level read/write ports"
+      "purpose": "Current Account read/write ports without unified Account parent/child tree ownership."
     },
     {
       "id": "account-stores",
       "layer": "api-infrastructure",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Infrastructure/Features/Finance/LedgerSetup/Persistence/LedgerSetupStores.cs",
-      "purpose": "Current Account/Level queries, search, tree and persistence checks"
+      "purpose": "Current Account queries, search, tree and persistence checks"
     },
     {
       "id": "account-configurations",
       "layer": "api-infrastructure",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Infrastructure/Features/Finance/LedgerSetup/Persistence/LedgerSetupConfigurations.cs",
-      "purpose": "Company-unique Account Code/LevelNumber indexes and same-company FKs"
+      "purpose": "Company-unique Account Code/parent-derived Account code indexes and same-company FKs"
     },
     {
       "id": "accounts-controller",
       "layer": "api-presentation",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Presentation/Features/Finance/LedgerSetup/V1/AccountsController.cs",
-      "purpose": "Versioned Account/Level routes and permissions including read-only code-proposal endpoint"
+      "purpose": "Versioned Account routes and permissions including read-only code-proposal endpoint"
     },
     {
       "id": "accounting-permissions",
@@ -247,30 +241,6 @@
       "purpose": "Focused 1B Account page, D-024 proposal, query vocabulary, validator parity and controller evidence"
     },
     {
-      "id": "web-generic-types",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/types.ts",
-      "purpose": "Verified current generic LedgerSetupRecord model; documented target refactor evidence"
-    },
-    {
-      "id": "web-generic-service",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/services/ledgerSetupService.ts",
-      "purpose": "Verified current broad Ledger Setup transport behavior and current list limitations"
-    },
-    {
-      "id": "web-generic-page",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/pages/LedgerSetupResourcePage.tsx",
-      "purpose": "Untouched sibling compatibility UI with D-025 safe local mock action; not target child architecture"
-    },
-    {
-      "id": "web-generic-mock-data",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/utils/ledgerSetupMockData.ts",
-      "purpose": "Pure compatibility draft generator using only authoritative lookup identities"
-    },
-    {
       "id": "web-generic-mock-data-tests",
       "layer": "tests",
       "path": "web-next/src/modules/accounting/ledger-setup/utils/ledgerSetupMockData.test.ts",
@@ -283,22 +253,10 @@
       "purpose": "Current transport test evidence"
     },
     {
-      "id": "web-shared-tree",
-      "layer": "web-next",
-      "path": "web-next/src/shared/components/tree-view/SplitTreeView.tsx",
-      "purpose": "Required shared Web tree/master-detail primitive"
-    },
-    {
       "id": "web-shared-tree-tests",
       "layer": "tests",
       "path": "web-next/src/shared/components/tree-view/SplitTreeView.test.tsx",
       "purpose": "Shared tree behavior tests"
-    },
-    {
-      "id": "web-cost-center-reference",
-      "layer": "web-next",
-      "path": "web-next/src/modules/hr/basic-data/organizational-structure/management/components/tree-view/CostCenterTreeDiagram.tsx",
-      "purpose": "Closest approved Web master/detail interaction reference only"
     },
     {
       "id": "web-cost-center-reference-tests",
@@ -385,40 +343,16 @@
       "purpose": "Reference feature evidence manifest; only shared interaction/architecture patterns are reused"
     },
     {
-      "id": "web-typed-accounts-page",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/coa-hierarchy/pages/AccountsPage.tsx",
-      "purpose": "Typed Account tree/list workspace and authoritative lookup/proposal composition"
-    },
-    {
-      "id": "web-typed-hierarchy-levels-page",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/coa-hierarchy/pages/HierarchyLevelsPage.tsx",
-      "purpose": "Typed hierarchy-level list/lifecycle workspace"
-    },
-    {
-      "id": "web-account-form",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/coa-hierarchy/components/AccountForm.tsx",
-      "purpose": "Typed Account form with server proposal preservation and shared mock-draft action"
-    },
-    {
-      "id": "web-hierarchy-level-form",
-      "layer": "web-next",
-      "path": "web-next/src/modules/accounting/ledger-setup/coa-hierarchy/components/HierarchyLevelForm.tsx",
-      "purpose": "Typed Hierarchy Level form with next-unused-level mock draft"
-    },
-    {
       "id": "web-coa-mock-data",
       "layer": "web-next-test",
       "path": "web-next/src/modules/accounting/ledger-setup/coa-hierarchy/utils/mockData.ts",
-      "purpose": "Pure Account/Hierarchy Level local-draft generator using authoritative lookups"
+      "purpose": "Pure Account local-draft generator using authoritative lookups"
     },
     {
       "id": "web-coa-mock-data-tests",
       "layer": "web-next-test",
       "path": "web-next/src/modules/accounting/ledger-setup/coa-hierarchy/utils/mockData.test.ts",
-      "purpose": "Proposal preservation, lookup validity, posting policy and next-unused-level tests"
+      "purpose": "Proposal preservation, lookup validity and posting policy tests"
     },
     {
       "id": "mobile-typed-accounts-screen",
@@ -427,34 +361,130 @@
       "purpose": "Typed mobile Account tree/list/detail/form orchestration"
     },
     {
-      "id": "mobile-typed-hierarchy-levels-screen",
-      "layer": "mobile-react",
-      "path": "mobile-react/src/modules/accounting/ledger-setup/coa-hierarchy/presentation/screens/HierarchyLevelsScreen.tsx",
-      "purpose": "Typed mobile hierarchy-level list/lifecycle orchestration"
-    },
-    {
       "id": "mobile-account-form",
       "layer": "mobile-react",
       "path": "mobile-react/src/modules/accounting/ledger-setup/coa-hierarchy/presentation/components/AccountForm.tsx",
       "purpose": "Typed mobile Account form with server proposal and shared mock-draft action"
     },
     {
-      "id": "mobile-hierarchy-level-form",
-      "layer": "mobile-react",
-      "path": "mobile-react/src/modules/accounting/ledger-setup/coa-hierarchy/presentation/components/HierarchyLevelForm.tsx",
-      "purpose": "Typed mobile Hierarchy Level form with next-unused-level mock draft"
-    },
-    {
       "id": "mobile-coa-mock-data",
       "layer": "mobile-react-test",
       "path": "mobile-react/src/modules/accounting/ledger-setup/coa-hierarchy/presentation/utils/mockData.ts",
-      "purpose": "Pure mobile Account/Hierarchy Level local-draft generator"
+      "purpose": "Pure mobile Account local-draft generator"
     },
     {
       "id": "mobile-coa-mock-data-tests",
       "layer": "mobile-react-test",
       "path": "mobile-react/src/modules/accounting/ledger-setup/coa-hierarchy/presentation/utils/mockData.test.ts",
-      "purpose": "Mobile mock-draft validity and proposal/lookup/level-number tests"
+      "purpose": "Mobile mock-draft validity and proposal/lookup tests"
+    },
+    {
+      "id": "web-angular-accounts-page",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/accounts-page/accounts-page.ts",
+      "purpose": "Target Angular Account tree, list, detail, lifecycle and Excel import orchestration"
+    },
+    {
+      "id": "web-angular-account-editor",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/account-editor/account-editor.ts",
+      "purpose": "Typed Angular Account create/edit form"
+    },
+    {
+      "id": "web-angular-coa-import",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/coa-import-dialog/coa-import-dialog.ts",
+      "purpose": "Shared Web Excel import preview and submission surface"
+    },
+    {
+      "id": "web-angular-ledger-service",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/services/ledger-setup-service.ts",
+      "purpose": "Angular Account and import transport owner"
+    },
+    {
+      "id": "web-angular-ledger-types",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/types/ledger-setup.ts",
+      "purpose": "Typed Account, import and journal setup contracts"
+    },
+    {
+      "id": "web-angular-accounts-tests",
+      "layer": "tests",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/accounts-page/accounts-page.spec.ts",
+      "purpose": "Angular Account page behavior evidence"
+    },
+    {
+      "id": "web-angular-coa-import-tests",
+      "layer": "tests",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/coa-import-dialog/coa-import-dialog.spec.ts",
+      "purpose": "Import row diagnostic presentation behavior evidence"
+    },
+    {
+      "id": "web-angular-account-determination-grid",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/account-determination-page/account-determination-page.html",
+      "purpose": "Shared tabbed grid and record footer composition for mappings and posting profiles"
+    },
+    {
+      "id": "web-angular-account-determination-browser",
+      "layer": "tests",
+      "path": "web-angular/scripts/verify-accounting-account-determination-browser.mjs",
+      "purpose": "Rendered scrolling, cross-page movement, footer geometry and keyboard focus in both tabs"
+    },
+    {
+      "id": "web-angular-coa-import-template",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/coa-import-dialog/coa-import-dialog.html",
+      "purpose": "DialogPanel, SpreadsheetImportPanel, row status, preview and projected actions"
+    },
+    {
+      "id": "web-angular-coa-import-owner",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/accounts-page/accounts-page.html",
+      "purpose": "Hierarchy and list launch points, file errors and modal lifetime"
+    },
+    {
+      "id": "web-angular-coa-import-copy",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/types/ledger-setup-copy.ts",
+      "purpose": "English and Arabic file rules and diagnostics"
+    },
+    {
+      "id": "web-angular-coa-import-browser",
+      "layer": "tests",
+      "path": "web-angular/scripts/verify-coa-import-browser.mjs",
+      "purpose": "Bilingual preview, row diagnostics, bounded navigation, keyboard and submission tests"
+    },
+    {
+      "id": "web-angular-coa-import-countries-browser",
+      "layer": "tests",
+      "path": "web-angular/scripts/verify-country-import-browser.mjs",
+      "purpose": "Reference consumer regression for the default spreadsheet policy and actions"
+    },
+    {
+      "id": "web-angular-coa-import-metrics",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/cards/metric-card/metric-card.scss",
+      "purpose": "Space for tile labels at narrow usable widths"
+    },
+    {
+      "id": "web-angular-coa-import-panel-ts",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/imports/spreadsheet-import-panel/spreadsheet-import-panel.ts",
+      "purpose": "Reusable spreadsheet commands, requirements and preview layout"
+    },
+    {
+      "id": "web-angular-coa-import-panel-html",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/imports/spreadsheet-import-panel/spreadsheet-import-panel.html",
+      "purpose": "Reusable spreadsheet commands, requirements and preview layout"
+    },
+    {
+      "id": "web-angular-coa-import-panel-scss",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/shared/ui/imports/spreadsheet-import-panel/spreadsheet-import-panel.scss",
+      "purpose": "Reusable spreadsheet commands, requirements and preview layout"
     }
   ]
 }

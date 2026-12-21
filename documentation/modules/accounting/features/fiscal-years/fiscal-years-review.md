@@ -1,5 +1,30 @@
 # Fiscal Years Feature Full Review
 
+## Current Step 01 review — 2026-12-20
+
+D-054 closes DEC-036. The first and every subsequent year have exactly twelve
+calendar months. The existing calendar calculation is retained, including the
+clamped leap-day anniversary. Draft changes of frequency must keep the original
+period IDs and required tenant/company/year relationship during soft archive.
+The current Web target is Angular (D-044). Next.js references below are historical.
+The 2026-12-20 authenticated demo run verified the main Angular and SQL workflow.
+The live report uses the tenant catalog. Cards show both names and frequency.
+The second demo round verified all eight single-action accounts through Angular
+and the API, including company and personal selection isolation. Revision 11
+verified company-isolated live refresh and reconnect on one API, preserving
+unsaved edits and rejecting concurrent stale writes. The compact footer uses
+the shared CollectionFrame. Native device, published report and remaining UI
+checks are tracked under FOLLOW-038. PROD-036 covers cross-host delivery.
+See the evidence ledger for the recorded outcomes.
+
+Revision 13 completes the managed Crystal integration on the demo server. The validated fiscalyears template is published and Arabic and English PDF paths were exercised. Calendar boundaries are transported without offsets to avoid changing a DateOnly value during XML readback. FOLLOW-038 remains open for production, device and role-specific acceptance.
+
+The W-09 presentation review aligned Fiscal Years with the shared Countries
+and Address Types report form. Chrome displayed and downloaded the published
+demo PDF in Arabic and English. The report header, criteria, feedback and
+keyboard checks are recorded in [the evidence ledger](fiscal-years-evidence.md).
+This correction changes Angular presentation only. Phase 06 remains open.
+
 ## 1. Purpose and decision
 
 Fiscal Years is a shared Finance foundation. It owns the company financial calendar
@@ -261,3 +286,7 @@ architecture and contract gates. Migrations
 configured development database and EF reported no pending Accounting model changes. These
 results qualify the revised feature for manual execution but do not replace
 authenticated Web and actual-device Mobile acceptance.
+
+## Demo report layouts — 2026-12-20
+
+The published fiscal table and detail templates share the fiscal report contract and application print palette. The demo retains one current version per layout. This maintenance operation adds no application action to delete report history.

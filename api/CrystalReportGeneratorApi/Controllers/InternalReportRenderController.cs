@@ -61,6 +61,10 @@ namespace CrystalReportGeneratorApi.Controllers
                     var entityKey = NormalizeKey(provider.FormData["entityKey"]);
                     var reportKey = NormalizeKey(provider.FormData["reportKey"]);
                     var language = (provider.FormData["language"] ?? string.Empty).Trim().ToLowerInvariant();
+                    var palette = provider.FormData["palette"];
+                    if (!CrystalReportPalette.Supports(palette))
+                        return InternalReportResponseFactory.Create(Request, HttpStatusCode.BadRequest,
+                            InternalReportErrorCodes.InvalidRequest, "The print palette is invalid.");
                     if (!SafeKey.IsMatch(entityKey) || !SafeKey.IsMatch(reportKey) ||
                         (language != "ar" && language != "en"))
                     return InternalReportResponseFactory.Create(
@@ -93,7 +97,7 @@ namespace CrystalReportGeneratorApi.Controllers
                         }
 
                         var rendered = _renderService.Render(
-                            file.FullName, entityKey, reportKey, language, data);
+                            file.FullName, entityKey, reportKey, language, data, palette);
                         var response = Request.CreateResponse(HttpStatusCode.OK);
                         response.Content = new ByteArrayContent(rendered.Content);
                         response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");

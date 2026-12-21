@@ -102,6 +102,17 @@ Posting Profiles provide typed conditions, effective dates, specificity/priority
 and a resolve-preview diagnostic. No unavailable Bank/Payment/Contact source type
 appears as a dead option.
 
+### Account Determination correction (RISK-026, 2026-12-20)
+
+Angular uses the existing AccountDeterminationPage, MyDataGrid and CollectionFooter
+in both tabs. The mapping and profile editors reuse ReferenceField and the same
+posting-account validation. Existing records retain their display label in view
+mode. A missing or non-posting target blocks submission. Rejected writes retain
+the edit and show localized server-code feedback. A failed preview clears the old
+result. The existing HTTP 409 reload path is unchanged. No shared control or grid
+layout was changed. The web-next compatibility client received no UI changes
+and its live acceptance remains unverified.
+
 ## 10. Permissions and read-only mode
 
 `Accounts:View/Create/Edit/Archive/Restore` gates each COA operation;

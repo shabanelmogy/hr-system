@@ -4,8 +4,7 @@ import { DefaultCoaHierarchyRepository } from './default-coa-hierarchy-repositor
 function remoteMock(): jest.Mocked<CoaHierarchyRemoteDataSource> {
   return {
     getAccountPage: jest.fn(), getAccountTree: jest.fn(), getAccount: jest.fn(), getAccountLookup: jest.fn(), getAccountCodeProposal: jest.fn(), applyCoaTemplate: jest.fn(),
-    createAccount: jest.fn(), updateAccount: jest.fn(), archiveAccount: jest.fn(), restoreAccount: jest.fn(), getHierarchyLevels: jest.fn(),
-    createHierarchyLevel: jest.fn(), updateHierarchyLevel: jest.fn(), archiveHierarchyLevel: jest.fn(), restoreHierarchyLevel: jest.fn(),
+    createAccount: jest.fn(), updateAccount: jest.fn(), archiveAccount: jest.fn(), restoreAccount: jest.fn(),
   };
 }
 

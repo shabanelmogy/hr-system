@@ -24,7 +24,6 @@ export interface PermissionBusinessModuleSummary {
 
 const screenTranslationKeys: Record<string, string> = {
   AccountDimensionPolicies: 'accountDimensionPolicies',
-  AccountHierarchyLevels: 'accountHierarchyLevels',
   AccountingSettings: 'accountingSettings',
   AccountMappings: 'accountMappings',
   Accounts: 'accounts',

@@ -23,6 +23,11 @@ configuration, including Arabic and English stored names. Independent acceptance
 proves setup masters, lookups and lifecycle without introducing `JournalEntry`,
 approval, posting runtime, or company primary-book selection.
 
+The existing `JournalApprovalPolicy` mode is a setup default only (D-050).
+Do not build a level editor or assign users or roles in Journal Definitions.
+Slice 2 consumes the shared Application policy for `JournalEntry` (D-052).
+Any future journal reference must resolve within the same company and document type.
+
 ## 2. UI Pattern Gate (mandatory before implementation)
 
 | Screen ID | Platform | Route / entry | User job | Data / interaction shape | Primary Pattern ID | Sub-pattern / form decision | Exact reviewed reference source path | Platform status | Grid / Table / Cards / Tree / Detail / Report / Import / Export / Chart (R/D/E) | Loading / empty / error / forbidden / dirty / conflict states | Offline policy | Mock-data policy | Permission / scope | Responsive / RTL / accessibility | Deviation and reason |

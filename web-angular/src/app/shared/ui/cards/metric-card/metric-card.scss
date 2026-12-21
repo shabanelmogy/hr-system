@@ -90,6 +90,15 @@ footer {
 :host(.tile-metric) .metric-icon {
   display: none;
 }
+@container (max-width: 22rem) {
+  :host(.tile-metric) section {
+    padding-inline: 2px;
+  }
+  :host(.tile-metric) header > span:first-child {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+}
 :host(.tile-metric) strong {
   margin: 0;
   font-size: 18px;

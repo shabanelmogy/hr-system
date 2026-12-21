@@ -1,4 +1,4 @@
-import type { AccountPageQuery, AccountRecordStatus } from '../../domain/models/coa-hierarchy';
+import type { AccountPageQuery } from '../../domain/models/coa-hierarchy';
 
 export const coaHierarchyKeys = {
   all: ['accounting', 'ledger-setup', 'coa-hierarchy'] as const,
@@ -8,5 +8,4 @@ export const coaHierarchyKeys = {
   accountDetail: (id: number) => [...coaHierarchyKeys.accounts(), 'detail', id] as const,
   accountLookup: () => [...coaHierarchyKeys.accounts(), 'lookup'] as const,
   accountCodeProposal: (session: number, parentAccountId: number | null = null) => [...coaHierarchyKeys.accounts(), 'code-proposal', session, parentAccountId ?? 0] as const,
-  hierarchyLevels: (recordStatus: AccountRecordStatus) => [...coaHierarchyKeys.all, 'hierarchy-levels', recordStatus] as const,
 };

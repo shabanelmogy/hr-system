@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
 import {
@@ -35,7 +36,9 @@ import {
 import { FeedbackNotifications } from '../../../../../shared/ui/feedback/notifications.public-api';
 import { AuthSession } from '../../../../../platform/auth/session.public-api';
 import { LocalizationRuntime, UiTextPipe } from '../../../../../platform/localization/public-api';
-import { GlobalReportView, globalReportAllowed } from '../../../../reporting/public-api';
+import { ModuleCatalogState } from '../../../../../platform/modules/public-api';
+import { TenantReportView } from '../../../../reporting/tenant-reports/public-api';
+import { tenantReportAllowed } from '../../../../reporting/tenant-reports/policy.public-api';
 import { FiscalContextState } from '../../../fiscal-year-context/public-api';
 import { accountingGrants, fiscalYearsAllowed, hasAccountingGrant } from '../../policy.public-api';
 import { FiscalYearEditor } from '../../components/fiscal-year-editor/fiscal-year-editor';
@@ -90,7 +93,7 @@ const validSearchOperators: ReadonlySet<string> = new Set<SearchOperator>(search
     ConfirmationDialog,
     FeedbackState,
     FiscalYearEditor,
-    GlobalReportView,
+    TenantReportView,
     MyDataGrid,
     NgTemplateOutlet,
     OptionSelect,
@@ -112,8 +115,10 @@ export class FiscalYearsPage {
   private readonly fiscalContext = inject(FiscalContextState, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
   private readonly lifetime = new AbortController();
+  private detailRevision = 0;
   private readonly actor = computed(() => this.auth.readIdentity());
-  private readonly reportView = viewChild<GlobalReportView>('fiscalYearReport');
+  private readonly modules = inject(ModuleCatalogState);
+  private readonly reportView = viewChild(TenantReportView);
 
   readonly pageSizes = [5, 10, 25, 50] as const;
   readonly toolbar = signal(false);
@@ -138,9 +143,20 @@ export class FiscalYearsPage {
   readonly error = signal('');
 
   readonly isReadOnly = computed(() => Boolean(this.actor()?.tenantReadOnly));
-  readonly canReport = computed(
-    () => fiscalYearsAllowed(this.actor()) && globalReportAllowed(this.actor(), 'fiscalyears'),
-  );
+  readonly canReport = computed(() => {
+    const catalog = this.modules.state();
+    return (
+      fiscalYearsAllowed(this.actor()) &&
+      tenantReportAllowed(this.actor()) &&
+      catalog.kind === 'ready' &&
+      catalog.modules.some(({ code }) => code === 'reporting')
+    );
+  });
+  readonly reportFilters = computed(() => [
+    { key: 'Code', label: this.text('fields.code') },
+    { key: 'NameAr', label: this.locale.translate('general.nameAr') },
+    { key: 'NameEn', label: this.locale.translate('general.nameEn') },
+  ]);
   readonly reportHeaderActions = computed(() =>
     this.view() === 'report' ? (this.reportView()?.headerActions() ?? null) : null,
   );
@@ -444,6 +460,12 @@ export class FiscalYearsPage {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.lifetime.abort());
+    this.fiscalContext?.changes.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.read.pending()) this.read.invalidate();
+      else this.read.refreshInBackground();
+      // Keep the original row version for drafts and confirmations.
+      if (this.editorMode() === 'view') this.retryDetail();
+    });
     void Promise.all([this.locale.loadNamespace('core'), this.locale.loadNamespace('accounting')]);
   }
 
@@ -485,7 +507,7 @@ export class FiscalYearsPage {
 
   refreshCurrent(): void {
     if (this.view() === 'report') {
-      this.reportView()?.reload();
+      this.reportView()?.catalog.refresh();
     } else {
       this.read.refresh();
     }
@@ -521,7 +543,8 @@ export class FiscalYearsPage {
   }
 
   chooseSortDirection(direction: 'asc' | 'desc' | null): void {
-    this.sortDirection.set(direction ?? 'desc');
+    // The shared button emits null after descending. Fiscal years always have a sort.
+    this.sortDirection.set(direction ?? 'asc');
     this.pageNumber.set(1);
   }
 
@@ -575,21 +598,32 @@ export class FiscalYearsPage {
   }
 
   private async loadDetail(id: number): Promise<void> {
+    const revision = ++this.detailRevision;
+    const actor = this.actor();
+    const current = () =>
+      revision === this.detailRevision &&
+      this.actor() === actor &&
+      this.selected()?.id === id &&
+      !this.lifetime.signal.aborted;
     this.loadingDetail.set(true);
     this.detailError.set('');
     try {
       const res = await firstValueFrom(
         this.service.fiscalYearDetail(id).pipe(takeUntil(fromEvent(this.lifetime.signal, 'abort'))),
       );
-      this.detail.set(res);
+      if (current()) this.detail.set(res);
     } catch {
-      this.detailError.set(this.text('messages.fetchError'));
+      if (current()) {
+        this.detail.set(null);
+        this.detailError.set(this.text('messages.fetchError'));
+      }
     } finally {
-      this.loadingDetail.set(false);
+      if (current()) this.loadingDetail.set(false);
     }
   }
 
   closeEditor(): void {
+    this.detailRevision++;
     this.editorMode.set(null);
     this.selected.set(null);
     this.detail.set(null);
@@ -621,7 +655,7 @@ export class FiscalYearsPage {
       }
       this.closeEditor();
       this.read.refresh();
-      this.fiscalContext?.retry();
+      this.fiscalContext?.refresh();
     } catch (err) {
       this.handleFailure(err, isEdit ? 'messages.updateError' : 'messages.createError');
     } finally {
@@ -692,7 +726,7 @@ export class FiscalYearsPage {
       this.confirmMode.set(null);
       this.selected.set(null);
       this.read.refresh();
-      this.fiscalContext?.retry();
+      this.fiscalContext?.refresh();
     } catch (err) {
       const errorKey =
         mode === 'archive'

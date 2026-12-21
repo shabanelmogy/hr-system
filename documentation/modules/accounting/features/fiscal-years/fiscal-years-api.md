@@ -1,5 +1,52 @@
 # Fiscal Years API Implementation Profile
 
+## Step 01 event delivery — 2026-12-20
+
+After a committed change, handlers await `IFiscalYearChangeScheduler.ScheduleAsync`.
+The scheduler uses the existing company and tenant audience with
+`FiscalYears:View` and the operation ID. It requests cancellation after two
+seconds and logs a failed publish. The existing Hangfire notification is
+queued in either case. `RealtimePublished` suppresses a second publish by
+the updated worker after success. Older payloads default to false. Retry uses
+the same event ID so consumers can deduplicate. Publishing does not acknowledge
+individual client receipt. Check multi-instance distribution under PROD-036.
+No HTTP contract or schema change. Demo SQL confirmed the scope, Current,
+soft-delete and RowVersion columns.
+
+## Step 01 regression checks — 2026-12-20
+
+D-054 retains `StartDate.AddYears(1).AddDays(-1)`. In `FiscalYear.RebuildPeriods`,
+surplus sequences remain in the backing collection with `IsDeleted` set. The active
+projection excludes them. The existing write store and unit of work stamp the
+archive without breaking the required composite parent relationship. Restoring
+monthly frequency reuses the original rows and clears deletion metadata. No
+migration or wire contract change is required.
+
+`FiscalYearCompanyIsolationTests.UpdateHandler_MonthlyToQuarterlyAndBack_RestoresTheSamePersistedPeriods`
+failed with the tenant guard before the correction and passed afterwards with
+fresh tracking between edits. It uses EF InMemory. Live SQL mutation evidence
+was subsequently obtained in the authenticated run below. `FiscalYearDomainTests` exercises mid-year and leap-day starts,
+both frequencies, and rejects shortened and extended durations.
+The request validator and aggregate share `FiscalYear.HasValidDuration`.
+An anniversary outside DateOnly's range is rejected without an overflow.
+The Release run passed all 86 Accounting tests, including this boundary.
+
+The 2026-12-20 local host used the configured demo database. The persisted
+12 → 4 → 12 update retained all IDs. Two sessions verified stale update and
+archive rejection with HTTP 409. The web client reloaded the winning change.
+The lifecycle test retained Current through Closing, Closed, Locked and Open,
+then restored the prior company default. No schema or permission changes.
+
+The subsequent QA run uses scoped test identities on the same database.
+`api/scripts/Test-FiscalYearDemo.ps1` checks membership, exact grants, denials
+and company reads. Its opt-in `-ExerciseWrites` mode additionally runs all
+single-action transitions, 403/423 financial denials, stale version conflicts
+and context changes. It restores preferences and the original Current in
+finally blocks and retains a new open year in FY-QA-A. Both modes passed.
+The one-time fixture initializer now attaches the claim-free system user role
+required by TenantMember, matching the existing demo accounts. Build verified.
+The initializer was not rerun on these existing fixtures.
+
 ## 1. Scope and ownership
 
 Fiscal Years is a Finance-owned, tenant/current-company aggregate. It is the only
@@ -138,6 +185,15 @@ and actual-device journey; no API-only pass advances Currency.
 Fiscal Period has no independent mutation route. `FiscalYearsController` has no
 report endpoint: the Reporting module/catalog owns managed Crystal rendering over
 Accounting's public `fiscalyears` dataset and applies the Reporting entitlement.
+The tenant controller requires CrystalReports:View. The store checks the
+company Run grant with the established CrystalReportAccess:View management
+bypass. Render requires a validated published version matching the current
+contract, verified private storage and a configured runtime. The data provider
+accepts only Code, NameAr and NameEn. All are exact matches after input trimming.
+It rejects unsupported scope filters and results above 10,000 rows. Its four
+calendar columns use DataSetDateTime.Unspecified so that WriteXml and ReadSchema
+preserve DateOnly values without server time-zone conversion. The contract
+remains 16 columns with a required discrete Language string (ar or en).
 Persistence belongs to `AccountingDbContext` in schema `acc`, with the
 `20260922091842_InitialAccounting` baseline plus applied migrations
 `20260927132148_AddFiscalYearWorkingContext` and
@@ -147,3 +203,7 @@ legitimately progressed beyond Open. HR's `HrDbContext` and
 `ErrorsService` are not feature dependencies. Import/export remain unpublished in
 this release. Workforce Plans and Budgets must reference FiscalYearId through
 server-enforced company scope and lifecycle eligibility.
+
+## Print policy — 2026-12-20
+
+Reporting owns the optional render palette and stored colorTheme. The fiscal data provider, company scope, calendar rules and filters remain unchanged. The demo publishes table and detail layouts over the same fiscal contract.

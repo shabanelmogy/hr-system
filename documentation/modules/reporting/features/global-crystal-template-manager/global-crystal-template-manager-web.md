@@ -812,6 +812,17 @@ openInNew and language SVG paths extend the shared icon catalog. Shared PdfViewe
 adds icons to its original safe anchors; original bytes, native iframe and new-tab
 behavior remain intact. No API/schema/localization/dependency change.
 
+### Countries Options composition — 2026-12-20
+
+The Countries consumer uses `GlobalReportView` with `embedded=true` and
+`externalActions=true`. Its Options tab therefore contains the permission-gated
+source actions Download source and Upload report version. The Open PDF and PDF
+Download links come from the same `PdfViewer.actionsTemplate`, but the host
+Countries `PageHeader` renders them through `reportHeaderActions` so the Options
+tab does not duplicate document links. This is the behavior shown in the
+Countries Management screen and is distinct from the tenant report viewer,
+whose Options tab currently owns the PDF action template.
+
 Full Angular check passes531tests/92files,26architecture checks, zero-warning lint,
 format, strict types/templates and production build. An initial assertion pinned
 the previous field order; it now verifies the approved order and submit/reset icons
@@ -989,3 +1000,7 @@ Original claims retain their original dates; unavailable raw output cannot prove
 current pass. New manager verification is independently dated. FOLLOW-025 retains
 historical availability; native/hosted release checks stay with their existing
 owners. Current documentation completeness does not close runtime acceptance.
+
+## Angular render palette — 2026-12-20
+
+GlobalReportService sends the selected application palette with the existing render body. The shared report selector exposes published layouts. The policy endpoint is API-only. No second form, color picker, report viewer or manager control was introduced. Web Next is excluded from this Angular change.

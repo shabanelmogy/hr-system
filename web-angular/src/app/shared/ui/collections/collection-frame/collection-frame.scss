@@ -46,6 +46,10 @@
   --app-icon-size: 18px;
   padding: 0 0 12px;
 }
+// Floating select labels extend above the control inside the scroll viewport.
+.collection-shell .collection-toolbar:not(.structured-search):has(.search-field, .search-operator) {
+  padding-block-start: 0.5rem;
+}
 @media (max-width: 1199px) {
   .reference-shell .search-controls {
     max-width: 640px;
@@ -331,8 +335,9 @@
     overscroll-behavior-block: contain;
   }
   :host ::ng-deep .collection-shell > [collectionBody] {
-    flex: 0 0 180px;
-    min-block-size: 180px;
+    // Reserve a header and one touch row before the shell itself needs to scroll.
+    flex: 1 1 180px;
+    min-block-size: 120px;
   }
   .collection-shell > erp-collection-footer {
     margin-block-start: auto;

@@ -1,5 +1,9 @@
 # Mobile Notes Index
 
+Chart of accounts contract inventory [FOLLOW-036](FOLLOW_UPS.md).
+
+Accounting review [RISK-022 and RISK-024](KNOWN_RISKS.md) and [DEC-036](DECISION_BACKLOG.md).
+
 Native permission catalog parity: FOLLOW-034 in [FOLLOW_UPS.md](FOLLOW_UPS.md).
 
 Independent Super Admin system-session rollout: PROD-034 in [PRODUCTION_NOTES.md](PRODUCTION_NOTES.md).

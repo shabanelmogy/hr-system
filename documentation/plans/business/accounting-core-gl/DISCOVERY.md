@@ -67,7 +67,7 @@ General Ledger and Trial Balance.
 | --- | --- | --- | --- |
 | Accounting administrator | Configure COA, dimensions, books/journals, posting profiles | Setup permissions | Cannot bypass posting invariants |
 | Accountant | Draft/edit journals, inspect GL | Create/Edit/View | Cannot approve/post unless separately authorized |
-| Approver | Review/reject/approve journals | Approve | Separation-of-duties policy applies |
+| Approver | Review the current journal level | Approve, reject or return with the corresponding permission | Assigned directly or via a role, subject to separation of duties |
 | Poster/controller | Post, reverse/correct | Post/Reverse | Cannot mutate posted history |
 | Finance manager | Trial Balance, period readiness, exceptions | View + lifecycle | Reopen/override audited |
 | Auditor/read-only | Trace journal → posting → GL evidence | View/Audit | No mutation |
@@ -76,7 +76,7 @@ General Ledger and Trial Balance.
 
 1. Setup: configure account hierarchy, dimensions, books, journals, currencies,
    numbering and posting profiles.
-2. Manual journal: Draft → validate → submit → approve/reject → post.
+2. In company Administration, configure Platform's shared document approval policy by choosing the document type, ordering levels and assigning users or roles. Submit a validated manual journal, review each required level, then post only after approval.
 3. Correction: create a linked reversal/correction while original history remains.
 4. Period control: Core GL first consumes current Fiscal Years/year-generated period
    state; independent Month Closing/per-period transitions are additive work after the
@@ -90,6 +90,7 @@ General Ledger and Trial Balance.
 - Dimensions and account/dimension validation.
 - Books, journals, currencies/exchange-rate contract and numbering.
 - Account Determination / Posting Profiles.
+- Shared document approval for `JournalEntry` (D-052). Each level has its own list of one or more users or roles. The requester chose a separate rule per level (`AnyOne`, `All` or `MinimumCount`), replacing the earlier single rule.
 - Manual journal lifecycle and posting preview.
 - Central posting engine.
 - Reversal/correction.
@@ -292,7 +293,7 @@ remain unanswered until the localization design impact is understood.
 | --- | --- | --- |
 | Fiscal localization | Country-dependent accounting/fiscal setup and requirements; scope may include charts, taxes, reports and certifications | التوطين المالي/المحاسبي; separate from UI translation and Fiscal Years |
 | Chart of Accounts | Company-owned organization of financial accounts | دليل الحسابات / شجرة الحسابات |
-| Hierarchy level | Depth in the account tree; whether it also needs separately configured names/rules is DEC-029 | مستوى الحساب |
+| Account hierarchy | Parent/child tree with AccountType and AllowPosting. A separate hierarchy-level master was rejected by D-045. | هيكل الحسابات |
 | Group account | A hierarchy node used for aggregation; its posting policy must be explicit | حساب تجميعي |
 | Posting account | An eligible account that can receive journal lines | حساب يقبل الترحيل |
 | Journal definition | Configuration that groups and numbers entries | اليومية; distinct from القيد المحاسبي |

@@ -84,7 +84,7 @@ public sealed class GlobalCrystalReportConsumptionStore(ReportingDbContext conte
         var reports = await context.GlobalCrystalReports.AsNoTracking().IgnoreQueryFilters(["GlobalActorFilter"])
             .Where(report => grantedIds.Contains(report.Id) && report.EntityKey == entityKey && !report.IsDeleted && report.CurrentPublishedVersionId != null)
             .OrderBy(report => report.ReportKey).Select(report => new { report.Id, report.ReportKey, report.DisplayName,
-                report.Description, report.CurrentPublishedVersionId, report.UpdatedOn, report.ViewName, report.ViewFingerprint }).Take(10001).ToArrayAsync(token);
+                report.Description, report.CurrentPublishedVersionId, report.UpdatedOn, report.ColorTheme, report.ViewName, report.ViewFingerprint }).Take(10001).ToArrayAsync(token);
         if (reports.Length > 10000) throw new InvalidOperationException("The global report catalog exceeds its bounded limit.");
         var versionIds = reports.Select(report => report.CurrentPublishedVersionId!.Value).ToArray();
         var versions = await context.GlobalCrystalReportVersions.AsNoTracking().IgnoreQueryFilters(["GlobalActorFilter"])
@@ -95,7 +95,7 @@ public sealed class GlobalCrystalReportConsumptionStore(ReportingDbContext conte
             var version = versions.GetValueOrDefault(report.CurrentPublishedVersionId!.Value);
             if (version?.GlobalCrystalReportId == report.Id) allowed.Add(new GlobalCrystalManagedCatalogEntry(report.Id, entityKey, report.ReportKey,
                 report.DisplayName, report.Description, version, report.UpdatedOn)
-                { ViewName = report.ViewName, ViewFingerprint = report.ViewFingerprint });
+                { ColorTheme = report.ColorTheme, ViewName = report.ViewName, ViewFingerprint = report.ViewFingerprint });
         }
         return allowed;
     }

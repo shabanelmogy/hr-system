@@ -6,7 +6,7 @@
   [closeLabel]="'actions.close' | uiText"
   [showFooter]="true"
   [pending]="pending()"
-  (closeRequested)="closed.emit()"
+  (closeRequested)="requestClose()"
 >
   @if (open()) {
     @if (loadingDetail()) {
@@ -53,14 +53,15 @@
                 </div>
                 <div class="pair">
                   <erp-text-field
+                    #codeField
                     [label]="text('fields.code')"
                     [value]="code()"
                     [readOnly]="readOnly()"
                     [required]="true"
                     [touched]="identityTouched()"
-                    [errors]="fieldErrors(code(), identityTouched())"
+                    [errors]="identityErrors('code')"
                     textDirection="ltr"
-                    (valueChange)="code.set($event)"
+                    (valueChange)="change('code', $event)"
                   />
                   <erp-option-select
                     class="frequency-select"
@@ -70,29 +71,41 @@
                     [options]="frequencyOptions()"
                     [value]="periodFrequency()"
                     [disabled]="readOnly()"
-                    (valueChange)="periodFrequency.set($event)"
+                    (valueChange)="change('periodFrequency', $event)"
                   />
                 </div>
                 <div class="pair">
                   <erp-text-field
+                    #englishField
                     [label]="'general.nameEn' | uiText"
                     [value]="nameEn()"
                     [readOnly]="readOnly()"
                     [required]="true"
                     [touched]="identityTouched()"
-                    [errors]="fieldErrors(nameEn(), identityTouched())"
-                    (valueChange)="nameEn.set($event)"
+                    [errors]="identityErrors('nameEn')"
+                    (valueChange)="change('nameEn', $event)"
                   />
                   <erp-text-field
+                    #arabicField
                     [label]="'general.nameAr' | uiText"
                     [value]="nameAr()"
                     [readOnly]="readOnly()"
                     [required]="true"
                     [touched]="identityTouched()"
-                    [errors]="fieldErrors(nameAr(), identityTouched())"
-                    (valueChange)="nameAr.set($event)"
+                    [errors]="identityErrors('nameAr')"
+                    (valueChange)="change('nameAr', $event)"
                   />
                 </div>
+                @if (development && mode() === 'add') {
+                  <erp-button
+                    variant="text"
+                    [label]="'actions.generateMockData' | uiText"
+                    [disabled]="readOnly()"
+                    (activated)="generate()"
+                  >
+                    <erp-icon buttonIcon name="refresh" />
+                  </erp-button>
+                }
               </section>
             }
             @case ('schedule') {
@@ -108,12 +121,18 @@
                 </div>
                 <div class="pair">
                   <erp-date-field
+                    #startField
                     [label]="text('fields.startDate')"
+                    max="9998-12-31"
                     [value]="startDate()"
                     [readOnly]="readOnly()"
                     [required]="true"
                     [touched]="scheduleTouched()"
-                    [errors]="fieldErrors(startDate(), scheduleTouched())"
+                    [errors]="
+                      scheduleTouched() && !isScheduleValid()
+                        ? [{ kind: 'date', message: text('validation.startDate') }]
+                        : []
+                    "
                     (valueChange)="onStartDateChange($event)"
                   />
                   <erp-date-field
@@ -123,7 +142,6 @@
                     [readOnly]="true"
                     [required]="true"
                     [touched]="scheduleTouched()"
-                    [errors]="fieldErrors(endDate(), scheduleTouched())"
                   />
                 </div>
                 <div class="schedule-strip" role="status">
@@ -238,7 +256,7 @@
         variant="outlined"
         [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
         [disabled]="pending()"
-        (activated)="closed.emit()"
+        (activated)="requestClose()"
       />
       @if (!loadingDetail() && !detailError() && stepIndex() > 0) {
         <erp-button

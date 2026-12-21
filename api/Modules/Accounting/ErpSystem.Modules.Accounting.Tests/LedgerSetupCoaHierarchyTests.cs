@@ -157,17 +157,6 @@ public sealed class LedgerSetupCoaHierarchyTests
     }
 
     [Fact]
-    public void UpdateHierarchyLevelValidator_MatchesCreateNameValidation()
-    {
-        var validator = new UpdateAccountHierarchyLevelCommandValidator();
-
-        var result = validator.Validate(new UpdateAccountHierarchyLevelCommand(1, 1, string.Empty, string.Empty, true, "AQ=="));
-
-        Assert.Contains(result.Errors, error => error.PropertyName == nameof(UpdateAccountHierarchyLevelCommand.NameAr));
-        Assert.Contains(result.Errors, error => error.PropertyName == nameof(UpdateAccountHierarchyLevelCommand.NameEn));
-    }
-
-    [Fact]
     public async Task AccountsController_ExposesTypedPageAndReadProtectedCodeProposal()
     {
         var sender = new RecordingSender();

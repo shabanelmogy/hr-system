@@ -2,32 +2,65 @@
   appearance="reference"
   [label]="'reports.reportViewer' | uiText"
   [criteriaLabel]="'general.search' | uiText"
-  [criteriaVisible]="showFilterBar() && options().length > 0"
+  [optionsLabel]="'reports.viewerOptions' | uiText"
+  [criteriaVisible]="criteriaVisible()"
   [(selectedTab)]="tab"
 >
-  <div reportCriteria class="criteria">
-    <erp-option-select
-      [label]="'reports.reportViewer' | uiText"
-      [options]="options()"
-      [value]="selectedId()"
-      (valueChange)="selectedId.set($event)"
-    />
+  <erp-report-criteria
+    reportCriteria
+    [form]="criteria"
+    [selectedId]="selectedId() || null"
+    [source]="source()"
+    [pending]="document.pending()"
+    (reportChange)="selectReport($event)"
+    (resetRequested)="reset()"
+  >
     @for (field of filters(); track field.key) {
-      <erp-text-field
-        [label]="field.label"
-        [value]="draft()[field.key] ?? ''"
-        (valueChange)="change(field.key, $event)"
-      />
+      @if (criteria[field.key]; as control) {
+        <erp-text-field
+          [formField]="control"
+          [label]="field.label"
+          [textDirection]="field.key === 'Code' ? 'ltr' : null"
+        />
+      }
     }
-    <erp-button [label]="'general.search' | uiText" (activated)="render()" />
-    <erp-button variant="outlined" [label]="'general.reset' | uiText" (activated)="reset()" />
-  </div>
-  <div reportDocument class="document">
+  </erp-report-criteria>
+  <ng-container reportActions>
+    @if (!externalActions()) {
+      <ng-container [ngTemplateOutlet]="headerActions()" />
+    }
+    @if (selected()?.canDownloadSource) {
+      <erp-button
+        data-testid="download-source"
+        [label]="'globalTemplates.download' | uiText: 'reporting'"
+        variant="outlined"
+        [fullWidth]="true"
+        [busy]="sourcePending()"
+        (activated)="downloadSource()"
+        ><erp-icon buttonIcon name="download"
+      /></erp-button>
+    }
+    @if (selected()?.canUploadVersion) {
+      <erp-button
+        data-testid="upload-source"
+        [label]="'crystalReports.upload' | uiText: 'reporting'"
+        variant="outlined"
+        [fullWidth]="true"
+        [disabled]="sourcePending()"
+        (activated)="uploadOpen.set(true)"
+        ><erp-icon buttonIcon name="upload"
+      /></erp-button>
+    }
+    @if (sourceFailure()) {
+      <erp-feedback-state kind="error" [title]="'common.error' | uiText" />
+    }
+  </ng-container>
+  <div reportDocument>
     @let catalogState = catalog.state();
     @let pdfState = document.state();
-    @if (catalogState.kind === 'loading' || pdfState.kind === 'loading') {
+    @if (catalogState.kind === 'loading') {
       <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
-    } @else if (catalogState.kind === 'forbidden' || pdfState.kind === 'forbidden') {
+    } @else if (catalogState.kind === 'forbidden') {
       <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
     } @else if (catalogState.kind === 'error' || !options().length) {
       <erp-feedback-state
@@ -36,12 +69,16 @@
         [actionLabel]="'actions.retry' | uiText"
         (action)="catalog.refresh()"
       />
+    } @else if (pdfState.kind === 'loading') {
+      <erp-feedback-state kind="loading" [title]="'reports.generatingReport' | uiText" />
+    } @else if (pdfState.kind === 'forbidden') {
+      <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
     } @else if (pdfState.kind === 'error') {
       <erp-feedback-state
         kind="error"
-        [title]="'common.error' | uiText"
+        [title]="'crystalReports.loadError' | uiText: 'reporting'"
         [actionLabel]="'actions.retry' | uiText"
-        (action)="document.refresh()"
+        (action)="document.retry()"
       />
     } @else if (pdfState.kind === 'ready') {
       <erp-pdf-viewer
@@ -49,9 +86,35 @@
         [title]="'reports.reportViewer' | uiText"
         downloadName="report.pdf"
         [fill]="true"
-        [showActions]="false"
-        actionsLayout="toolbar"
+        [showActions]="!externalActions() && !criteriaVisible()"
+        [actionsLayout]="externalActions() || criteriaVisible() ? 'toolbar' : 'inline'"
       />
     }
   </div>
 </erp-report-workspace>
+<erp-dialog-panel
+  [open]="uploadOpen()"
+  [title]="'crystalReports.upload' | uiText: 'reporting'"
+  [closeLabel]="'actions.close' | uiText"
+  [pending]="sourcePending()"
+  (closeRequested)="closeUpload()"
+>
+  <erp-form
+    [form]="uploadForm"
+    [title]="'crystalReports.upload' | uiText: 'reporting'"
+    [submitLabel]="'crystalReports.upload' | uiText: 'reporting'"
+    appearance="dialog"
+    [hideHeader]="true"
+    [pending]="sourcePending()"
+  >
+    <erp-file-field
+      [formField]="uploadForm.file"
+      [label]="'crystalReports.selectNewVersion' | uiText: 'reporting'"
+      acceptTypes=".rpt"
+      [chooseLabel]="'crystalReports.selectFile' | uiText: 'reporting'"
+      [clearLabel]="'globalTemplates.clearFile' | uiText: 'reporting'"
+      [readOnly]="sourcePending()"
+    />
+    <erp-icon formSubmitIcon name="upload" />
+  </erp-form>
+</erp-dialog-panel>

@@ -217,6 +217,45 @@ public sealed class FiscalYearCompanyIsolationTests
     }
 
     [Fact]
+    public async Task UpdateHandler_MonthlyToQuarterlyAndBack_RestoresTheSamePersistedPeriods()
+    {
+        var options = new DbContextOptionsBuilder<AccountingDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
+            .Options;
+        var actor = new TestActor("tenant-1", 11);
+        await using var context = new AccountingDbContext(options, actor, TimeProvider.System);
+        var year = Create("FY-2027", "tenant-1", 11);
+        context.FiscalYears.Add(year);
+        await context.SaveChangesAsync();
+        var originalIds = year.Periods.OrderBy(period => period.Sequence).Select(period => period.Id).ToArray();
+
+        async Task<FiscalYearDetailResponse> ChangeFrequencyAsync(FiscalPeriodFrequency frequency)
+        {
+            context.ChangeTracker.Clear();
+            var handler = new UpdateFiscalYearCommandHandler(
+                new FiscalYearWriteStore(context), new FiscalYearReadStore(context), context,
+                new RecordingScheduler(), actor, new FiscalYearErrors(new EchoLocalizer<CreateFiscalYearRequest>()));
+            var current = await context.FiscalYears.AsNoTracking().SingleAsync();
+            var result = await handler.Handle(new UpdateFiscalYearCommand(
+                current.Id, current.Code, current.NameAr, current.NameEn, current.StartDate, current.EndDate,
+                frequency, Convert.ToBase64String(current.RowVersion)), CancellationToken.None);
+            Assert.True(result.IsSuccess);
+            return result.Value;
+        }
+
+        var quarterly = await ChangeFrequencyAsync(FiscalPeriodFrequency.Quarterly);
+        Assert.Equal(originalIds.Take(4), quarterly.Periods.Select(period => period.Id));
+        Assert.Equal(year.EndDate, quarterly.Periods[^1].EndDate);
+        Assert.Equal(8, await context.FiscalPeriods.CountAsync(period => period.IsDeleted));
+
+        var monthly = await ChangeFrequencyAsync(FiscalPeriodFrequency.Monthly);
+        Assert.Equal(originalIds, monthly.Periods.Select(period => period.Id));
+        Assert.Equal(12, await context.FiscalPeriods.CountAsync());
+        Assert.False(await context.FiscalPeriods.AnyAsync(period => period.IsDeleted || period.DeletedOn != null));
+        Assert.Equal(year.EndDate, monthly.Periods[^1].EndDate);
+    }
+
+    [Fact]
     public async Task ArchiveHandler_RequiresAndAppliesTheCurrentRowVersion()
     {
         var options = new DbContextOptionsBuilder<AccountingDbContext>()
@@ -484,7 +523,11 @@ public sealed class FiscalYearCompanyIsolationTests
     private sealed class RecordingScheduler : IFiscalYearChangeScheduler
     {
         public FiscalYearChange? Change { get; private set; }
-        public void Schedule(FiscalYearChange change) => Change = change;
+        public Task ScheduleAsync(FiscalYearChange change)
+        {
+            Change = change;
+            return Task.CompletedTask;
+        }
     }
 
     private static DbContextOptions<AccountingDbContext> AuditedOptions(ICurrentActor actor) =>

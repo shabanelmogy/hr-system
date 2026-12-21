@@ -111,6 +111,28 @@ Archived master-data business keys remain reserved. Command-side duplicate
 checks therefore match the database unique constraints and prevent historical
 accounting identities from being reassigned.
 
+### Account Determination correction (RISK-026, 2026-12-20)
+
+The mapping and profile stores use the same company-filtered eligibility query.
+The account must exist, allow posting, be unarchived and have no active child.
+Create and update validate under the existing determination write locks.
+Preview validates the book, ranks effective candidates, then rechecks a unique
+winner. An invalid winner returns HTTP 400 with Accounting.Account.NotPostable.
+An unavailable book returns Accounting.Book.InvalidReference.
+
+Date ranges include both endpoints, with no end date meaning open-ended. Updates
+exclude their own ID. The direct mapping key covers book, normalized purpose,
+source type and source reference. Company blanks normalize to null. Overlaps
+return Accounting.AccountMapping.Overlap. A profile code/version must be unique
+within the company, and versions of that code within one book cannot overlap.
+Both conflicts return Accounting.PostingProfile.VersionConflict. These validation
+errors are distinct from HTTP 409 optimistic concurrency conflicts.
+
+Order by specificity, then descending priority, then profile before direct default.
+Return status 1 with the winning account, 2 with no match, or 3 with the tied best
+candidates and no account. The supported scope remains Company. No database or
+wire contract change is required.
+
 ## 7. Persistence and migration
 
 Use `AccountingDbContext` and `acc` only. Add company-scoped unique/composite

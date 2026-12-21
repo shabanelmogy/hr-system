@@ -15,6 +15,7 @@
   justify-content: space-between;
   background: var(--primary);
   color: var(--primary-foreground);
+  --option-label-background: var(--primary);
   box-shadow: 0 2px 4px rgb(0 0 0 / 30%);
 }
 .brand {
@@ -80,6 +81,7 @@
 :host-context(.dark) .auth-topbar {
   background: var(--surface);
   color: var(--primary);
+  --option-label-background: var(--surface);
 }
 :host-context(.dark) .auth-panel {
   background: color-mix(in srgb, var(--surface) 80%, transparent);

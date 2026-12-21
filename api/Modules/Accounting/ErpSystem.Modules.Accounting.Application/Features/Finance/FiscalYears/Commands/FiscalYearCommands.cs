@@ -159,7 +159,7 @@ public sealed class CreateFiscalYearCommandHandler(
             },
             cancellationToken);
 
-        if (change is not null) scheduler.Schedule(change);
+        if (change is not null) await scheduler.ScheduleAsync(change);
         return result;
     }
 }
@@ -207,7 +207,7 @@ public sealed class UpdateFiscalYearCommandHandler(
             },
             cancellationToken);
 
-        if (change is not null) scheduler.Schedule(change);
+        if (change is not null) await scheduler.ScheduleAsync(change);
         return result;
     }
 }
@@ -250,7 +250,7 @@ public sealed class ArchiveFiscalYearCommandHandler(
             },
             cancellationToken);
 
-        if (change is not null) scheduler.Schedule(change);
+        if (change is not null) await scheduler.ScheduleAsync(change);
         return result;
     }
 }
@@ -296,7 +296,7 @@ public sealed class RestoreFiscalYearCommandHandler(
             },
             cancellationToken);
 
-        if (change is not null) scheduler.Schedule(change);
+        if (change is not null) await scheduler.ScheduleAsync(change);
         return result;
     }
 }
@@ -356,7 +356,7 @@ public sealed class ChangeFiscalYearLifecycleCommandHandler(
             },
             cancellationToken);
 
-        if (change is not null) scheduler.Schedule(change);
+        if (change is not null) await scheduler.ScheduleAsync(change);
         return result;
     }
 }
@@ -412,7 +412,7 @@ public sealed class SetCurrentFiscalYearCommandHandler(
             },
             cancellationToken);
 
-        if (change is not null) scheduler.Schedule(change);
+        if (change is not null) await scheduler.ScheduleAsync(change);
         return result;
     }
 }

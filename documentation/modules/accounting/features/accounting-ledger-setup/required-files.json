@@ -620,12 +620,6 @@
       "purpose": "Company settings singleton and primary-book ownership"
     },
     {
-      "id": "ledger-setup-domain-hierarchy-level",
-      "layer": "api-domain",
-      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Domain/Finance/LedgerSetup/Entities/AccountHierarchyLevel.cs",
-      "purpose": "Configurable chart hierarchy levels"
-    },
-    {
       "id": "ledger-setup-domain-dimensions",
       "layer": "api-domain",
       "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Domain/Finance/LedgerSetup/Entities/Dimensions.cs",
@@ -786,6 +780,96 @@
       "layer": "test",
       "path": "mobile-react/src/core/offline/database.test.ts",
       "purpose": "Per-connection key ordering, migration preservation, rollback, isolation and web sequencing"
+    },
+    {
+      "id": "ledger-determination-resolver",
+      "layer": "api-domain",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Domain/Finance/LedgerSetup/Services/AccountDeterminationResolver.cs",
+      "purpose": "Specificity, priority, default override and top ties"
+    },
+    {
+      "id": "ledger-determination-tests",
+      "layer": "tests",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Tests/AccountDeterminationTests.cs",
+      "purpose": "Write eligibility, date boundaries, priority, ties and invalidated winners"
+    },
+    {
+      "id": "ledger-determination-page",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/account-determination-page/account-determination-page.ts",
+      "purpose": "Shared collection state, permission gates and localized rejection handling"
+    },
+    {
+      "id": "ledger-determination-template",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/account-determination-page/account-determination-page.html",
+      "purpose": "Both MyDataGrid tabs, shared footer and resolution actions"
+    },
+    {
+      "id": "ledger-determination-page-tests",
+      "layer": "test",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/pages/account-determination-page/account-determination-page.spec.ts",
+      "purpose": "Granular access, conflict and stale-selection regressions"
+    },
+    {
+      "id": "ledger-determination-browser",
+      "layer": "test",
+      "path": "web-angular/scripts/verify-accounting-account-determination-browser.mjs",
+      "purpose": "EN and AR rendered checks for both collections and preview"
+    },
+    {
+      "id": "ledger-determination-mapping-editor",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/account-mapping-editor/account-mapping-editor.ts",
+      "purpose": "Reject an unavailable or summary target before submitting a mapping"
+    },
+    {
+      "id": "ledger-determination-profile-editor",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/components/posting-profile-editor/posting-profile-editor.ts",
+      "purpose": "Apply the same eligibility guard to profiles"
+    },
+    {
+      "id": "ledger-determination-helpers",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/utils/account-determination-helpers.ts",
+      "purpose": "Shared target lookup and selection validation"
+    },
+    {
+      "id": "ledger-determination-copy",
+      "layer": "web-angular",
+      "path": "web-angular/src/app/modules/accounting/ledger-setup/types/ledger-setup-copy.ts",
+      "purpose": "Localized determination validation messages"
+    },
+    {
+      "id": "ledger-determination-mobile-schema",
+      "layer": "mobile-react",
+      "path": "mobile-react/src/modules/accounting/ledger-setup/presentation/validation/ledger-setup-schema.ts",
+      "purpose": "Restrict target options, mock inputs and Zod validation to active posting accounts"
+    },
+    {
+      "id": "ledger-determination-mobile-en",
+      "layer": "mobile-react",
+      "path": "mobile-react/src/core/localization/translations/en-ledger-setup.ts",
+      "purpose": "Localized posting account validation"
+    },
+    {
+      "id": "ledger-determination-api-en",
+      "layer": "api-infrastructure",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Infrastructure/Features/Finance/LedgerSetup/Localization/Resources/en-US.json",
+      "purpose": "Localized posting eligibility and conflict messages"
+    },
+    {
+      "id": "ledger-determination-mobile-ar",
+      "layer": "mobile-react",
+      "path": "mobile-react/src/core/localization/translations/ar-ledger-setup.ts",
+      "purpose": "Localized posting account validation"
+    },
+    {
+      "id": "ledger-determination-api-ar",
+      "layer": "api-infrastructure",
+      "path": "api/Modules/Accounting/ErpSystem.Modules.Accounting.Infrastructure/Features/Finance/LedgerSetup/Localization/Resources/ar-EG.json",
+      "purpose": "Localized posting eligibility and conflict messages"
     }
   ]
 }

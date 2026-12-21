@@ -25,7 +25,7 @@
 
 Refactor the existing Account/Hierarchy Ledger Setup surface into one canonical
 typed child feature without compatibility façades or duplicate ownership. Preserve
-the existing correct Account/AccountHierarchyLevel domain rules and database model,
+the existing correct Account domain rules and database model,
 complete the missing read/transport contracts, and keep the focused typed Web/Mobile
 implementations aligned with the shared form contract.
 
@@ -37,19 +37,19 @@ when this child is complete.
 
 | Concern | Decision |
 | --- | --- |
-| Ownership and scope | Accounting owns Account and AccountHierarchyLevel; tenant/company come only from `ICurrentActor`. |
-| Hierarchy identity | `ParentAccountId` + `AccountHierarchyLevelId`; Account Code never implies hierarchy. |
-| Account fields | Code, NameAr, NameEn, hierarchy level, optional parent, AllowPosting, ManualPostingPolicy, CurrencyPolicy, optional SpecificCurrencyId, archive/audit state and RowVersion. |
-| Level fields | positive company-unique LevelNumber, NameAr, NameEn, CanPost, archive/audit state and RowVersion. |
-| UI patterns | Accounts use approved `P-002` Hierarchical Master/Detail with a secondary `P-001` server-managed list; Hierarchy Levels use `P-001`. Web reuses `SplitTreeView`; Mobile reuses `AppHierarchicalTree`. |
-| Bilingual data parity | Account and Hierarchy Level create/update/detail/tree/list/lookup/search and local mock drafts preserve distinct required `NameAr` and `NameEn`. Translation keys localize field labels and actions but never replace either stored business name. |
-| D-024 code proposal | Server proposes editable company-wide non-hierarchical `ACC-####` using the next reserved numeric suffix across active + archived codes. Proposal is not a reservation. |
-| Permissions | `Accounts:View` and `AccountHierarchyLevels:View` gate their reads; exact `Create`, `Edit`, `Archive`, and `Restore` permissions gate each resource mutation. Global read-only suppresses client mutations. |
+| Ownership and scope | Accounting owns Account; tenant/company come only from `ICurrentActor`. |
+| Hierarchy identity | `ParentAccountId` + `AccountType` + `AllowPosting`; Account Code never implies hierarchy. |
+| Account fields | Code, NameAr, NameEn, parent/child hierarchy, optional parent, AllowPosting, ManualPostingPolicy, CurrencyPolicy, optional SpecificCurrencyId, archive/audit state and RowVersion. |
+| Account fields | company-unique numeric code, NameAr, NameEn, optional parent, AllowPosting, archive/audit state and RowVersion. |
+| UI patterns | Accounts use approved `P-002` Hierarchical Master/Detail with a secondary `P-001` server-managed list; Account hierarchy use `P-001`. Web reuses `SplitTreeView`; Mobile reuses `AppHierarchicalTree`. |
+| Bilingual data parity | Account create/update/detail/tree/list/lookup/search and local mock drafts preserve distinct required `NameAr` and `NameEn`. Translation keys localize field labels and actions but never replace either stored business name. |
+| D-024 code proposal | Server proposes editable company-wide non-hierarchical `parent-derived numeric code` using the next reserved numeric suffix across active + archived codes. Proposal is not a reservation. |
+| Permissions | `Accounts:View` gate their reads; exact `Create`, `Edit`, `Archive`, and `Restore` permissions gate each resource mutation. Global read-only suppresses client mutations. |
 | Account list | Real server page envelope; search fields `all|code|nameAr|nameEn`; operators `contains|doesNotContain|equals|doesNotEqual|startsWith|endsWith`; status `active|archived|all`; sort allow-list `code|nameAr|nameEn|createdOn`; deterministic ID tie-break; bounded page size. |
 | Tree/detail/lookup | Active complete tree; full versioned detail before protected action; active lookup for selectors. |
-| Level list | Deterministic LevelNumber/Id ordering with active/archived/all discovery; expected set is small, so a bounded typed list is acceptable. |
-| Web | Required focused COA master/detail tree and focused Hierarchy Levels list/form. Cards, chart, report, import/export are Excluded for this child. |
-| Mobile | Required touch tree + detail/form and focused Hierarchy Levels list/form. Cards are Excluded for COA; no desktop split-pane imitation. |
+| Account list | Deterministic server paging, search, sort and status metadata. |
+| Web | Required focused COA master/detail tree and Account tree/list/detail/form. Cards, chart, report, import/export are Excluded for this child. |
+| Mobile | Required touch tree + detail/form and Account tree/list/detail/form. Cards are Excluded for COA; no desktop split-pane imitation. |
 | Dimensions | Account dimension policy UI is owned by sibling `ledger-setup-dimensions`; 1B leaves a typed composition seam only. |
 | Drag/reparent | Excluded until an Accounting-owned reparent contract is explicitly approved. |
 | Reporting/import | Excluded from 1B; no placeholder route or control. |
@@ -65,7 +65,7 @@ when this child is complete.
 | Existing behavior retained | Domain hierarchy/posting/currency invariants, archive/restore, RowVersion, company filters, current table/index/FK model, route family and permissions. |
 | Existing behavior replaced | Array-only Account page contract; missing code proposal; generic Web/Mobile Account/Hierarchy renderer on the COA routes. |
 | Existing path disposition | Existing API routes remain canonical and evolve additively except the Account list response shape consumed by in-repo clients in the same delivery. |
-| Evidence | Account/Level entities, SettingsAndAccountsCommands, LedgerSetupQueries/Stores, AccountsController, LedgerSetupConfigurations, module tests; Web SplitTreeView/CostCenterTreeDiagram/Currencies; Mobile AppHierarchicalTree/Currencies. |
+| Evidence | Account entity, SettingsAndAccountsCommands, LedgerSetupQueries/Stores, AccountsController, LedgerSetupConfigurations, module tests; Web SplitTreeView/CostCenterTreeDiagram/Currencies; Mobile AppHierarchicalTree/Currencies. |
 
 ### Ownership, contracts, and reuse inventory
 
@@ -88,14 +88,14 @@ when this child is complete.
 | --- | --- | --- | --- | --- |
 | COA-001 | Tenant/company scope is trusted and mandatory. | Application + DbContext | missing scope fails closed | handler/isolation |
 | COA-002 | Account code normalizes uppercase and is company-unique; archived codes stay reserved. | Domain + DB | validation/409 duplicate | create/update/restore + unique race |
-| COA-003 | D-024 proposal is next reserved `ACC-####`, editable and non-reserving. | Application read query + DB final authority | deterministic proposal; duplicate create may 409 | proposal/gap/archive/race |
-| COA-004 | Hierarchy level number is positive and company-unique. | Domain + DB | validation/409 duplicate | level create/update/race |
-| COA-005 | Posting Account requires level CanPost and no children. | Domain + Application | invalid hierarchy | create/update |
+| COA-003 | D-024 proposal is next reserved `parent-derived numeric code`, editable and non-reserving. | Application read query + DB final authority | deterministic proposal; duplicate create may 409 | proposal/gap/archive/race |
+| COA-004 | Parent/child relation is company-scoped and parent references are active. | Domain + DB | validation/404-style reference error | create/update/isolation |
+| COA-005 | Posting Account requires AllowPosting and no children. | Domain + Application | invalid hierarchy | create/update |
 | COA-006 | Posting Account cannot accept a child. | Domain + Application | invalid hierarchy | add-child |
 | COA-007 | Account cannot parent itself or create a cycle. | Application persisted-state check | invalid hierarchy | cycle tests |
-| COA-008 | Parent, level and specific Currency must be active same-company references. | Application + composite FK | validation/not-found semantics | handler/isolation |
+| COA-008 | Parent and specific Currency must be active same-company references. | Application + composite FK | validation/not-found semantics | handler/isolation |
 | COA-009 | SpecificCurrencyId is required only for SpecificCurrency policy and absent otherwise. | Domain | stable domain validation | domain/handler |
-| COA-010 | Used/referenced Account and referenced hierarchy levels cannot be archived. | Application | 409 in-use | lifecycle |
+| COA-010 | Used/referenced Account and referenced parent/child hierarchys cannot be archived. | Application | 409 in-use | lifecycle |
 | COA-011 | Protected update/archive/restore requires current RowVersion. | Application + EF concurrency | 409 concurrency | stale writer |
 | COA-012 | Tree is built from parent relation and contains only permitted active accounts. | Read projection | deterministic tree | query |
 | COA-013 | Account list totals/search/status/sort/paging are server-owned and truthful. | Read projection | PageResponse metadata | query/service tests |
@@ -107,14 +107,14 @@ when this child is complete.
 | Input shape | blank/oversize names/code, invalid enums/IDs/RowVersion | reject before mutation | 400 | FluentValidation | validator |
 | Normalization | mixed-case/space Account code | trim + uppercase | normalized key | Domain/Application | domain/create |
 | Duplicate/race | same company code by competing writers | DB allows one only | 409 duplicate | App + DB | integration/metadata |
-| Relationships | archived/missing parent, level or Currency | reject | validation/404-style stable error | Application | handlers |
+| Relationships | archived/missing parent or Currency | reject | validation/404-style stable error | Application | handlers |
 | Scope | foreign-company ID/reference | unavailable; no cross-company mutation | fail closed | filters/Application | isolation |
 | Permission | missing View/Create/Edit/Archive/Restore | API rejects; client hides/guards | 403 | Presentation/client | controller/client |
-| Lifecycle | archive referenced Account/Level | block and retain history | 409 in-use | Application | lifecycle |
+| Lifecycle | archive referenced Account or parent | block and retain history | 409 in-use | Application | lifecycle |
 | Concurrency | stale update/archive/restore | no overwrite | 409 | EF/Application | concurrency |
 | Proposal | no ACC codes, gaps, archived codes, large suffix | next reserved numeric suffix; no reuse | typed proposal | read store/query | proposal tests |
 | Proposal race | two clients receive same proposal | proposal remains valid hint only; one create may conflict | 409 + refetch | DB/client | race/client |
-| Transaction | failure before SaveChanges | no partial Account/Level state | operation fails | UoW | handler fault where practical |
+| Transaction | failure before SaveChanges | no partial Account state | operation fails | UoW | handler fault where practical |
 | Post-commit effects | N/A: no correctness-critical external side effect in 1B | commit remains authority | N/A | N/A | absence documented |
 | Paging/query | invalid page/operator/sort or large set | validate allow-list; bounded deterministic page | 400/page envelope | validator/read store | query tests |
 | Money/UOM | N/A: no amount or quantity in 1B | N/A | N/A | N/A | documented |
@@ -130,10 +130,10 @@ when this child is complete.
 
 | Area | Decision | Existing artifact | Required change | Evidence |
 | --- | --- | --- | --- | --- |
-| Domain | Reuse | Account, AccountHierarchyLevel | retain canonical invariants | domain tests |
+| Domain | Reuse | Account | retain canonical invariants | domain tests |
 | Application/CQRS | Change | LedgerSetupQueries + account commands | PageResponse criteria + D-024 proposal; validator parity | module tests |
 | Infrastructure | Extend | LedgerSetupStores | server paging/filter/sort/count + proposal projection | query tests |
-| Persistence schema | Reuse | acc.Accounts/AccountHierarchyLevels | no migration expected | no-pending-model |
+| Persistence schema | Reuse | acc.Accounts | no migration expected | no-pending-model |
 | Presentation | Extend | AccountsController | typed page + `code-proposal` GET | controller test |
 | Permissions | Reuse | AccountingPermissions Accounts View/Create/Edit/Archive/Restore | no new permission | permission tests |
 | Scope | Reuse | current actor + DbContext filters | no request scope | isolation |
@@ -141,8 +141,8 @@ when this child is complete.
 | Jobs/realtime/cache | N/A/Deferred | existing client query caches | invalidate/refetch only | client tests |
 | Module tests | Extend | ErpSystem.Modules.Accounting.Tests | proposal/page/validator/controller cases | focused suite |
 | Architecture tests | Extend only if needed | ErpSystem.ArchitectureTests | guard generic ownership/no parallel path if useful | architecture suite |
-| Web | Change | generic LedgerSetup Account/Level routes | child-owned typed services/hooks/pages/components | type/focused tests |
-| Mobile | Change | generic LedgerSetup Account/Level routes | child-owned typed layered feature | type/focused tests |
+| Web | Change | generic LedgerSetup Account route | child-owned typed services/hooks/pages/components | type/focused tests |
+| Mobile | Change | generic LedgerSetup Account route | child-owned typed layered feature | type/focused tests |
 | Documentation | Extend | this child package | add runtime evidence as created; regenerate | planning/docs checks |
 
 ## Import and reporting contracts
@@ -154,11 +154,11 @@ flag is created by this child.
 ## Required implementation
 
 API must add the D-024 proposal query and real Account page contract while preserving
-the canonical domain/persistence owner. Web must replace Accounts and Hierarchy Levels
+the canonical domain/persistence owner. Web must replace Accounts and Account hierarchy
 generic routes with typed child pages and the approved `P-002` Cost Center-style
-`SplitTreeView` master/detail composition plus `P-001` Hierarchy Levels. Mobile must
+`SplitTreeView` master/detail composition plus `P-001` Account hierarchy. Mobile must
 replace the same two generic routes with typed runtime schemas/repository/use-cases/
-hooks/screens using `AppHierarchicalTree` and the approved `P-001` Level surface.
+hooks/screens using `AppHierarchicalTree`; no separate hierarchy-level surface exists.
 Both clients must expose, edit, render and search `NameAr` and `NameEn` independently.
 
 ## Offline and synchronization
@@ -173,14 +173,12 @@ Both clients must expose, edit, render and search `NameAr` and `NameEn` independ
 
 ## Local mock-data contract
 
-Every writable Account and Hierarchy Level form exposes the shared Web `MyForm` or
+Every writable Account form exposes the shared Web `MyForm` or
 Mobile `AppForm` mock-data action when authoritative prerequisites are loaded. It fills
 a realistic, schema-valid local draft only and never submits, persists, fabricates IDs,
 RowVersion, tenant/company scope, posting or authorization state. Account mock data
-keeps the server-proposed code, uses an active loaded hierarchy level, keeps only a
-valid contextual non-posting parent, and selects a real Currency lookup only. Hierarchy
-Level mock data selects the next positive number unused by active or archived loaded
-levels and bilingual sample names. View-only and
+keeps the server-proposed code, uses an active loaded parent/child hierarchy, keeps only a
+valid contextual non-posting parent, and selects a real Currency lookup only. View-only and
 query/report-only surfaces are N/A. This is a local-draft aid, not offline mutation.
 
 ## Verification and handoff

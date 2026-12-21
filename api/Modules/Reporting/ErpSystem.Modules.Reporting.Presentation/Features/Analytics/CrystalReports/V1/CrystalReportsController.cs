@@ -36,7 +36,7 @@ public sealed class CrystalReportsController(ISender sender) : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await sender.Send(new RenderCrystalReportQuery(
-            id, request.Language, request.Filters), cancellationToken);
+            id, request.Language, request.Filters, request.Palette), cancellationToken);
         return result.IsSuccess
             ? File(result.Value.Content, result.Value.ContentType, enableRangeProcessing: false)
             : result.ToProblem();
@@ -141,6 +141,16 @@ public sealed class CrystalReportsController(ISender sender) : ControllerBase
     public Task<IActionResult> DownloadVersion(
         Guid id, Guid versionId, CancellationToken cancellationToken) =>
         Download(new DownloadCrystalReportQuery(id, versionId), cancellationToken);
+
+    [HttpPost("{id:guid}/color-theme")]
+    [HasPermission(ReportingPermissions.PublishCrystalReports)]
+    public async Task<IActionResult> SetColorTheme(
+        Guid id, [FromBody] SetReportColorThemeRequest request, CancellationToken token)
+    {
+        var result = await sender.Send(new SetReportColorThemeCommand(
+            id, request.RowVersion, request.ColorTheme), token);
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
 
     [HttpPost("{id:guid}/versions/{versionId:guid}/publish")]
     [HasPermission(ReportingPermissions.PublishCrystalReports)]

@@ -99,6 +99,7 @@ export type {
   CollectionColumnFooterContext,
 } from './collections/collection-templates';
 export { PdfViewer } from './documents/pdf-viewer/pdf-viewer';
+export { ReportCriteria } from './layout/report-criteria/report-criteria';
 export { ReportWorkspace } from './layout/report-workspace/report-workspace';
 export {
   SelectionWorkspace,

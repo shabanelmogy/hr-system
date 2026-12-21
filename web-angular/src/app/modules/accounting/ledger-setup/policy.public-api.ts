@@ -32,6 +32,13 @@ export const accountingGrants = {
   editAccounts: 'Accounts:Edit',
   archiveAccounts: 'Accounts:Archive',
   restoreAccounts: 'Accounts:Restore',
+  viewAccountMappings: 'AccountMappings:View',
+  createAccountMappings: 'AccountMappings:Create',
+  editAccountMappings: 'AccountMappings:Edit',
+  viewPostingProfiles: 'PostingProfiles:View',
+  createPostingProfiles: 'PostingProfiles:Create',
+  editPostingProfiles: 'PostingProfiles:Edit',
+  resolvePostingProfiles: 'PostingProfiles:Resolve',
 } as const;
 
 export function hasAccountingGrant(
@@ -56,13 +63,20 @@ export const accountingSettingsAllowed = (actor: Session | null): boolean =>
   hasAccountingGrant(actor, accountingGrants.viewAccountingSettings);
 export const accountsAllowed = (actor: Session | null): boolean =>
   hasAccountingGrant(actor, accountingGrants.viewAccounts);
+export const accountMappingsAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewAccountMappings);
+export const postingProfilesAllowed = (actor: Session | null): boolean =>
+  hasAccountingGrant(actor, accountingGrants.viewPostingProfiles);
+export const accountDeterminationAllowed = (actor: Session | null): boolean =>
+  accountMappingsAllowed(actor) || postingProfilesAllowed(actor);
 
 export const ledgerSetupHubAllowed = (actor: Session | null): boolean =>
   fiscalYearsAllowed(actor) ||
   costCentersAllowed(actor) ||
   currenciesAllowed(actor) ||
   accountingSettingsAllowed(actor) ||
-  accountsAllowed(actor);
+  accountsAllowed(actor) ||
+  accountDeterminationAllowed(actor);
 
 const allowOrHome =
   (predicate: (actor: Session | null) => boolean): CanActivateFn =>
@@ -75,3 +89,4 @@ export const costCentersGuard = allowOrHome(costCentersAllowed);
 export const currenciesGuard = allowOrHome(currenciesAllowed);
 export const accountingSettingsGuard = allowOrHome(accountingSettingsAllowed);
 export const accountsGuard = allowOrHome(accountsAllowed);
+export const accountDeterminationGuard = allowOrHome(accountDeterminationAllowed);

@@ -2,6 +2,11 @@
 
 ## 1. Ownership
 
+The December 2026 sidebar correction shares ReportCriteria between the global
+and tenant viewers. The global adapter keeps its existing service and permissions.
+The [web profile](angular-managed-reporting-adapter-web.md) and
+[evidence](angular-managed-reporting-adapter-evidence.md) cover this presentation change.
+
 Entity initialization correction2026-11-06: GlobalReportState starts catalog reads only after setEntity configures the consumer. A State workspace no longer issues an incidental Countries catalog request before its input effect. Existing entity switch, form reset, ACL and PDF semantics remain; the regression failed before the fix and27focused report tests pass afterward. Current full/client/browser evidence is owned by angular-states-workspace/STATES_WORKSPACE_2026-11-06.md. No Reporting API, native or provider deployment change.
 
 ### Report sidebar version management — 2026-11-05

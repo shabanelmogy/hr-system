@@ -156,6 +156,16 @@ public sealed class GlobalCrystalReportManagementController(ISender sender) : Co
         return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
     }
 
+    [HttpPost("{id:guid}/color-theme")]
+    [HasPermission(ReportingPermissions.PublishGlobalCrystalReports)]
+    public async Task<IActionResult> SetColorTheme(
+        Guid id, [FromBody] SetReportColorThemeRequest request, CancellationToken token)
+    {
+        var result = await sender.Send(new SetGlobalReportColorThemeCommand(
+            id, request.RowVersion, request.ColorTheme), token);
+        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+    }
+
     [HttpPost("{id:guid}/versions/{versionId:guid}/publish")]
     [HasPermission(ReportingPermissions.PublishGlobalCrystalReports)]
     public async Task<IActionResult> Publish(Guid id, Guid versionId, [FromBody] CrystalReportConcurrencyRequest request, CancellationToken token)

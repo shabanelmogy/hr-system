@@ -248,7 +248,7 @@ public sealed class CreateJournalDefinitionCommandHandler(IJournalDefinitionWrit
                 if (await store.CodeExistsAsync(data.BookId, code, null, token))
                     return Result.Failure<JournalDefinitionResponse>(errors.Duplicate("JournalDefinition"));
 
-                var entity = new JournalDefinition(data.BookId, code, data.NameAr, data.NameEn, data.CategoryCode, data.NumberPrefix, data.NumberPadding, data.ResetPolicy, data.NextNumber) { TenantId = tenantId, CompanyId = companyId };
+                var entity = new JournalDefinition(data.BookId, code, data.NameAr, data.NameEn, data.CategoryCode, data.NumberPrefix, data.NumberPadding, data.ResetPolicy, data.NextNumber, data.ApprovalPolicy) { TenantId = tenantId, CompanyId = companyId };
                 store.Add(entity);
                 await unitOfWork.SaveChangesAsync(token);
                 return Result.Success(LedgerSetupLifecycle.Journal(entity));
@@ -279,7 +279,7 @@ public sealed class UpdateJournalDefinitionCommandHandler(IJournalDefinitionWrit
 
                 store.ApplyOriginalRowVersion(entity, LedgerSetupCommandSupport.Version(data.RowVersion!));
                 entity.ChangeBook(data.BookId);
-                entity.Update(code, data.NameAr, data.NameEn, data.CategoryCode, data.NumberPrefix, data.NumberPadding, data.ResetPolicy, data.NextNumber);
+                entity.Update(code, data.NameAr, data.NameEn, data.CategoryCode, data.NumberPrefix, data.NumberPadding, data.ResetPolicy, data.NextNumber, data.ApprovalPolicy);
                 await unitOfWork.SaveChangesAsync(token);
                 return Result.Success(LedgerSetupLifecycle.Journal(entity));
             },

@@ -42,16 +42,12 @@ public sealed record AccountingSettingsMutation(
     bool StrictImmutableMode = false);
 public sealed record RowVersionRequest(string RowVersion);
 
-public sealed record AccountHierarchyLevelResponse(int Id, int LevelNumber, string NameAr, string NameEn, bool CanPost, bool IsDeleted, string RowVersion);
-public sealed record AccountHierarchyLevelRequest(int LevelNumber, string NameAr, string NameEn, bool CanPost, string? RowVersion);
-
 public sealed record AccountResponse(
     int Id,
     string Code,
     string NameAr,
     string NameEn,
     AccountType AccountType,
-    int? AccountHierarchyLevelId,
     int? ParentAccountId,
     bool AllowPosting,
     ManualPostingPolicy ManualPostingPolicy,
@@ -72,8 +68,7 @@ public sealed record AccountRequest(
     ManualPostingPolicy ManualPostingPolicy,
     AccountCurrencyPolicy CurrencyPolicy,
     int? SpecificCurrencyId,
-    string? RowVersion,
-    int? AccountHierarchyLevelId = null);
+    string? RowVersion);
 
 public sealed record AccountLookupResponse(int Id, string Code, string NameAr, string NameEn, AccountType AccountType, bool AllowPosting);
 public sealed record AccountTreeNodeResponse(int Id, string Code, string NameAr, string NameEn, AccountType AccountType, bool AllowPosting, IReadOnlyList<AccountTreeNodeResponse> Children);
@@ -104,7 +99,11 @@ public sealed record ImportAccountRowRequest(
 
 public sealed record ImportAccountsRequest(IReadOnlyList<ImportAccountRowRequest> Rows);
 
-public sealed record ImportAccountsResponse(int ImportedCount, IReadOnlyList<AccountResponse> Accounts);
+public sealed record ImportAccountDiagnostic(int RowNumber, string? Code, string? Field, string Message);
+public sealed record ImportAccountsResponse(
+    int ImportedCount,
+    IReadOnlyList<AccountResponse> Accounts,
+    IReadOnlyList<ImportAccountDiagnostic> Diagnostics);
 public sealed record AccountListQuery(
     int PageNumber = 1,
     int PageSize = 50,
@@ -126,8 +125,8 @@ public sealed record DimensionListQuery(int PageNumber = 1, int PageSize = 50, s
 public sealed record BookResponse(int Id, string Code, string NameAr, string NameEn, bool IsPrimary, bool IsDeleted, string RowVersion);
 public sealed record BookRequest(string Code, string NameAr, string NameEn, string? RowVersion);
 
-public sealed record JournalDefinitionResponse(int Id, int BookId, string Code, string NameAr, string NameEn, string CategoryCode, string NumberPrefix, int NumberPadding, JournalNumberingResetPolicy ResetPolicy, long NextNumber, bool IsDeleted, string RowVersion);
-public sealed record JournalDefinitionRequest(int BookId, string Code, string NameAr, string NameEn, string CategoryCode, string NumberPrefix, int NumberPadding, JournalNumberingResetPolicy ResetPolicy, long NextNumber, string? RowVersion);
+public sealed record JournalDefinitionResponse(int Id, int BookId, string Code, string NameAr, string NameEn, string CategoryCode, string NumberPrefix, int NumberPadding, JournalNumberingResetPolicy ResetPolicy, long NextNumber, bool IsDeleted, string RowVersion, JournalApprovalPolicy ApprovalPolicy = JournalApprovalPolicy.None);
+public sealed record JournalDefinitionRequest(int BookId, string Code, string NameAr, string NameEn, string CategoryCode, string NumberPrefix, int NumberPadding, JournalNumberingResetPolicy ResetPolicy, long NextNumber, string? RowVersion, JournalApprovalPolicy ApprovalPolicy = JournalApprovalPolicy.None);
 
 public sealed record ExchangeRateTypeResponse(int Id, string Code, string NameAr, string NameEn, bool IsDeleted, string RowVersion);
 public sealed record ExchangeRateTypeRequest(string Code, string NameAr, string NameEn, string? RowVersion);

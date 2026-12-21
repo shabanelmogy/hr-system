@@ -1,7 +1,24 @@
-import { buildFiscalPeriodPreview } from './fiscal-period-preview';
+import { buildFiscalPeriodPreview, endOfFiscalYear } from './fiscal-period-preview';
 import { canSetFiscalYearAsCurrent, getAvailableFiscalYearLifecycleActions } from './fiscal-year-lifecycle';
 
 describe('fiscal year domain calendar policies', () => {
+  it('previews only dates with a representable twelve-month anniversary', () => {
+    expect(endOfFiscalYear('0001-01-01')).toBe('0001-12-31');
+    expect(endOfFiscalYear('9998-12-31')).toBe('9999-12-30');
+    expect(endOfFiscalYear('0000-01-01')).toBe('');
+    expect(endOfFiscalYear('9999-02-01')).toBe('');
+  });
+
+  it.each(['2027-02-29', '2027-04-31', 'invalid'])('rejects an invalid start %s without normalizing it', start => {
+    expect(endOfFiscalYear(start)).toBe('');
+    expect(buildFiscalPeriodPreview('FY', start, 1)).toEqual([]);
+  });
+
+  it('matches the API for a leap day and a non-January start', () => {
+    expect(endOfFiscalYear('2024-02-29')).toBe('2025-02-27');
+    expect(endOfFiscalYear('2027-07-01')).toBe('2028-06-30');
+  });
+
   it('keeps lifecycle transitions explicit', () => {
     expect([1, 2, 3, 4, 5].map(status => getAvailableFiscalYearLifecycleActions(status as 1 | 2 | 3 | 4 | 5)))
       .toEqual([['open'], ['beginClosing'], ['close'], ['reopen', 'lock'], ['reopen']]);

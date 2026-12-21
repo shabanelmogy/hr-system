@@ -6,7 +6,6 @@ export const ledgerSetupEndpoints = {
     base: 'accounts',
     lookup: 'accounts/lookup',
     tree: 'accounts/tree',
-    hierarchyLevels: 'accounts/hierarchy-levels',
   },
   dimensions: {
     base: 'accounting-dimensions',

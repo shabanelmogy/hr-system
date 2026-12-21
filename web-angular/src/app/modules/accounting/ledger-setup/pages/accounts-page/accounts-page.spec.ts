@@ -156,7 +156,6 @@ describe('AccountsPage', () => {
         nameEn: 'Current Assets',
         nameAr: 'الأصول المتداولة',
         accountType: 1,
-        accountHierarchyLevelId: null,
         parentAccountId: 1,
         allowPosting: true,
         manualPostingPolicy: 1,

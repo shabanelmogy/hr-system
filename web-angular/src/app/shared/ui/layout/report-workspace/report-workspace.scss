@@ -42,6 +42,7 @@ erp-content-tabs {
   align-items: stretch;
 }
 .reference aside {
+  container: sidebar-panel / size;
   min-height: 0;
   overflow: hidden;
   background: var(--surface);
@@ -51,8 +52,18 @@ erp-content-tabs {
     0 1px 8px #0000001f;
 }
 .reference .document {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
+}
+
+.reference .document:has(erp-feedback-state) {
+  container: feedback-panel / size;
+  grid-template-rows: auto;
+  align-content: safe center;
+  overflow: auto;
 }
 .workspace.reference.no-criteria {
   grid-template-columns: minmax(0, 1fr);

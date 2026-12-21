@@ -404,13 +404,19 @@ public sealed class ImportAccountsCommandHandler(
                         ? null
                         : row.SpecificCurrencyCode.Trim().ToUpperInvariant()
                 }).ToList();
+                Result<ImportAccountsResponse> Failure(int index, string? code, string? field, string message) =>
+                    Result.Failure<ImportAccountsResponse>(errors.ImportValidationFailed(
+                        message,
+                        [new ImportAccountDiagnostic(index + 2, code, field, message)]));
 
                 var duplicateInBatch = normalized
                     .GroupBy(item => item.Code, StringComparer.OrdinalIgnoreCase)
                     .FirstOrDefault(group => group.Count() > 1);
                 if (duplicateInBatch is not null)
-                    return Result.Failure<ImportAccountsResponse>(
-                        errors.ImportValidationFailed($"Duplicate account code in import batch: {duplicateInBatch.Key}."));
+                {
+                    var index = normalized.FindIndex(item => string.Equals(item.Code, duplicateInBatch.Key, StringComparison.OrdinalIgnoreCase));
+                    return Failure(index, duplicateInBatch.Key, nameof(ImportAccountRowRequest.Code), $"Duplicate account code in import batch: {duplicateInBatch.Key}.");
+                }
 
                 var batchCodes = normalized.Select(item => item.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var lookupCodes = batchCodes
@@ -419,10 +425,12 @@ public sealed class ImportAccountsCommandHandler(
                     .ToArray();
 
                 var existingByCode = await store.GetAccountsByCodesAsync(lookupCodes, token);
-                var existingConflict = normalized.FirstOrDefault(item => existingByCode.ContainsKey(item.Code));
-                if (existingConflict is not null)
-                    return Result.Failure<ImportAccountsResponse>(
-                        errors.ImportValidationFailed($"Account code already exists: {existingConflict.Code}."));
+                var existingConflictIndex = normalized.FindIndex(item => existingByCode.ContainsKey(item.Code));
+                if (existingConflictIndex >= 0)
+                {
+                    var existingConflict = normalized[existingConflictIndex];
+                    return Failure(existingConflictIndex, existingConflict.Code, nameof(ImportAccountRowRequest.Code), $"Account code already exists: {existingConflict.Code}.");
+                }
 
                 var currenciesByCode = await store.GetActiveCurrencyIdsByCodesAsync(token);
                 var batchParentCodes = normalized
@@ -430,39 +438,33 @@ public sealed class ImportAccountsCommandHandler(
                     .Select(item => item.ParentCode!)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-                foreach (var row in normalized)
+                foreach (var (row, index) in normalized.Select((row, index) => (row, index)))
                 {
                     if (row.AllowPosting && batchParentCodes.Contains(row.Code))
-                        return Result.Failure<ImportAccountsResponse>(
-                            errors.ImportValidationFailed($"Account '{row.Code}' cannot allow posting because it has imported child accounts."));
+                        return Failure(index, row.Code, nameof(ImportAccountRowRequest.AllowPosting), $"Account '{row.Code}' cannot allow posting because it has imported child accounts.");
 
                     if (row.ParentCode is not null)
                     {
                         if (string.Equals(row.ParentCode, row.Code, StringComparison.OrdinalIgnoreCase))
-                            return Result.Failure<ImportAccountsResponse>(
-                                errors.ImportValidationFailed($"Account '{row.Code}' cannot be its own parent."));
+                            return Failure(index, row.Code, nameof(ImportAccountRowRequest.ParentCode), $"Account '{row.Code}' cannot be its own parent.");
 
                         if (existingByCode.TryGetValue(row.ParentCode, out var existingParent))
                         {
                             if (existingParent.IsDeleted)
-                                return Result.Failure<ImportAccountsResponse>(
-                                    errors.ImportValidationFailed($"Parent account '{row.ParentCode}' is archived."));
+                                return Failure(index, row.Code, nameof(ImportAccountRowRequest.ParentCode), $"Parent account '{row.ParentCode}' is archived.");
                             if (existingParent.AllowPosting)
-                                return Result.Failure<ImportAccountsResponse>(
-                                    errors.ImportValidationFailed($"Parent account '{row.ParentCode}' allows posting and cannot have children."));
+                                return Failure(index, row.Code, nameof(ImportAccountRowRequest.ParentCode), $"Parent account '{row.ParentCode}' allows posting and cannot have children.");
                         }
                         else if (!batchCodes.Contains(row.ParentCode))
                         {
-                            return Result.Failure<ImportAccountsResponse>(
-                                errors.ImportValidationFailed($"Parent account '{row.ParentCode}' was not found for '{row.Code}'."));
+                            return Failure(index, row.Code, nameof(ImportAccountRowRequest.ParentCode), $"Parent account '{row.ParentCode}' was not found for '{row.Code}'.");
                         }
                     }
 
                     if (row.CurrencyPolicy == AccountCurrencyPolicy.SpecificCurrency)
                     {
                         if (row.SpecificCurrencyCode is null || !currenciesByCode.ContainsKey(row.SpecificCurrencyCode))
-                            return Result.Failure<ImportAccountsResponse>(
-                                errors.ImportValidationFailed($"Currency '{row.SpecificCurrencyCode}' for account '{row.Code}' was not found."));
+                            return Failure(index, row.Code, nameof(ImportAccountRowRequest.SpecificCurrencyCode), $"Currency '{row.SpecificCurrencyCode}' for account '{row.Code}' was not found.");
                     }
                 }
 
@@ -476,8 +478,10 @@ public sealed class ImportAccountsCommandHandler(
                         .Where(item => item.ParentCode is null || resolvedAccounts.ContainsKey(item.ParentCode))
                         .ToList();
                     if (layer.Count == 0)
-                        return Result.Failure<ImportAccountsResponse>(
-                            errors.ImportValidationFailed("Import batch contains a circular parent-child relationship."));
+                    {
+                        var index = normalized.FindIndex(item => remaining.Contains(item));
+                        return Failure(index < 0 ? 0 : index, null, nameof(ImportAccountRowRequest.ParentCode), "Import batch contains a circular parent-child relationship.");
+                    }
 
                     foreach (var row in layer)
                     {
@@ -510,7 +514,8 @@ public sealed class ImportAccountsCommandHandler(
 
                 return Result.Success(new ImportAccountsResponse(
                     createdEntities.Count,
-                    createdEntities.Select(LedgerSetupProjectionForApplication.Account).ToArray()));
+                    createdEntities.Select(LedgerSetupProjectionForApplication.Account).ToArray(),
+                    []));
             },
             cancellationToken);
     }

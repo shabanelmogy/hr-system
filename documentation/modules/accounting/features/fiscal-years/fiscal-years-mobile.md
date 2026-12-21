@@ -1,5 +1,41 @@
 # Fiscal Years Expo Implementation Profile
 
+### W-09 shared report integration
+
+FiscalYearReportView uses ManagedCrystalReportView for `fiscalyears` and
+the same Code, NameEn and NameAr filters. XML date transport is internal
+to the API and Crystal service. No client change or new field is required.
+The demo server has a published fiscalyears report and API render proof. Native report execution and the mobile rendered PDF remain unverified under FOLLOW-038.
+
+## Revision 11 delivery boundary
+
+The API keeps the same company-scoped fiscal-years event and operation ID.
+No native fields, actions, list contract or mock generator changed. Verify
+refresh after reconnect, isolation, conflict handling and creation, editing,
+detail, listing and filtering on a device under FOLLOW-038. Browser evidence
+does not establish native acceptance.
+
+## Step 01 calendar verification — 2026-12-20
+
+The Mobile preview validates an ISO date against its calendar round trip before
+computing the twelve-month end. The form reports impossible dates against
+`startDate` even if a plausible end is supplied. For 2027-02-29 and 2027-04-31,
+no periods are generated. The calendar and form tests cover these cases and
+agreement with Angular on leap-day and non-January starts. Device verification
+is still required. All 29 focused tests in eight suites passed. Years 0001–0099
+retain their literal value and an out-of-range anniversary generates no preview.
+The separate full Mobile gate reaches the COA inventory issue in FOLLOW-036.
+
+During live verification, the actual Mobile remote data source and Zod schemas
+ran in Node with a browser-authenticated HTTP adapter. The page, lookup,
+detail, context, preference reset, restore, update and archive operations
+used the demo API and SQL. This tests the Mobile contracts. The native network
+stack, secure storage, gestures, offline behavior and rendered screens still
+require a physical device under FOLLOW-038.
+The FY-QA-A, FY-QA-B and FY-QA-RO fixtures in the Step 01 ledger are available
+for the same account matrix on device. The later Angular and API role tests
+provide no additional native UI coverage.
+
 ## 1. Feature boundary
 
 Source lives under `src/modules/accounting/fiscal-years`; Expo Router files
@@ -140,3 +176,7 @@ supported, portrait/landscape, keyboard/safe-area/dirty-back behavior, online-on
 financial mutation, conflict reload, permissions, current-company scope, and the
 Table/Cards/Report views. Emulator/source evidence alone is insufficient. The step
 remains Active until the user explicitly accepts the combined Web/device result.
+
+## Report colors — 2026-12-20
+
+A native report palette control is excluded from this Angular change. Existing render callers can omit the optional palette. Native report rendering was not verified in this pass.

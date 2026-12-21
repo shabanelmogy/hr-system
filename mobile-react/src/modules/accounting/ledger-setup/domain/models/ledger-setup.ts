@@ -1,7 +1,6 @@
 export type LedgerSetupResource =
   | 'company-settings'
   | 'accounts'
-  | 'hierarchy-levels'
   | 'dimensions'
   | 'books'
   | 'journals'
@@ -11,7 +10,6 @@ export type LedgerSetupResource =
 export type LedgerSetupEntity =
   | 'settings'
   | 'accounts'
-  | 'hierarchyLevels'
   | 'dimensionDefinitions'
   | 'dimensionValues'
   | 'dimensionPolicies'
@@ -42,7 +40,6 @@ export type LedgerSetupOptionSource =
   | 'currencies'
   | 'dimensions'
   | 'exchangeRateTypes'
-  | 'hierarchyLevels';
 
 export type LedgerSetupLookupSource = LedgerSetupOptionSource;
 

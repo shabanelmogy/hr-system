@@ -46,7 +46,6 @@ function recordTitle(item: LedgerSetupRecord): string {
 const entityPermissions = {
   settings: { view: permissions.ViewAccountingSettings, create: permissions.EditAccountingSettings, edit: permissions.EditAccountingSettings, archive: permissions.EditAccountingSettings, restore: permissions.EditAccountingSettings },
   accounts: { view: permissions.ViewAccounts, create: permissions.CreateAccounts, edit: permissions.EditAccounts, archive: permissions.ArchiveAccounts, restore: permissions.RestoreAccounts },
-  hierarchyLevels: { view: permissions.ViewAccountHierarchyLevels, create: permissions.CreateAccountHierarchyLevels, edit: permissions.EditAccountHierarchyLevels, archive: permissions.ArchiveAccountHierarchyLevels, restore: permissions.RestoreAccountHierarchyLevels },
   dimensionDefinitions: { view: permissions.ViewDimensionDefinitions, create: permissions.CreateDimensionDefinitions, edit: permissions.EditDimensionDefinitions, archive: permissions.ArchiveDimensionDefinitions, restore: permissions.RestoreDimensionDefinitions },
   dimensionValues: { view: permissions.ViewDimensionValues, create: permissions.CreateDimensionValues, edit: permissions.EditDimensionValues, archive: permissions.ArchiveDimensionValues, restore: permissions.RestoreDimensionValues },
   dimensionPolicies: { view: permissions.ViewAccountDimensionPolicies, create: permissions.EditAccountDimensionPolicies, edit: permissions.EditAccountDimensionPolicies, archive: permissions.EditAccountDimensionPolicies, restore: permissions.EditAccountDimensionPolicies },
@@ -87,7 +86,6 @@ export function LedgerSetupResourceScreen({ resource }: { resource: LedgerSetupR
   const canArchive = archiveAllowed && !isReadOnly;
   const canRestore = restoreAllowed && !isReadOnly;
   const viewAccounts = useAuthorization({ requiredPermissions: [permissions.ViewAccounts] });
-  const viewHierarchyLevels = useAuthorization({ requiredPermissions: [permissions.ViewAccountHierarchyLevels] });
   const viewDimensions = useAuthorization({ requiredPermissions: [permissions.ViewDimensionDefinitions] });
   const viewCurrencies = useAuthorization({ requiredPermissions: [permissions.ViewCurrencies] });
   const viewBooks = useAuthorization({ requiredPermissions: [permissions.ViewBooks] });
@@ -98,7 +96,6 @@ export function LedgerSetupResourceScreen({ resource }: { resource: LedgerSetupR
   ])), [definition]);
   const allowedLookupSources = requestedLookupSources.filter((source) => {
     if (source === 'accounts') return viewAccounts.allowed;
-    if (source === 'hierarchyLevels') return viewHierarchyLevels.allowed;
     if (source === 'dimensions') return viewDimensions.allowed;
     if (source === 'currencies') return viewCurrencies.allowed;
     if (source === 'books') return viewBooks.allowed;

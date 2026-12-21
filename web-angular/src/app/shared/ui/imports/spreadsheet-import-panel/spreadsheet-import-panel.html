@@ -17,6 +17,7 @@
         input: { style: { display: 'none' } },
         content: { style: { display: 'none' } },
       }"
+      [accept]="acceptedTypes()"
       [customUpload]="true"
       [auto]="false"
       [disabled]="busy() || locked() || disabled()"
@@ -59,7 +60,7 @@
     <erp-button
       data-testid="import-submit"
       [compactOnSmallScreens]="true"
-      [label]="'imports.uploadData' | uiText"
+      [label]="submitLabel() || ('imports.uploadData' | uiText)"
       [busy]="busy()"
       [disabled]="disabled() || locked() || !rowCount() || !canSubmit()"
       (activated)="submitted.emit()"
@@ -92,7 +93,9 @@
         <div class="requirements-content">
           <p>
             {{
-              'imports.filePolicy' | uiText: 'core' : { maxSizeMb: maxSizeMb(), maxRows: maxRows() }
+              filePolicy() ||
+                ('imports.filePolicy'
+                  | uiText: 'core' : { maxSizeMb: maxSizeMb(), maxRows: maxRows() })
             }}
           </p>
           <p>{{ 'imports.fileRequirements' | uiText }}</p>

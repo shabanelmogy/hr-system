@@ -22,7 +22,8 @@ p-select {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: var(--reference-caption-white-space, nowrap);
+  overflow-wrap: anywhere;
 }
 .option-copy {
   display: flex;

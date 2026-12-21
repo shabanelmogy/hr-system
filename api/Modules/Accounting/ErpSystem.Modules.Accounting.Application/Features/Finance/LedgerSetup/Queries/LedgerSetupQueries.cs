@@ -7,12 +7,6 @@ using ErpSystem.BuildingBlocks.Application.Common.Paginations;
 
 namespace ErpSystem.Modules.Accounting.Application.Features.Finance.LedgerSetup.Queries;
 
-public sealed record GetAccountHierarchyLevelsQuery(string RecordStatus = "active") : IQuery<IReadOnlyList<AccountHierarchyLevelResponse>>;
-public sealed class GetAccountHierarchyLevelsQueryValidator : AbstractValidator<GetAccountHierarchyLevelsQuery>
-{ public GetAccountHierarchyLevelsQueryValidator() => RuleFor(item => item.RecordStatus).Must(LedgerSetupQuerySupport.ValidRecordStatus); }
-public sealed class GetAccountHierarchyLevelsQueryHandler(IAccountHierarchyLevelStore store, ICurrentActor actor) : IQueryHandler<GetAccountHierarchyLevelsQuery, IReadOnlyList<AccountHierarchyLevelResponse>>
-{ public Task<IReadOnlyList<AccountHierarchyLevelResponse>> Handle(GetAccountHierarchyLevelsQuery request, CancellationToken cancellationToken) => actor.TenantId is null || actor.CompanyId is not > 0 ? Task.FromResult<IReadOnlyList<AccountHierarchyLevelResponse>>([]) : store.ListAsync(request.RecordStatus, cancellationToken); }
-
 public sealed record GetAccountsQuery : IQuery<PageResponse<AccountResponse>>
 {
     public int PageNumber { get; init; } = 1;
@@ -178,8 +172,15 @@ public sealed class ResolveAccountPreviewQueryHandler(IPostingProfileStore store
     public async Task<Result<ResolveAccountPreviewResponse>> Handle(ResolveAccountPreviewQuery request, CancellationToken cancellationToken)
     {
         if (actor.TenantId is null || actor.CompanyId is not > 0) return Result.Failure<ResolveAccountPreviewResponse>(errors.ScopeRequired);
+        if (!await store.BookExistsAsync(request.Request.BookId, cancellationToken))
+            return Result.Failure<ResolveAccountPreviewResponse>(errors.InvalidReference("Book"));
+
         var candidates = await store.CandidatesAsync(request.Request.BookId, request.Request.PurposeCode, request.Request.OnDate, request.Request.ContextReferenceId, cancellationToken);
         var result = AccountDeterminationResolver.Resolve(candidates);
+        // Resolve before checking eligibility. A stale override must never silently redirect to a default.
+        if (result.AccountId is int target && !await store.PostingAccountExistsAsync(target, cancellationToken))
+            return Result.Failure<ResolveAccountPreviewResponse>(errors.AccountNotPostable);
+
         var response = new ResolveAccountPreviewResponse(result.Status, result.AccountId, result.MatchedCandidates.Select(item => new AccountResolutionCandidateResponse(item.RuleId, item.RuleType, item.AccountId, item.Specificity, item.Priority)).ToArray());
         return Result.Success(response);
     }

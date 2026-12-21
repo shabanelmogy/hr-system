@@ -2,11 +2,8 @@ import { Component, input, output } from '@angular/core';
 import { FormField, type FieldTree } from '@angular/forms/signals';
 import { UiTextPipe } from '../../../../../platform/localization/public-api';
 import {
-  ActionButton,
-  AppIcon,
-  FormContainer,
   OptionSelect,
-  ReferenceField,
+  ReportCriteria,
   TextField,
   type FieldMessages,
   type ReferenceId,
@@ -16,16 +13,7 @@ import type { GlobalReport, GlobalReportEntity, ReportFilterForm } from '../../t
 
 @Component({
   selector: 'erp-global-report-criteria',
-  imports: [
-    FormField,
-    ActionButton,
-    AppIcon,
-    FormContainer,
-    OptionSelect,
-    ReferenceField,
-    TextField,
-    UiTextPipe,
-  ],
+  imports: [FormField, OptionSelect, ReportCriteria, TextField, UiTextPipe],
   templateUrl: './global-report-criteria.html',
 })
 export class GlobalReportCriteria {

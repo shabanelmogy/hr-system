@@ -112,7 +112,7 @@ public sealed class CrystalReportStore(
             .Select(x => new
             {
                 x.Id, x.EntityKey, x.ReportKey, x.DisplayName, x.Description,
-                x.CurrentPublishedVersionId, x.IsDeleted, x.RowVersion,
+                x.CurrentPublishedVersionId, x.IsDeleted, x.RowVersion, x.ColorTheme,
                 x.CreatedOn, x.UpdatedOn
             }).FirstOrDefaultAsync(cancellationToken);
         if (report is null || (!bypassAcl && requiredRight.HasValue &&
@@ -137,7 +137,8 @@ public sealed class CrystalReportStore(
             report.Id, report.EntityKey, report.ReportKey, report.DisplayName,
             report.Description, currentVersion, report.CurrentPublishedVersionId.HasValue,
             report.IsDeleted, Convert.ToBase64String(report.RowVersion),
-            report.CreatedOn, report.UpdatedOn, versions.Select(version => version.WithCurrentContract(contracts, report.EntityKey)).ToArray(), grants);
+            report.CreatedOn, report.UpdatedOn, versions.Select(version => version.WithCurrentContract(contracts, report.EntityKey)).ToArray(), grants)
+        { ColorTheme = report.ColorTheme };
     }
 
     public Task<CrystalReport?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken) =>

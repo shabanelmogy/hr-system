@@ -3,6 +3,75 @@
 Non-blocking improvements that should be revisited, but are not yet formal Deferred
 business scope.
 
+## FOLLOW-040 — COA import continuation handoff
+
+Open, Accounting Web owner. The Angular Accounts import flow now maps API
+`ImportAccountDiagnostic` responses back to the original worksheet rows while
+keeping a rejected preview open. Focused Angular tests, build, architecture,
+documentation checks, and the eight-case EN/AR browser fixture passed on
+2026-12-21. The browser fixture used intercepted API responses and did not create
+live demo records.
+
+The next owner should run a controlled API rejection browser case for an existing
+account code or invalid parent and verify row mapping, dialog retention, file
+replacement clearing, and successful refresh in both languages. The complete
+handoff with source files and commands is
+`documentation/modules/accounting/features/ledger-setup-coa-hierarchy/HANDOFF_2026-12-21.md`.
+Keep the existing shared import/grid owners. Do not introduce a second paginator,
+grid shell, or preflight endpoint unless the API contract changes.
+
+## FOLLOW-039 — API request log status for handled exceptions
+
+Open, API hosting owner. During Fiscal Years acceptance on 2026-12-20 the
+request logger reported 500 for validation and stale writes for which the
+client received 400 and 409. Compare the final mapped response and telemetry
+at the next host observability review. Preserve the public response codes.
+Evidence includes stale PUT trace `0HNQUDJ850M9G:00000004`.
+
+## FOLLOW-038 — Fiscal Years integrated acceptance prerequisites
+
+Open, Accounting QA + Mobile + Reporting. The reusable demo fixture now provides
+a second test company, independent View and single-action accounts, and a
+separate read-only subscription tenant. The 2026-12-20 local API and Angular
+round verified all eight single-action paths, financial denials and independent
+working years across two companies. Revision 11 verified same-host realtime
+isolation, reconnect, conflicting writes, compact keyboard actions and
+browser-fixture paging. Revision 13 verified a validated and published fiscalyears RPT, Arabic and English API PDFs, and the Angular report route. The local deployment discovery endpoint still returns 503. Reopen W-09 for role/company Run grants, production publication, native device rendering and cross-host delivery. PROD-036 owns cross-host delivery. Before closure,
+exercise native Expo, a non-admin Run grant, cross-company
+report isolation and remaining feedback, keyboard and browser zoom checks in the
+[Step 01 ledger](../business/accounting-core-gl/manual-acceptance/FISCAL-YEARS-STEP-01.md#12-سجل-النتيجة-والأدلة).
+The hosted demo API could not access the original private RPT. Version 2 was
+published through the hosted manager with identical bytes and unchanged grants.
+Both the hosted and local APIs now serve the demo PDF. Before any further
+deployment verify that all serving instances retain the active private source
+and test the browser against the intended API origin.
+The shared sidebar review verified Chrome inline preview and header downloads
+for Company 1 in EN/AR. The retry and denial matrix used controlled responses.
+It does not establish role or company isolation. The development-only viewport
+debugger in MainShell was clipped at phone widths of 320 and 390 pixels.
+Web shell QA should check its layout with company and fiscal selectors visible
+when reviewing development diagnostics. The production shell omits this control.
+Fixture start and checks are documented by
+`api/scripts/Initialize-AccountingAcceptanceFixture.ps1` and
+`api/scripts/Test-FiscalYearDemo.ps1`. The demo tenant retains its existing
+subscription and users.
+
+## FOLLOW-037 — Angular repository formatting
+
+Open, Web tooling owner. The 2026-12-20 Step 01 full check stops at Prettier
+on 430 files initially, then 429 after formatting the touched report template.
+After the shared sidebar review 427 files remain outside the formatted change set.
+Reconcile the remaining baseline before release
+and rerun both format and full Angular gates. Keep unrelated edits intact.
+
+## FOLLOW-036 — Mobile chart of accounts contract inventory
+
+Open, Accounting Mobile owner. During Step 01 on 2026-12-20 the native
+contract check found a retired hierarchy-levels route, four obsolete
+hierarchy endpoint entries and missing `applyCoaTemplate`. Reconcile those
+six entries with actual routes and endpoints in Step 03 before chart of
+accounts acceptance. Rerun `npm run check:contracts` and the full Mobile gate.
+
 ## FOLLOW-035 — Operational branch close and reopen
 
 - Source: [Company Admin parity B1](../business/web-angular-migration/COMPANY_ADMIN_PARITY_2026-11-13.md).
@@ -208,6 +277,7 @@ The original structural increment and its limits are in
 
 | ID | Surface | Area | Follow-up | Owner | Priority | Status | Trigger / due condition | Related source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FOLLOW-040 | Web | Accounting COA import handoff | Map API row diagnostics in the open import preview and verify a controlled rejected-submit browser case in EN/AR, including row retention, file replacement clearing, and successful refresh. | Accounting Web owner + QA | Medium | Open | Before the next handoff closure or any further import UI contract change | `documentation/modules/accounting/features/ledger-setup-coa-hierarchy/HANDOFF_2026-12-21.md`; `web-angular/src/app/modules/accounting/ledger-setup/components/coa-import-dialog/coa-import-dialog.ts` |
 | FOLLOW-027 | Web | Collection view preference parity | Restore only an allowlisted view string through a generic shared primitive; apply all verified consumers and prove remount behavior. | Angular shared collections + Web Architecture | High | Verified | All five owners, unit/storage boundaries,16preference+8ErrorLogs browser cases and current907test full gate | `web-next/src/shared/hooks/useViewLayout.tsx`; `documentation/plans/business/web-angular-migration/decomposition/angular-system-error-logs-workspace.md` |
 | FOLLOW-026 | Web | Reporting browser harness after sidebar composition | Updated current sidebar PDF selectors and real Options/Search interactions; all eight focused lifecycle cases passed2026-11-05 with failure, validation, cancellation and URL-revocation checks retained. New RPT sidebar workflow passed12additional production-fixture cases. | Angular QA + Reporting UI owner | Medium | Verified | Reopen on report-view/sidebar contract or harness regression; hosted/Crystal acceptance remains independently gated | `documentation/modules/reporting/features/global-crystal-template-manager/verification/REPORT_TEMPLATE_SIDEBAR_2026-11-05.json`; `web-angular/scripts/verify-reporting-browser.mjs` |
 | FOLLOW-025 | Cross-platform | Historical Reporting raw-log availability | Requester-authorized current-evidence baseline preserves the inventory of 122 unavailable historical logs and removes only their nonexistent current requiredFiles entries. Existing sources/receipts stay required; the generator remains strict. Historical raw-log availability remains Open, independently of documentation generation. Never claim recovered logs or fresh runtime acceptance from this adjustment. | Reporting documentation owner + QA | Medium | Open | Before relying on any unavailable historical raw log for runtime/release acceptance; recover genuine originals or execute and retain a new scoped run | `documentation/modules/reporting/CURRENT_EVIDENCE_BASELINE_2026-11-05.md`; `documentation/modules/reporting/verification/CURRENT_EVIDENCE_BASELINE_2026-11-05.json` |

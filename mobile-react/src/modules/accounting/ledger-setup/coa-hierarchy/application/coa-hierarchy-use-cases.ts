@@ -1,23 +1,18 @@
 import type {
   Account,
-  AccountHierarchyLevel,
-  AccountHierarchyLevelRequest,
   AccountLookup,
   AccountPage,
   AccountPageQuery,
-  AccountRecordStatus,
   AccountRequest,
   AccountTreeNode,
   ApplyCoaTemplateRequest,
   ApplyCoaTemplateResponse,
   ProposedAccountCode,
 } from '../domain/models/coa-hierarchy';
-import { normalizeAccountRequest, normalizeHierarchyLevelRequest } from '../domain/policies/coa-hierarchy-request-policy';
+import { normalizeAccountRequest } from '../domain/policies/coa-hierarchy-request-policy';
 import type { CoaHierarchyRepository } from '../domain/repositories/coa-hierarchy-repository';
 
 export interface SaveAccountInput { id: number | null; request: AccountRequest; rowVersion?: string }
-export interface SaveHierarchyLevelInput { id: number | null; request: AccountHierarchyLevelRequest; rowVersion?: string }
-
 export interface CoaHierarchyUseCases {
   getAccountPage(query: AccountPageQuery): Promise<AccountPage>;
   getAccountTree(): Promise<AccountTreeNode[]>;
@@ -28,10 +23,6 @@ export interface CoaHierarchyUseCases {
   saveAccount(input: SaveAccountInput): Promise<Account>;
   archiveAccount(id: number, rowVersion: string): Promise<void>;
   restoreAccount(id: number, rowVersion: string): Promise<Account>;
-  getHierarchyLevels(recordStatus: AccountRecordStatus): Promise<AccountHierarchyLevel[]>;
-  saveHierarchyLevel(input: SaveHierarchyLevelInput): Promise<AccountHierarchyLevel>;
-  archiveHierarchyLevel(id: number, rowVersion: string): Promise<void>;
-  restoreHierarchyLevel(id: number, rowVersion: string): Promise<AccountHierarchyLevel>;
 }
 
 export function createCoaHierarchyUseCases(repository: CoaHierarchyRepository): CoaHierarchyUseCases {
@@ -50,14 +41,5 @@ export function createCoaHierarchyUseCases(repository: CoaHierarchyRepository): 
     },
     archiveAccount: (id, rowVersion) => repository.archiveAccount(id, rowVersion),
     restoreAccount: (id, rowVersion) => repository.restoreAccount(id, rowVersion),
-    getHierarchyLevels: recordStatus => repository.getHierarchyLevels(recordStatus),
-    saveHierarchyLevel: ({ id, request, rowVersion }) => {
-      const normalized = normalizeHierarchyLevelRequest(request);
-      if (id === null) return repository.createHierarchyLevel(normalized);
-      if (!rowVersion) throw new Error('Account hierarchy level rowVersion is required for update.');
-      return repository.updateHierarchyLevel(id, normalized, rowVersion);
-    },
-    archiveHierarchyLevel: (id, rowVersion) => repository.archiveHierarchyLevel(id, rowVersion),
-    restoreHierarchyLevel: (id, rowVersion) => repository.restoreHierarchyLevel(id, rowVersion),
   };
 }

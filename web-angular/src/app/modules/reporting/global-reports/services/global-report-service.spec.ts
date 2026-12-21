@@ -2,6 +2,7 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { ThemeService } from '../../../../../theme/public-api';
 import { ERP_API_ORIGIN } from '../../../../config/api-origin';
 import { BrowserMutationSecurity } from '../../../../platform/auth/session.public-api';
 import { globalReportFixture as report } from '../report.fixture';
@@ -18,6 +19,7 @@ describe('Global PDF HTTP transport', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        { provide: ThemeService, useValue: { palette: () => 'blue' } },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ERP_API_ORIGIN, useValue: origin },
@@ -60,6 +62,7 @@ describe('Global PDF HTTP transport', () => {
       entityKey: 'countries',
       expectedSha256: report.rowVersion,
       language: 'ar',
+      palette: 'blue',
       filters: { NameAr: 'مصر' },
     });
     const bytes = new Blob(['%PDF-1.7\nfixture'], { type: 'application/pdf' });

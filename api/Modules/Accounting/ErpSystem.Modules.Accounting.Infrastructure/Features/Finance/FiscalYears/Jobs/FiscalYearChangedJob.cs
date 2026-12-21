@@ -3,6 +3,7 @@ using ErpSystem.Modules.Accounting.Application.Features.Finance.FiscalYears.Abst
 using ErpSystem.Modules.Platform.Contracts.Notifications;
 using ErpSystem.Modules.Accounting.Domain.Finance.FiscalYears.Entities;
 using Hangfire;
+using Microsoft.Extensions.Logging;
 
 namespace ErpSystem.Modules.Accounting.Infrastructure.Features.Finance.FiscalYears.Jobs;
 
@@ -33,18 +34,42 @@ public sealed class FiscalYearChangedJob(INotificationPublisher notificationPubl
         var result = await notificationPublisher.PublishToPermissionAsync(notification, cancellationToken);
         if (result.IsFailure) throw new InvalidOperationException($"Fiscal year notification failed: {result.Error.Code}");
 
-        await realtimePublisher.PublishAsync(
-            RealtimeChangeRequest.For<FiscalYear>(
-                RealtimeAudience.ForCompanyPermission(request.TenantId, request.CompanyId, AccountingPermissions.ViewFiscalYears),
-                request.Action,
-                request.FiscalYear.Id.ToString(CultureInfo.InvariantCulture),
-                request.OperationId),
-            cancellationToken);
+        if (!request.RealtimePublished)
+            await realtimePublisher.PublishAsync(ToRealtimeRequest(request), cancellationToken);
     }
+
+    internal static RealtimeChangeRequest ToRealtimeRequest(FiscalYearChange request) =>
+        RealtimeChangeRequest.For<FiscalYear>(
+            RealtimeAudience.ForCompanyPermission(request.TenantId, request.CompanyId, AccountingPermissions.ViewFiscalYears),
+            request.Action,
+            request.FiscalYear.Id.ToString(CultureInfo.InvariantCulture),
+            request.OperationId);
 }
 
-public sealed class FiscalYearChangeScheduler : IFiscalYearChangeScheduler
+public sealed class FiscalYearChangeScheduler(
+    IBackgroundJobClient jobs,
+    IRealtimeEntityPublisher realtimePublisher,
+    ILogger<FiscalYearChangeScheduler> logger) : IFiscalYearChangeScheduler
 {
-    public void Schedule(FiscalYearChange change) =>
-        BackgroundJob.Enqueue<FiscalYearChangedJob>(job => job.ExecuteAsync(change, CancellationToken.None));
+    private static readonly Action<ILogger, Guid, Exception?> PublishDeferred =
+        LoggerMessage.Define<Guid>(LogLevel.Warning, new EventId(1, nameof(PublishDeferred)),
+            "Deferring fiscal year realtime event {OperationId} to the notification job.");
+
+    public async Task ScheduleAsync(FiscalYearChange change)
+    {
+        // The transaction has already committed. A different Hangfire worker may
+        // own no connections to the clients of this API instance.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        try
+        {
+            await realtimePublisher.PublishAsync(FiscalYearChangedJob.ToRealtimeRequest(change), timeout.Token);
+            change = change with { RealtimePublished = true };
+        }
+        catch (Exception error)
+        {
+            PublishDeferred(logger, change.OperationId, error);
+        }
+
+        jobs.Enqueue<FiscalYearChangedJob>(job => job.ExecuteAsync(change, CancellationToken.None));
+    }
 }

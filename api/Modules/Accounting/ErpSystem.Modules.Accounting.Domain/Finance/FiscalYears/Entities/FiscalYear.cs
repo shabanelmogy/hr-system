@@ -122,8 +122,7 @@ public sealed class FiscalYear : CompanyAuditableEntity
         FiscalPeriodFrequency periodFrequency)
     {
         var normalizedFrequency = Defined(periodFrequency, nameof(periodFrequency));
-        var expectedEndDate = startDate.AddYears(1).AddDays(-1);
-        if (endDate != expectedEndDate)
+        if (!HasValidDuration(startDate, endDate))
         {
             throw new DomainRuleException(
                 "Finance.FiscalYear.InvalidDuration",
@@ -138,6 +137,9 @@ public sealed class FiscalYear : CompanyAuditableEntity
         PeriodFrequency = normalizedFrequency;
         RebuildPeriods();
     }
+
+    public static bool HasValidDuration(DateOnly startDate, DateOnly endDate) =>
+        startDate.Year < DateOnly.MaxValue.Year && endDate == startDate.AddYears(1).AddDays(-1);
 
     private void RebuildPeriods()
     {
@@ -171,7 +173,10 @@ public sealed class FiscalYear : CompanyAuditableEntity
             previousPeriod = newPeriod;
         }
 
-        _periods.RemoveAll(period => !period.IsDeleted && period.Sequence > periodCount);
+        // Keep the required tenant/company/year relationship intact during soft deletion.
+        // The write store stamps the archive and a later draft can reuse each sequence.
+        foreach (var period in _periods.Where(period => period.Sequence > periodCount))
+            period.IsDeleted = true;
         _periods.Sort((left, right) => left.Sequence.CompareTo(right.Sequence));
     }
 

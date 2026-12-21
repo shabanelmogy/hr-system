@@ -16,5 +16,7 @@ public sealed class CrystalReportStorageOptions
     /// </summary>
     public bool RuntimeEnabled { get; set; }
     public string RuntimeBaseUrl { get; set; } = string.Empty;
+    // Tenant ID -> active company ID -> print palette. Unconfigured companies follow the application.
+    public Dictionary<string, Dictionary<int, string>> CompanyPalettes { get; set; } = new();
     public string RuntimeApiKey { get; set; } = string.Empty;
 }

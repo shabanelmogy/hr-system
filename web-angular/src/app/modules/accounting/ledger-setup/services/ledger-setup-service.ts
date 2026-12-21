@@ -17,6 +17,8 @@ import {
   parseAccountCodeProposal,
   parseAccountItem,
   parseAccountLookups,
+  parseAccountMapping,
+  parseAccountMappings,
   parseAccountPage,
   parseAccountTree,
   parseAccountingSettings,
@@ -30,6 +32,10 @@ import {
   parseFiscalYearDetail,
   parseFiscalYearPage,
   parseImportAccountsResponse,
+  parsePostingProfile,
+  parsePostingProfiles,
+  parseResolveAccountPreview,
+  type AccountMappingMutation,
   type AccountingCompanySettingsMutation,
   type AccountMutation,
   type ApplyCoaTemplateRequest,
@@ -38,6 +44,8 @@ import {
   type FiscalYearLifecycleAction,
   type FiscalYearMutation,
   type ImportAccountRow,
+  type PostingProfileMutation,
+  type ResolveAccountPreviewRequest,
 } from '../types/ledger-setup';
 
 @Injectable({ providedIn: 'root' })
@@ -52,6 +60,8 @@ export class LedgerSetupService {
   private readonly settingsUrl = () => `${this.origin}/api/v1/accounting-settings`;
   private readonly booksUrl = () => `${this.origin}/api/v1/accounting-books`;
   private readonly accountsUrl = () => `${this.origin}/api/v1/accounts`;
+  private readonly accountMappingsUrl = () => `${this.origin}/api/v1/account-mappings`;
+  private readonly postingProfilesUrl = () => `${this.origin}/api/v1/posting-profiles`;
 
   private send(execute: (csrf: string) => Observable<unknown>): Observable<unknown> {
     return defer(() => {
@@ -412,5 +422,79 @@ export class LedgerSetupService {
         { withCredentials: true, headers: this.headers(csrf) },
       ),
     ).pipe(map(parseImportAccountsResponse));
+  }
+
+  // Account Determination (Link Accounts & Posting Profiles)
+  accountMappings(params?: { purposeCode?: string; pageNumber?: number; pageSize?: number }) {
+    const purpose = params?.purposeCode?.trim();
+    return this.http
+      .get<unknown>(this.accountMappingsUrl(), {
+        withCredentials: true,
+        params: {
+          pageNumber: params?.pageNumber ?? 1,
+          pageSize: params?.pageSize ?? 500,
+          ...(purpose ? { purposeCode: purpose } : {}),
+        },
+      })
+      .pipe(timeout(10_000), map(parseAccountMappings));
+  }
+
+  createAccountMapping(body: AccountMappingMutation) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(this.accountMappingsUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseAccountMapping));
+  }
+
+  updateAccountMapping(id: number, body: AccountMappingMutation & { rowVersion: string }) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(`${this.accountMappingsUrl()}/${id}`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseAccountMapping));
+  }
+
+  postingProfiles(params?: { purposeCode?: string; pageNumber?: number; pageSize?: number }) {
+    const purpose = params?.purposeCode?.trim();
+    return this.http
+      .get<unknown>(this.postingProfilesUrl(), {
+        withCredentials: true,
+        params: {
+          pageNumber: params?.pageNumber ?? 1,
+          pageSize: params?.pageSize ?? 500,
+          ...(purpose ? { purposeCode: purpose } : {}),
+        },
+      })
+      .pipe(timeout(10_000), map(parsePostingProfiles));
+  }
+
+  createPostingProfile(body: PostingProfileMutation) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(this.postingProfilesUrl(), body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parsePostingProfile));
+  }
+
+  updatePostingProfile(id: number, body: PostingProfileMutation & { rowVersion: string }) {
+    return this.send((csrf) =>
+      this.http.put<unknown>(`${this.postingProfilesUrl()}/${id}`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parsePostingProfile));
+  }
+
+  resolveAccountPreview(body: ResolveAccountPreviewRequest) {
+    return this.send((csrf) =>
+      this.http.post<unknown>(`${this.postingProfilesUrl()}/resolve-preview`, body, {
+        withCredentials: true,
+        headers: this.headers(csrf),
+      }),
+    ).pipe(map(parseResolveAccountPreview));
   }
 }

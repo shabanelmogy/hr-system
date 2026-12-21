@@ -25,11 +25,6 @@ public static class AccountingPermissions
     public const string ViewAccountingSettings = "AccountingSettings:View";
     public const string EditAccountingSettings = "AccountingSettings:Edit";
 
-    public const string ViewAccountHierarchyLevels = "AccountHierarchyLevels:View";
-    public const string CreateAccountHierarchyLevels = "AccountHierarchyLevels:Create";
-    public const string EditAccountHierarchyLevels = "AccountHierarchyLevels:Edit";
-    public const string ArchiveAccountHierarchyLevels = "AccountHierarchyLevels:Archive";
-    public const string RestoreAccountHierarchyLevels = "AccountHierarchyLevels:Restore";
 
     public const string ViewAccounts = "Accounts:View";
     public const string CreateAccounts = "Accounts:Create";
@@ -103,8 +98,6 @@ public static class AccountingPermissions
         .. FiscalYears,
         ViewCurrencies, CreateCurrencies, EditCurrencies, ArchiveCurrencies, RestoreCurrencies,
         ViewAccountingSettings, EditAccountingSettings,
-        ViewAccountHierarchyLevels, CreateAccountHierarchyLevels, EditAccountHierarchyLevels,
-        ArchiveAccountHierarchyLevels, RestoreAccountHierarchyLevels,
         ViewAccounts, CreateAccounts, EditAccounts, ArchiveAccounts, RestoreAccounts,
         ViewDimensionDefinitions, CreateDimensionDefinitions, EditDimensionDefinitions,
         ArchiveDimensionDefinitions, RestoreDimensionDefinitions,

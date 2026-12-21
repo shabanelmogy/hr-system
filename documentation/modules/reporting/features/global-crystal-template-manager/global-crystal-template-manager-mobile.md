@@ -677,3 +677,7 @@ Original claims retain their original dates; unavailable raw output cannot prove
 current pass. New manager verification is independently dated. FOLLOW-025 retains
 historical availability; native/hosted release checks stay with their existing
 owners. Current documentation completeness does not close runtime acceptance.
+
+## Print compatibility — 2026-12-20
+
+An explicit mobile palette selector is excluded from this Angular change. Existing callers may omit palette. With application policy and no palette, the renderer keeps the source colors. Native verification was not performed.

@@ -98,7 +98,11 @@ public sealed class AccountingUnitOfWorkRegistrationTests
     {
         public FiscalYearChange? Change { get; private set; }
 
-        public void Schedule(FiscalYearChange change) => Change = change;
+        public Task ScheduleAsync(FiscalYearChange change)
+        {
+            Change = change;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class EchoLocalizer : IStringLocalizer<CreateFiscalYearRequest>

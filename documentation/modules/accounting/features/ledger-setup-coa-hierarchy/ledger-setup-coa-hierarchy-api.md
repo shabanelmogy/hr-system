@@ -10,15 +10,15 @@ The existing Account/Hierarchy domain and persistence model remain authoritative
 
 ## 2. Domain model
 
-`AccountHierarchyLevel` owns positive level number, bilingual names and `CanPost`.
-`Account` owns editable code, bilingual names, level, optional parent, `AllowPosting`,
-manual-posting policy, currency policy and optional specific Currency. Hierarchy is
-parent + level identity, never code prefix.
+`Account` owns an editable numeric code, bilingual names, an optional parent,
+`AccountType`, `AllowPosting`, manual-posting policy, currency policy and optional
+specific Currency. Hierarchy is the persisted parent relation plus account policy,
+never a code prefix or a separate level entity.
 
 ## 3. Scope, authorization, and permissions
 
 Tenant/company come only from `ICurrentActor`; request DTOs never author scope.
-Read endpoints require `Accounts:View` or `AccountHierarchyLevels:View` as
+Read endpoints require `Accounts:View` as
 appropriate; create/update/archive/restore require the matching resource
 `Create`/`Edit`/`Archive`/`Restore` permission. Missing scope fails closed.
 Cross-company references are unavailable.
@@ -26,8 +26,9 @@ Cross-company references are unavailable.
 ## 4. CQRS and HTTP surface
 
 Thin `ISender` endpoints remain under `/api/v1/accounts`: Account
-list/tree/lookup/detail, Hierarchy Level list/create/update/archive/restore, and Account
-create/update/archive/restore. D-024 is implemented as
+list/tree/lookup/detail, Account
+create/update/archive/restore and the bounded `POST /api/v1/accounts/import`
+batch. D-024 is implemented as
 `GET /api/v1/accounts/code-proposal` under the same route family with
 `Accounts:View`; the value is server-owned and not hidden behind a generic setup
 controller or client generator.
@@ -45,23 +46,29 @@ Account, and lookup remains active-only for selectors.
 
 ## 6. Write contracts and invariants
 
-Create/update normalize code to uppercase, enforce company uniqueness, validate active
-level/parent/Currency, prevent parent cycles, prevent children under posting Accounts,
-and require level `CanPost` when Account `AllowPosting=true`. Specific Currency is
-required/forbidden according to policy. Archive blocks children/references; restore
-revalidates dependencies. Updates/lifecycle use RowVersion.
+Create/update normalize and validate the editable numeric code, enforce company
+uniqueness, validate active parent/Currency references, prevent parent cycles, prevent
+children under posting Accounts, and require a non-posting parent for every child.
+Specific Currency is required or forbidden according to policy. Archive blocks
+children/references, restore revalidates dependencies, and updates/lifecycle use
+RowVersion.
 
 ## 7. Persistence and D-024 proposal
 
-Preserve the existing unique indexes on `(TenantId, CompanyId, LevelNumber)` and
+Preserve the existing unique indexes on `(TenantId, CompanyId, numeric code)` and
 `(TenantId, CompanyId, Code)` and same-company restrictive FKs.
 
-D-024 proposal is implemented company-wide and non-hierarchically: the read store
-inspects active + archived Account codes with an `ACC-` prefix and a numeric suffix of
-at least four digits, chooses the highest reserved suffix plus one, and formats the
-convenience proposal with a minimum width of four digits. Archived codes therefore
-remain reserved and values beyond `ACC-9999` continue monotonically. The proposal does
-not reserve a row or lock future callers and remains editable.
+D-024 proposal is implemented from the selected parent. The read store inspects
+active and archived numeric child codes, chooses the next available numeric suffix
+under that parent, and proposes a numeric root code when no parent is selected.
+Archived codes remain reserved. The proposal does not reserve a row or lock future
+callers and remains editable.
+
+`ImportAccountsCommand` accepts 1–1,000 rows, normalizes codes and parent references,
+rejects duplicate or existing codes, validates parent hierarchy and specific currency
+references, and returns row-numbered diagnostics without creating partial data. The
+Angular client keeps the rejected preview open and maps each diagnostic to the
+original worksheet row.
 
 Account mutations already execute behind the company-scoped Accounting SQL application
 lock and pre-check the company-unique code. The existing DB unique index remains the
@@ -90,7 +97,7 @@ Phase 01 focused runtime evidence on 2026-09-22 was
 with **56/56 PASS**. The same complete Accounting suite was revalidated on 2026-09-23
 with **66/66 PASS** after the typed client/mock-data reconciliation. The COA tests cover truthful page metadata and focused search,
 negative search behavior, D-024 empty/active/archived/large-suffix behavior, frozen
-query vocabulary, hierarchy-level update-validator parity, and controller/permission
+query vocabulary, Account import and validator parity, and controller/permission
 surface. Existing lifecycle/domain tests continue to cover create/update/archive/
 restore, posting and hierarchy rules. No persistence model changed in Phase 01, so no
 feature migration was introduced.
@@ -103,6 +110,6 @@ suite passes **58/58** on 2026-09-23, including the migration WhatIf assertion.
 ## 11. Deferred and excluded API work
 
 Excluded here: generic EAV, JournalEntry/posting, GL/TB, independent Month Close,
-bulk/import, report datasets, custom reparent endpoint/DnD, hierarchy-derived codes,
+report datasets, custom reparent endpoint/DnD, hierarchy-derived codes,
 client code generation and a separate code-sequence owner. Reopen only through the
 canonical plan if product meaning changes.

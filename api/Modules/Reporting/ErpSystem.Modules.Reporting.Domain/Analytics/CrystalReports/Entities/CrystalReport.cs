@@ -11,6 +11,15 @@ public sealed class CrystalReport : TenantAuditableEntity
     public string ReportKey { get; private set; } = string.Empty;
     public string DisplayName { get; private set; } = string.Empty;
     public string? Description { get; private set; }
+    public string ColorTheme { get; private set; } = ReportColorTheme.Application;
+
+    public void SetColorTheme(string theme)
+    {
+        if (IsDeleted) throw new InvalidOperationException("Archived reports cannot be changed.");
+        if (!ReportColorTheme.IsValid(theme)) throw new ArgumentOutOfRangeException(nameof(theme));
+        ColorTheme = theme;
+    }
+
     public Guid? CurrentPublishedVersionId { get; private set; }
     public ICollection<CrystalReportVersion> Versions { get; private set; } = [];
     public ICollection<CrystalReportRoleGrant> RoleGrants { get; private set; } = [];

@@ -85,7 +85,7 @@ or feature-local document.
 
 | Book | Section | SHA-256 |
 | --- | ---: | --- |
-| angular-managed-reporting-adapter-master | 1 | `3c31dcd2d15adbad51d5694141a724394653915e0f89c53695c57bf42e1ffd32` |
+| angular-managed-reporting-adapter-master | 1 | `3da7adade3103e6414f05d5879101ff3c78583d483e314c5d14bf2cb17cad3bd` |
 | angular-managed-reporting-adapter-master | 2 | `bfad8afecaea948e75f03de736c5379d100b426827cb85889e5f14898235baae` |
 | angular-managed-reporting-adapter-master | 5 | `6241b5fb0db88e111491eed08e0dcb92e8386fe3b26867510d4cd5f29f7d3d2b` |
 | angular-managed-reporting-adapter-master | 8 | `ccd65bd62ffc69968dd25b5533dce7903889333438951fd55ff4f1fcf34a15a4` |
@@ -93,7 +93,7 @@ or feature-local document.
 | angular-managed-reporting-adapter-api | 1 | `23e736d65a76f0d1b9425cd82c59cfe83c4aef5257c6f590a31851e07421e123` |
 | angular-managed-reporting-adapter-api | 10 | `36f180ef4c51ad92659ec0c8848c07e2636ccbb9bb6c3b1f12d982b41b09d353` |
 | angular-managed-reporting-adapter-api | 11 | `93a24091f3b77bb5313d74a69e82a8bf121d35d9a343c8278f1ff6ba6c4715ad` |
-| angular-managed-reporting-adapter-web | 1 | `9d56eecdc0035218b726854dcececab88cb3149de85a1464260839c3bd75c753` |
+| angular-managed-reporting-adapter-web | 1 | `c8968a003dd27d30c8c4ee0234dff6f9ace6a37b527de6286c819e962d9bceea` |
 | angular-managed-reporting-adapter-web | 2 | `bfad8afecaea948e75f03de736c5379d100b426827cb85889e5f14898235baae` |
 | angular-managed-reporting-adapter-web | 12 | `f1a8ba2d63f73fe51ffa57f075322ec2a4b498d29271bc027422f993541bbdda` |
 | angular-managed-reporting-adapter-web | 13 | `8a83e45d2d2ea70f6e4e9f34106b8ce0f8347ca89327a8b1c7a85bd7eab05d39` |

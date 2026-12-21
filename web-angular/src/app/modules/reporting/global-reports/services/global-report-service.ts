@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { catchError, defer, from, map, mergeMap, switchMap, throwError, timeout } from 'rxjs';
+import { ThemeService } from '../../../../../theme/public-api';
 import { ERP_API_ORIGIN } from '../../../../config/api-origin';
 import { BrowserMutationSecurity } from '../../../../platform/auth/session.public-api';
 import {
@@ -63,6 +64,7 @@ export async function reportFailure(error: unknown): Promise<GlobalReportFailure
 }
 @Injectable({ providedIn: 'root' })
 export class GlobalReportService {
+  private readonly theme = inject(ThemeService);
   private readonly http = inject(HttpClient);
   private readonly security = inject(BrowserMutationSecurity);
   private readonly origin = inject(ERP_API_ORIGIN);
@@ -106,7 +108,7 @@ export class GlobalReportService {
   }
   render(report: GlobalReport, filters: ReportFilters, language: 'en' | 'ar') {
     return defer(() => {
-      const body = renderBody(report, filters, language);
+      const body = { ...renderBody(report, filters, language), palette: this.theme.palette() };
       return from(this.security.csrf(true)).pipe(
         switchMap((token) =>
           this.http

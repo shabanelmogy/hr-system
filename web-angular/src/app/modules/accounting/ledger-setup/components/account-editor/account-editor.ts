@@ -254,8 +254,6 @@ export class AccountEditor {
       currencyPolicy: policy,
       specificCurrencyId: policy === 3 && specificId > 0 ? specificId : null,
       rowVersion: this.mode() === 'edit' ? (this.item()?.rowVersion ?? null) : null,
-      accountHierarchyLevelId:
-        this.mode() === 'edit' ? (this.item()?.accountHierarchyLevelId ?? null) : null,
     });
   }
 }

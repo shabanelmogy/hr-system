@@ -93,7 +93,7 @@
           /></erp-button>
         }
       </ng-container>
-      <div reportDocument data-testid="document" class="contained-document">
+      <div reportDocument data-testid="document">
         @switch (state.view().kind) {
           @case ('loading') {
             <erp-feedback-state kind="loading" [title]="'reports.generatingReport' | uiText" />

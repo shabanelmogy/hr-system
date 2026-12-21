@@ -1,6 +1,7 @@
 <p-dialog
+  #dialog
   [visible]="open()"
-  (visibleChange)="!$event && requestClose()"
+  (visibleChange)="!$event && requestClose(dialog)"
   [header]="title()"
   [modal]="true"
   [closable]="!pending()"

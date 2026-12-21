@@ -1,0 +1,15 @@
+@use '../../../../../shared/ui/layout/collection-page';
+@include collection-page.shell;
+
+.purpose-cell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.purpose-name {
+  font-weight: 600;
+  color: var(--foreground);
+}

@@ -37,6 +37,8 @@ public static class AccountDeterminationResolver
         var materialized = candidates
             .OrderByDescending(candidate => candidate.Specificity)
             .ThenByDescending(candidate => candidate.Priority)
+            // A direct mapping is the default even when the active override has priority zero.
+            .ThenByDescending(candidate => candidate.RuleType == "PostingProfile")
             .ThenBy(candidate => candidate.RuleType, StringComparer.Ordinal)
             .ThenBy(candidate => candidate.RuleId)
             .ToArray();
@@ -49,7 +51,8 @@ public static class AccountDeterminationResolver
         var winners = materialized
             .Where(candidate =>
                 candidate.Specificity == bestSpecificity &&
-                candidate.Priority == bestPriority)
+                candidate.Priority == bestPriority &&
+                candidate.RuleType == materialized[0].RuleType)
             .ToArray();
 
         return winners.Length == 1

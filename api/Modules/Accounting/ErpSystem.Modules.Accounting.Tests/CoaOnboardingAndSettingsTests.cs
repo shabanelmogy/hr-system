@@ -179,6 +179,9 @@ public sealed class CoaOnboardingAndSettingsTests
             CancellationToken.None);
         Assert.True(duplicate.IsFailure);
         Assert.Equal("Accounting.Account.ImportInvalid", duplicate.Error.Code);
+        var duplicateDiagnostics = Assert.IsAssignableFrom<IReadOnlyList<ImportAccountDiagnostic>>(duplicate.Error.Details!["diagnostics"]);
+        Assert.Equal(2, duplicateDiagnostics[0].RowNumber);
+        Assert.Equal(nameof(ImportAccountRowRequest.Code), duplicateDiagnostics[0].Field);
 
         var postingParent = await handler.Handle(
             new ImportAccountsCommand(new ImportAccountsRequest([

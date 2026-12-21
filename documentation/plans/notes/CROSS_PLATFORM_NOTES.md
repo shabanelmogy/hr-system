@@ -1,5 +1,8 @@
 # Cross-Platform Notes Index
 
+Fiscal Years live acceptance prerequisites [FOLLOW-038](FOLLOW_UPS.md).
+Multi-instance delivery [PROD-036](PRODUCTION_NOTES.md#prod-036--fiscal-years-realtime-across-api-instances).
+
 Audit matching-total rollout: [PROD-035](PRODUCTION_NOTES.md#prod-035--audit-matching-total-rollout)
 owns the hosted API/Angular publication and count/scope verification boundary.
 
@@ -74,6 +77,11 @@ Typical examples:
 | DEC-032 | Decision | Accounting fiscal coverage and rollout | Remaining coverage and rollout decisions; confirmed electronic-channel inclusion is preserved in the canonical decision. | API + Angular + Mobile | `DECISION_BACKLOG.md` |
 | DEC-033 | Decision | Fiscal issuance and posting lifecycle | Authority-specific transaction/correction/failure decisions; initial online recommendation remains unapproved. | API + Angular + Mobile | `DECISION_BACKLOG.md` |
 | DEC-034 | Decision | Fiscal sites and signing operating model | Initial company/country boundary selected; remaining contracts/site/device/signing questions and deferred-case reopening trigger are canonical in the decision backlog. | API + Angular + Mobile | `DECISION_BACKLOG.md` |
+| DEC-035 | Decision | Document approval technical ownership | Closed by D-053. Platform owns shared policies and Administration hosts configuration. | API + Angular + Mobile | [Decision backlog](DECISION_BACKLOG.md) |
+| DEC-036 | Decision | Fiscal-year duration | Closed under D-054, fixed twelve months including the first year | API + Angular + Mobile | [Decision backlog](DECISION_BACKLOG.md) |
+| RISK-022 | Risk | Functional currency | Steps 02–03 | API + Angular + Mobile | [Known risks](KNOWN_RISKS.md) |
+| RISK-024 | Risk | Template authorization | Step 03 | API + Angular + Mobile | [Known risks](KNOWN_RISKS.md) |
+| RISK-025 | Risk | Excel import integrity | Step 03 | API + Angular | [Known risks](KNOWN_RISKS.md) |
 | RISK-006 | Risk | Accounting migration | Future opening/legacy migration needs trial reconciliation and exception evidence. | API + Web + Mobile | `KNOWN_RISKS.md` |
 | RISK-007 | Risk | Accounting scale | Representative posting and GL/Trial Balance scale remains unmeasured before production approval. | API + Web + Mobile | `KNOWN_RISKS.md` |
 | PROD-026 | Production | Company administration | Native acceptance deferred by explicit requester instruction; implement both features and automated checks now. | Product owner + QA | `PRODUCTION_NOTES.md` |

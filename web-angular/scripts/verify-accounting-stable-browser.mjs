@@ -251,8 +251,14 @@ try {
       const core = JSON.parse(
         fs.readFileSync(path.join(root, 'src/locales/generated/core.json'), 'utf8'),
       )[language];
+      await page.getByRole('button', { name: core['views.cards'], exact: true }).click();
+      const fiscalCards = page.locator('erp-card-list');
+      await expect(fiscalCards).toContainText('Fiscal Year 2027');
+      await expect(fiscalCards).toContainText('السنة المالية 2027');
+      await expect(fiscalCards).toContainText(a['fiscalYears.frequency.monthly']);
+      await page.getByRole('button', { name: core['views.grid'], exact: true }).click();
       await page.getByRole('button', { name: a['fiscalYears.actions.add'] }).click();
-      const fyDialog = page.locator('[role="dialog"]');
+      const fyDialog = page.getByRole('dialog', { name: a['fiscalYears.form.addTitle'] });
       await expect(fyDialog).toBeVisible();
       const fySteps = fyDialog.locator('erp-step-form [role="tab"]');
       await expect(fySteps).toHaveCount(3);
@@ -296,7 +302,13 @@ try {
         animations: 'disabled',
       });
 
-      await fyDialog.locator('erp-text-field input').nth(0).fill('FY-2028');
+      const codeField = fyDialog.locator('erp-text-field input').first();
+      await codeField.fill('!');
+      await fyDialog.getByRole('button', { name: core['actions.next'] }).click();
+      await expect(codeField).toBeFocused();
+      await expect(fyDialog.getByText(a['fiscalYears.validation.code'])).toBeVisible();
+      await expect(fyDialog.locator('erp-text-field input[aria-invalid="true"]')).toHaveCount(3);
+      await codeField.fill('FY-2028');
       await fyDialog.locator('erp-text-field input').nth(1).fill('Fiscal Year 2028');
       await fyDialog.locator('erp-text-field input').nth(2).fill('السنة المالية 2028');
       await fyDialog.getByRole('button', { name: core['actions.next'] }).click();
@@ -337,6 +349,27 @@ try {
       await fyDialog.getByRole('button', { name: core['actions.next'] }).click();
       await expect(fyDialog.locator('p-step').nth(2)).toHaveAttribute('aria-current', 'step');
       await expect(fyDialog.locator('.period-card')).toHaveCount(12);
+      await page.evaluate(() => document.fonts.ready);
+      const periodText = fyDialog.locator('.period-name, .period-dates');
+      await expect(periodText).toHaveCount(24);
+      const clippedPeriods = await periodText.evaluateAll((fields) =>
+        fields
+          .filter((field) => {
+            const card = field.closest('.period-card').getBoundingClientRect();
+            const rect = field.getBoundingClientRect();
+            return (
+              !field.textContent.trim() ||
+              !rect.width ||
+              !rect.height ||
+              field.scrollWidth > field.clientWidth + 1 ||
+              field.scrollHeight > field.clientHeight + 1 ||
+              rect.left < card.left ||
+              rect.right > card.right
+            );
+          })
+          .map((field) => field.textContent.trim()),
+      );
+      assert.deepEqual(clippedPeriods, [], `Clipped period text ${language}/${width}`);
       await expect(fyDialog.getByText('FY-2028-P01')).toBeVisible();
       await expect(fyDialog.getByText('FY-2028-P12')).toBeVisible();
       const fyStep3Layout = await inspectDialogLayout('step3');
@@ -373,7 +406,20 @@ try {
         fullPage: false,
         animations: 'disabled',
       });
+      const lastPeriod = fyDialog.locator('.period-card').last();
+      await lastPeriod.scrollIntoViewIfNeeded();
+      await expect(lastPeriod).toBeInViewport({ ratio: 0.99 });
       await fyDialog.locator('button').first().click();
+      const unsaved = page
+        .getByRole('dialog')
+        .filter({ hasText: core['messages.unsavedChangesConfirm'] });
+      await expect(unsaved).toBeVisible();
+      await unsaved.locator('[dialogActions] button').first().click();
+      await expect(unsaved).toBeHidden();
+      await expect(fyDialog.getByText('FY-2028-P12')).toBeVisible();
+      await fyDialog.getByRole('button', { name: core['actions.cancel'], exact: true }).click();
+      await unsaved.getByRole('button', { name: core['messages.discardChanges'] }).click();
+      await expect(unsaved).toBeHidden();
       await expect(fyDialog).toBeHidden();
 
       await page.goto(`${origin}/finance/ledger-setup/cost-centers`, {

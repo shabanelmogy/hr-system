@@ -114,8 +114,11 @@ development mock-fill action in this increment.
 The shared SpreadsheetImportPanel projects workbook actions into PageHeader.
 The Angular import validates printable names and duplicate names per language
 before sending eligible rows. An uncertain response locks the current preview
-and refreshes the list. TenantReportView composes the existing ReportWorkspace
-and PdfViewer and projects Open and Download into the same header. Reporting
+and refreshes the list. TenantReportView composes ReportWorkspace, ReportCriteria
+and PdfViewer and projects Open and Download into the same header. The selector,
+search and reset come from the same sidebar as Countries and Fiscal Years.
+The December 2026 Chrome checks used a controlled report catalog and render
+responses for this consumer. They do not establish a published Address Types RPT. Reporting
 module access and `CrystalReports:View` control its tab. The catalog and render
 use the tenant endpoints; entity binding is `addresstypes` and approved filters
 are `NameAr` and `NameEn`. No API or database change was needed.

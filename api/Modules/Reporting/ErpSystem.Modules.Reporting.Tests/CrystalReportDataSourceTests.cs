@@ -35,7 +35,7 @@ public sealed class CrystalReportDataSourceTests
         Assert.Contains("FiscalYearStatus", result.Data.Xml, StringComparison.Ordinal);
         Assert.Contains("FiscalPeriodSequence", result.Data.Xml, StringComparison.Ordinal);
         Assert.Contains("FiscalPeriodStatus", result.Data.Xml, StringComparison.Ordinal);
-        Assert.Contains("FY-2027-P01", result.Data.Xml, StringComparison.Ordinal);
+        Assert.Contains("FY-2027-P04", result.Data.Xml, StringComparison.Ordinal);
 
         var dataSet = new DataSet();
         var settings = new XmlReaderSettings
@@ -50,6 +50,15 @@ public sealed class CrystalReportDataSourceTests
         Assert.Equal(16, table.Columns.Count);
         Assert.All(table.Columns.Cast<DataColumn>().Take(8), column => Assert.False(column.AllowDBNull));
         Assert.All(table.Columns.Cast<DataColumn>().Skip(8), column => Assert.True(column.AllowDBNull));
+        var row = Assert.Single(table.Rows.Cast<DataRow>());
+        foreach (var name in new[] { "FiscalYearStartDate", "FiscalYearEndDate", "FiscalPeriodStartDate", "FiscalPeriodEndDate" })
+        {
+            Assert.Equal(DataSetDateTime.Unspecified, table.Columns[name]!.DateTimeMode);
+            var date = Assert.IsType<DateTime>(row[name]);
+            Assert.Equal(TimeSpan.Zero, date.TimeOfDay);
+            Assert.Equal(DateTimeKind.Unspecified, date.Kind);
+        }
+        Assert.Contains("<FiscalPeriodEndDate>2027-04-30T00:00:00</FiscalPeriodEndDate>", result.Data.Xml, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -416,12 +425,12 @@ public sealed class CrystalReportDataSourceTests
                     "Monthly",
                     "Open",
                     10,
-                    1,
-                    "FY-2027-P01",
-                    "الفترة 1",
-                    "Period 1",
-                    new DateOnly(2027, 1, 1),
-                    new DateOnly(2027, 1, 31),
+                    4,
+                    "FY-2027-P04",
+                    "الفترة 4",
+                    "Period 4",
+                    new DateOnly(2027, 4, 1),
+                    new DateOnly(2027, 4, 30),
                     "Open")
             ];
             return Task.FromResult<IReadOnlyList<AccountingFiscalYearReportRow>>(rows

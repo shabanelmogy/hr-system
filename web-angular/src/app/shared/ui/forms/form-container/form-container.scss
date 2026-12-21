@@ -98,8 +98,15 @@ erp-validation-summary,
   color: var(--success);
 }
 .sidebar-form .form-content {
+  --reference-caption-white-space: normal;
+
   padding: 16px;
   gap: 16px;
+}
+@container sidebar-panel (max-height: 7rem) {
+  .sidebar-form .form-content {
+    padding-block-start: 6px;
+  }
 }
 .sidebar-form footer {
   display: grid;
@@ -107,6 +114,12 @@ erp-validation-summary,
   gap: 12px;
   padding: 8px 16px 16px;
   border: 0;
+}
+@container sidebar-panel (max-height: 8rem) and (min-width: 30rem) {
+  .sidebar-form footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 8px;
+  }
 }
 .sidebar-form erp-validation-summary,
 .sidebar-form .form-feedback {

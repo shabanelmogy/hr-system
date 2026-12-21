@@ -92,7 +92,6 @@ export function AccountForm({ item, mode, proposal, proposalLoading = false, pro
         nameAr: values.nameAr,
         nameEn: values.nameEn,
         accountType: values.accountType,
-        accountHierarchyLevelId: mode === 'edit' ? (item?.accountHierarchyLevelId ?? null) : null,
         parentAccountId: values.parentAccountId > 0 ? values.parentAccountId : null,
         allowPosting: values.allowPosting,
         manualPostingPolicy: values.manualPostingPolicy,

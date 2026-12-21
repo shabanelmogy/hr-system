@@ -78,16 +78,16 @@ existing-system review, implementation order, and Definition of Done.
 
 | Book | Section | SHA-256 |
 | --- | ---: | --- |
-| ledger-setup-coa-hierarchy-master | 3 | `492db78014ebbec06f6ea5efcb4834728e7e716f07de1a65b7a8ef54c48f5d96` |
-| ledger-setup-coa-hierarchy-master | 4 | `d98c472a1497ad2d7f2e5d96839ed1a1c7fec16d3f6f3c1a45fd083f190be6d8` |
-| ledger-setup-coa-hierarchy-master | 6 | `0d7dd56699efbb0a91fb1cd3b332bb99aef11aa207c01f444594a47914561f5b` |
+| ledger-setup-coa-hierarchy-master | 3 | `a66ad7c3c9b494f404f637172362ed78b1c76af091f45a99860521d30a8c375a` |
+| ledger-setup-coa-hierarchy-master | 4 | `05bac41db3281ad4c5ea3cf2ed7c68406adc8f5e052c6b1ff6d9e8052968c7a3` |
+| ledger-setup-coa-hierarchy-master | 6 | `0e136b9be1db2000aff3498e1a96a0c01f114154be63ef9488d31f6c2f63a81e` |
 | ledger-setup-coa-hierarchy-api | 1 | `e2c839e0c968b6e7aa5cba8ed03dde1391d48c46c58e89f1c2110a9798469a82` |
-| ledger-setup-coa-hierarchy-api | 2 | `9b18f61a2c3d53a30802a90b5245df4274e22cdd297ace37917a55854bf59a2e` |
-| ledger-setup-coa-hierarchy-api | 3 | `9fa56b3a94a83b98391862fe753e80e49a58ba4ae9813a75eacfabe13c7177f8` |
-| ledger-setup-coa-hierarchy-api | 4 | `820065d969a437a2e119ea010024d8c8644c1b5df8e05a7ccc42250bf5da133c` |
+| ledger-setup-coa-hierarchy-api | 2 | `87bd5d39005d61ee4694d00f07e30730ddec526e89c8d0aa8f73eeb5f8e5ffcd` |
+| ledger-setup-coa-hierarchy-api | 3 | `c4e6ad893b644815a5d8972947bcf8663530ea07ca1258c65312be0d5e03296c` |
+| ledger-setup-coa-hierarchy-api | 4 | `15e04044817abaf732b102743de998a01f899fab8853ff9d16d15db02d217704` |
 | ledger-setup-coa-hierarchy-api | 5 | `676be8796f9425327bae13950e4576b697bddafc25d70bab9d4e03f86aaca39e` |
-| ledger-setup-coa-hierarchy-api | 6 | `73e68ac89eec57a9104aabd20dae6650a50fe3d1eb96ee4e2005194dfcc3c979` |
-| ledger-setup-coa-hierarchy-api | 7 | `cf04147c5bc2adca4aec42ef7c9f6cf1e6e9fa7150804c42a53d18b07ab669bd` |
+| ledger-setup-coa-hierarchy-api | 6 | `1dad6abaf4053cbae29de52c9e946ea07662e8e14f6cf34b429947ba153195b9` |
+| ledger-setup-coa-hierarchy-api | 7 | `37dd85f8257fd344cfc40f2b2fdfde77656a5c37f2022d95cb0b71d63f87b527` |
 | ledger-setup-coa-hierarchy-api | 8 | `8dcb5ea99081e32bbd4095112efce6a07842e0058acdc680cf894f4f04a91f47` |
 | ledger-setup-coa-hierarchy-api | 9 | `c8041457f1c06b0cd3ee0961ffa2e68f5affd8510f8853c775e43df1925fad8e` |
-| ledger-setup-coa-hierarchy-api | 10 | `92b6ee99a4b7937cb020709d6fbcd182c273535be0067760f35ba068aaf5ace4` |
+| ledger-setup-coa-hierarchy-api | 10 | `02d2500a6f0cb0635667a1c5b3b0e670591f6fe5ec57f20d05533ca9ad0af9de` |

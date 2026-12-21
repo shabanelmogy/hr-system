@@ -14,7 +14,6 @@ export interface Account {
   nameAr: string;
   nameEn: string;
   accountType: AccountType;
-  accountHierarchyLevelId: number | null;
   parentAccountId: number | null;
   allowPosting: boolean;
   manualPostingPolicy: ManualPostingPolicy;
@@ -66,7 +65,6 @@ export interface AccountRequest {
   nameAr: string;
   nameEn: string;
   accountType: AccountType;
-  accountHierarchyLevelId?: number | null;
   parentAccountId: number | null;
   allowPosting: boolean;
   manualPostingPolicy: ManualPostingPolicy;
@@ -96,20 +94,3 @@ export interface AccountPageMetadata {
 }
 
 export interface AccountPage { items: Account[]; metaData: AccountPageMetadata }
-
-export interface AccountHierarchyLevel {
-  id: number;
-  levelNumber: number;
-  nameAr: string;
-  nameEn: string;
-  canPost: boolean;
-  isDeleted: boolean;
-  rowVersion: string;
-}
-
-export interface AccountHierarchyLevelRequest {
-  levelNumber: number;
-  nameAr: string;
-  nameEn: string;
-  canPost: boolean;
-}

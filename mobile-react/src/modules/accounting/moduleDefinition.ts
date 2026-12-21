@@ -15,7 +15,6 @@ export const accountingModuleDefinition: MobileModuleDefinition = {
         ROUTES.finance.ledgerSetup.currencies,
         ROUTES.finance.ledgerSetup.costCenters,
         ROUTES.finance.ledgerSetup.accounts,
-        ROUTES.finance.ledgerSetup.hierarchyLevels,
         ROUTES.finance.ledgerSetup.dimensions,
         ROUTES.finance.ledgerSetup.books,
         ROUTES.finance.ledgerSetup.journals,

@@ -11,8 +11,6 @@ public interface ILedgerSetupLifecycleCommand
     string RowVersion { get; }
 }
 
-public sealed record ArchiveAccountHierarchyLevelCommand(int Id, string RowVersion) : ICommand<Result>, ILedgerSetupLifecycleCommand;
-public sealed record RestoreAccountHierarchyLevelCommand(int Id, string RowVersion) : ICommand<Result<AccountHierarchyLevelResponse>>, ILedgerSetupLifecycleCommand;
 public sealed record ArchiveDimensionDefinitionCommand(int Id, string RowVersion) : ICommand<Result>, ILedgerSetupLifecycleCommand;
 public sealed record RestoreDimensionDefinitionCommand(int Id, string RowVersion) : ICommand<Result<DimensionDefinitionResponse>>, ILedgerSetupLifecycleCommand;
 public sealed record ArchiveDimensionValueCommand(int Id, string RowVersion) : ICommand<Result>, ILedgerSetupLifecycleCommand;
@@ -34,8 +32,6 @@ public abstract class LedgerSetupLifecycleCommandValidator<T> : AbstractValidato
     }
 }
 
-public sealed class ArchiveAccountHierarchyLevelCommandValidator : LedgerSetupLifecycleCommandValidator<ArchiveAccountHierarchyLevelCommand>;
-public sealed class RestoreAccountHierarchyLevelCommandValidator : LedgerSetupLifecycleCommandValidator<RestoreAccountHierarchyLevelCommand>;
 public sealed class ArchiveDimensionDefinitionCommandValidator : LedgerSetupLifecycleCommandValidator<ArchiveDimensionDefinitionCommand>;
 public sealed class RestoreDimensionDefinitionCommandValidator : LedgerSetupLifecycleCommandValidator<RestoreDimensionDefinitionCommand>;
 public sealed class ArchiveDimensionValueCommandValidator : LedgerSetupLifecycleCommandValidator<ArchiveDimensionValueCommand>;
@@ -46,77 +42,6 @@ public sealed class ArchiveJournalDefinitionCommandValidator : LedgerSetupLifecy
 public sealed class RestoreJournalDefinitionCommandValidator : LedgerSetupLifecycleCommandValidator<RestoreJournalDefinitionCommand>;
 public sealed class ArchiveExchangeRateTypeCommandValidator : LedgerSetupLifecycleCommandValidator<ArchiveExchangeRateTypeCommand>;
 public sealed class RestoreExchangeRateTypeCommandValidator : LedgerSetupLifecycleCommandValidator<RestoreExchangeRateTypeCommand>;
-
-public sealed class ArchiveAccountHierarchyLevelCommandHandler(
-    IAccountHierarchyLevelStore store,
-    IAccountingUnitOfWork unitOfWork,
-    ICurrentActor actor,
-    TimeProvider timeProvider,
-    LedgerSetupErrors errors) : ICommandHandler<ArchiveAccountHierarchyLevelCommand, Result>
-{
-    public async Task<Result> Handle(ArchiveAccountHierarchyLevelCommand request, CancellationToken cancellationToken)
-    {
-        if (!LedgerSetupCommandSupport.Scope(actor, out var tenantId, out var companyId))
-            return Result.Failure(errors.ScopeRequired);
-
-        return await unitOfWork.ExecuteAtomicallyAsync(
-            [
-                LedgerSetupCommandSupport.CompanyResource("AccountHierarchyLevels", tenantId, companyId),
-                LedgerSetupCommandSupport.CompanyResource("Accounts", tenantId, companyId)
-            ],
-            async token =>
-            {
-                var entity = await store.GetForUpdateAsync(request.Id, token);
-                if (entity is null)
-                    return Result.Failure(errors.NotFound("AccountHierarchyLevel"));
-                if (entity.IsDeleted)
-                    return Result.Success();
-                if (await store.IsReferencedAsync(entity.Id, token))
-                    return Result.Failure(errors.InUse("AccountHierarchyLevel"));
-
-                store.ApplyOriginalRowVersion(entity, LedgerSetupCommandSupport.Version(request.RowVersion));
-                LedgerSetupLifecycle.Archive(entity, actor.UserId, timeProvider);
-                await unitOfWork.SaveChangesAsync(token);
-                return Result.Success();
-            }, cancellationToken);
-    }
-}
-
-public sealed class RestoreAccountHierarchyLevelCommandHandler(
-    IAccountHierarchyLevelStore store,
-    IAccountingUnitOfWork unitOfWork,
-    ICurrentActor actor,
-    LedgerSetupErrors errors) : ICommandHandler<RestoreAccountHierarchyLevelCommand, Result<AccountHierarchyLevelResponse>>
-{
-    public async Task<Result<AccountHierarchyLevelResponse>> Handle(RestoreAccountHierarchyLevelCommand request, CancellationToken cancellationToken)
-    {
-        if (!LedgerSetupCommandSupport.Scope(actor, out var tenantId, out var companyId))
-            return Result.Failure<AccountHierarchyLevelResponse>(errors.ScopeRequired);
-
-        return await unitOfWork.ExecuteAtomicallyAsync(
-            [
-                LedgerSetupCommandSupport.CompanyResource("AccountHierarchyLevels", tenantId, companyId),
-                LedgerSetupCommandSupport.CompanyResource("Accounts", tenantId, companyId)
-            ],
-            async token =>
-            {
-                var entity = await store.GetForUpdateAsync(request.Id, token);
-                if (entity is null)
-                    return Result.Failure<AccountHierarchyLevelResponse>(errors.NotFound("AccountHierarchyLevel"));
-                if (entity.IsDeleted && await store.LevelNumberExistsAsync(entity.LevelNumber, entity.Id, token))
-                    return Result.Failure<AccountHierarchyLevelResponse>(errors.Duplicate("AccountHierarchyLevel"));
-
-                if (entity.IsDeleted)
-                {
-                    store.ApplyOriginalRowVersion(entity, LedgerSetupCommandSupport.Version(request.RowVersion));
-                    LedgerSetupLifecycle.Restore(entity);
-                    await unitOfWork.SaveChangesAsync(token);
-                }
-
-                return Result.Success(LedgerSetupLifecycle.AccountHierarchyLevel(entity));
-            }, cancellationToken);
-    }
-}
 
 public sealed class ArchiveDimensionDefinitionCommandHandler(
     IDimensionWriteStore store,
@@ -501,9 +426,6 @@ internal static class LedgerSetupLifecycle
 
     public static DimensionDefinitionResponse DimensionDefinition(DimensionDefinition entity) =>
         new(entity.Id, entity.Code, entity.NameAr, entity.NameEn, entity.ValueSource, entity.IsDeleted, Version(entity));
-
-    public static AccountHierarchyLevelResponse AccountHierarchyLevel(AccountHierarchyLevel entity) =>
-        new(entity.Id, entity.LevelNumber, entity.NameAr, entity.NameEn, entity.CanPost, entity.IsDeleted, Version(entity));
 
     public static DimensionValueResponse DimensionValue(DimensionValue entity) =>
         new(entity.Id, entity.DimensionDefinitionId, entity.Code, entity.NameAr, entity.NameEn, entity.IsDeleted, Version(entity));

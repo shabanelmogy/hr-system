@@ -9,6 +9,7 @@ import { AuthSession } from '../../../../../platform/auth/session.public-api';
 import { ThemeService } from '../../../../../../theme/public-api';
 import { LocalizationRuntime, UiTextPipe } from '../../../../../platform/localization/public-api';
 import {
+  accountDeterminationAllowed,
   accountingSettingsAllowed,
   accountsAllowed,
   costCentersAllowed,
@@ -58,6 +59,17 @@ export class LedgerSetupHubPage {
         icon: 'dataset',
         accent: primary,
         badge: hub.badgeStep2,
+      });
+    }
+    if (accountDeterminationAllowed(actor)) {
+      foundation.push({
+        id: 'account-determination',
+        label: this.locale.translate('ledgerSetup.accountDetermination.title', 'accounting'),
+        description: hub.accountDeterminationDesc,
+        href: '/finance/ledger-setup/account-determination',
+        icon: 'layers',
+        accent: primary,
+        badge: hub.badgeStep3,
       });
     }
     if (fiscalYearsAllowed(actor)) {

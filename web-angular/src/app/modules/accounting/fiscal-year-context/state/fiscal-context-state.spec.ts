@@ -1,7 +1,8 @@
 import { fixtureItem } from '../../../../../testing/fixture-item';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { RealtimeEvents, type RealtimeEvent } from '../../../../platform/realtime/public-api';
 import { AuthSession, type Session } from '../../../../platform/auth/session.public-api';
 import { sessionFixture } from '../../../../platform/auth/auth.fixture';
 import { FiscalContextService } from '../services/fiscal-context-service';
@@ -11,6 +12,8 @@ import { UnsavedChanges } from '../../../../shared/data/public-api';
 describe('Accounting context scope and outcome owner', () => {
   const permitted = { ...sessionFixture, permissions: ['FiscalYears:View'] };
   function setup(initial: Session = sessionFixture) {
+    const events = new Subject<RealtimeEvent>();
+    const watch = vi.fn((_current: () => boolean) => events.asObservable());
     const user = signal<Session | null>(initial),
       pending = signal(false);
     let current = fixture;
@@ -45,14 +48,60 @@ describe('Accounting context scope and outcome owner', () => {
     TestBed.configureTestingModule({
       providers: [
         FiscalContextState,
+        { provide: RealtimeEvents, useValue: { watch } },
         { provide: AuthSession, useValue: auth },
         { provide: FiscalContextService, useValue: service },
       ],
     });
     const state = TestBed.inject(FiscalContextState);
     TestBed.tick();
-    return { user, state, auth, service };
+    return { user, state, auth, service, events, watch };
   }
+  it('coalesces fiscal hints and reconnects, discarding pending hints when company access changes', () => {
+    vi.useFakeTimers();
+    try {
+      const { state, service, user, events, watch } = setup();
+      expect(watch).not.toHaveBeenCalled();
+      user.set(permitted);
+      TestBed.tick();
+      const refresh = vi.fn();
+      const subscription = state.changes.subscribe(refresh);
+      const hint = (resource: string) =>
+        events.next({
+          kind: 'change',
+          change: {
+            resource,
+            action: 'SetCurrent',
+            entityId: '1',
+            eventId: 'event',
+            occurredAtUtc: '2026-12-20T12:00:00Z',
+          },
+        });
+      hint('currencies');
+      vi.advanceTimersByTime(300);
+      expect(refresh).not.toHaveBeenCalled();
+      hint('fiscal-years');
+      hint('fiscal-years');
+      vi.advanceTimersByTime(300);
+      expect(refresh).toHaveBeenCalledOnce();
+      expect(service.read).toHaveBeenCalledTimes(2);
+      events.next({ kind: 'reconcile' });
+      vi.advanceTimersByTime(300);
+      expect(refresh).toHaveBeenCalledTimes(2);
+      hint('fiscal-years');
+      user.set({ ...permitted, companyId: 99 });
+      TestBed.tick();
+      expect(watch).toHaveBeenCalledTimes(2);
+      user.set(sessionFixture);
+      TestBed.tick();
+      expect(events.observed).toBe(false);
+      vi.advanceTimersByTime(300);
+      expect(refresh).toHaveBeenCalledTimes(2);
+      subscription.unsubscribe();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('makes zero reads without the exact permission/global scope and masks an old header on company replacement', () => {
     const { user, state, service } = setup();
     expect(service.read).not.toHaveBeenCalled();

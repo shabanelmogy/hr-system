@@ -4,7 +4,7 @@ namespace ErpSystem.Modules.Accounting.Application.Features.Finance.FiscalYears.
 
 public interface IFiscalYearChangeScheduler
 {
-    void Schedule(FiscalYearChange change);
+    Task ScheduleAsync(FiscalYearChange change);
 }
 
 public sealed record FiscalYearChange(
@@ -13,4 +13,8 @@ public sealed record FiscalYearChange(
     string TenantId,
     int CompanyId,
     string? ActorUserId,
-    Guid OperationId);
+    Guid OperationId)
+{
+    // Older queued jobs have no flag and still publish their change.
+    public bool RealtimePublished { get; init; }
+}

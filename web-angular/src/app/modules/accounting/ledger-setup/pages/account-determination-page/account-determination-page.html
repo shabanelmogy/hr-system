@@ -1,0 +1,233 @@
+<main class="page" data-testid="account-determination-page">
+  <erp-page-header
+    variant="collection"
+    [compact]="true"
+    [title]="'ledgerSetup.accountDetermination.title' | uiText: 'accounting'"
+    [backLabel]="'actions.back' | uiText"
+    [total]="
+      canAccess() && !loading() && !loadError()
+        ? activeTab() === 'profiles'
+          ? filteredProfiles().length
+          : filteredMappings().length
+        : null
+    "
+    [refreshable]="canAccess()"
+    [filterable]="canAccess() && !loading() && !loadError()"
+    [filterVisible]="activeTab() === 'profiles' ? profileToolbar() : mappingToolbar()"
+    [primaryAction]="primaryHeaderAction()"
+    (backRequested)="back()"
+    (primaryActivated)="openAddForActiveTab()"
+    (filterToggle)="toggleCurrentToolbar()"
+    (refresh)="loadAll()"
+  >
+    @if (canResolve() && !loading() && !loadError()) {
+      <erp-button
+        variant="outlined"
+        [label]="copy().accountDetermination.previewAction"
+        (activated)="openPreview()"
+      >
+        <erp-icon buttonIcon name="search" />
+      </erp-button>
+    }
+  </erp-page-header>
+
+  @if (!canAccess()) {
+    <erp-feedback-state kind="forbidden" [title]="'authorization.forbidden.title' | uiText" />
+  } @else if (loading()) {
+    <erp-feedback-state kind="loading" [title]="'common.loading' | uiText" />
+  } @else if (loadError()) {
+    <erp-feedback-state
+      kind="error"
+      [title]="loadError()"
+      [actionLabel]="'actions.retry' | uiText"
+      (action)="loadAll()"
+    />
+  } @else {
+    <erp-content-tabs
+      [tabs]="tabs()"
+      [selected]="activeTab()"
+      [keepAlive]="true"
+      [fill]="true"
+      contentPadding="none"
+      [content]="tabContent"
+      (selectedChange)="chooseTab($event)"
+    />
+
+    <ng-template #tabContent let-tab>
+      @if (tab === 'mappings') {
+        <erp-data-table
+          appearance="reference"
+          [source]="mappingCollection.source()"
+          [columns]="mappingColumns()"
+          [rowId]="mappingId"
+          [rowLabel]="mappingLabel"
+          [label]="copy().accountDetermination.tabMappings"
+          [recordNavigation]="true"
+          [search]="mappingSearchConfig()"
+          [sort]="mappingCollection.sort()"
+          [toolbarVisible]="mappingToolbar()"
+          [contextActions]="mappingActions"
+          [stickyActions]="true"
+          (rowAction)="actMapping($event.row, $event.action)"
+          (rowActivated)="actMapping($event, 'view')"
+          (searchChange)="changeMappingSearch($event)"
+          (sortChange)="mappingCollection.changeSort($event)"
+          (pageChange)="mappingCollection.changePage($event)"
+          (retry)="loadAll()"
+        >
+          <div toolbarFilters>
+            <erp-option-select
+              [label]="copy().accountDetermination.filterBook"
+              [options]="bookFilterOptions()"
+              [value]="mappingBookFilter()"
+              (valueChange)="mappingBookFilter.set($event)"
+            />
+            <erp-option-select
+              [label]="copy().accountDetermination.filterPurpose"
+              [options]="purposeFilterOptions()"
+              [value]="mappingPurposeFilter()"
+              (valueChange)="mappingPurposeFilter.set($event)"
+            />
+            <erp-button
+              variant="outlined"
+              [label]="copy().accountDetermination.resetFilters"
+              [disabled]="!hasActiveMappingFilters()"
+              (activated)="resetMappingFilters()"
+            />
+          </div>
+          <ng-template [erpCollectionCell]="mappingColumns() | collectionColumn: 'purpose'" let-row>
+            <div class="purpose-cell">
+              <span class="purpose-name">{{ purposeLabel(row.purposeCode) }}</span>
+              <erp-status-badge
+                [label]="row.purposeCode"
+                accent="var(--primary)"
+                appearance="soft"
+              />
+            </div>
+          </ng-template>
+          <ng-template [erpCollectionCell]="mappingColumns() | collectionColumn: 'source'" let-row>
+            <erp-status-badge
+              [label]="copy().accountDetermination.companyDefault"
+              accent="var(--muted-foreground)"
+              appearance="outline"
+              [pill]="true"
+            />
+          </ng-template>
+          <ng-template erpCollectionEmpty>
+            <erp-feedback-state
+              kind="empty"
+              [compact]="true"
+              [title]="copy().accountDetermination.emptyMappingsTitle"
+              [message]="copy().accountDetermination.emptyMappingsMessage"
+            />
+          </ng-template>
+        </erp-data-table>
+      } @else if (tab === 'profiles') {
+        <erp-data-table
+          appearance="reference"
+          [source]="profileCollection.source()"
+          [columns]="profileColumns()"
+          [rowId]="profileId"
+          [rowLabel]="profileLabel"
+          [label]="copy().accountDetermination.tabProfiles"
+          [recordNavigation]="true"
+          [search]="profileSearchConfig()"
+          [sort]="profileCollection.sort()"
+          [toolbarVisible]="profileToolbar()"
+          [contextActions]="profileActions"
+          [stickyActions]="true"
+          (rowAction)="actProfile($event.row, $event.action)"
+          (rowActivated)="actProfile($event, 'view')"
+          (searchChange)="changeProfileSearch($event)"
+          (sortChange)="profileCollection.changeSort($event)"
+          (pageChange)="profileCollection.changePage($event)"
+          (retry)="loadAll()"
+        >
+          <div toolbarFilters>
+            <erp-option-select
+              [label]="copy().accountDetermination.filterBook"
+              [options]="bookFilterOptions()"
+              [value]="profileBookFilter()"
+              (valueChange)="profileBookFilter.set($event)"
+            />
+            <erp-option-select
+              [label]="copy().accountDetermination.filterPurpose"
+              [options]="purposeFilterOptions()"
+              [value]="profilePurposeFilter()"
+              (valueChange)="profilePurposeFilter.set($event)"
+            />
+            <erp-button
+              variant="outlined"
+              [label]="copy().accountDetermination.resetFilters"
+              [disabled]="!hasActiveProfileFilters()"
+              (activated)="resetProfileFilters()"
+            />
+          </div>
+          <ng-template [erpCollectionCell]="profileColumns() | collectionColumn: 'purpose'" let-row>
+            <div class="purpose-cell">
+              <span class="purpose-name">{{ purposeLabel(row.purposeCode) }}</span>
+              <erp-status-badge
+                [label]="row.purposeCode"
+                accent="var(--primary)"
+                appearance="soft"
+              />
+            </div>
+          </ng-template>
+          <ng-template [erpCollectionCell]="profileColumns() | collectionColumn: 'version'" let-row>
+            <erp-status-badge
+              [label]="'v' + row.version"
+              accent="var(--primary)"
+              appearance="outline"
+              [pill]="true"
+            />
+          </ng-template>
+          <ng-template erpCollectionEmpty>
+            <erp-feedback-state
+              kind="empty"
+              [compact]="true"
+              [title]="copy().accountDetermination.emptyProfilesTitle"
+              [message]="copy().accountDetermination.emptyProfilesMessage"
+            />
+          </ng-template>
+        </erp-data-table>
+      }
+    </ng-template>
+  }
+
+  <erp-account-mapping-editor
+    [open]="mappingEditorMode() !== null"
+    [mode]="mappingEditorMode() ?? 'add'"
+    [item]="mappingEditorMode() === 'add' ? null : selectedMapping()"
+    [books]="books()"
+    [accounts]="accounts()"
+    [pending]="pending()"
+    [error]="mappingError()"
+    (submitted)="saveMapping($event)"
+    (closed)="closeMappingEditor()"
+  />
+
+  <erp-posting-profile-editor
+    [open]="profileEditorMode() !== null"
+    [mode]="profileEditorMode() ?? 'add'"
+    [item]="profileEditorMode() === 'add' ? null : selectedProfile()"
+    [books]="books()"
+    [accounts]="accounts()"
+    [pending]="pending()"
+    [error]="profileError()"
+    (submitted)="saveProfile($event)"
+    (closed)="closeProfileEditor()"
+  />
+
+  <erp-account-resolution-preview-dialog
+    [open]="previewOpen()"
+    [books]="books()"
+    [accounts]="accounts()"
+    [initialBookId]="previewInitialBookId()"
+    [initialPurposeCode]="previewInitialPurpose()"
+    [pending]="previewPending()"
+    [result]="previewResult()"
+    [error]="previewError()"
+    (runPreview)="runPreview($event)"
+    (closed)="closePreview()"
+  />
+</main>

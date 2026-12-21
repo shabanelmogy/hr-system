@@ -13,7 +13,7 @@ namespace ErpSystem.Modules.Accounting.Infrastructure.Features.Finance.LedgerSet
 internal static class LedgerSetupProjection
 {
     public static string Version(byte[] version) => Convert.ToBase64String(version);
-    public static AccountResponse Account(Account item) => new(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, Version(item.RowVersion));
+    public static AccountResponse Account(Account item) => new(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, Version(item.RowVersion));
 }
 
 internal static class LedgerSetupQueryFilters
@@ -50,21 +50,9 @@ public sealed class AccountingSettingsWriteStore(AccountingDbContext context) : 
     public Task<AccountingCompanySettings?> GetForUpdateAsync(CancellationToken cancellationToken) => context.AccountingCompanySettings.FirstOrDefaultAsync(cancellationToken);
     public Task<bool> CurrencyExistsAsync(int id, CancellationToken cancellationToken) => context.Currencies.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
     public Task<bool> PrimaryBookExistsAsync(int id, CancellationToken cancellationToken) => context.Books.AnyAsync(item => item.Id == id && item.IsPrimary && !item.IsDeleted, cancellationToken);
-    public Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => item.Id == id && !item.IsDeleted && item.AllowPosting, cancellationToken);
+    public Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken) => PostingAccountQuery.ExistsAsync(context, id, cancellationToken);
     public void Add(AccountingCompanySettings settings) => context.AccountingCompanySettings.Add(settings);
     public void ApplyOriginalRowVersion(AccountingCompanySettings settings, byte[] rowVersion) => context.Entry(settings).Property(item => item.RowVersion).OriginalValue = rowVersion;
-}
-
-public sealed class AccountHierarchyLevelStore(AccountingDbContext context) : IAccountHierarchyLevelStore
-{
-    public async Task<IReadOnlyList<AccountHierarchyLevelResponse>> ListAsync(string recordStatus, CancellationToken cancellationToken) => await context.AccountHierarchyLevels.AsNoTracking().ByRecordStatus(recordStatus).OrderBy(item => item.LevelNumber).ThenBy(item => item.Id).Select(item => new AccountHierarchyLevelResponse(item.Id, item.LevelNumber, item.NameAr, item.NameEn, item.CanPost, item.IsDeleted, LedgerSetupProjection.Version(item.RowVersion))).ToListAsync(cancellationToken);
-    public Task<AccountHierarchyLevel?> GetForUpdateAsync(int id, CancellationToken cancellationToken) => context.AccountHierarchyLevels.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
-    public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) => context.AccountHierarchyLevels.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
-    public Task<bool> HasPostingAccountsAsync(int id, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => item.AccountHierarchyLevelId == id && item.AllowPosting && !item.IsDeleted, cancellationToken);
-    public Task<bool> IsReferencedAsync(int id, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => item.AccountHierarchyLevelId == id, cancellationToken);
-    public Task<bool> LevelNumberExistsAsync(int levelNumber, int? excludedId, CancellationToken cancellationToken) => context.AccountHierarchyLevels.AnyAsync(item => (!excludedId.HasValue || item.Id != excludedId.Value) && item.LevelNumber == levelNumber, cancellationToken);
-    public void Add(AccountHierarchyLevel level) => context.AccountHierarchyLevels.Add(level);
-    public void ApplyOriginalRowVersion(AccountHierarchyLevel level, byte[] rowVersion) => context.Entry(level).Property(item => item.RowVersion).OriginalValue = rowVersion;
 }
 
 public sealed class AccountReadStore(AccountingDbContext context) : IAccountReadStore
@@ -80,7 +68,7 @@ public sealed class AccountReadStore(AccountingDbContext context) : IAccountRead
         var items = await source
             .Skip((query.PageNumber - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion)))
+            .Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion)))
             .ToListAsync(cancellationToken);
         var page = new PagedList<AccountResponse>(items, totalCount, query.PageNumber, query.PageSize, PaginationRequest.MaxClientPageSize);
         return new PageResponse<AccountResponse>(page, page.MetaData);
@@ -175,7 +163,7 @@ public sealed class AccountReadStore(AccountingDbContext context) : IAccountRead
             return new AccountCodeProposalResponse(candidate);
         }
     }
-    public Task<AccountResponse?> GetByIdAsync(int id, CancellationToken cancellationToken) => context.Accounts.AsNoTracking().Where(item => item.Id == id).Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AccountHierarchyLevelId, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion))).FirstOrDefaultAsync(cancellationToken);
+    public Task<AccountResponse?> GetByIdAsync(int id, CancellationToken cancellationToken) => context.Accounts.AsNoTracking().Where(item => item.Id == id).Select(item => new AccountResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.ParentAccountId, item.AllowPosting, item.ManualPostingPolicy, item.CurrencyPolicy, item.SpecificCurrencyId, item.IsDeleted, item.CreatedOn, item.UpdatedOn, LedgerSetupProjection.Version(item.RowVersion))).FirstOrDefaultAsync(cancellationToken);
     public async Task<IReadOnlyList<AccountLookupResponse>> LookupAsync(CancellationToken cancellationToken) => await context.Accounts.AsNoTracking().Where(item => !item.IsDeleted).OrderBy(item => item.Code).Select(item => new AccountLookupResponse(item.Id, item.Code, item.NameAr, item.NameEn, item.AccountType, item.AllowPosting)).ToListAsync(cancellationToken);
     public async Task<IReadOnlyList<AccountTreeNodeResponse>> TreeAsync(CancellationToken cancellationToken)
     {
@@ -254,7 +242,6 @@ public sealed class AccountReadStore(AccountingDbContext context) : IAccountRead
 public sealed class AccountWriteStore(AccountingDbContext context) : IAccountWriteStore
 {
     public Task<Account?> GetForUpdateAsync(int id, CancellationToken cancellationToken) => context.Accounts.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
-    public Task<AccountHierarchyLevel?> GetLevelAsync(int id, CancellationToken cancellationToken) => context.AccountHierarchyLevels.FirstOrDefaultAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
     public Task<bool> CurrencyExistsAsync(int id, CancellationToken cancellationToken) => context.Currencies.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
     public async Task<bool> CreatesCycleAsync(int accountId, int parentAccountId, CancellationToken cancellationToken)
     {
@@ -416,7 +403,7 @@ public sealed class BookWriteStore(AccountingDbContext context) : IBookWriteStor
 
 public sealed class JournalDefinitionReadStore(AccountingDbContext context) : IJournalDefinitionReadStore
 {
-    public async Task<IReadOnlyList<JournalDefinitionResponse>> ListAsync(int? bookId, string recordStatus, int pageNumber, int pageSize, CancellationToken cancellationToken) => await context.JournalDefinitions.AsNoTracking().ByRecordStatus(recordStatus).Where(item => !bookId.HasValue || item.BookId == bookId.Value).OrderBy(item => item.Code).ThenBy(item => item.Id).Skip((Math.Max(1, pageNumber) - 1) * Math.Clamp(pageSize, 1, 500)).Take(Math.Clamp(pageSize, 1, 500)).Select(item => new JournalDefinitionResponse(item.Id, item.BookId, item.Code, item.NameAr, item.NameEn, item.CategoryCode, item.NumberPrefix, item.NumberPadding, item.ResetPolicy, item.NextNumber, item.IsDeleted, LedgerSetupProjection.Version(item.RowVersion))).ToListAsync(cancellationToken);
+    public async Task<IReadOnlyList<JournalDefinitionResponse>> ListAsync(int? bookId, string recordStatus, int pageNumber, int pageSize, CancellationToken cancellationToken) => await context.JournalDefinitions.AsNoTracking().ByRecordStatus(recordStatus).Where(item => !bookId.HasValue || item.BookId == bookId.Value).OrderBy(item => item.Code).ThenBy(item => item.Id).Skip((Math.Max(1, pageNumber) - 1) * Math.Clamp(pageSize, 1, 500)).Take(Math.Clamp(pageSize, 1, 500)).Select(item => new JournalDefinitionResponse(item.Id, item.BookId, item.Code, item.NameAr, item.NameEn, item.CategoryCode, item.NumberPrefix, item.NumberPadding, item.ResetPolicy, item.NextNumber, item.IsDeleted, LedgerSetupProjection.Version(item.RowVersion), item.ApprovalPolicy)).ToListAsync(cancellationToken);
 }
 public sealed class JournalDefinitionWriteStore(AccountingDbContext context) : IJournalDefinitionWriteStore
 {
@@ -447,13 +434,33 @@ public sealed class ExchangeRateStore(AccountingDbContext context) : IExchangeRa
     public void ApplyOriginalRowVersion(ExchangeRate rate, byte[] rowVersion) => context.Entry(rate).Property(item => item.RowVersion).OriginalValue = rowVersion;
 }
 
+internal static class PostingAccountQuery
+{
+    public static Task<bool> ExistsAsync(AccountingDbContext context, int id, CancellationToken token) =>
+        context.Accounts.AnyAsync(account =>
+            account.Id == id && !account.IsDeleted && account.AllowPosting &&
+            !context.Accounts.Any(child => child.ParentAccountId == account.Id && !child.IsDeleted), token);
+}
+
 public sealed class AccountMappingStore(AccountingDbContext context) : IAccountMappingStore
 {
     public async Task<IReadOnlyList<AccountMappingResponse>> ListAsync(string? purposeCode, int pageNumber, int pageSize, CancellationToken cancellationToken) { var normalizedPurposeCode = purposeCode?.Trim().ToUpperInvariant(); return await context.AccountMappings.AsNoTracking().Where(item => !item.IsDeleted && (normalizedPurposeCode == null || item.PurposeCode == normalizedPurposeCode)).OrderBy(item => item.PurposeCode).ThenByDescending(item => item.EffectiveFrom).ThenBy(item => item.Id).Skip((Math.Max(1, pageNumber) - 1) * Math.Clamp(pageSize, 1, 500)).Take(Math.Clamp(pageSize, 1, 500)).Select(item => new AccountMappingResponse(item.Id, item.BookId, item.PurposeCode, item.SourceType, item.SourceReferenceId, item.AccountId, item.EffectiveFrom, item.EffectiveTo, LedgerSetupProjection.Version(item.RowVersion))).ToListAsync(cancellationToken); }
     public Task<AccountMapping?> GetForUpdateAsync(int id, CancellationToken cancellationToken) => context.AccountMappings.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
     public Task<bool> BookExistsAsync(int id, CancellationToken cancellationToken) => context.Books.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
-    public Task<bool> AccountExistsAsync(int id, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
-    public Task<bool> DuplicateAsync(AccountMappingRequest request, int? excludedId, CancellationToken cancellationToken) { var purposeCode = request.PurposeCode.Trim().ToUpperInvariant(); return context.AccountMappings.AnyAsync(item => (!excludedId.HasValue || item.Id != excludedId.Value) && item.BookId == request.BookId && item.PurposeCode == purposeCode && item.SourceType == request.SourceType && item.SourceReferenceId == request.SourceReferenceId && item.EffectiveFrom == request.EffectiveFrom && !item.IsDeleted, cancellationToken); }
+    public Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken) =>
+        PostingAccountQuery.ExistsAsync(context, id, cancellationToken);
+    public Task<bool> OverlapsAsync(AccountMappingRequest request, int? excludedId, CancellationToken cancellationToken)
+    {
+        var purpose = request.PurposeCode.Trim().ToUpperInvariant();
+        // Company mappings normalize blank source references to null on write.
+        var reference = string.IsNullOrWhiteSpace(request.SourceReferenceId) ? null : request.SourceReferenceId.Trim();
+        return context.AccountMappings.AnyAsync(item =>
+            !item.IsDeleted && (!excludedId.HasValue || item.Id != excludedId.Value) &&
+            item.BookId == request.BookId && item.PurposeCode == purpose &&
+            item.SourceType == request.SourceType && item.SourceReferenceId == reference &&
+            (request.EffectiveTo == null || item.EffectiveFrom <= request.EffectiveTo) &&
+            (item.EffectiveTo == null || item.EffectiveTo >= request.EffectiveFrom), cancellationToken);
+    }
     public void Add(AccountMapping mapping) => context.AccountMappings.Add(mapping);
     public void ApplyOriginalRowVersion(AccountMapping mapping, byte[] rowVersion) => context.Entry(mapping).Property(item => item.RowVersion).OriginalValue = rowVersion;
 }
@@ -463,8 +470,20 @@ public sealed class PostingProfileStore(AccountingDbContext context) : IPostingP
     public async Task<IReadOnlyList<PostingProfileResponse>> ListAsync(string? purposeCode, int pageNumber, int pageSize, CancellationToken cancellationToken) { var normalizedPurposeCode = purposeCode?.Trim().ToUpperInvariant(); return await context.PostingProfiles.AsNoTracking().Where(item => !item.IsDeleted && (normalizedPurposeCode == null || item.PurposeCode == normalizedPurposeCode)).OrderBy(item => item.PurposeCode).ThenByDescending(item => item.EffectiveFrom).ThenByDescending(item => item.Priority).ThenBy(item => item.Id).Skip((Math.Max(1, pageNumber) - 1) * Math.Clamp(pageSize, 1, 500)).Take(Math.Clamp(pageSize, 1, 500)).Select(item => new PostingProfileResponse(item.Id, item.BookId, item.Code, item.NameAr, item.NameEn, item.PurposeCode, item.ContextType, item.ContextReferenceId, item.AccountId, item.Priority, item.Version, item.EffectiveFrom, item.EffectiveTo, LedgerSetupProjection.Version(item.RowVersion))).ToListAsync(cancellationToken); }
     public Task<PostingProfile?> GetForUpdateAsync(int id, CancellationToken cancellationToken) => context.PostingProfiles.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
     public Task<bool> BookExistsAsync(int id, CancellationToken cancellationToken) => context.Books.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
-    public Task<bool> AccountExistsAsync(int id, CancellationToken cancellationToken) => context.Accounts.AnyAsync(item => item.Id == id && !item.IsDeleted, cancellationToken);
-    public Task<bool> DuplicateAsync(PostingProfileRequest request, int? excludedId, CancellationToken cancellationToken) { var code = request.Code.Trim().ToUpperInvariant(); return context.PostingProfiles.AnyAsync(item => (!excludedId.HasValue || item.Id != excludedId.Value) && item.BookId == request.BookId && item.Code == code && item.Version == request.Version && !item.IsDeleted, cancellationToken); }
+    public Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken) =>
+        PostingAccountQuery.ExistsAsync(context, id, cancellationToken);
+    public Task<bool> ConflictsAsync(PostingProfileRequest request, int? excludedId, CancellationToken cancellationToken)
+    {
+        var code = request.Code.Trim().ToUpperInvariant();
+        // Code/version is company-unique. Different profile codes may compete by priority.
+        return context.PostingProfiles.AnyAsync(item =>
+            !item.IsDeleted && (!excludedId.HasValue || item.Id != excludedId.Value) &&
+            item.Code == code &&
+            (item.Version == request.Version ||
+                (item.BookId == request.BookId &&
+                 (request.EffectiveTo == null || item.EffectiveFrom <= request.EffectiveTo) &&
+                 (item.EffectiveTo == null || item.EffectiveTo >= request.EffectiveFrom))), cancellationToken);
+    }
     public async Task<IReadOnlyList<AccountResolutionCandidate>> CandidatesAsync(int bookId, string purposeCode, DateOnly onDate, string? contextReferenceId, CancellationToken cancellationToken)
     {
         var normalizedPurposeCode = purposeCode.Trim().ToUpperInvariant();

@@ -1,0 +1,160 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="copy().accountDetermination.previewTitle"
+  [description]="'ledgerSetup.accountDetermination.previewHelp' | uiText: 'accounting'"
+  size="wide"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="true"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="preview">
+      <div class="inputs-grid">
+        <erp-reference-field
+          [label]="copy().accountDetermination.fieldBook"
+          [placeholder]="copy().accountDetermination.selectBookPlaceholder"
+          [value]="bookId()"
+          [source]="bookSource()"
+          [selection]="bookSelection()"
+          [searchText]="bookSearch()"
+          [clearable]="false"
+          [required]="true"
+          [readOnly]="pending()"
+          [touched]="touched()"
+          [errors]="bookErrors()"
+          (searchChange)="bookSearch.set($event)"
+          (valueChange)="bookId.set($event)"
+        />
+        <erp-option-select
+          class="full-select"
+          labelPlacement="above"
+          [controlHeight]="44"
+          [label]="copy().accountDetermination.fieldPurpose"
+          [options]="purposeOptions()"
+          [value]="purposeChoice()"
+          [disabled]="pending()"
+          (valueChange)="purposeChoice.set($event)"
+        />
+        <erp-date-field
+          [label]="copy().accountDetermination.fieldAsOfDate"
+          [value]="onDate()"
+          [readOnly]="pending()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="dateErrors()"
+          (valueChange)="onDate.set($event)"
+        />
+      </div>
+
+      @if (isCustomPurpose()) {
+        <erp-text-field
+          [label]="copy().accountDetermination.customPurposeCode"
+          [value]="customPurpose()"
+          [readOnly]="pending()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="customPurposeErrors()"
+          textDirection="ltr"
+          (valueChange)="customPurpose.set($event)"
+        />
+      }
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      @if (pending()) {
+        <erp-feedback-state kind="loading" [compact]="true" [title]="'common.loading' | uiText" />
+      } @else if (result(); as res) {
+        <section class="result-card" [attr.aria-live]="'polite'" data-testid="preview-result">
+          <div class="result-head">
+            <erp-status-badge
+              [label]="copy().accountDetermination.resolveStatuses[res.status]"
+              [accent]="statusAccent(res.status)"
+              [pill]="true"
+            />
+            <span class="result-hint">{{ statusHint(res.status) }}</span>
+          </div>
+
+          @if (res.accountId !== null) {
+            <div class="resolved-box">
+              <span class="resolved-label">{{ copy().accountDetermination.resolvedAccount }}</span>
+              <strong class="resolved-value">{{ resolvedAccountLabel() }}</strong>
+            </div>
+          }
+
+          @if (res.candidates.length > 0) {
+            <div class="candidates">
+              <h4>{{ copy().accountDetermination.candidatesTitle }}</h4>
+              <div class="candidate-list">
+                @for (
+                  candidate of res.candidates;
+                  track candidate.ruleType + ':' + candidate.ruleId
+                ) {
+                  <div class="candidate-row">
+                    <div class="candidate-main">
+                      <erp-status-badge
+                        [label]="ruleTypeLabel(candidate.ruleType)"
+                        accent="var(--primary)"
+                        appearance="soft"
+                      />
+                      <span class="candidate-id" dir="ltr">#{{ candidate.ruleId }}</span>
+                      <span class="candidate-account">{{ accountLabel(candidate.accountId) }}</span>
+                    </div>
+                    <div class="candidate-metrics">
+                      <erp-status-badge
+                        [label]="
+                          copy().accountDetermination.candidateSpecificity +
+                          ': ' +
+                          candidate.specificity
+                        "
+                        accent="var(--muted-foreground)"
+                        appearance="outline"
+                        [pill]="true"
+                      />
+                      <erp-status-badge
+                        [label]="
+                          copy().accountDetermination.candidatePriority + ': ' + candidate.priority
+                        "
+                        accent="var(--muted-foreground)"
+                        appearance="outline"
+                        [pill]="true"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      } @else {
+        <erp-feedback-state
+          kind="empty"
+          layout="inline"
+          [compact]="true"
+          icon="search"
+          [title]="copy().accountDetermination.previewTitle"
+          [message]="copy().accountDetermination.previewEmptyHint"
+        />
+      }
+    </div>
+  }
+
+  <div dialogActions class="dialog-actions">
+    <erp-button
+      variant="outlined"
+      [label]="'actions.close' | uiText"
+      [disabled]="pending()"
+      (activated)="closed.emit()"
+    />
+    <erp-button
+      variant="contained"
+      [label]="copy().accountDetermination.runPreview"
+      [disabled]="pending()"
+      (activated)="run()"
+    >
+      <erp-icon buttonIcon name="search" />
+    </erp-button>
+  </div>
+</erp-dialog-panel>

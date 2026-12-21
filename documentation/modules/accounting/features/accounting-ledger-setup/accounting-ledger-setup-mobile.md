@@ -89,6 +89,14 @@ Contracts. Posting-profile preview shows resolved/zero/ambiguous diagnostics.
 Absent BankAccount/PaymentMethod/Cashbox/ContactGroup/PartyRole masters do not
 produce placeholder picker items.
 
+### Account Determination correction (RISK-026, 2026-12-20)
+
+LedgerSetupForm passes only eligible account lookup rows to editable mapping and
+profile selectors and their mock drafts. A missing lookup fails closed. Zod rejects
+a stale account ID on accountId. View mode retains the full lookup for historical
+labels. The query cache and chart parent selectors are unchanged. Server-side
+validation also checks active children. Device acceptance remains outstanding.
+
 ## 11. Permissions and online authority
 
 Mirror the exact per-resource `AccountingPermissions` claims (Accounts, AccountHierarchyLevels, DimensionDefinitions/Values, AccountDimensionPolicies, Currencies, AccountingSettings, Books, JournalDefinitions, ExchangeRateTypes/Rates, AccountMappings, PostingProfiles). App read-only mode and

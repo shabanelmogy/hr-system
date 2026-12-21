@@ -1,4 +1,4 @@
-import type { AccountType, CoaOnboardingTemplate } from './ledger-setup';
+import type { AccountType, CoaOnboardingTemplate, StandardAccountPurpose } from './ledger-setup';
 
 export interface LedgerSetupSliceCopy {
   readonly accountTypes: Readonly<Record<AccountType, string>>;
@@ -10,11 +10,13 @@ export interface LedgerSetupSliceCopy {
     readonly masterDataDescription: string;
     readonly badgeStep1: string;
     readonly badgeStep2: string;
+    readonly badgeStep3: string;
     readonly badgeCalendar: string;
     readonly badgeHierarchy: string;
     readonly badgeMasterData: string;
     readonly companySettingsDesc: string;
     readonly accountsDesc: string;
+    readonly accountDeterminationDesc: string;
     readonly fiscalYearsDesc: string;
     readonly costCentersDesc: string;
     readonly currenciesDesc: string;
@@ -96,9 +98,10 @@ export interface LedgerSetupSliceCopy {
   readonly importDialog: {
     readonly title: string;
     readonly subtitle: string;
-    readonly downloadTemplate: string;
-    readonly selectFile: string;
-    readonly parsedCount: (count: number) => string;
+    readonly filePolicy: string;
+    readonly emptyTitle: string;
+    readonly emptyHint: string;
+    readonly duplicateCode: string;
     readonly parseFailed: string;
     readonly noRows: string;
     readonly importAction: string;
@@ -129,6 +132,84 @@ export interface LedgerSetupSliceCopy {
     readonly backToScheduleAction: string;
     readonly stepProgress: (current: number, total: number) => string;
   };
+  readonly accountDetermination: {
+    readonly subtitle: string;
+    readonly tabMappings: string;
+    readonly tabProfiles: string;
+    readonly addMapping: string;
+    readonly editMapping: string;
+    readonly viewMapping: string;
+    readonly mappingDialogSubtitle: string;
+    readonly addProfile: string;
+    readonly editProfile: string;
+    readonly viewProfile: string;
+    readonly profileDialogSubtitle: string;
+    readonly previewTitle: string;
+    readonly previewAction: string;
+    readonly runPreview: string;
+    readonly filterBook: string;
+    readonly filterPurpose: string;
+    readonly allBooks: string;
+    readonly allPurposes: string;
+    readonly resetFilters: string;
+    readonly searchPlaceholder: string;
+    readonly fieldBook: string;
+    readonly fieldPurpose: string;
+    readonly customPurposeOption: string;
+    readonly customPurposeCode: string;
+    readonly fieldAccount: string;
+    readonly fieldSource: string;
+    readonly fieldContext: string;
+    readonly fieldEffectiveFrom: string;
+    readonly fieldEffectiveTo: string;
+    readonly fieldEffectiveRange: string;
+    readonly fieldCode: string;
+    readonly fieldPriority: string;
+    readonly fieldVersion: string;
+    readonly fieldAsOfDate: string;
+    readonly companyDefault: string;
+    readonly openEnded: string;
+    readonly selectBookPlaceholder: string;
+    readonly selectAccountPlaceholder: string;
+    readonly effectiveToHint: string;
+    readonly effectiveRangeInvalid: string;
+    readonly priorityInvalid: string;
+    readonly versionInvalid: string;
+    readonly emptyMappingsTitle: string;
+    readonly emptyMappingsMessage: string;
+    readonly emptyProfilesTitle: string;
+    readonly emptyProfilesMessage: string;
+    readonly resolveStatuses: {
+      readonly 1: string;
+      readonly 2: string;
+      readonly 3: string;
+    };
+    readonly resolveResolvedHint: string;
+    readonly resolveMissingHint: string;
+    readonly resolveAmbiguousHint: string;
+    readonly resolvedAccount: string;
+    readonly candidatesTitle: string;
+    readonly candidateRule: string;
+    readonly candidateSpecificity: string;
+    readonly candidatePriority: string;
+    readonly ruleTypeMapping: string;
+    readonly ruleTypeProfile: string;
+    readonly previewEmptyHint: string;
+    readonly previewFailed: string;
+    readonly loadFailed: string;
+    readonly mappingCreated: string;
+    readonly mappingUpdated: string;
+    readonly accountNotPostable: string;
+    readonly invalidBook: string;
+    readonly mappingOverlap: string;
+    readonly profileVersionConflict: string;
+    readonly mappingSaveFailed: string;
+    readonly profileCreated: string;
+    readonly profileUpdated: string;
+    readonly profileSaveFailed: string;
+    readonly conflictReloaded: string;
+    readonly purposes: Readonly<Record<StandardAccountPurpose, string>>;
+  };
 }
 
 const enCopy: LedgerSetupSliceCopy = {
@@ -149,6 +230,7 @@ const enCopy: LedgerSetupSliceCopy = {
     masterDataDescription: 'Analytical cost centers and active transaction currencies.',
     badgeStep1: 'Step 1',
     badgeStep2: 'Step 2',
+    badgeStep3: 'Step 3',
     badgeCalendar: 'Calendar',
     badgeHierarchy: 'Hierarchy',
     badgeMasterData: 'Master Data',
@@ -156,6 +238,8 @@ const enCopy: LedgerSetupSliceCopy = {
       'Set functional currency, primary book, GL default accounts, and posting immutability policy.',
     accountsDesc:
       'Manage the hierarchical chart of accounts, apply starter templates, or import from Excel.',
+    accountDeterminationDesc:
+      'Link operational purposes to GL posting accounts, manage posting profiles, and preview rule resolution.',
     fiscalYearsDesc:
       'Create, open, close, and lock fiscal years and auto-generated accounting periods.',
     costCentersDesc:
@@ -259,12 +343,13 @@ const enCopy: LedgerSetupSliceCopy = {
   },
   importDialog: {
     title: 'Import Accounts from Excel',
-    subtitle:
-      'Upload an .xlsx or .csv file matching the downloadable template. Parent accounts can appear in any row order.',
-    downloadTemplate: 'Download Excel Template',
-    selectFile: 'Choose Excel / CSV File',
-    parsedCount: (count) => `${count} account rows ready to import.`,
-    parseFailed: 'Unable to read the uploaded file. Ensure it is a valid .xlsx or .csv file.',
+    subtitle: 'Review the accounts before importing them into the chart of accounts.',
+    filePolicy:
+      'Use the first worksheet of an XLSX, XLS or CSV file with up to 1,000 accounts. Parent accounts can appear in any order.',
+    emptyTitle: 'Choose a file to preview your accounts',
+    emptyHint: 'Use the template to prepare up to 1,000 accounts in XLSX, XLS or CSV format.',
+    duplicateCode: 'Duplicate account code',
+    parseFailed: 'Unable to read this file. Choose a valid XLSX, XLS or CSV file.',
     noRows: 'The uploaded sheet contains no valid account rows.',
     importAction: 'Import Accounts',
     importedSummary: (count) => `Imported ${count} accounts successfully.`,
@@ -296,6 +381,105 @@ const enCopy: LedgerSetupSliceCopy = {
     backToScheduleAction: 'Back to Calendar',
     stepProgress: (current, total) => `Step ${current} of ${total}`,
   },
+  accountDetermination: {
+    subtitle:
+      'Map operational purposes to GL posting accounts, manage versioned posting profiles, and run read-only resolution previews.',
+    tabMappings: 'Link Accounts',
+    tabProfiles: 'Posting Profiles',
+    addMapping: 'Add Account Mapping',
+    editMapping: 'Edit Account Mapping',
+    viewMapping: 'Account Mapping Details',
+    mappingDialogSubtitle:
+      'Direct effective mapping from an operational purpose to a posting account.',
+    addProfile: 'Add Posting Profile',
+    editProfile: 'Edit Posting Profile',
+    viewProfile: 'Posting Profile Details',
+    profileDialogSubtitle:
+      'Named, versioned, priority-ordered rule evaluated during account resolution.',
+    previewTitle: 'Account Resolution Preview',
+    previewAction: 'Resolution Preview',
+    runPreview: 'Run Preview',
+    filterBook: 'Book',
+    filterPurpose: 'Purpose',
+    allBooks: 'All Books',
+    allPurposes: 'All Purposes',
+    resetFilters: 'Reset Filters',
+    searchPlaceholder: 'Search purpose, code, or account…',
+    fieldBook: 'Accounting Book',
+    fieldPurpose: 'Purpose',
+    customPurposeOption: 'Custom Purpose Code…',
+    customPurposeCode: 'Purpose Code',
+    fieldAccount: 'Posting Account',
+    fieldSource: 'Source Scope',
+    fieldContext: 'Context Scope',
+    fieldEffectiveFrom: 'Effective From',
+    fieldEffectiveTo: 'Effective To',
+    fieldEffectiveRange: 'Effective Range',
+    fieldCode: 'Code',
+    fieldPriority: 'Priority',
+    fieldVersion: 'Version',
+    fieldAsOfDate: 'As Of Date',
+    companyDefault: 'Company Default',
+    openEnded: 'Open-ended',
+    selectBookPlaceholder: 'Search and select book…',
+    selectAccountPlaceholder: 'Search and select posting account…',
+    effectiveToHint: 'Leave blank for an open-ended rule.',
+    effectiveRangeInvalid: 'Effective end date cannot precede start date.',
+    priorityInvalid: 'Enter a whole number of 0 or greater.',
+    versionInvalid: 'Enter a whole number of 1 or greater.',
+    emptyMappingsTitle: 'No Account Mappings Found',
+    emptyMappingsMessage:
+      'Apply a starter chart template with default mappings or add your first link account.',
+    emptyProfilesTitle: 'No Posting Profiles Found',
+    emptyProfilesMessage:
+      'Posting profiles are optional priority rules. Add one when a purpose needs versioned overrides.',
+    resolveStatuses: {
+      1: 'Resolved',
+      2: 'No Match',
+      3: 'Ambiguous',
+    },
+    resolveResolvedHint: 'One effective rule uniquely resolved the posting account.',
+    resolveMissingHint: 'No active account mapping or posting profile matched this criteria.',
+    resolveAmbiguousHint:
+      'Multiple effective rules tied on specificity and priority. Adjust priorities or date ranges.',
+    resolvedAccount: 'Resolved Account',
+    candidatesTitle: 'Evaluated Candidates',
+    candidateRule: 'Rule',
+    candidateSpecificity: 'Specificity',
+    candidatePriority: 'Priority',
+    ruleTypeMapping: 'Link Account',
+    ruleTypeProfile: 'Posting Profile',
+    previewEmptyHint: 'Choose a book, purpose, and effective date, then run the preview.',
+    previewFailed: 'Unable to run account resolution preview.',
+    loadFailed: 'Unable to load account determination data.',
+    mappingCreated: 'Account mapping created.',
+    mappingUpdated: 'Account mapping updated.',
+    accountNotPostable: 'Choose an active posting account with no child accounts.',
+    invalidBook: 'Choose an active accounting book.',
+    mappingOverlap: 'Another mapping for this book, purpose and source overlaps these dates.',
+    profileVersionConflict:
+      'This profile version already exists or its dates overlap another version of the same profile.',
+    mappingSaveFailed: 'Unable to save account mapping.',
+    profileCreated: 'Posting profile created.',
+    profileUpdated: 'Posting profile updated.',
+    profileSaveFailed: 'Unable to save posting profile.',
+    conflictReloaded:
+      'This record was changed by another operation. The latest server values have been reloaded.',
+    purposes: {
+      CASH: 'Cash',
+      BANK: 'Bank',
+      AR: 'Accounts Receivable',
+      AP: 'Accounts Payable',
+      VAT_INPUT: 'VAT Input',
+      VAT_OUTPUT: 'VAT Output',
+      SALES_REVENUE: 'Sales Revenue',
+      COGS: 'Cost of Goods Sold',
+      FX_GAIN: 'Realized FX Gain',
+      FX_LOSS: 'Realized FX Loss',
+      ROUNDING: 'Rounding Differences',
+      RETAINED_EARNINGS: 'Retained Earnings',
+    },
+  },
 };
 
 const arCopy: LedgerSetupSliceCopy = {
@@ -316,12 +500,15 @@ const arCopy: LedgerSetupSliceCopy = {
     masterDataDescription: 'مراكز التكلفة التحليلية والعملات المعتمدة في المعاملات.',
     badgeStep1: 'الخطوة 1',
     badgeStep2: 'الخطوة 2',
+    badgeStep3: 'الخطوة 3',
     badgeCalendar: 'تقويم مالي',
     badgeHierarchy: 'هيكل شجري',
     badgeMasterData: 'بيانات أساسية',
     companySettingsDesc:
       'تحديد العملة الوظيفية والدفتر الرئيسي وحسابات الأستاذ الافتراضية وسياسة ثبات القيود.',
     accountsDesc: 'إدارة شجرة الحسابات الهرمية أو تطبيق القوالب الابتدائية أو الاستيراد من Excel.',
+    accountDeterminationDesc:
+      'ربط الأغراض التشغيلية بحسابات الترحيل وإدارة ملفات الترحيل ومعاينة قاعدة التحديد.',
     fiscalYearsDesc: 'إنشاء وفتح وإغلاق وإقفال السنوات المالية والفترات المحاسبية.',
     costCentersDesc: 'تنظيم مراكز التكلفة التحليلية في هيكل شجري للتقارير والتوزيع.',
     currenciesDesc: 'إدارة العملات النشطة المستخدمة في الدفاتر المحاسبية والمعاملات.',
@@ -418,11 +605,13 @@ const arCopy: LedgerSetupSliceCopy = {
   },
   importDialog: {
     title: 'استيراد الحسابات من Excel',
-    subtitle: 'ارفع ملف ‎.xlsx أو ‎.csv مطابقًا للقالب. يمكن وضع الحسابات الأب والفرعية بأي ترتيب.',
-    downloadTemplate: 'تحميل قالب Excel',
-    selectFile: 'اختر ملف Excel / CSV',
-    parsedCount: (count) => `تم تجهيز ${count} حساب للاستيراد.`,
-    parseFailed: 'تعذر قراءة الملف المرفوع. تأكد أنه ملف ‎.xlsx أو ‎.csv صالح.',
+    subtitle: 'راجع الحسابات قبل إضافتها إلى دليل الحسابات.',
+    filePolicy:
+      'تُقرأ الورقة الأولى من ملف XLSX أو XLS أو CSV بحد أقصى ١٬٠٠٠ حساب. يمكن ترتيب الحسابات الرئيسية والفرعية بأي ترتيب.',
+    emptyTitle: 'اختر ملفًا لمعاينة الحسابات',
+    emptyHint: 'استخدم القالب لتجهيز ما يصل إلى ١٬٠٠٠ حساب بصيغة XLSX أو XLS أو CSV.',
+    duplicateCode: 'كود الحساب مكرر',
+    parseFailed: 'تعذرت قراءة الملف. اختر ملفًا صالحًا بصيغة XLSX أو XLS أو CSV.',
     noRows: 'الملف المرفوع لا يحتوي على صفوف حسابات صالحة.',
     importAction: 'استيراد الحسابات',
     importedSummary: (count) => `تم استيراد ${count} حساب بنجاح.`,
@@ -452,6 +641,101 @@ const arCopy: LedgerSetupSliceCopy = {
       'اختر تاريخ البداية في خطوة النطاق الزمني لمعاينة الفترات الشهرية أو الربع سنوية.',
     backToScheduleAction: 'العودة إلى النطاق الزمني',
     stepProgress: (current, total) => `الخطوة ${current} من ${total}`,
+  },
+  accountDetermination: {
+    subtitle:
+      'ربط الأغراض التشغيلية بحسابات الترحيل وإدارة ملفات الترحيل ذات الأولوية والإصدار ومعاينة التحديد للقراءة فقط.',
+    tabMappings: 'ربط الحسابات',
+    tabProfiles: 'ملفات الترحيل',
+    addMapping: 'إضافة ربط حساب',
+    editMapping: 'تعديل ربط الحساب',
+    viewMapping: 'تفاصيل ربط الحساب',
+    mappingDialogSubtitle: 'ربط مباشر وسارٍ من غرض تشغيلي إلى حساب ترحيل في الدفتر.',
+    addProfile: 'إضافة ملف ترحيل',
+    editProfile: 'تعديل ملف الترحيل',
+    viewProfile: 'تفاصيل ملف الترحيل',
+    profileDialogSubtitle: 'قاعدة مسمّاة ذات إصدار وأولوية تُقيَّم عند تحديد الحساب التلقائي.',
+    previewTitle: 'معاينة تحديد الحساب',
+    previewAction: 'معاينة تحديد الحساب',
+    runPreview: 'تشغيل المعاينة',
+    filterBook: 'الدفتر',
+    filterPurpose: 'الغرض',
+    allBooks: 'كل الدفاتر',
+    allPurposes: 'كل الأغراض',
+    resetFilters: 'إعادة ضبط الفلاتر',
+    searchPlaceholder: 'ابحث بالغرض أو الكود أو الحساب…',
+    fieldBook: 'الدفتر المحاسبي',
+    fieldPurpose: 'الغرض',
+    customPurposeOption: 'كود غرض مخصص…',
+    customPurposeCode: 'كود الغرض',
+    fieldAccount: 'حساب الترحيل',
+    fieldSource: 'نطاق المصدر',
+    fieldContext: 'نطاق السياق',
+    fieldEffectiveFrom: 'سارٍ من',
+    fieldEffectiveTo: 'سارٍ حتى',
+    fieldEffectiveRange: 'فترة السريان',
+    fieldCode: 'الكود',
+    fieldPriority: 'الأولوية',
+    fieldVersion: 'الإصدار',
+    fieldAsOfDate: 'بتاريخ',
+    companyDefault: 'افتراضي الشركة',
+    openEnded: 'مفتوح',
+    selectBookPlaceholder: 'ابحث واختر الدفتر…',
+    selectAccountPlaceholder: 'ابحث واختر حساب الترحيل…',
+    effectiveToHint: 'اتركه فارغًا لقاعدة مفتوحة المدة.',
+    effectiveRangeInvalid: 'لا يمكن أن يسبق تاريخ النهاية تاريخ البداية.',
+    priorityInvalid: 'أدخل عددًا صحيحًا يساوي 0 أو أكثر.',
+    versionInvalid: 'أدخل عددًا صحيحًا يساوي 1 أو أكثر.',
+    emptyMappingsTitle: 'لا توجد روابط حسابات',
+    emptyMappingsMessage: 'طبّق قالب شجرة ابتدائي مع الروابط الافتراضية أو أضف أول ربط حساب.',
+    emptyProfilesTitle: 'لا توجد ملفات ترحيل',
+    emptyProfilesMessage:
+      'ملفات الترحيل قواعد أولوية اختيارية. أضف ملفًا عندما يحتاج الغرض إلى تجاوزات بإصدار محدد.',
+    resolveStatuses: {
+      1: 'تم التحديد',
+      2: 'غير مطابق',
+      3: 'متعارض (ملتبس)',
+    },
+    resolveResolvedHint: 'تم تحديد حساب الترحيل بشكل فريد عبر قاعدة واحدة سارية.',
+    resolveMissingHint: 'لم تتطابق أي قاعدة ربط أو ملف ترحيل سارٍ مع هذه المعايير.',
+    resolveAmbiguousHint:
+      'تساوت عدة قواعد سارية في التخصيص والأولوية. عدّل الأولويات أو فترات السريان.',
+    resolvedAccount: 'الحساب المُحدَّد',
+    candidatesTitle: 'القواعد المرشّحة',
+    candidateRule: 'القاعدة',
+    candidateSpecificity: 'التخصيص',
+    candidatePriority: 'الأولوية',
+    ruleTypeMapping: 'ربط حساب',
+    ruleTypeProfile: 'ملف ترحيل',
+    previewEmptyHint: 'اختر الدفتر والغرض وتاريخ السريان ثم شغّل المعاينة.',
+    previewFailed: 'تعذر تشغيل معاينة تحديد الحساب.',
+    loadFailed: 'تعذر تحميل بيانات تحديد الحسابات.',
+    mappingCreated: 'تم إنشاء ربط الحساب.',
+    mappingUpdated: 'تم تحديث ربط الحساب.',
+    accountNotPostable: 'اختر حسابًا نشطًا يسمح بالترحيل ولا توجد تحته حسابات فرعية.',
+    invalidBook: 'اختر دفترًا محاسبيًا نشطًا.',
+    mappingOverlap: 'تتداخل فترة السريان مع ربط آخر لنفس الدفتر والغرض والمصدر.',
+    profileVersionConflict:
+      'إصدار ملف الترحيل موجود بالفعل أو تتداخل فترة سريانه مع إصدار آخر لنفس الملف.',
+    mappingSaveFailed: 'تعذر حفظ ربط الحساب.',
+    profileCreated: 'تم إنشاء ملف الترحيل.',
+    profileUpdated: 'تم تحديث ملف الترحيل.',
+    profileSaveFailed: 'تعذر حفظ ملف الترحيل.',
+    conflictReloaded: 'تم تعديل السجل بواسطة عملية أخرى. تم إعادة تحميل أحدث القيم من الخادم.',
+    purposes: {
+      CASH: 'النقدية',
+      BANK: 'البنك',
+      AR: 'العملاء (الذمم المدينة)',
+      AP: 'الموردون (الذمم الدائنة)',
+      VAT_INPUT: 'ضريبة القيمة المضافة - مدخلات',
+      VAT_OUTPUT: 'ضريبة القيمة المضافة - مخرجات',
+      SALES_REVENUE: 'إيرادات المبيعات',
+      COGS: 'تكلفة البضاعة المباعة',
+      FX_GAIN: 'أرباح فروق العملة المحققة',
+      FX_LOSS: 'خسائر فروق العملة المحققة',
+      ROUNDING: 'فروق التقريب',
+      RETAINED_EARNINGS: 'الأرباح المحتجزة',
+    },
   },
 };
 

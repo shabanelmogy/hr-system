@@ -133,7 +133,7 @@ reopened only for a concrete target-company requirement before its rollout.
 | --- | --- | --- | --- | --- |
 | Company chart ownership | D-010: independent chart per company | OD-02 also documents optional cross-company shared accounts | Retain independent charts as the starting proposal; shared identity would need a demonstrated use case | Prior rule under review; no change approved |
 | Hierarchy | D-011: configured levels and posting eligibility | OD-02: groups use code prefixes by default | Compare explicit parent/child depth with separately managed levels; fewer independent policies can reduce configuration and validation work | DEC-029 Open |
-| Account codes | D-024: editable `ACC-####` proposal, independent hierarchy | OD-02: account code and grouping interact | Review readable accounting codes and editability; choose hierarchy coupling deliberately | DEC-030 Open |
+| Account codes | D-046: editable parent-derived numeric proposal, parent link remains authoritative | OD-02: account code and grouping interact | Review readable accounting codes and editability; choose hierarchy coupling deliberately | DEC-030 Open |
 | New-company setup | Templates may initialize independent charts; onboarding is not specified | OD-01: localization provides initial masters | Consider an optional editable starter, with jurisdiction-neutral labeling until DEC-007 | DEC-031 Open |
 | Currency | DEC-008/D-021: explicit functional currency and primary book | OD-04: company currency plus foreign currencies/rates | Discuss currency policy in its own batch; a simpler setup screen does not by itself remove the need for rate history | Later comparison batch |
 

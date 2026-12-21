@@ -1,4 +1,5 @@
 using ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Entities;
+using ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Enums;
 using ErpSystem.BuildingBlocks.Domain.Entities;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -104,18 +105,6 @@ public sealed class AccountingCompanySettingsConfiguration : IEntityTypeConfigur
     }
 }
 
-public sealed class AccountHierarchyLevelConfiguration : IEntityTypeConfiguration<AccountHierarchyLevel>
-{
-    public void Configure(EntityTypeBuilder<AccountHierarchyLevel> builder)
-    {
-        builder.ToTable("AccountHierarchyLevels");
-        LedgerSetupConfigurationSupport.ConfigureCompanyIdentity(builder);
-        builder.Property(item => item.NameAr).HasMaxLength(150).IsRequired();
-        builder.Property(item => item.NameEn).HasMaxLength(150).IsRequired();
-        builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.LevelNumber }).IsUnique();
-    }
-}
-
 public sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
 {
     public void Configure(EntityTypeBuilder<Account> builder)
@@ -128,13 +117,6 @@ public sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
         builder.Property(item => item.AccountType).HasDefaultValue(ErpSystem.Modules.Accounting.Domain.Finance.LedgerSetup.Enums.AccountType.Asset).IsRequired();
         builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.Code }).IsUnique();
         builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.ParentAccountId });
-        builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.AccountHierarchyLevelId });
-
-        builder.HasOne(item => item.AccountHierarchyLevel)
-            .WithMany()
-            .HasForeignKey(item => new { item.TenantId, item.CompanyId, item.AccountHierarchyLevelId })
-            .HasPrincipalKey(item => new { item.TenantId, item.CompanyId, item.Id })
-            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(item => item.ParentAccount)
             .WithMany()
@@ -227,6 +209,7 @@ public sealed class JournalDefinitionConfiguration : IEntityTypeConfiguration<Jo
         builder.Property(item => item.NameEn).HasMaxLength(150).IsRequired();
         builder.Property(item => item.CategoryCode).HasMaxLength(50).IsRequired();
         builder.Property(item => item.NumberPrefix).HasMaxLength(20).IsRequired();
+        builder.Property(item => item.ApprovalPolicy).HasDefaultValue(JournalApprovalPolicy.None).IsRequired();
         builder.HasIndex(item => new { item.TenantId, item.CompanyId, item.BookId, item.Code }).IsUnique();
 
         builder.HasOne(item => item.Book)

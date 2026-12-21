@@ -30,6 +30,7 @@ Poster/Controller، Finance Manager، Auditor.
 - One primary Book per company in V1; Journals/Currencies/numbering.
 - Multi-currency transaction model with historical rate series + applied-rate snapshot.
 - Link Accounts + Posting Profiles as one purpose-based account-determination model.
+- Shared Application document approval by document type, with an independent list of users or roles on each ordered level (D-052, Slice 2).
 - Journal draft/edit/submit/approve/reject/post.
 - Central posting engine.
 - Reverse/Correct.
@@ -56,9 +57,9 @@ Poster/Controller، Finance Manager، Auditor.
 
 ## Primary journeys
 
-1. Admin configures COA/dimensions/books/journals/posting profiles.
+1. Admin configures COA/dimensions/books/journals/posting profiles. An authorized policy administrator configures document types, levels and rules under Administration → Document Approval Policies (D-053).
 2. Accountant creates balanced draft and submits.
-3. Approver approves/rejects.
+3. Reviewers act on the journal entry. Each level waits for its own rule to be met by eligible assigned users or role members. The final level completes review. Rejection or return stops the review.
 4. Poster posts atomically/idempotently.
 5. Finance user reconciles GL/Trial Balance and drills to journal.
 6. Controller reverses/corrects by linked new effect.
@@ -66,7 +67,7 @@ Poster/Controller، Finance Manager، Auditor.
 
 ## Domain and source of truth
 
-- Accounting owns financial ledger truth.
+- Accounting owns financial ledger truth. Platform owns the planned shared approval service, policy storage and user and role identity. D-052 allows `AnyOne`, `All` or `MinimumCount` per level. D-053 resolves DEC-035. Each module owns its document lifecycle and review history.
 - Platform owns identity/session/tenant/company actor context; HR Organizational
   Structure owns Branch and CostCenter masters.
 - Contacts owns Party master.
@@ -103,7 +104,7 @@ existing `accounting-ledger-setup` umbrella. The package order and exact Screen
 Contracts live in `SLICE-01-LEDGER-SETUP-EXECUTION.md`:
 
 1. `1A` Currency.
-2. `1B` COA + Hierarchy Levels.
+2. `1B` Chart of Accounts.
 3. `1C` Dimensions + Account Dimension Policies.
 4. `1D` Books + Journal Definitions.
 5. `1E` Accounting Company Settings.

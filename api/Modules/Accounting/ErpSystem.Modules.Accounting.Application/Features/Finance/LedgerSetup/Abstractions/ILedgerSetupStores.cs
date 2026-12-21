@@ -20,18 +20,6 @@ public interface IAccountingSettingsWriteStore
     void ApplyOriginalRowVersion(AccountingCompanySettings settings, byte[] rowVersion);
 }
 
-public interface IAccountHierarchyLevelStore
-{
-    Task<IReadOnlyList<AccountHierarchyLevelResponse>> ListAsync(string recordStatus, CancellationToken cancellationToken);
-    Task<AccountHierarchyLevel?> GetForUpdateAsync(int id, CancellationToken cancellationToken);
-    Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
-    Task<bool> HasPostingAccountsAsync(int id, CancellationToken cancellationToken);
-    Task<bool> IsReferencedAsync(int id, CancellationToken cancellationToken);
-    Task<bool> LevelNumberExistsAsync(int levelNumber, int? excludedId, CancellationToken cancellationToken);
-    void Add(AccountHierarchyLevel level);
-    void ApplyOriginalRowVersion(AccountHierarchyLevel level, byte[] rowVersion);
-}
-
 public interface IAccountReadStore
 {
     Task<PageResponse<AccountResponse>> ListAsync(AccountListQuery query, CancellationToken cancellationToken);
@@ -59,7 +47,6 @@ public interface IAccountOnboardingStore
 public interface IAccountWriteStore
 {
     Task<Account?> GetForUpdateAsync(int id, CancellationToken cancellationToken);
-    Task<AccountHierarchyLevel?> GetLevelAsync(int id, CancellationToken cancellationToken);
     Task<bool> CurrencyExistsAsync(int id, CancellationToken cancellationToken);
     Task<bool> CreatesCycleAsync(int accountId, int parentAccountId, CancellationToken cancellationToken);
     Task<bool> CodeExistsAsync(string code, int? excludedId, CancellationToken cancellationToken);
@@ -145,8 +132,8 @@ public interface IAccountMappingStore
     Task<IReadOnlyList<AccountMappingResponse>> ListAsync(string? purposeCode, int pageNumber, int pageSize, CancellationToken cancellationToken);
     Task<AccountMapping?> GetForUpdateAsync(int id, CancellationToken cancellationToken);
     Task<bool> BookExistsAsync(int id, CancellationToken cancellationToken);
-    Task<bool> AccountExistsAsync(int id, CancellationToken cancellationToken);
-    Task<bool> DuplicateAsync(AccountMappingRequest request, int? excludedId, CancellationToken cancellationToken);
+    Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken);
+    Task<bool> OverlapsAsync(AccountMappingRequest request, int? excludedId, CancellationToken cancellationToken);
     void Add(AccountMapping mapping);
     void ApplyOriginalRowVersion(AccountMapping mapping, byte[] rowVersion);
 }
@@ -156,8 +143,8 @@ public interface IPostingProfileStore
     Task<IReadOnlyList<PostingProfileResponse>> ListAsync(string? purposeCode, int pageNumber, int pageSize, CancellationToken cancellationToken);
     Task<PostingProfile?> GetForUpdateAsync(int id, CancellationToken cancellationToken);
     Task<bool> BookExistsAsync(int id, CancellationToken cancellationToken);
-    Task<bool> AccountExistsAsync(int id, CancellationToken cancellationToken);
-    Task<bool> DuplicateAsync(PostingProfileRequest request, int? excludedId, CancellationToken cancellationToken);
+    Task<bool> PostingAccountExistsAsync(int id, CancellationToken cancellationToken);
+    Task<bool> ConflictsAsync(PostingProfileRequest request, int? excludedId, CancellationToken cancellationToken);
     Task<IReadOnlyList<AccountResolutionCandidate>> CandidatesAsync(int bookId, string purposeCode, DateOnly onDate, string? contextReferenceId, CancellationToken cancellationToken);
     void Add(PostingProfile profile);
     void ApplyOriginalRowVersion(PostingProfile profile, byte[] rowVersion);

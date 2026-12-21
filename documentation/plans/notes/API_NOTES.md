@@ -1,5 +1,12 @@
 # API Notes Index
 
+Fiscal Years multi-instance delivery [PROD-036](PRODUCTION_NOTES.md#prod-036--fiscal-years-realtime-across-api-instances).
+
+Handled exception request logging [FOLLOW-039](FOLLOW_UPS.md).
+
+Accounting setup review [RISK-022, RISK-023, RISK-024, RISK-025 and RISK-026](KNOWN_RISKS.md)
+and fiscal-year duration [DEC-036](DECISION_BACKLOG.md).
+
 Audit matching-total rollout: [PROD-035](PRODUCTION_NOTES.md#prod-035--audit-matching-total-rollout)
 owns the hosted publication, scope and SQL-volume verification boundary.
 

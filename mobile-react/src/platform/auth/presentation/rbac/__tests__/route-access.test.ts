@@ -267,18 +267,6 @@ describe('route access manifest', () => {
     expect(canAccessRoute(ROUTES.finance.ledgerSetup.fiscalYears, currencyViewer)).toBe(false);
   });
 
-  it('keeps Chart of Accounts and hierarchy levels isolated', () => {
-    const accountViewer = userWith({ permissionClaims: [permissions.ViewAccounts] });
-    const hierarchyViewer = userWith({
-      permissionClaims: [permissions.ViewAccountHierarchyLevels],
-    });
-
-    expect(canAccessRoute(ROUTES.finance.ledgerSetup.accounts, accountViewer)).toBe(true);
-    expect(canAccessRoute(ROUTES.finance.ledgerSetup.hierarchyLevels, accountViewer)).toBe(false);
-    expect(canAccessRoute(ROUTES.finance.ledgerSetup.accounts, hierarchyViewer)).toBe(false);
-    expect(canAccessRoute(ROUTES.finance.ledgerSetup.hierarchyLevels, hierarchyViewer)).toBe(true);
-  });
-
   it('opens composite Ledger Setup routes for any permitted child screen', () => {
     expect(canAccessRoute(
       ROUTES.finance.ledgerSetup.dimensions,

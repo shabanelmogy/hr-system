@@ -121,6 +121,17 @@ HR Branch/CostCenter references and future source masters are stable IDs through
 owner Contracts/projections. Contacts Party projection remains existing Accounting
 integration and is not required for manual GL setup.
 
+### Account Determination correction (RISK-026, 2026-12-20)
+
+D-041 keeps Link Accounts and Posting Profiles together. Both writes and preview
+require an active book and a posting leaf in the current company. Prevent overlapping
+direct defaults and overlapping versions of one profile. Different profile codes
+may compete. A winning profile overrides the direct default even at priority zero.
+A tie between top profiles returns Ambiguous without an account. A stale winner
+fails validation without falling back. This bounded correction does not advance
+the ordered rollout or replace the remaining Step 08/09 acceptance checks.
+See the [verification record](accounting-ledger-setup-evidence.md#account-determination-correction-risk-026-2026-12-20).
+
 ## 6. Persistence, API, and migration contract
 
 All new Accounting tables live in `acc`, use tenant/company filtering and

@@ -76,7 +76,7 @@ Regenerate feature-scoped packets; Phase 06 must be Verified before education.
 | global-crystal-template-manager-master | 36 | `8796d3e9f52ea1ca5aabf0a8dffd4e65e53673153ec4fcf6ac98a462813bbd87` |
 | global-crystal-template-manager-master | 37 | `a79c36efe60ac284e27acfb5c9a980a61479b5d2a9449629c0e97d11236d4e2f` |
 | global-crystal-template-manager-master | 38 | `d02b2b160aff790881be2aead2faed3e8103596027f40fc5d4e59b0c0cc2321e` |
-| global-crystal-template-manager-master | 39 | `09a10f35d328a87e607b8edcd725f3573c021b362b8fda62a378df35389d2c47` |
+| global-crystal-template-manager-master | 39 | `48f1afad24a1ce6a93d768d9ecb28be3d1c793474e90c9867ba4e899d8aa2ab0` |
 | global-crystal-template-manager-web | 1 | `d13283cf22dba9002e831c06a1785b1e0af1b6a4e2ce2123b86bb3979220512c` |
 | global-crystal-template-manager-web | 2 | `190585b22d029bdd1ed84673b03af3680eb8d61ad6bc047827ac54a80adfe85d` |
 | global-crystal-template-manager-web | 3 | `d8722e68d513c506df9f2731965a7158cf771746ff8bee1630a8686355842528` |
@@ -108,6 +108,6 @@ Regenerate feature-scoped packets; Phase 06 must be Verified before education.
 | global-crystal-template-manager-web | 34 | `1fc4b56190cc7ef47e36f3cae06d48c575dffd33b85b795788ee2b5908a1c6b7` |
 | global-crystal-template-manager-web | 35 | `3fba7e7f4ff00b4363792c940bfc919c6631536cb5520560127f5688b8692192` |
 | global-crystal-template-manager-web | 36 | `8796d3e9f52ea1ca5aabf0a8dffd4e65e53673153ec4fcf6ac98a462813bbd87` |
-| global-crystal-template-manager-web | 37 | `a79c36efe60ac284e27acfb5c9a980a61479b5d2a9449629c0e97d11236d4e2f` |
+| global-crystal-template-manager-web | 37 | `21b714a72c34a32bd9532ca13d83b76f541c076c34259713db0cdfa93bb031e7` |
 | global-crystal-template-manager-web | 38 | `d02b2b160aff790881be2aead2faed3e8103596027f40fc5d4e59b0c0cc2321e` |
-| global-crystal-template-manager-web | 39 | `09a10f35d328a87e607b8edcd725f3573c021b362b8fda62a378df35389d2c47` |
+| global-crystal-template-manager-web | 39 | `7fbb7ac7f0ea5c1a6a1e74dba3c0bafc358776d382d54e32873cb7f511bf11c4` |

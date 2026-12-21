@@ -25,7 +25,6 @@ function baseUrl(entity: LedgerSetupEntity): string {
   switch (entity) {
     case 'settings': return endpoints.settings;
     case 'accounts': return endpoints.accounts.base;
-    case 'hierarchyLevels': return endpoints.accounts.hierarchyLevels;
     case 'dimensionDefinitions': return endpoints.dimensions.base;
     case 'dimensionValues': return endpoints.dimensions.valuesBase;
     case 'dimensionPolicies': return endpoints.dimensions.policiesBase;
@@ -77,7 +76,7 @@ export const ledgerSetupRemoteDataSource = {
     return flatten(roots, null);
   },
 
-  async lookups(sources: readonly LedgerSetupOptionSource[] = ['accounts', 'books', 'currencies', 'dimensions', 'exchangeRateTypes', 'hierarchyLevels']): Promise<Record<string, LedgerSetupRecord[]>> {
+  async lookups(sources: readonly LedgerSetupOptionSource[] = ['accounts', 'books', 'currencies', 'dimensions', 'exchangeRateTypes']): Promise<Record<string, LedgerSetupRecord[]>> {
     const requests: Partial<Record<LedgerSetupOptionSource, Promise<unknown>>> = {};
     for (const source of sources) {
       requests[source] = source === 'accounts'
@@ -90,7 +89,7 @@ export const ledgerSetupRemoteDataSource = {
               ? dimensionOptions()
               : source === 'exchangeRateTypes'
                 ? apiService.get<unknown>(endpoints.exchangeRateTypes, { params: { recordStatus: 'active' } })
-                : apiService.get<unknown>(endpoints.accounts.hierarchyLevels, { params: { recordStatus: 'active' } });
+                : Promise.resolve([]);
     }
     const values = await Promise.all(Object.entries(requests).map(async ([source, request]) => [source, ledgerSetupRecordListSchema.parse(await request!)] as const));
     return Object.fromEntries(values);

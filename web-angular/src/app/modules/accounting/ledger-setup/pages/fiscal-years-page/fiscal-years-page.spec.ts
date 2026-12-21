@@ -3,6 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Subject } from 'rxjs';
+import { FiscalContextState } from '../../../fiscal-year-context/public-api';
 import { ERP_API_ORIGIN } from '../../../../../config/api-origin';
 import {
   AuthSession,
@@ -10,6 +12,7 @@ import {
   type Session,
 } from '../../../../../platform/auth/session.public-api';
 import { sessionFixture } from '../../../../../platform/auth/auth.fixture';
+import { ModuleCatalogState } from '../../../../../platform/modules/public-api';
 import { FeedbackNotifications } from '../../../../../shared/ui/feedback/notifications.public-api';
 import { provideAppTheme } from '../../../../../../theme/public-api';
 import { accountingGrants } from '../../policy.public-api';
@@ -32,13 +35,17 @@ const sampleRow = {
 
 describe('FiscalYearsPage', () => {
   let http: HttpTestingController;
+  let changes: Subject<void>;
   let sessionSignal: ReturnType<typeof signal<Session>>;
+  const reportingAvailable = signal(true);
   let notices: {
     success: ReturnType<typeof vi.fn>;
     failure: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
+    changes = new Subject<void>();
+    reportingAvailable.set(true);
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -97,7 +104,17 @@ describe('FiscalYearsPage', () => {
         { provide: ERP_API_ORIGIN, useValue: 'https://api.example.test' },
         { provide: BrowserMutationSecurity, useValue: { csrf: async () => 'csrf' } },
         { provide: AuthSession, useValue: { readIdentity: () => sessionSignal() } },
+        {
+          provide: ModuleCatalogState,
+          useValue: {
+            state: () => ({
+              kind: 'ready',
+              modules: reportingAvailable() ? [{ code: 'reporting' }] : [],
+            }),
+          },
+        },
         { provide: FeedbackNotifications, useValue: notices },
+        { provide: FiscalContextState, useValue: { changes, refresh: vi.fn() } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -110,6 +127,63 @@ describe('FiscalYearsPage', () => {
     } finally {
       TestBed.resetTestingModule();
     }
+  });
+
+  it('refreshes list and read-only detail without replacing the version in an open edit', async () => {
+    const fixture = TestBed.createComponent(FiscalYearsPage);
+    const page = fixture.componentInstance;
+    const list = (rowVersion: string) =>
+      http
+        .expectOne((r) => r.url.endsWith('/fiscal-years'))
+        .flush({
+          items: [{ ...sampleRow, rowVersion }],
+          metaData: { currentPage: 1, pageSize: 10, totalCount: 1, totalPages: 1 },
+        });
+    const detail = () => http.expectOne((r) => r.url.endsWith('/fiscal-years/1'));
+    fixture.detectChanges();
+    list('rv1');
+    const opening = page.act(sampleRow, 'view');
+    const old = detail();
+    changes.next();
+    list('rv2');
+    detail().flush({ ...sampleRow, rowVersion: 'rv2', periods: [] });
+    old.flush({ ...sampleRow, periods: [] });
+    await opening;
+    expect(page.detail()?.rowVersion).toBe('rv2');
+    page.closeEditor();
+    const editing = page.act(sampleRow, 'edit');
+    detail().flush({ ...sampleRow, periods: [] });
+    await editing;
+    changes.next();
+    list('rv3');
+    expect(page.detail()?.rowVersion).toBe('rv1');
+    expect(page.editorMode()).toBe('edit');
+    fixture.destroy();
+    changes.next();
+    http.expectNone((r) => r.url.endsWith('/fiscal-years'));
+  });
+
+  it('cycles Cards from descending to ascending and back without losing the sort field', () => {
+    const fixture = TestBed.createComponent(FiscalYearsPage);
+    const page = fixture.componentInstance;
+    page.chooseSortField('nameAr');
+    const verify = (direction: string) => {
+      fixture.detectChanges();
+      const request = http.expectOne((r) => r.url.endsWith('/fiscal-years'));
+      expect(request.request.params.get('sortBy')).toBe('nameAr');
+      expect(request.request.params.get('sortDirection')).toBe(direction);
+      expect(request.request.params.get('pageNumber')).toBe('1');
+      request.flush({
+        items: [sampleRow],
+        metaData: { currentPage: 1, pageSize: 10, totalCount: 1, totalPages: 1 },
+      });
+    };
+    verify('desc');
+    page.pageNumber.set(2);
+    page.chooseSortDirection(null);
+    verify('asc');
+    page.chooseSortDirection('desc');
+    verify('desc');
   });
 
   it('loads and renders fiscal years and forwards searchField/searchOperator', async () => {
@@ -159,6 +233,16 @@ describe('FiscalYearsPage', () => {
       });
     await fixture.whenStable();
     expect(fixture.componentInstance.views().map((v) => v.id)).toEqual(['grid', 'cards', 'report']);
+    expect(fixture.componentInstance.reportFilters().map((field) => field.key)).toEqual([
+      'Code',
+      'NameAr',
+      'NameEn',
+    ]);
+    reportingAvailable.set(false);
+    fixture.componentInstance.chooseView('report');
+    expect(fixture.componentInstance.view()).toBe('grid');
+    expect(fixture.componentInstance.canReport()).toBe(false);
+    reportingAvailable.set(true);
 
     sessionSignal.set({
       ...sessionSignal(),

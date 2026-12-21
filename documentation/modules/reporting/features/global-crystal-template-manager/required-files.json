@@ -530,6 +530,42 @@
       "purpose": "Actual global managed-template runtime or portable verification; no future/secret source registered"
     },
     {
+      "id": "print-crystalreportpalette",
+      "layer": "api",
+      "path": "api/CrystalReportGeneratorApi/Runtime/Rendering/CrystalReportPalette.cs",
+      "purpose": "Managed print policy, persistence, runtime or test evidence"
+    },
+    {
+      "id": "print-reportcolorthemecommands",
+      "layer": "api",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Application/Features/Analytics/CrystalReports/Commands/ReportColorThemeCommands.cs",
+      "purpose": "Managed print policy, persistence, runtime or test evidence"
+    },
+    {
+      "id": "print-reportcolortheme",
+      "layer": "api",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Domain/Analytics/CrystalReports/Entities/ReportColorTheme.cs",
+      "purpose": "Managed print policy, persistence, runtime or test evidence"
+    },
+    {
+      "id": "print-20261220172350_addmanagedreportcolortheme-designer",
+      "layer": "api",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Infrastructure/Migrations/20261220172350_AddManagedReportColorTheme.Designer.cs",
+      "purpose": "Managed print policy, persistence, runtime or test evidence"
+    },
+    {
+      "id": "print-20261220172350_addmanagedreportcolortheme",
+      "layer": "api",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Infrastructure/Migrations/20261220172350_AddManagedReportColorTheme.cs",
+      "purpose": "Managed print policy, persistence, runtime or test evidence"
+    },
+    {
+      "id": "print-reportcolorthemetests",
+      "layer": "api",
+      "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Tests/ReportColorThemeTests.cs",
+      "purpose": "Managed print policy, persistence, runtime or test evidence"
+    },
+    {
       "id": "global-current-38",
       "layer": "api",
       "path": "api/Modules/Reporting/ErpSystem.Modules.Reporting.Domain/Analytics/CrystalReports/Entities/GlobalCrystalReport.cs",

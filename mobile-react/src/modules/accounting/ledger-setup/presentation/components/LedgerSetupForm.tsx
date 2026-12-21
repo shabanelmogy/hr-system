@@ -20,7 +20,7 @@ import type {
   LedgerSetupRecord,
 } from '../../domain/models/ledger-setup';
 import { canCreateLedgerSetupMockDraft, createLedgerSetupMockDraft } from '../utils/ledger-setup-mock-data';
-import { createLedgerSetupSchema } from '../validation/ledger-setup-schema';
+import { createLedgerSetupSchema, postingAccountsFor } from '../validation/ledger-setup-schema';
 
 interface LedgerSetupFormProps {
   definition: LedgerSetupEntityDefinition;
@@ -68,9 +68,20 @@ function defaultValues(definition: LedgerSetupEntityDefinition, item: LedgerSetu
   }));
 }
 
-export function LedgerSetupForm({ definition, item, lookups, mode, loading, onClose, onSave, onArchive }: LedgerSetupFormProps) {
+export function LedgerSetupForm({ definition, item, lookups: sourceLookups, mode, loading, onClose, onSave, onArchive }: LedgerSetupFormProps) {
   const { t } = useTranslation();
-  const schema = useMemo(() => createLedgerSetupSchema(definition.fields, t('ledgerSetup.validation.required')), [definition.fields, t]);
+  const postingAccounts = useMemo(
+    () => postingAccountsFor(definition.entity, sourceLookups.accounts),
+    [definition.entity, sourceLookups.accounts],
+  );
+  const lookups = postingAccounts && mode !== 'view'
+    ? { ...sourceLookups, accounts: postingAccounts }
+    : sourceLookups;
+  const schema = useMemo(() => createLedgerSetupSchema(
+    definition.fields,
+    t('ledgerSetup.validation.required'),
+    postingAccounts ? { accounts: postingAccounts, message: t('ledgerSetup.validation.postingAccount') } : undefined,
+  ), [definition.fields, postingAccounts, t]);
   const defaults = useMemo(() => defaultValues(definition, item), [definition, item]);
   const form = useZodForm<LedgerSetupFormValues>(schema, { defaultValues: defaults });
   const currencyPolicy = useWatch({ control: form.control, name: 'currencyPolicy' });

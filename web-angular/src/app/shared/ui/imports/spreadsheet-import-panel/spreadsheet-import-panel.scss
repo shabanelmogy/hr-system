@@ -151,3 +151,24 @@ erp-surface-card {
     align-items: center;
   }
 }
+
+/* The dialog owns the actions. Keep the preview and its footer in the workspace. */
+:host-context(.dialog-body) {
+  block-size: clamp(22rem, 100dvh - 15.5rem, 40rem);
+}
+:host-context(.dialog-body):has(.preview > erp-feedback-state) {
+  max-block-size: 25rem;
+}
+@media (max-width: 599px) {
+  :host-context(.dialog-body) {
+    block-size: clamp(22rem, 100dvh - 19rem, 40rem);
+  }
+}
+:host-context(.dialog-body) .data-area {
+  flex-basis: 21rem;
+  min-block-size: 21rem;
+}
+:host-context(.dialog-body) .preview:has(> erp-feedback-state) {
+  justify-content: center;
+  overflow: auto;
+}

@@ -268,3 +268,54 @@ decision is recorded. For the current run, Fiscal Years remains Active and Curre
 remains Queued until
 `documentation/plans/business/accounting-core-gl/manual-acceptance/FISCAL-YEARS-STEP-01.md`
 is completed and accepted.
+
+## Account Determination correction (RISK-026, 2026-12-20)
+
+Scope covers the D-041 rules in steps 08 and 09 only. Ordered rollout and Phase 06
+remain open. Demo data is retained for reproduction in company DEMO, book MAIN.
+The original twelve mappings remain in place. One new default and five new
+profiles use dedicated purposes. Choose Custom Purpose Code in Resolution Preview.
+
+| Purpose | Date | Observed result on corrected local API |
+| --- | --- | --- |
+| DEMO_DEFAULT | 2026-05-31 | Direct mapping 110101 |
+| DEMO_DEFAULT | 2026-06-01 onward | DEMO-ZERO, priority 0, overrides the mapping with 110102 |
+| DEMO_PRIORITY | 2026-06-01 | DEMO-HIGH, priority 20, wins over DEMO-LOW, priority 10, with 110102 |
+| DEMO_TIE | 2026-06-01 | DEMO-TIE-A and DEMO-TIE-B tie at 10, status 3, no account |
+| DEMO_MISSING | 2026-06-01 | No candidates, status 2, no account |
+
+**Functional.** Five regression cases failed before the correction. The final
+Accounting run passed 97 cases including seven determination cases. The Release
+solution run passed 1,421 tests with three skipped and no failures. All nine
+demo migration histories were current. API calls against real demo SQL returned
+400 for summary targets in both create and edit flows, an inclusive date overlap
+and a repeated profile version. The restricted QA identity received 403 on both
+lists, both creates, both edits and preview. In-memory tests cover a target
+disabled after saving, an archived book, archived accounts, a parent with active
+children, adjacent periods and a profile edit overlapping its next version.
+No live account was disabled for this test.
+
+**Browser.** The Angular build on localhost port 5175 used the corrected API
+on port 7046 without request interception. Admin loaded 13 mappings and five
+profiles and ran the four custom purposes on 2026-12-20. An independent
+read-only comparison against the hosted API returned Ambiguous for DEMO_DEFAULT
+on that date. The three other hosted statuses matched. No hosted deployment
+was performed. RISK-026 remains open for hosted retest.
+
+**Visual.** Inspected the real 1366×720 profiles grid and tied preview. Both
+candidates and their metrics were visible. Long grid cells use ellipsis. Shared
+MyDataGrid and CollectionFooter remain in both tabs. The fixture browser script
+passed ten EN/AR checks at widths 390, 800, 844, 1152 and 1440. Compact AR
+screenshots showed the record and page-size controls inside the footer.
+
+**Accessibility.** Fixture assertions covered keyboard movement, disabled end
+controls and cross-page navigation for known totals. Screen reader, native
+device and cursor-total acceptance are not verified by these checks.
+
+**Client gates.** Angular page tests passed 6/6, along with lint, architecture,
+type checks and build. Repository-wide check:format and check stopped on 423
+existing formatting differences outside the edited Angular files. Mobile passed
+27 Ledger Setup tests, type checking, architecture, focused lint and i18n after
+regenerating the shared company translation catalog. This also synchronizes
+existing mobile approval and hierarchy translation drift. Physical device and
+web-next journeys remain unverified.

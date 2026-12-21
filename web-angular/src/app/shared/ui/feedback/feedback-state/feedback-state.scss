@@ -57,6 +57,25 @@ p {
 :host(.compact-feedback) h1 {
   font-size: 20px;
 }
+@container feedback-panel (max-height: 20rem) {
+  :host(:not(.inline-feedback)) section {
+    padding: 8px 16px;
+    gap: 8px;
+  }
+  :host(:not(.inline-feedback)) erp-icon {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  h1 {
+    font-size: 1rem;
+  }
+}
+@container feedback-panel (max-height: 11rem) and (min-width: 30rem) {
+  :host(:not(.inline-feedback)) section {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
 :host(.inline-feedback) {
   margin-bottom: 12px;
 }

@@ -86,7 +86,7 @@ existing-system review, implementation order, and Definition of Done.
 | accounting-ledger-setup-api | 3 | `bfa7993abdd991b7d31cab6d49f55fcde6e31e3303d527615bed50fcddfe889a` |
 | accounting-ledger-setup-api | 4 | `abb770b6a3ca192bbfb70ee0ff8e378e818fa8889ce4fde4b1ae090fbce8e99e` |
 | accounting-ledger-setup-api | 5 | `66265aa17871d618f30f45705b8144dff124b15f01a9eb4c31301a39e5f874b4` |
-| accounting-ledger-setup-api | 6 | `d92b8334e847d6072d4b74e175d17a3445a288147d12d978a0439be0a73cb03b` |
+| accounting-ledger-setup-api | 6 | `821ccbd9075225ddc32ce75a8c778293994a81a7fd0f4a135f1c4868f264f1e8` |
 | accounting-ledger-setup-api | 7 | `bdfa4a51832c8c7dafbb42106330d18ab2c5a6089ee4c4999f857e1e720154bd` |
 | accounting-ledger-setup-api | 8 | `41d4b1feca011b953fd8e9854d130b9845ec2a231d006bca531ba8ee5120bcb3` |
 | accounting-ledger-setup-api | 9 | `d29c661ae9da4a7c9386abb9bed6c06c8f0b2c2e7f6f0c5748960ee4a48d710c` |

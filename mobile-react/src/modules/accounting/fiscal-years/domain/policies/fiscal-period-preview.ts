@@ -19,13 +19,18 @@ function addMonthsClamped(date: Date, months: number) {
   const targetMonth = date.getUTCMonth() + months;
   const targetYear = date.getUTCFullYear() + Math.floor(targetMonth / 12);
   const normalizedMonth = ((targetMonth % 12) + 12) % 12;
-  const lastDay = new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(targetYear, normalizedMonth, Math.min(date.getUTCDate(), lastDay)));
+  // Date.UTC maps years 0–99 to 1900–1999. Preserve the calendar year explicitly.
+  const result = new Date(date);
+  result.setUTCFullYear(targetYear, normalizedMonth + 1, 0);
+  result.setUTCDate(Math.min(date.getUTCDate(), result.getUTCDate()));
+  return result;
 }
 
 export function endOfFiscalYear(startDate: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return '';
   const start = new Date(`${startDate}T00:00:00Z`);
-  if (!startDate || Number.isNaN(start.valueOf())) return '';
+  if (Number.isNaN(start.valueOf()) || iso(start) !== startDate) return '';
+  if (start.getUTCFullYear() < 1 || start.getUTCFullYear() >= 9999) return '';
   return iso(addDays(addMonthsClamped(start, 12), -1));
 }
 

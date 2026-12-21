@@ -104,7 +104,10 @@ export class CollectionFrame<T> {
       const shell = this.shell()?.nativeElement;
       if (!shell || typeof ResizeObserver === 'undefined') return;
       const measure = () => {
-        if (shell.clientHeight > 0) this.controlsMaxBlockSize.set(shell.clientHeight * 0.4 + 'px');
+        // Keep the footer aligned with the scroll boundary after keyboard focus moves.
+        if (shell.clientHeight > 0) {
+          this.controlsMaxBlockSize.set(Math.floor(shell.clientHeight * 0.4) + 'px');
+        }
       };
       const observer = new ResizeObserver(measure);
       observer.observe(shell);

@@ -84,7 +84,6 @@ export const ROUTES = {
       currencies: '/finance/ledger-setup/currencies',
       costCenters: '/finance/ledger-setup/cost-centers',
       accounts: '/finance/ledger-setup/accounts',
-      hierarchyLevels: '/finance/ledger-setup/hierarchy-levels',
       dimensions: '/finance/ledger-setup/dimensions',
       books: '/finance/ledger-setup/books',
       journals: '/finance/ledger-setup/journals',

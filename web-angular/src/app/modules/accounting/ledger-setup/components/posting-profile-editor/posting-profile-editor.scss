@@ -1,0 +1,60 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem 1rem;
+  min-inline-size: 0;
+}
+
+.pair > * {
+  min-inline-size: 0;
+}
+
+.full-select {
+  inline-size: 100%;
+  --option-label-gap: 0.5rem;
+  --option-label-font-size: 0.875rem;
+  --option-control-height: calc(var(--touch-target) + 2px);
+}
+
+.scope-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--muted) 40%, var(--surface));
+}
+
+.scope-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.error {
+  margin: 0;
+  color: var(--destructive);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 599px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

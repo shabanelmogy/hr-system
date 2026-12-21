@@ -1,0 +1,182 @@
+<erp-dialog-panel
+  [open]="open()"
+  [title]="title()"
+  [description]="copy().accountDetermination.profileDialogSubtitle"
+  size="wide"
+  [closeLabel]="'actions.close' | uiText"
+  [showFooter]="true"
+  [pending]="pending()"
+  (closeRequested)="closed.emit()"
+>
+  @if (open()) {
+    <div class="editor">
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <div class="scope-row">
+        <span class="scope-label">{{ copy().accountDetermination.fieldContext }}</span>
+        <erp-status-badge
+          [label]="copy().accountDetermination.companyDefault"
+          accent="var(--primary)"
+          appearance="soft"
+          [pill]="true"
+        />
+      </div>
+
+      <div class="pair">
+        <erp-text-field
+          [label]="copy().accountDetermination.fieldCode"
+          [value]="code()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredTextErrors(code())"
+          textDirection="ltr"
+          (valueChange)="code.set($event)"
+        />
+        <erp-reference-field
+          [label]="copy().accountDetermination.fieldBook"
+          [placeholder]="copy().accountDetermination.selectBookPlaceholder"
+          [value]="bookId()"
+          [source]="bookSource()"
+          [selection]="bookSelection()"
+          [searchText]="bookSearch()"
+          [clearable]="false"
+          [required]="true"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="bookErrors()"
+          (searchChange)="bookSearch.set($event)"
+          (valueChange)="bookId.set($event)"
+        />
+      </div>
+
+      <div class="pair">
+        <erp-text-field
+          [label]="'general.nameEn' | uiText"
+          [value]="nameEn()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredTextErrors(nameEn())"
+          (valueChange)="nameEn.set($event)"
+        />
+        <erp-text-field
+          [label]="'general.nameAr' | uiText"
+          [value]="nameAr()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="requiredTextErrors(nameAr())"
+          (valueChange)="nameAr.set($event)"
+        />
+      </div>
+
+      <div class="pair">
+        <erp-option-select
+          class="full-select"
+          labelPlacement="above"
+          [controlHeight]="44"
+          [label]="copy().accountDetermination.fieldPurpose"
+          [options]="purposeOptions()"
+          [value]="purposeChoice()"
+          [disabled]="readOnly()"
+          (valueChange)="purposeChoice.set($event)"
+        />
+        <erp-reference-field
+          [label]="copy().accountDetermination.fieldAccount"
+          [placeholder]="copy().accountDetermination.selectAccountPlaceholder"
+          [value]="accountId()"
+          [source]="accountSource()"
+          [selection]="accountSelection()"
+          [searchText]="accountSearch()"
+          [clearable]="false"
+          [required]="true"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="accountErrors()"
+          (searchChange)="accountSearch.set($event)"
+          (valueChange)="accountId.set($event)"
+        />
+      </div>
+
+      @if (isCustomPurpose()) {
+        <erp-text-field
+          [label]="copy().accountDetermination.customPurposeCode"
+          [value]="customPurpose()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="customPurposeErrors()"
+          textDirection="ltr"
+          (valueChange)="customPurpose.set($event)"
+        />
+      }
+
+      <div class="pair">
+        <erp-numeric-field
+          [label]="copy().accountDetermination.fieldPriority"
+          mode="integer"
+          min="0"
+          [value]="priority()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="priorityErrors()"
+          (valueChange)="priority.set($event)"
+        />
+        <erp-numeric-field
+          [label]="copy().accountDetermination.fieldVersion"
+          mode="integer"
+          min="1"
+          [value]="version()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="versionErrors()"
+          (valueChange)="version.set($event)"
+        />
+      </div>
+
+      <div class="pair">
+        <erp-date-field
+          [label]="copy().accountDetermination.fieldEffectiveFrom"
+          [value]="effectiveFrom()"
+          [readOnly]="readOnly()"
+          [required]="true"
+          [touched]="touched()"
+          [errors]="effectiveFromErrors()"
+          (valueChange)="effectiveFrom.set($event)"
+        />
+        <erp-date-field
+          [label]="copy().accountDetermination.fieldEffectiveTo"
+          [help]="copy().accountDetermination.effectiveToHint"
+          [value]="effectiveTo()"
+          [readOnly]="readOnly()"
+          [touched]="touched()"
+          [errors]="effectiveToErrors()"
+          (valueChange)="effectiveTo.set($event)"
+        />
+      </div>
+    </div>
+  }
+
+  <div dialogActions class="dialog-actions">
+    <erp-button
+      variant="outlined"
+      [label]="(mode() === 'view' ? 'actions.close' : 'actions.cancel') | uiText"
+      [disabled]="pending()"
+      (activated)="closed.emit()"
+    />
+    @if (mode() !== 'view') {
+      <erp-button
+        variant="contained"
+        [label]="(mode() === 'add' ? 'actions.create' : 'actions.save') | uiText"
+        [disabled]="pending()"
+        (activated)="save()"
+      >
+        <erp-icon buttonIcon name="save" />
+      </erp-button>
+    }
+  </div>
+</erp-dialog-panel>

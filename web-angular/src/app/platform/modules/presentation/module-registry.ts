@@ -61,7 +61,7 @@ export const moduleDefinitions: readonly Definition[] = [
       {
         code: 'ledger-setup',
         icon: 'paid',
-        tone: 'success',
+        tone: 'primary',
         entryPath: '/finance/ledger-setup',
       },
     ],
